@@ -1,0 +1,84 @@
+{
+  "startedAt": "2026-11-29T06:11:02.466Z",
+  "mode": "Production normal Web UI; one explain submission only",
+  "version": "4.4.0-teachback-rc1",
+  "planetId": "3c11a247-6ceb-4fb3-a19b-e87b2d373c80",
+  "turnRequests": 1,
+  "practiceAnswerRequests": 0,
+  "otherModelRequests": 0,
+  "sessionCreations": 1,
+  "polls": [
+    {
+      "at": "2026-11-29T06:11:40.507Z",
+      "method": "POST",
+      "statusCode": 202,
+      "sessionId": "tb_e72d6d1022e7d2d8d4213483a24e2c72323a08c4",
+      "version": 2,
+      "status": "RUNNING",
+      "phase": "explain",
+      "turnStatus": "RUNNING"
+    },
+    {
+      "at": "2026-11-29T06:11:47.278Z",
+      "method": "GET",
+      "statusCode": 200,
+      "sessionId": "tb_e72d6d1022e7d2d8d4213483a24e2c72323a08c4",
+      "version": 2,
+      "status": "RUNNING",
+      "phase": "explain",
+      "turnStatus": "RUNNING"
+    },
+    {
+      "at": "2026-11-29T06:11:50.197Z",
+      "method": "GET",
+      "statusCode": 200,
+      "sessionId": "tb_e72d6d1022e7d2d8d4213483a24e2c72323a08c4",
+      "version": 3,
+      "status": "READY",
+      "phase": "clarify",
+      "turnStatus": "SUCCEEDED"
+    }
+  ],
+  "pageErrors": [],
+  "beforeHash": "2c7d171c8000d1d4561282caf10729ce0c60740350d6929f06082ae0e477ef9e",
+  "afterHash": "2c7d171c8000d1d4561282caf10729ce0c60740350d6929f06082ae0e477ef9e",
+  "fullPlanetUnchanged": true,
+  "phase": "clarify",
+  "health": {
+    "status": "ok",
+    "version": "4.4.0-teachback-rc1"
+  },
+  "regionId": "r1",
+  "questionIdNotSubmitted": "q3",
+  "actualTurnInput": {
+    "text": "我先区分两种语境：原作里的奶龙是动画角色，网络二创又可能给同一个形象加入新的表达。解释某个说法时，先看它来自哪段作品、哪条帖子和什么场景，不能把网友评论直接当成官方设定，也不能只凭传播热度就断定是真的。比如看到一张配字截图，我会先找原出处，再说明这句话属于原作对白还是后加的文字；如果找不到出处，就保留不确定性。",
+    "usedNotes": false,
+    "expectedVersion": 1
+  },
+  "sessionId": "tb_e72d6d1022e7d2d8d4213483a24e2c72323a08c4",
+  "turnResponseStatus": 202,
+  "originalInputPreservedWhilePending": true,
+  "originalInputPreservedAcrossTeaching": true,
+  "mobileHorizontalOverflow": false,
+  "elapsedMs": 19387,
+  "sessionStatus": "READY",
+  "finalVersion": 3,
+  "finalTurnStatus": "SUCCEEDED",
+  "usedNotes": false,
+  "assistant": {
+    "reflection": "我听懂了要区分原作和网络二创两种语境，判断奶龙相关说法时得先找原出处、看场景，不能把网友评论当官方设定，也不能靠传播热度辨真假，找不到出处就要保留不确定性。但我还不确定，碰到那种原作形象被网友改了一点点、又配了原作风格台词的内容，具体该按什么标准判断它属于原作还是二创。",
+    "question": "如果遇到一张用奶龙原作形象改了表情、配的台词又很像原作风格的梗图，具体该靠什么关键点来判断它到底是原作内容还是网友二创呀？",
+    "focus": "boundary",
+    "sourceIds": [],
+    "evidence": [
+      {
+        "kind": "student",
+        "id": "07505c04-9b47-4ed6-9157-bbdd3e129955",
+        "quote": "解释某个说法时，先看它来自哪段作品、哪条帖子和什么场景，不能把网友评论直接当成官方设定"
+      }
+    ]
+  },
+  "originalInputPreservedAfterResponse": true,
+  "finishedAt": "2026-11-29T06:11:52.802Z",
+  "success": true
+}

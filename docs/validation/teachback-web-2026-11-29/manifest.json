@@ -41,11 +41,6 @@
       "path": "verify.cjs",
       "bytes": 15793,
       "sha256": "782035ab93ac629fe57c9e45310f371b559adc9aaea25f6f96f8fb98a2c1a364"
-    },
-    {
-      "path": "lint.log",
-      "bytes": 3368,
-      "sha256": "b9070bdc070a3cba1d06e28988f07f307ef4b83522f116848912b84ba7af4d67"
     }
   ]
 }

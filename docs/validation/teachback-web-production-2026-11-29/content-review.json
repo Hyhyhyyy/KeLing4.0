@@ -1,0 +1,21 @@
+{
+  "actualModel": true,
+  "phase": "explain",
+  "nextPhase": "clarify",
+  "sessionSourceStatus": "CURRENT",
+  "turnCreatedAt": "2026-11-29T06:10:34.250Z",
+  "turnCompletedAt": "2026-11-29T06:10:39.956Z",
+  "serverRecordedTurnDurationMs": 5706,
+  "singleQuestion": true,
+  "questionFocus": "boundary",
+  "question": "如果遇到一张用奶龙原作形象改了表情、配的台词又很像原作风格的梗图，具体该靠什么关键点来判断它到底是原作内容还是网友二创呀？",
+  "studentEvidenceExact": true,
+  "sourceIds": [],
+  "scoreOrMasteryClaim": false,
+  "limits": [
+    "只验证一条已有星球的首轮讲解；Android 继续同记录后两步。",
+    "本轮依据学生原文追问，没有引用外部资料，也不构成任意主题事实正确性保证。",
+    "usedNotes=false 仅表示本轮未点击讲义辅助，不表示学习者经过独立能力认证。",
+    "client elapsedMs 包含界面操作与截图，不是纯模型响应耗时；客户端与服务端绝对时间不可直接相减。"
+  ]
+}

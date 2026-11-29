@@ -1,0 +1,66 @@
+{
+  "createdAt": "2026-11-29T06:16:02.150384+00:00",
+  "mode": "Actual production Web UI, one real explain turn",
+  "files": [
+    {
+      "path": "evidence.json",
+      "bytes": 3493,
+      "sha256": "596b1d05e262f90521e7c49e4dbe42bcde25528e1468a47f357055be82462c09"
+    },
+    {
+      "path": "practice-unsent-desktop.png",
+      "bytes": 155788,
+      "sha256": "503d73f41cc6ec904a66d63e1f1e160a91e7b5b3027b63906441365f2240caa2"
+    },
+    {
+      "path": "explain-before-submit-desktop.png",
+      "bytes": 224315,
+      "sha256": "cacfd740366832e083a14f9cb9a5105a5894406c4062e170bc0f5bc693e65af2"
+    },
+    {
+      "path": "pending-desktop.png",
+      "bytes": 149918,
+      "sha256": "0946c5a0c5a8eab449e969173553fddf163c6b063e5b0fbef374b3c643f0f740"
+    },
+    {
+      "path": "pending-practice-input-desktop.png",
+      "bytes": 159508,
+      "sha256": "3a8d4c40b0ecebdf7cbbbb0c8d5f3b74a551d6c8c7013c4e7541c0d6dfd3a728"
+    },
+    {
+      "path": "pending-mobile.png",
+      "bytes": 200561,
+      "sha256": "070d2571a812da0420393495e00c3a44283bb7f8d716bcf9c11aa0ec3abdd3cf"
+    },
+    {
+      "path": "clarify-desktop.png",
+      "bytes": 148688,
+      "sha256": "a92359dd3f3d7c34515a8aa0f2ff3749a3524990de079719bcc0c19cf25a90cb"
+    },
+    {
+      "path": "clarify-mobile.png",
+      "bytes": 231338,
+      "sha256": "126cf72fe1dff9cc2ae50acbdaa73b128ff4f75255a2c2496d99cc8e8a8548c4"
+    },
+    {
+      "path": "verify-one-explain.cjs",
+      "bytes": 12453,
+      "sha256": "c8e71ab1f6d8fabcddddb365895363d11e761643fd7347c5f5c336934431d7a5"
+    },
+    {
+      "path": "setup-csrf-failure/evidence.json",
+      "bytes": 571,
+      "sha256": "3c0321d4445d29caf320b22eb386f5738562be56ffd22874433094edc5b4f2d1"
+    },
+    {
+      "path": "content-review.json",
+      "bytes": 1077,
+      "sha256": "07b4a98a68db2301dae5f0c89f2108732518ac7f9c2f4b92d39c83c54e513437"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3097,
+      "sha256": "d865003679f7bf1db3f4aacc9257357e86de3714479437501d42ecf8137193de"
+    }
+  ]
+}

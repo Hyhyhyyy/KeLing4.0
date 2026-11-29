@@ -20,7 +20,7 @@
 
 - `npm run test:web`：104 项通过（原 99 项 + 5 项独立教学服务回归）。
 - `npm run build:web`：通过 TypeScript 与 Vite 构建。
-- `npm run lint`：0 errors，26 项已有 warnings，见 [lint.log](lint.log)。
+- `npm run lint`：0 errors，26 项已有 warnings；原始运行日志保留在本机，未纳入源码仓库。
 - `git diff --check -- apps/web`：通过。
 - [完整浏览器断言](evidence.json)；[可复现脚本](verify.cjs)；[SHA-256 清单](manifest.json)。脚本需在仓库根目录、Web 开发服务 `127.0.0.1:5188` 和 Playwright 可用的环境运行；所有模型响应均为脚本内夹具。
 

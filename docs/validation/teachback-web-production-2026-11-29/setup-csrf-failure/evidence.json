@@ -1,0 +1,19 @@
+{
+  "startedAt": "2026-11-29T06:04:42.250Z",
+  "mode": "Production normal Web UI; one explain submission only",
+  "version": "4.4.0-teachback-rc1",
+  "planetId": "3c11a247-6ceb-4fb3-a19b-e87b2d373c80",
+  "turnRequests": 0,
+  "practiceAnswerRequests": 0,
+  "otherModelRequests": 0,
+  "sessionCreations": 0,
+  "polls": [],
+  "pageErrors": [],
+  "beforeHash": null,
+  "afterHash": null,
+  "fullPlanetUnchanged": null,
+  "phase": "setup",
+  "failure": "Expected values to be strictly equal:\n\n403 !== 200\n",
+  "finishedAt": "2026-11-29T06:04:42.738Z",
+  "success": false
+}
