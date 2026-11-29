@@ -20,6 +20,45 @@ class GenerationFailureReasonsTest {
     }
     private fun reasons(vararg values: String) = JsonArray(values.map(::JsonPrimitive))
 
+    @Test fun artworkContentRejectionRebuildsSafeMessageForFailureAndWarning() {
+        val raw = payload("ARTWORK_CONTENT_REJECTED", reasons("UNIT_MISMATCH", privateText), "artwork")
+        val failure = readGenerationFailure(raw)
+        assertEquals("ARTWORK_CONTENT_REJECTED", failure.code)
+        assertEquals("review", failure.category)
+        assertEquals("生成图片与主题主体、图形或无文字要求不符。", failure.message)
+        assertEquals("请重试，或补充主体与外形要求。", failure.suggestion)
+        assertTrue(failure.retryable); assertTrue(failure.reasons.isEmpty())
+        assertEquals("artwork", failure.stage)
+        assertFalse(generationFailureText(failure).contains(privateText))
+        val warning = readGenerationWarnings(buildJsonObject { putJsonArray("warnings") { add(raw.getValue("failure")) } }).single()
+        assertEquals(failure, warning)
+    }
+
+    @Test fun artworkContentRejectionKeepsSpecificCodeThroughHttpAndFailedPolling() = runBlocking {
+        for (polling in listOf(false, true)) {
+            var calls = 0
+            val client = createApiHttpClient(MockEngine) { engine { addHandler { request ->
+                calls++
+                if (polling && request.url.encodedPath.endsWith("/generate")) respond("""{"jobId":"image-review-job","status":"RUNNING"}""", HttpStatusCode.Accepted, headers)
+                else {
+                    val body = if (polling) JsonObject(payload("ARTWORK_CONTENT_REJECTED", reasons(), "artwork") + ("status" to JsonPrimitive("FAILED")))
+                    else payload("ARTWORK_CONTENT_REJECTED", reasons(), "artwork")
+                    respond(body.toString(), if (polling) HttpStatusCode.OK else HttpStatusCode.UnprocessableEntity, headers)
+                }
+            } } }
+            try {
+                try { PlanetApi("fixture-account", client).generate(GeneratePlanetInput("图形星球")); fail("Must reject") }
+                catch (error: ApiException) {
+                    assertEquals("ARTWORK_CONTENT_REJECTED", error.code)
+                    assertEquals("review", planetGenerationFailure(error).category)
+                    assertTrue(error.message!!.contains("生成图片与主题主体、图形或无文字要求不符。"))
+                    assertFalse(error.message!!.contains(privateText))
+                    assertEquals(if (polling) 2 else 1, calls)
+                }
+            } finally { client.close() }
+        }
+    }
+
     @Test fun everyReasonAndAllowedCodeMatchesExecutedSharedContract() {
         val fixture = javaClass.classLoader!!.getResourceAsStream("generation-failure-reasons.json")!!.bufferedReader().use { Json.parseToJsonElement(it.readText()).jsonObject }
         assertEquals(23, fixture.getValue("reasonCount").jsonPrimitive.int)

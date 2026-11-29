@@ -1,13 +1,21 @@
 // Package the reviewed KeLing code for Miaoda; no env files or user data are copied.
 const fs=require('node:fs'), path=require('node:path'), crypto=require('node:crypto');
 const root=path.resolve(__dirname,'..');
-const output=path.resolve(process.argv[2]);
 const esbuild=require(require.resolve('esbuild',{paths:[path.join(root,'apps/web')]}));
+async function packagePdfWorker(output){
+ // Worker dependencies are not reachable from the platform's main.js tracer.
+ // Keep unpdf's dynamic pdfjs import beside the worker in the copied vendor tree.
+ const unpdfRoot=path.dirname(path.dirname(require.resolve('unpdf',{paths:[path.join(root,'apps/server')]})));
+ fs.cpSync(unpdfRoot,path.join(output,'pdf-runtime'),{recursive:true});
+ await esbuild.build({entryPoints:[path.join(root,'apps/server/src/learning/pdfWorker.ts')],outfile:path.join(output,'pdfWorker.js'),bundle:true,platform:'node',format:'cjs',target:'node22',sourcemap:false,
+  plugins:[{name:'pdf-worker-runtime',setup(build){build.onResolve({filter:/^unpdf$/},()=>({path:'./pdf-runtime/dist/index.cjs',external:true}));}}]});
+}
 async function main(){
+ const output=path.resolve(process.argv[2]);
  fs.mkdirSync(output,{recursive:true});
  const deps=Object.keys(require(path.join(root,'apps/server/package.json')).dependencies).filter(x=>x!=='@keling/shared');
  await esbuild.build({entryPoints:[path.join(root,'apps/server/src/index.ts')],outfile:path.join(output,'keling-server.cjs'),bundle:true,platform:'node',format:'cjs',target:'node22',external:[...deps,'uuid'],sourcemap:false});
- await esbuild.build({entryPoints:[path.join(root,'apps/server/src/learning/pdfWorker.ts')],outfile:path.join(output,'pdfWorker.js'),bundle:true,platform:'node',format:'cjs',target:'node22',external:deps,sourcemap:false});
+ await packagePdfWorker(output);
  const schema=fs.readFileSync(path.join(root,'apps/server/prisma/schema.postgresql.prisma'),'utf8').replace('provider = "prisma-client-js"','provider = "prisma-client-js"\n  engineType = "client"');
  fs.writeFileSync(path.join(output,'schema.prisma'),schema);
  fs.cpSync(path.join(root,'apps/web/dist'),path.join(output,'web'),{recursive:true});
@@ -18,4 +26,5 @@ async function main(){
  fs.writeFileSync(path.join(output,'source-manifest.json'),JSON.stringify({source:'Hyhyhyyy/KeLing4.0',generatedAt:new Date().toISOString(),files},null,2)+'\n');
  console.log('Packaged existing server, shared rules and web; no migrations are run.');
 }
-main().catch(e=>{console.error(e.message);process.exitCode=1;});
+module.exports={packagePdfWorker};
+if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1;});

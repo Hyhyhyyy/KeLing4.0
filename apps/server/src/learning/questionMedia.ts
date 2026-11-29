@@ -1,5 +1,10 @@
 import type {PlanetQuestion} from '@keling/shared';
 
+/** Fixed validator messages only: actionable repair feedback without generated text. */
+export const questionMediaValidationReasons = [
+ '题面图示格式无效','题面材料文字长度无效','题面图示坐标超出画布','题面图示配色无效','题面图示参数无效','题面链接最多两条','题面链接须引用实际检索资料和连续原文','题面图示须包含1至32个图形元素','题面矩形超出画布','题面椭圆超出画布','题面折线须包含2至12个点','题面图示文字样式无效','题面图示类型无效','题面材料不能为空',
+] as const;
+
 export const planetQuestionMediaInstructions=`题面可以选用materials展示作答所需外链摘录和简单示意图，不是答案或全套参考资料列表。按教学价值选择，不为凑数量每题都画；适合观察结构、比较或位置推理时优先配1至2幅图，并与图提出的问题相互对应。用户要求图或链接时，在来源和内容支持的范围内提供。
 materials.links最多2条，每条{sourceId,label,excerpt}，sourceId必须属于本题实际research，label为中性短标题(≤60字)，excerpt为该source.snippet中的连续逐字原文(≤600字)，不拼接改写。网址由程序按sourceId生成，绝不生成url或其他网址字段。必需条件必须同时在摘录、题干或图中给足，不要求用户打开页面才能猜答案；链接仅供查看原文，不声称已经读过全文。
 materials.diagram={title,description,elements}，title≤80字，description≤800字，客观说明可见信息作为文字替代，不给正确选项、解题步骤或答案。elements最多32项，画布固定600宽×360高，所有图形在边界内，留20像素边距。只能以下五种安全元素：{kind:'rect',x,y,width,height,tone}；{kind:'ellipse',cx,cy,rx,ry,tone}；{kind:'line',x1,y1,x2,y2,tone,arrow?:boolean}；{kind:'polyline',points:[{x,y}],tone,closed?:boolean}（2至12点）；{kind:'text',x,y,text,tone,size,align}。tone仅ink/mint/gold/paper，size仅small/normal/large（16/20/26像素），align仅start/middle/end。text每项≤30字，坐标表示文字基线锚点，要根据字数与字号留足横向空间，中文按每字一字号估算，不重叠或越界；长说明放description而非塞进图。图层按数组顺序，先面后线再文字，主文字用ink深色，paper仅用于深色底。矩形/椭圆填充主题色；polyline只描边不填充；arrow:true是线终点的箭头。

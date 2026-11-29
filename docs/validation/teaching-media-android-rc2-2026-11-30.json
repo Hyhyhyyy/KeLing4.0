@@ -1,0 +1,258 @@
+{
+  "verifiedAt": "2026-11-29T18:00:45.037867+00:00",
+  "apk": "C:\\Users\\lenovo\\Documents\\ChatGPT\\KeLing_ICT\\apps\\android\\app\\build\\teaching-media-proof\\rc2-final\\keling-4.6.1-media-rc2.apk",
+  "bytes": 85536483,
+  "sha256": "30b5e246c9f17fad9303cce2b0a005c77534bed991929893024f2881ec956a1d",
+  "versionCode": 39,
+  "versionName": "4.6.1-media-rc2",
+  "certificateSha256": "e7b4d86c7a02fb6bb1d21215c393b347d2d67652e5e45dfbe3a3d6c66b7c67a3",
+  "tests": {
+    "total": 200,
+    "suites": [
+      {
+        "name": "com.keling.app.data.DataReliabilityTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.data.MemoryPreferencesTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.data.SyncPolicyTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.expedition.ExpeditionRecoveryTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.expedition.ExpeditionRulesTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.expedition.LearningMaterialsTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.expedition.LegacyPreviewTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.graph.GraphTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.journey.JourneyRulesTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.learning.LearningProgressTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.network.AgentApiTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.network.AiJobsTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.network.ApiClientTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.network.AssistantApiTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.network.AuthAttemptRunnerTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.network.ConnectionSettingsTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.network.CoursePlanetTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.network.FullGuestWorkspaceTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.network.TemporaryAiApiTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.network.WorkspaceTaskTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.planet.GenerationFailureReasonsTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.planet.GenerationFeedbackTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.planet.PlanetQuestionMediaTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.planet.PlanetSimilarTutorTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.planet.PlanetTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.planet.PlanetTopicTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.planet.PlanetWorkProgressTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.teachback.TeachbackAttachmentTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.teachback.TeachbackTest",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.ui.screens.ai.AssistantContextStateTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.ui.screens.ai.TemporaryAiStateTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0
+      }
+    ]
+  },
+  "lint": {
+    "Fatal": 0,
+    "Error": 0,
+    "Warning": 40,
+    "Information": 0
+  },
+  "resources": {
+    "graph": [
+      {
+        "path": "assets/graph-editor/editor-45BADF5U.css",
+        "sha256": "dc40a22e36ad0f469db053f1047c2645b11f589d9ce4168869094fc4b79eec78"
+      },
+      {
+        "path": "assets/graph-editor/editor-EIFBOCLQ.js",
+        "sha256": "fb78605a41be1dfcc1eb641073d8707d0bd7e769442486dd6ec391817b8b44db"
+      },
+      {
+        "path": "assets/graph-editor/index.html",
+        "sha256": "e5aeaa07ea04b9981c4c2111cc0e2ce14edc4fc61126180d104682e789792ba5"
+      },
+      {
+        "path": "assets/graph-editor/licenses.json",
+        "sha256": "f8bd2bdeca1a91a826783473ddf853a3ad581404810403c544e13f4e7e822a6a"
+      },
+      {
+        "path": "assets/graph-editor/manifest.json",
+        "sha256": "2ae1247bcb79189e7c334878f50751fa8d79321d1e4f2fdf4c05405e6a6c12b3"
+      }
+    ],
+    "stellarImages": 70,
+    "stellarJson": [
+      "assets/stellar/manifest.json",
+      "assets/stellar/subject-planets.json"
+    ],
+    "stellarTotal": 72,
+    "fontPath": "res/font/stzhongs.ttf",
+    "fontSha256": "e822a3f2859a6cc982f04c6ad1eabc18371ce26d6874b710188a30c35dced0f1"
+  },
+  "fixtureAbsent": true,
+  "productionHttpsBaseVerified": true,
+  "attachmentFailureMessagesMatch": 13,
+  "scope": "Android metadata and safe image-review failure mapping only; no business-flow change.",
+  "generationFailureCodesMatch": 38,
+  "newTests": 2,
+  "settingsVersionSource": "BuildConfig.VERSION_NAME (existing)",
+  "apkContainsNewFailureCode": true,
+  "previousCode38ArtifactUnchanged": true,
+  "emulatorStarted": false,
+  "modelCalls": 0,
+  "productionRequests": 0,
+  "uploadsOrDeployments": 0,
+  "build": {
+    "command": "gradle -p apps/android :app:testDebugUnitTest :app:assembleDebug :app:lintDebug --console=plain --max-workers=2 --no-daemon",
+    "result": "BUILD SUCCESSFUL",
+    "durationSeconds": 252,
+    "logPath": ".cache/media-rc2-android-20261130/final-build.log",
+    "logSha256": "167b231fda51b95e711a79562e4a3f479d87e7524c9d7d0a7e558b8ed3654178"
+  }
+}

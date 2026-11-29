@@ -59,7 +59,10 @@ function readPdf(bytes: Uint8Array): Promise<string[]> {
     const timer = setTimeout(() => finish(new LearningError('PDF_TIMEOUT', 'PDF 解析超时，请缩小文件或粘贴文字。')), 20_000);
     worker.once('message', result => result.error
       ? finish(new LearningError('PDF_PARSE_FAILED', result.error)) : finish(undefined, result.pages));
-    worker.once('error', () => finish(new LearningError('PDF_PARSE_FAILED', 'PDF 无法解析，请使用未加密的文字 PDF。')));
+    worker.once('error', (error: NodeJS.ErrnoException) => finish(
+      error.code === 'MODULE_NOT_FOUND' || error.code === 'ERR_MODULE_NOT_FOUND'
+        ? new LearningError('NOT_CONFIGURED', 'PDF 解析组件尚未就绪，请稍后重试。', 503)
+        : new LearningError('PDF_PARSE_FAILED', 'PDF 无法解析，请使用未加密的文字 PDF。')));
     worker.once('exit', () => { if (!done) finish(new LearningError('PDF_PARSE_FAILED', 'PDF 解析中止，请缩小文件。')); });
   });
 }

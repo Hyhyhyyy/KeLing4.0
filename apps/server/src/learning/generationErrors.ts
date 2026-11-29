@@ -1,11 +1,13 @@
 import { generationFailure, GenerationFailure, PlanetWorkStepId } from '@keling/shared';
 import { AIError } from '../ai/catalog';
+import {questionMediaValidationReasons} from './questionMedia';
 
 class PublicGenerationError extends AIError {
   constructor(readonly failure: GenerationFailure, status: number) { super(failure.code, failure.message + failure.suggestion, status); }
 }
 const record = (value: unknown): Record<string, unknown> => value && typeof value === 'object' ? value as Record<string, unknown> : {};
 const structureReasons:Record<string,string>={
+ ...Object.fromEntries(questionMediaValidationReasons.map(message=>[message,message==='题面链接须引用实际检索资料和连续原文'?'REFERENCE_INVALID':'STRUCTURE_FIELDS_INVALID'])),
  '星球对象格式无效':'STRUCTURE_FIELDS_INVALID','星球文字长度无效':'STRUCTURE_FIELDS_INVALID','星球标识无效':'STRUCTURE_FIELDS_INVALID','星球内容数量无效':'PLANET_CONTENT_INCOMPLETE','星球数值无效':'STRUCTURE_FIELDS_INVALID','生成时间无效':'STRUCTURE_FIELDS_INVALID','题型无效':'STRUCTURE_FIELDS_INVALID','生成内容只能是待核验练习':'STRUCTURE_FIELDS_INVALID',
  '选项序号不能重复':'QUESTION_OPTIONS_INVALID','选择题选项不完整，未保存，请重试':'QUESTION_OPTIONS_INVALID','题目标识或选项重复':'QUESTION_DUPLICATED','填空参考答案重复':'QUESTION_DUPLICATED',
  '引用必须指向本次检索资料':'REFERENCE_INVALID','参考网址无效':'REFERENCE_INVALID','检索状态无效':'REFERENCE_INVALID','检索资料重复':'REFERENCE_INVALID','相似碎片必须附带本次有效检索资料和原题标识':'REFERENCE_INVALID','相似碎片必须引用本次检索资料':'REFERENCE_INVALID',

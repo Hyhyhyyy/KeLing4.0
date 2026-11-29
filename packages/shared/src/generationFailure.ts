@@ -71,6 +71,7 @@ const definitions: Record<string, Definition> = {
   PRACTICE_LIMIT: ['input', '当前区域的补充练习已达到保存上限。', '请先完成已有练习。', false],
   REGENERATION_LIMIT: ['input', '当前星球的修改记录已达到保存上限。', '请保留当前星球，另建新的学习范围。', false],
   ARTWORK_FAILED: ['unknown', '形象生成未完成，服务未返回可确认的具体原因。', '请稍后重试，或补充外形要求。', true],
+  ARTWORK_CONTENT_REJECTED: ['review', '生成图片与主题主体、图形或无文字要求不符。', '请重试，或补充主体与外形要求。', true],
   MODEL_FAILED: ['unknown', '生成未完成，服务未返回可确认的具体原因。', '请稍后重试。', true],
   NATIVE_MODEL_FAILED: ['unknown', '模型回应未完成，服务未返回可确认的具体原因。', '请稍后重试。', true],
   PROVIDER_ERROR: ['unknown', '模型服务返回异常，具体原因尚不能确定。', '请稍后重试。', true],

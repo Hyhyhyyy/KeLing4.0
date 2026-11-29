@@ -1,17 +1,17 @@
 {
   "appId": "app_17h4dw5jwdg",
   "route": "/download/android",
-  "versionName": "4.6.0-media-rc1",
-  "versionCode": 38,
-  "fileName": "KeLing-ICT-4.6.0-media-rc1-debug.apk",
+  "versionName": "4.6.1-media-rc2",
+  "versionCode": 39,
+  "fileName": "KeLing-ICT-4.6.1-media-rc2-debug.apk",
   "bytes": 85536483,
-  "sha256": "19e43db35f42a0227a3676cdecd0fc05dfd9927d8aa2709f8f93fb5003604494",
+  "sha256": "30b5e246c9f17fad9303cce2b0a005c77534bed991929893024f2881ec956a1d",
   "contentType": "application/vnd.android.package-archive",
   "storageBucket": "bucket_aadk4xawzf4xg",
-  "storagePath": "/1883214076879936.apk",
-  "sourcePath": "apps/android/app/build/teaching-media-proof/final/keling-4.6.0-media-rc1.apk",
+  "storagePath": "/1883216548666403.apk",
+  "sourcePath": "apps/android/app/build/teaching-media-proof/rc2-final/keling-4.6.1-media-rc2.apk",
   "certificateSha256": "e7b4d86c7a02fb6bb1d21215c393b347d2d67652e5e45dfbe3a3d6c66b7c67a3",
   "signatureScheme": "v2",
-  "githubReleaseTag": "v4.6.0-media-rc1",
-  "githubAssetUrl": "https://github.com/Hyhyhyyy/KeLing4.0/releases/download/v4.6.0-media-rc1/keling-4.6.0-media-rc1.apk"
+  "githubReleaseTag": "v4.6.1-media-rc2",
+  "githubAssetUrl": "https://github.com/Hyhyhyyy/KeLing4.0/releases/download/v4.6.1-media-rc2/keling-4.6.1-media-rc2.apk"
 }

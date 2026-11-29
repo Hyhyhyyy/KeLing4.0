@@ -91,7 +91,7 @@ app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     timestamp: new Date().toISOString(),
-    version: '4.6.0-media-rc1'
+    version: '4.6.1-media-rc2'
   });
 });
 

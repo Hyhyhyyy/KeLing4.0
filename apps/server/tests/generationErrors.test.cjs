@@ -58,3 +58,8 @@ test('reason allowlist rejects injection, cross-code mismatches and duplicates i
  const warning={code:'VISUAL_DESIGN_INVALID',stage:'visual_prepare',reasons:['VISUAL_SUBJECT_UNGROUNDED'],message:secret};assert.match(generationFailureText(readGenerationWarnings({warnings:[warning]})[0]),/主要事物的形象依据/);
  assert.equal(readGenerationFailure({diagnostic:{reason:'UNIT_MISMATCH'},code:'CONTENT_REVIEW_FAILED'}).reasons,undefined);
 });
+
+test('media failures preserve known format or reference causes and artwork mismatch has a fixed public explanation',()=>{
+ for(const [reason,expected] of [['题面矩形超出画布','STRUCTURE_FIELDS_INVALID'],['题面链接须引用实际检索资料和连续原文','REFERENCE_INVALID']]){const e=publicGenerationError({code:'INVALID_PLANET',diagnostic:{stage:'structure',reason}});assert.deepEqual(e.failure.reasons,[expected]);}
+ const e=readGenerationFailure({code:'ARTWORK_CONTENT_REJECTED',error:secret,failure:{code:'ARTWORK_CONTENT_REJECTED',stage:'artwork',message:secret}});assert.match(generationFailureText(e),/生成图片与主题主体/);assert.equal(e.category,'review');assert.ok(!JSON.stringify(e).includes(secret));
+});

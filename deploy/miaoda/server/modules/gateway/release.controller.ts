@@ -3,12 +3,12 @@ import type { Response } from 'express';
 
 // Frozen only after the same APK is uploaded and its SHA-256 is verified on GitHub.
 export const currentAndroidRelease = {
-  versionCode: 38,
-  versionName: '4.6.0-media-rc1',
+  versionCode: 39,
+  versionName: '4.6.1-media-rc2',
   updateUrl: 'https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/download/android',
-  updateLog: '题目支持真实来源链接与课灵简图；每轮教星芽可添加文件、预览并选择讲解片段，教学档案保留当轮依据；新增文档和图像读取，保留原出题、判分与记录；统一学习计时和基于图谱知识点的教学掌握度，改进主题检索、星球主体造型与生成失败恢复。',
+  updateLog: '题目支持真实链接和主题简图，每轮教学可上传文件并选择讲解片段；补齐文字PDF解析运行依赖，教学结构错误最多修复一次；生成星球增加实际图片核对与一次重绘，明确拒绝不符主题的图像；保留原练习、记录、计时及节点掌握规则。',
   fileSize: 85536483,
-  sha256: '19e43db35f42a0227a3676cdecd0fc05dfd9927d8aa2709f8f93fb5003604494',
+  sha256: '30b5e246c9f17fad9303cce2b0a005c77534bed991929893024f2881ec956a1d',
 };
 
 @Controller('api/app')

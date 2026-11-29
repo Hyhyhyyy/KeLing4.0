@@ -39,6 +39,7 @@ code只能ANSWER_EXPLANATION_CONFLICT、ORDER_BASIS_MISSING、ORDER_NOT_UNIQUE�
 每个items项至少一条真实证据，排序依据只能引用source或lesson，不能拿题目自身答案和解析循环证明。材料无共同尺度、只有并列关系、必要比较值未给出或无法得到唯一依据时，basis写unsupported、unit写空字符串、items写[]，direction保留ascending；不要编造值满足格式。已有可比较值但出现并列时保留相同value，服务器将判定不唯一。服务器会按value和direction重新计算顺序，与answerIndices比较，并验证引用文字是否实际存在。
 “同年、随后、此前”等指代不能直接冒充摘录中出现的数值。可以引用同一原文中包含明确年份与该事件的完整连续片段；不能拼接或改写。多个事件只有同年而无更细时间或明确先后时不能确定唯一排序，报告ORDER_NOT_UNIQUE；年份完全缺乏可核对数值时用unsupported。修复建议应改成资料能支持的题型或提供真实明确顺序，不能为维持排序题而虚构月日或顺序。
 若输入附有previousOutput和validationFeedback，这是仅一次审核输出格式修复，不是重写课程。返回完整审核对象，按反馈修复缺项、错误字段名和引用；保留已识别的实质问题，不得删除问题以宣布通过。quote必须逐字来自所指原字段，不能只把错误引用润色一下。原排序证据无法逐字核实时可降为unsupported并保留问题；不得凭空更换比较值凑参考答案。
+逐段复核概述、三段课文、每个图谱节点和题目解析的范围限定，不只审核答案索引：具体赛事/某年某站规定不能变为所有正式赛事通则；规则未列明的例外不能被“都、一律、所有”掩盖。核对整体与组成部分的数值是否重复相加、攻守和方向参照、违例与权属转换是否被错误等同，以及规则中回合/进攻/下一次得分等结束条件是否被改写。“最完善、最成熟”等最高级需要真实比较证据。简答题干允许任选时，rubric不得固定必选方向或追加未要求内容。发现这些问题须逐项报告，不因主题大体相关、选项能猜中或总caveats有免责声明而放过；无充分证据时报告SOURCE_SUPPORT_MISSING或UNCERTAINTY_DROPPED，保留具体错误的连续原句以供修复。
 ${planetQuestionMediaReviewInstructions}`;
 
 /** Deployment adapter registration; no HTTP request can install a reviewer. */

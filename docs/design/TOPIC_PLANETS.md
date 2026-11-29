@@ -54,6 +54,14 @@
 
 ## 代码入口与复现
 
+### 题面链接与简图
+
+`PlanetQuestion.materials` 是可选字段，旧题无需迁移。外链保存 `sourceId`，客户端从当前题目或星球的实际检索结果解析网址；来源摘录必须逐字出现在该条摘要中。模型不能直接填任意 URL。答题阶段只呈现这些明确参与题意的材料，不能因此重新展开整份学习资料或参考答案。
+
+简图由固定 600×360 坐标内的矩形、椭圆、线、折线和文字组成，使用课灵的海军蓝、薄荷青、奶油金与米白色。网页以原生 SVG 图元呈现，Android 以 Canvas 呈现，均可放大并提供文字说明；不执行模型生成的 HTML/SVG 字符串。图示坐标、数量、颜色、文字和引用先结构校验，再与题干、选项、答案一起进行内容审核。
+
+生成、单题重生与相似题都走同一媒体契约，相关代码为 `packages/shared/src/planetQuestionMedia.ts`、`apps/server/src/learning/questionMedia.ts`。填空答案只按已有判分的归一规则去除生成结果中的重复项，不推测新的同义答案；评分规则和旧记录不改。视觉规划结构不合规时最多修复一次，同一检索资料、模型和整体时间预算保持不变。
+
 生成入口是 `POST /api/learning/v1/planets/generate`，长任务返回编号，再查询 `generation-jobs/:id`。`topicResearch.ts` 整理实际搜索结果，`planetEnhancement.ts` 组织生成约束，`planets.ts` 校验并签署预览。`packages/shared/src/planet.ts` 负责两端一致的题型、来源、图谱和作答规则。预览修改使用 `regenerate-preview`，已保存星球使用 `/:id/regenerate`。
 
 妙搭实例分别承担整星球结构化生成、单题结构化重生、内容审核、视觉规划、文生图和参考图生图，注册代码位于 `deploy/miaoda/server/modules/gateway/`。`planetReview.ts`验证审核覆盖及排序依据，`planetVisual.ts`组织视觉检索与设计，`visualReferences.ts`从真实网页读取图片。本地未配置真实搜索、模型或内容审核时应返回未连接错误；隔离测试里的合成返回只证明接口和状态规则，不证明真实模型效果。线上检索与实际生成结果另见对应日期的验证记录。

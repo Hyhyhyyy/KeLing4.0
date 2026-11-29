@@ -2,6 +2,7 @@ import { randomUUID, createHash } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 import {normalizeGeneratedPlanetAnswers,normalizeGeneratedQuestionAnswers} from './planetGeneratedOutput';
+import {questionMediaValidationReasons} from './questionMedia';
 import { PrismaClient, Prisma } from '@prisma/client';
 import { PlanetDraft, PlanetRecord, PlanetFeedback, PlanetResponse, PLANET_NOTE_TYPE, validatePlanetDraft, emptyPlanetProgress, answerPlanetQuestion, completedPlanetRegionIds, normalizePlanetText } from '@keling/shared';
 import { EnhancedPlanetInput, groundedInput, planetDesignInstructions, assertPlanetQuality, generatePlanetArtwork, generateOneQuestion, prepareSimilarQuestions,canGeneratePlanetArtwork } from './planetEnhancement';
@@ -26,7 +27,7 @@ const validationReasons=new Set(['星球对象格式无效','星球文字长度�
 function reportRejectedPlanet(raw:unknown,error:unknown){
  const value=raw&&typeof raw==='object'?raw as Record<string,unknown>:{},graph=value.knowledgeGraph&&typeof value.knowledgeGraph==='object'?value.knowledgeGraph as Record<string,unknown>:{};
  const count=(v:unknown)=>Array.isArray(v)?v.length:null;
- const diagnostic={stage:'structure' as const,reason:error instanceof Error&&validationReasons.has(error.message)?error.message:'unknown',shape:{regions:count(value.regions),questions:Array.isArray(value.regions)?value.regions.slice(0,6).map(r=>r&&typeof r==='object'?count(r.questions):null):[],graphNodes:count(graph.nodes),graphEdges:count(graph.edges)}};
+ const diagnostic={stage:'structure' as const,reason:error instanceof Error&&(validationReasons.has(error.message)||questionMediaValidationReasons.some(value=>value===error.message))?error.message:'unknown',shape:{regions:count(value.regions),questions:Array.isArray(value.regions)?value.regions.slice(0,6).map(r=>r&&typeof r==='object'?count(r.questions):null):[],graphNodes:count(graph.nodes),graphEdges:count(graph.edges)}};
  console.warn('PLANET_STRUCTURE_REJECTED',{reason:diagnostic.reason,...diagnostic.shape});
  return diagnostic;
 }

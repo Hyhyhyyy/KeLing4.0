@@ -1,0 +1,87 @@
+{
+  "version": "4.6.0-media-rc1",
+  "releaseId": "7713647943895534538",
+  "startedAt": "2026-11-29T17:39:51.588Z",
+  "finishedAt": "2026-11-29T17:41:19.199Z",
+  "modelCalls": 0,
+  "businessWrites": 0,
+  "normalLoginSessions": 2,
+  "screens": 10,
+  "files": [
+    {
+      "path": "course-refreshed-desktop.png",
+      "bytes": 65460,
+      "sha256": "eec6762b3bffcd849712fe350278d5aa4353cdda99db9ba11d0c6eca743f5ab2"
+    },
+    {
+      "path": "course-refreshed-mobile.png",
+      "bytes": 57759,
+      "sha256": "b57219e2baa6e8fdc2edc136bd72a5b8ec4c0083ddb32b7321ca0185fb7127cf"
+    },
+    {
+      "path": "course-stats-stable-desktop.png",
+      "bytes": 105443,
+      "sha256": "2c51cfa94d3519b1c2831df99aae87ff5313f2768c24251bd96116826cf9e669"
+    },
+    {
+      "path": "course-stats-stable-mobile.png",
+      "bytes": 57965,
+      "sha256": "b96164cc60e59db949795020cb15082721d3e35143f133478af0841b9770c74b"
+    },
+    {
+      "path": "evidence.json",
+      "bytes": 21464,
+      "sha256": "cbf272de1a440d9342e2a90c86cadee2fc2666dc017d91566a4c3d4889cc27ae"
+    },
+    {
+      "path": "negative-review-desktop.png",
+      "bytes": 148407,
+      "sha256": "af3b5b74decee23adf221dced94a25c9f90b8b3b7996be7d8e3268a4970ba12c"
+    },
+    {
+      "path": "negative-review-mobile-full.png",
+      "bytes": 775742,
+      "sha256": "a9cf170441ac03316fb3bb86bb76d487279e80b2298576dd9e8ee3e7584449b5"
+    },
+    {
+      "path": "negative-review-mobile.png",
+      "bytes": 90126,
+      "sha256": "427a7e607e2ef92a1ae4f4e373f501370b7b691046cecc3d5842dca8eb7173d8"
+    },
+    {
+      "path": "photo-evidence.json",
+      "bytes": 1666,
+      "sha256": "560d4b29485e76bb6ac843fb273d1a22c17ada0d027d4e4ec60e49c92a2f6702"
+    },
+    {
+      "path": "positive-review-desktop.png",
+      "bytes": 163723,
+      "sha256": "9fbf27d5794235de4b1a3c2941117ad619c8c020fd08b4357e1bef9b5a3aeb6c"
+    },
+    {
+      "path": "positive-review-mobile-full.png",
+      "bytes": 1078884,
+      "sha256": "f6a8b46d41c2a5e8ca7232541607feb2ed0bc6b4c040259b13d41e4747748881"
+    },
+    {
+      "path": "positive-review-mobile.png",
+      "bytes": 93995,
+      "sha256": "3e1b248dcf4293b5e593430e0576481cf00a3cda6976a0867abd24c60351f593"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3418,
+      "sha256": "24ff68f11b78adcdad964b485066e5c62698dddd085858ec0c819bf37111adb8"
+    },
+    {
+      "path": "readonly.cjs",
+      "bytes": 16310,
+      "sha256": "389afff974ccaf13c2a830540a6526c8da7e8e71e0b499b0c049d7450984c4e4"
+    },
+    {
+      "path": "stats-photo.cjs",
+      "bytes": 3735,
+      "sha256": "f0c64d7c8719179e902832c04c3e48e70a65314aab3c1e3e7be79008b6aefba9"
+    }
+  ]
+}

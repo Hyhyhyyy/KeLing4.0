@@ -51,6 +51,7 @@ private val failureDefinitions = mapOf(
     "RESEARCH_INSUFFICIENT" to FailureDefinition("sources", "现有检索资料不足以支持这个主题。", "请补充语境、别称、具体用法或学习范围。", true),
     "VISUAL_RESEARCH_UNAVAILABLE" to FailureDefinition("sources", "没有取得足够的可用形象资料。", "请补充具体角色名或希望表现的外形。", true),
     "CONTENT_REVIEW_FAILED" to FailureDefinition("review", "生成内容的答案、解释或依据仍未通过核对。", "请补充学习范围或材料后重试。", true),
+    "ARTWORK_CONTENT_REJECTED" to FailureDefinition("review", "生成图片与主题主体、图形或无文字要求不符。", "请重试，或补充主体与外形要求。", true),
     "CONTENT_REVIEW_INVALID" to FailureDefinition("format", "审核结果的格式或证据引用未通过检查。", "请稍后重试；当前内容未获审核通过。", true),
     "CONTENT_REVIEW_UNAVAILABLE" to FailureDefinition("review", "内容核对未能完成。", "请稍后重试；当前内容未获审核通过。", true),
     "CANCELLED" to FailureDefinition("cancelled", "这次生成已停止。", "需要时可以重新开始。", true),
