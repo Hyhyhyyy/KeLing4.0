@@ -7,6 +7,48 @@ import { registerLearningPlanetGenerator, registerLearningQuestionGenerator, reg
 const instanceId = 'keling-learning-planet';
 const actionKey = 'textToJson';
 
+const diagnosticNames = new Set(['Error','PluginError','PlatformApiError','RateLimitError','NoAvailableModelError','SyntaxError','TypeError','AbortError','TimeoutError','AxiosError','FetchError','AIError']);
+const diagnosticCodes = new Set(['EXECUTION_ERROR','INVALID_INPUT','INVALID_OUTPUT','INVALID_CONFIG','ACTION_NOT_FOUND','RATE_LIMIT_EXCEEDED','ResourceExhausted','PermissionDenied','Unauthenticated','no_available_model',
+  'UNAUTHORIZED','FORBIDDEN','NOT_CONFIGURED','PROVIDER_AUTH','PROVIDER_LIMIT','PROVIDER_ERROR','INVALID_RESPONSE','INVALID_QUESTION','TIMEOUT','CANCELLED','NETWORK','NATIVE_MODEL_FAILED','MODEL_FAILED','RESEARCH_UNAVAILABLE','CONTENT_REVIEW_UNAVAILABLE',
+  'ECONNRESET','ECONNREFUSED','ETIMEDOUT','ENOTFOUND','EAI_AGAIN','ERR_NETWORK','ECONNABORTED','UND_ERR_CONNECT_TIMEOUT','UND_ERR_HEADERS_TIMEOUT','UND_ERR_SOCKET']);
+function diagnosticField(value: unknown, key: string): unknown {
+  if (!value || typeof value !== 'object') return undefined;
+  try { return (value as Record<string, unknown>)[key]; } catch { return undefined; }
+}
+function diagnosticCategory(name: string, code?: string, status?: number): string {
+  if (['TIMEOUT','ETIMEDOUT','UND_ERR_CONNECT_TIMEOUT','UND_ERR_HEADERS_TIMEOUT'].includes(code ?? '') || name === 'TimeoutError') return 'timeout';
+  if (code === 'CANCELLED' || name === 'AbortError') return 'cancelled';
+  if (['NETWORK','ECONNRESET','ECONNREFUSED','ENOTFOUND','EAI_AGAIN','ERR_NETWORK','ECONNABORTED','UND_ERR_SOCKET'].includes(code ?? '')) return 'network';
+  if (['INVALID_CONFIG','NOT_CONFIGURED','ACTION_NOT_FOUND'].includes(code ?? '')) return 'configuration';
+  if (code === 'INVALID_INPUT') return 'invalid_input';
+  if (['INVALID_OUTPUT','INVALID_RESPONSE','INVALID_QUESTION'].includes(code ?? '')) return 'invalid_output';
+  if (['RATE_LIMIT_EXCEEDED','ResourceExhausted','PermissionDenied','Unauthenticated','no_available_model','UNAUTHORIZED','FORBIDDEN','PROVIDER_AUTH','PROVIDER_LIMIT'].includes(code ?? '') || ['RateLimitError','NoAvailableModelError'].includes(name)) return 'platform_rejected';
+  if (status !== undefined) return status < 500 ? 'http_rejected' : 'http_error';
+  if (name === 'PlatformApiError' || code === 'PROVIDER_ERROR') return 'platform_error';
+  if (name === 'SyntaxError') return 'parse_error';
+  return 'unknown';
+}
+/** Fixed labels only: no messages, arbitrary codes, URLs, prompts or provider objects. */
+export function nativePluginFailureDiagnostic(error: unknown) {
+  const chain: { at: string; name: string; code?: string; status?: number; category: string }[] = [];
+  const pending = [{ value: error, at: '$', depth: 0 }], seen = new Set<object>();
+  while (pending.length && chain.length < 7) {
+    const entry = pending.shift()!;
+    if (!entry.value || typeof entry.value !== 'object' || seen.has(entry.value)) continue;
+    seen.add(entry.value);
+    const rawName = diagnosticField(entry.value, 'name');
+    const name = typeof rawName === 'string' && diagnosticNames.has(rawName) ? rawName : 'UnknownError';
+    const output = diagnosticField(entry.value, 'output');
+    const rawCodes = [diagnosticField(entry.value, 'code'), diagnosticField(output, 'code'), diagnosticField(diagnosticField(entry.value, 'details'), 'code')];
+    const code = rawCodes.find((value): value is string => typeof value === 'string' && diagnosticCodes.has(value));
+    const statuses = [diagnosticField(entry.value, 'status'), diagnosticField(entry.value, 'statusCode'), diagnosticField(diagnosticField(entry.value, 'response'), 'status')];
+    const status = statuses.find((value): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 400 && value <= 599);
+    chain.push({ at: entry.at, name, ...(code ? { code } : {}), ...(status !== undefined ? { status } : {}), category: diagnosticCategory(name, code, status) });
+    if (entry.depth < 2) for (const key of ['originalError', 'cause']) pending.push({ value: diagnosticField(entry.value, key), at: entry.at + '.' + key, depth: entry.depth + 1 });
+  }
+  return { category: chain.find(item => item.category !== 'unknown')?.category ?? 'unknown', chain };
+}
+
 /** Classify only known JSON parsing failures, never generic plugin/auth/quota errors. */
 export function isJsonOutputParseFailure(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false;
@@ -56,7 +98,7 @@ export class NativePlanetService implements OnModuleInit {
         if(!output||typeof output!=='object'||!('questions'in output)||!Array.isArray(output.questions)||output.questions.length!==2||('error'in output&&output.error))throw publicGenerationError({code:'INVALID_QUESTION'},'compose');
         return {questions:output.questions};
       }catch(error){
-        this.logger.warn({pluginInstanceId:'keling-learning-similar-questions',actionKey,outputMode:'unary',inputKeys:['subject','level','goal','contextMode','research','lesson','question','instruction'],error:error instanceof Error?error.name:'UnknownError'});
+        this.logger.warn({pluginInstanceId:'keling-learning-similar-questions',actionKey,outputMode:'unary',inputKeys:['subject','level','goal','contextMode','research','lesson','question','instruction'],diagnostic:nativePluginFailureDiagnostic(error)});
         throw publicGenerationError(signal.aborted?publicGenerationError(signal.reason,undefined,'CANCELLED'):error,'compose');
       }
     });
@@ -74,7 +116,7 @@ export class NativePlanetService implements OnModuleInit {
             return error.details.raw;
           }
         }
-        this.logger.warn({pluginInstanceId:'keling-planet-content-review', actionKey, outputMode:'unary', inputKeys:['draft','scopeQuestionId','previousOutput','validationFeedback'], error:error instanceof Error?error.name:'UnknownError'});
+        this.logger.warn({pluginInstanceId:'keling-planet-content-review', actionKey, outputMode:'unary', inputKeys:['draft','scopeQuestionId','previousOutput','validationFeedback'], diagnostic:nativePluginFailureDiagnostic(error)});
         throw publicGenerationError(signal.aborted?publicGenerationError(signal.reason,undefined,'CANCELLED'):error,'review','CONTENT_REVIEW_UNAVAILABLE');
       }
     });
@@ -102,7 +144,7 @@ export class NativePlanetService implements OnModuleInit {
         this.logger.log({ operation: 'topic-search', resultCount: output.results.length });
         return output;
       } catch (error) {
-        this.logger.warn({ operation: 'topic-search', error: error instanceof Error ? error.name : 'UnknownError' });
+        this.logger.warn({ operation: 'topic-search', diagnostic:nativePluginFailureDiagnostic(error) });
         throw publicGenerationError(signal.aborted?publicGenerationError(signal.reason,undefined,'CANCELLED'):error,'research','RESEARCH_UNAVAILABLE');
       }
     });
@@ -122,7 +164,7 @@ export class NativePlanetService implements OnModuleInit {
         if (typeof value.title !== 'string' || typeof value.story !== 'string' || typeof value.planetStyleIndex !== 'number' || !Array.isArray(value.regions)) throw publicGenerationError({code:'INVALID_RESPONSE'},'compose');
         return value;
       } catch (error) {
-        this.logger.warn({ pluginInstanceId: instanceId, actionKey, outputMode: 'unary', inputKeys: ['subject', 'level', 'goal'], resultType: typeof output, resultKeys: output && typeof output === 'object' ? Object.keys(output) : [], error: error instanceof Error ? error.name : 'UnknownError' });
+        this.logger.warn({ pluginInstanceId: instanceId, actionKey, outputMode: 'unary', inputKeys: ['subject', 'level', 'goal'], resultType: typeof output, diagnostic:nativePluginFailureDiagnostic(error) });
         throw publicGenerationError(signal.aborted?publicGenerationError(signal.reason,undefined,'CANCELLED'):error,'compose');
       }
     });
@@ -142,7 +184,7 @@ export class NativePlanetService implements OnModuleInit {
         return output.question;
       } catch (error) {
         this.logger.warn({ pluginInstanceId: 'keling-learning-question', actionKey,
-          error: error instanceof Error ? error.name : 'UnknownError' });
+          diagnostic:nativePluginFailureDiagnostic(error) });
         throw publicGenerationError(signal.aborted?publicGenerationError(signal.reason,undefined,'CANCELLED'):error,'compose');
       }
     });

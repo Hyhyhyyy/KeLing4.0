@@ -13,5 +13,6 @@ if(!status)status=run([require.resolve('typescript/bin/tsc',{paths:[server]}),'-
 if(!status)status=run([cli,'db','execute','--file','prisma/init-local.sql','--schema','prisma/schema.prisma']);
 if(!status)status=run([cli,'db','execute','--file','prisma/upgrade-assistant.sql','--schema','prisma/schema.prisma']);
 if(!status)status=run([cli,'db','execute','--file','prisma/upgrade-expedition.sql','--schema','prisma/schema.prisma']);
-if(!status)status=run(['--test','-r','ts-node/register',...fs.readdirSync(path.join(server,'tests')).filter(f=>f.endsWith('.test.cjs')).map(f=>'tests/'+f)]);
+// All files share one isolated SQLite database; serialize files to avoid write-lock races.
+if(!status)status=run(['--test','--test-concurrency=1','-r','ts-node/register',...fs.readdirSync(path.join(server,'tests')).filter(f=>f.endsWith('.test.cjs')).map(f=>'tests/'+f)]);
 console.log('Tests used isolated temporary SQLite; application databases were not modified.');process.exitCode=status;

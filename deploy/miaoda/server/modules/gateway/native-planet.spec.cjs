@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript'),Module=require('node:module');
-const file=require.resolve('./native-planet.service.ts'),mod=new Module(file,module);mod.filename=file;mod.paths=module.paths;const registrations={};
-mod.require=name=>name==='@nestjs/common'?{Inject:()=>()=>{},Injectable:()=>x=>x,Logger:class{log(){}warn(){}}}:name.includes('keling-server.cjs')?{publicGenerationError:require('../../../../../apps/server/dist/learning/generationErrors').publicGenerationError,registerTopicResearchProvider:f=>registrations.search=f,registerLearningPlanetGenerator:f=>registrations.planet=f,registerLearningQuestionGenerator:f=>registrations.question=f,registerLearningSimilarQuestionsGenerator:f=>registrations.similar=f,registerPlanetContentReviewer:f=>registrations.review=f}:name==='jsonrepair'?require(name):{};
-mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,experimentalDecorators:true}}).outputText,file);const {NativePlanetService,isJsonOutputParseFailure,repairReviewJson}=mod.exports;
+const file=require.resolve('./native-planet.service.ts'),mod=new Module(file,module);mod.filename=file;mod.paths=module.paths;const registrations={},warnings=[];
+mod.require=name=>name==='@nestjs/common'?{Inject:()=>()=>{},Injectable:()=>x=>x,Logger:class{log(){}warn(value){warnings.push(value);}}}:name.includes('keling-server.cjs')?{publicGenerationError:require('../../../../../apps/server/dist/learning/generationErrors').publicGenerationError,registerTopicResearchProvider:f=>registrations.search=f,registerLearningPlanetGenerator:f=>registrations.planet=f,registerLearningQuestionGenerator:f=>registrations.question=f,registerLearningSimilarQuestionsGenerator:f=>registrations.similar=f,registerPlanetContentReviewer:f=>registrations.review=f}:name==='jsonrepair'?require(name):{};
+mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,experimentalDecorators:true}}).outputText,file);const {NativePlanetService,isJsonOutputParseFailure,repairReviewJson,nativePluginFailureDiagnostic}=mod.exports;
 const signal=()=>new AbortController().signal;
 test('native JSON instance descriptions satisfy the official 500-character input limit',()=>{
  const directory=require('node:path').join(__dirname,'../../capabilities');
@@ -81,4 +81,38 @@ test('native deadlines and explicit user cancellation keep distinct safe classif
   const controller=new AbortController();new NativePlanetService({load:()=>({call:async()=>{controller.abort(new DOMException('private signal reason',name));throw new Error('transport interrupted');}})},{},{}).onModuleInit();
   await assert.rejects(()=>registrations.planet({subject:'topic'},controller.signal),e=>e.code===expected&&!e.message.includes('private signal'));
  }
+});
+
+test('native plugin diagnostics preserve explicit causes without guessing the opaque wrapper cause',()=>{
+ const opaque={name:'PluginError',code:'EXECUTION_ERROR',message:'private'};
+ assert.equal(nativePluginFailureDiagnostic(opaque).category,'unknown');
+ const network=nativePluginFailureDiagnostic({...opaque,originalError:{name:'Error',code:'ECONNRESET',message:'private',cause:{name:'TypeError',message:'private'}}});
+ assert.equal(network.category,'network');assert.equal(network.chain[1].at,'$.originalError');assert.equal(network.chain[1].code,'ECONNRESET');
+ assert.equal(nativePluginFailureDiagnostic({...opaque,cause:{name:'PlatformApiError',output:{code:'PermissionDenied',message:'private'}}}).category,'platform_rejected');
+ assert.equal(nativePluginFailureDiagnostic({...opaque,originalError:{name:'AxiosError',response:{status:429,headers:{authorization:'private'}}}}).category,'http_rejected');
+ assert.equal(nativePluginFailureDiagnostic({name:'Error',statusCode:503}).category,'http_error');
+ assert.equal(nativePluginFailureDiagnostic({name:'TimeoutError'}).category,'timeout');
+ assert.equal(nativePluginFailureDiagnostic({name:'PluginError',code:'INVALID_CONFIG'}).category,'configuration');
+ assert.equal(nativePluginFailureDiagnostic({name:'SyntaxError'}).category,'parse_error');
+});
+
+test('native plugin diagnostic bounds depth and cycles and never serializes unknown fields or values',()=>{
+ const secret='PRIVATE_HEADER_PROMPT_TOKEN',value={name:secret,code:secret,status:secret,message:secret,prompt:secret,headers:{authorization:secret},details:{raw:secret,error:secret},output:{code:secret}};
+ value.originalError={name:'Error',cause:value};value.cause={name:'Error',cause:{name:'Error',cause:{name:'Error',code:'ECONNRESET'}}};
+ const diagnostic=nativePluginFailureDiagnostic(value),serialized=JSON.stringify(diagnostic);
+ assert.equal(diagnostic.category,'unknown');assert.ok(diagnostic.chain.length<=7);assert.ok(diagnostic.chain.every(item=>item.at.split('.').length<=3));
+ assert.ok(!serialized.includes(secret));assert.ok(!serialized.includes('ECONNRESET'));
+ assert.deepEqual(Object.keys(diagnostic.chain[0]).sort(),['at','category','name']);
+ for(const status of ['429',0,200,600,429.5,Infinity])assert.equal(nativePluginFailureDiagnostic({status}).chain[0].status,undefined);
+ const throwing={};for(const key of ['name','code','status','cause','originalError','output','details','response'])Object.defineProperty(throwing,key,{get(){throw Error(secret);}});
+ assert.equal(nativePluginFailureDiagnostic(throwing).category,'unknown');assert.equal(nativePluginFailureDiagnostic(secret).chain.length,0);
+});
+
+test('single-question failure logs only bounded safe diagnostics without adding a model retry',async()=>{
+ const secret='PRIVATE_HEADER_PROMPT_TOKEN',failure={name:'PluginError',code:'EXECUTION_ERROR',message:secret,originalError:{name:'PlatformApiError',output:{code:'PermissionDenied',message:secret},headers:{authorization:secret}}};
+ let count=0;warnings.length=0;
+ new NativePlanetService({load:()=>({call:async()=>{count++;throw failure;}})},{},{}).onModuleInit();
+ await assert.rejects(()=>registrations.question({subject:secret,lesson:secret,question:{prompt:secret},research:{}},signal()));
+ assert.equal(count,1);assert.equal(warnings.length,1);assert.equal(warnings[0].pluginInstanceId,'keling-learning-question');
+ assert.equal(warnings[0].diagnostic.category,'platform_rejected');assert.ok(!JSON.stringify(warnings).includes(secret));
 });

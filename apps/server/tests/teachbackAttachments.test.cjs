@@ -9,7 +9,7 @@ if(process.env.NODE_ENV!=='test'||!/^file:.*keling-tests-/.test(process.env.DATA
 const digest=value=>createHash('sha256').update(value).digest('hex');
 const png='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aH2kAAAAASUVORK5CYII=';
 const textFile=(text='附件说明：整体平均分成四份。')=>({clientRequestId:randomUUID(),name:'参考.md',format:'MARKDOWN',text});
-function feedback(input){const t=input.session.turns.find(t=>t.id===input.turnId);return {reflection:'我听到你在说明平均分，但还想弄清理由。',question:'为什么必须平均分？',focus:'reasoning',sourceIds:[],evidence:[{kind:'student',id:t.id,quote:t.studentText}]};}
+function feedback(input){const t=input.session.turns.find(t=>t.id===input.turnId);return {reflection:'我听到你在说明平均分，但还想弄清理由。',question:'为什么必须平均分？',focus:'reasoning',sourceIds:[],evidence:[{kind:'student',id:t.id,quote:t.studentText},...(t.attachments||[]).map(file=>({kind:'attachment',id:file.spans[0].id,quote:file.spans[0].text.slice(0,40)}))]};}
 async function fixture(fn){
   const db=new PrismaClient(),userId=randomUUID(),other=randomUUID(),pending=[],calls=[];
   try{
@@ -108,7 +108,7 @@ test('image extraction is marked as fallible reference text and quote validation
 test('attachments cannot replace canonical node grounding in a demonstrated assessment',()=>{
   const student='这是学生自己的解释。',span={id:'attachment_span',text:'这是文件给出的完整答案。'},source={node:{id:'n1',name:'概念',description:'节点定义'},lesson:'节点定义',sources:[]};
   const turns=['explain','clarify','transfer'].map((phase,i)=>({id:'t'+i,round:1,phase,status:i===2?'RUNNING':'SUCCEEDED',studentText:student,usedNotes:true,attachments:[{spans:[span]}]}));
-  const input={session:{regionId:'r1',source,turns},context:{},turnId:'t2'},evidence=[{kind:'student',id:'t2',quote:student}];
+  const input={session:{regionId:'r1',source,turns},context:{},turnId:'t2'},evidence=[{kind:'student',id:'t2',quote:student},{kind:'attachment',id:span.id,quote:span.text}];
   const output={reflection:'我先复述已听到的关系。',question:'',focus:'transfer',sourceIds:[],evidence,review:{explained:[],needsClarification:[],transfer:[],nextStep:'继续核对边界'},nodeAssessment:{nodeId:'n1',verdict:'demonstrated',reason:'合成测试',criteria:['concept','reasoning','transfer'].map((kind,i)=>({kind,supported:true,reason:'合成',evidence:[{kind:'student',id:'t'+i,quote:student},{kind:'attachment',id:span.id,quote:span.text}]}))}};
   assert.throws(()=>validateTeachbackOutput(output,input),e=>e.diagnostic.reason==='CRITERION_GROUNDING_MISSING');
   for(const criterion of output.nodeAssessment.criteria)criterion.evidence.push({kind:'node',id:'n1',quote:'节点定义'});

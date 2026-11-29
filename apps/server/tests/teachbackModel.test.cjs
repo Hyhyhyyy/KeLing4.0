@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { registerNativeAiBridge } = require('../src/ai/native');
 const { AIError } = require('../src/ai/catalog');
-const { generateTeachback } = require('../src/learning/teachbackModel');
+const { generateTeachback, validateTeachbackOutput, teachbackMessages } = require('../src/learning/teachbackModel');
 
 function input(phase = 'explain') {
   const text = '目标若存在且尚未找到，就仍在闭区间内。';
@@ -19,7 +19,8 @@ function input(phase = 'explain') {
 }
 function feedback(data) {
   const turn = data.session.turns.at(-1);
-  const evidence = [{ kind: 'student', id: turn.id, quote: turn.studentText }];
+  const evidence = [{ kind: 'student', id: turn.id, quote: turn.studentText },
+    ...(turn.attachments || []).map(file => ({ kind: 'attachment', id: file.spans[0].id, quote: file.spans[0].text }))];
   return { reflection: '我明白你正在说明目标留在区间内，但还需要理解如何移动边界。',
     question: turn.phase === 'transfer' ? '' : '左边界为什么能移到mid加一？', focus: 'reasoning', sourceIds: [], evidence,
     ...(turn.phase === 'transfer' ? {
@@ -134,4 +135,49 @@ test('a substantive mastery contradiction is not treated as a formatting retry',
     await assert.rejects(() => generateTeachback(data, new AbortController().signal), error => error.diagnostic.reason === 'ASSESSMENT_CONFLICT');
     assert.equal(calls.length, 1);
   });
+});
+
+test('every current attachment needs its own exact selected-span quote in top-level evidence', () => {
+  const data = input(), turn = data.session.turns.at(-1);
+  turn.attachments.push({ ...structuredClone(turn.attachments[0]), attachmentId: 'a2', name: '走查表.md',
+    spans: [{ ...turn.attachments[0].spans[0], id: 'span2', text: '第一次比较后，候选区间从零至四缩小到三至四。' }] });
+  const good = feedback(data);
+  assert.deepEqual(validateTeachbackOutput(good, data), good);
+  for (const omitted of ['span1', 'span2']) {
+    const missing = { ...good, evidence: good.evidence.filter(item => item.id !== omitted) };
+    assert.throws(() => validateTeachbackOutput(missing, data), error =>
+      error.diagnostic.reason === 'CURRENT_ATTACHMENT_EVIDENCE_MISSING' && error.diagnostic.path === '$.evidence');
+  }
+  const forged = structuredClone(good);
+  forged.evidence[2].quote = '原文并未给出的事实';
+  assert.throws(() => validateTeachbackOutput(forged, data), error => error.diagnostic.reason === 'QUOTE_MISMATCH');
+  const shape = JSON.parse(teachbackMessages(data)[1].content).outputShape;
+  assert.deepEqual(shape.evidence.filter(item => item.kind === 'attachment').map(item => item.id), ['span1', 'span2']);
+});
+
+test('an earlier turn attachment or a review-only quote cannot stand in for current file coverage', () => {
+  const data = input('transfer'), turn = data.session.turns.at(-1);
+  turn.attachments = [{ ...structuredClone(turn.attachments[0]), attachmentId: 'current-file',
+    spans: [{ ...turn.attachments[0].spans[0], id: 'current-span', text: '本次新表格列出了右边界移动的过程。' }] }];
+  const good = feedback(data), current = good.evidence.find(item => item.kind === 'attachment');
+  const wrong = structuredClone(good);
+  wrong.evidence = [wrong.evidence[0], { kind: 'attachment', id: 'span1', quote: data.session.turns[0].attachments[0].spans[0].text }];
+  // The earlier quote is real and in the same round, but does not cover this turn's new file.
+  assert.throws(() => validateTeachbackOutput(wrong, data), error => error.diagnostic.reason === 'CURRENT_ATTACHMENT_EVIDENCE_MISSING');
+  wrong.review.explained[0].evidence.push(current);
+  assert.throws(() => validateTeachbackOutput(wrong, data), error => error.diagnostic.reason === 'CURRENT_ATTACHMENT_EVIDENCE_MISSING');
+  assert.deepEqual(validateTeachbackOutput(good, data), good);
+});
+
+test('missing current attachment coverage permits one repair without replacing student evidence', async () => {
+  const data = input(), good = feedback(data), missing = { ...good, evidence: good.evidence.filter(item => item.kind === 'student') };
+  await bridge(async (_request, count) => ({ content: JSON.stringify(count === 1 ? missing : good) }), async calls => {
+    assert.deepEqual(await generateTeachback(data, new AbortController().signal), good);
+    assert.equal(calls.length, 2);
+    assert.equal(JSON.parse(calls[1].messages[2].content).validationFeedback.reason, 'CURRENT_ATTACHMENT_EVIDENCE_MISSING');
+  });
+  const fileOnly = { ...good, evidence: good.evidence.filter(item => item.kind === 'attachment') };
+  assert.throws(() => validateTeachbackOutput(fileOnly, data), error => error.diagnostic.reason === 'CURRENT_STUDENT_EVIDENCE_MISSING');
+  data.session.turns[0].attachments = [];
+  assert.deepEqual(validateTeachbackOutput(missing, data), missing);
 });
