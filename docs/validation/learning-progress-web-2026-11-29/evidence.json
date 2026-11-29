@@ -1,0 +1,79 @@
+{
+  "mode": "Isolated local Web UI + synthetic API state; 0 real models",
+  "writes": [
+    {
+      "path": "/api/learning/v1/study-timer/start",
+      "body": {
+        "courseId": "course-fractions",
+        "clientRequestId": "f9a9b445-08ab-43e7-9340-f8712b9d4432"
+      }
+    },
+    {
+      "path": "/api/learning/v1/study-timer/timer-fixture/actions",
+      "body": {
+        "action": "pause",
+        "expectedVersion": 1,
+        "clientRequestId": "c680ef99-ed60-4e23-8ce3-2697279e711a"
+      }
+    },
+    {
+      "path": "/api/learning/v1/study-timer/timer-fixture/actions",
+      "body": {
+        "action": "stop",
+        "expectedVersion": 2,
+        "clientRequestId": "dc89be1e-e5bc-4a09-827d-9814f5c20dbb"
+      }
+    },
+    {
+      "path": "/api/learning/v1/teachback/sessions",
+      "body": {
+        "nodeId": "node-equal",
+        "courseId": "course-fractions",
+        "regionId": "r0",
+        "clientRequestId": "82a47c5b-def1-43ab-b83e-c0d6ca9f8d9b"
+      }
+    },
+    {
+      "path": "/api/learning/v1/teachback/sessions/teaching-node-fixture/turns",
+      "body": {
+        "clientRequestId": "b9e5239d-329d-4bfd-b137-239b05f2bfc1",
+        "expectedVersion": 1,
+        "text": "同一块蛋糕，二分之一和四分之二一样大。",
+        "usedNotes": false
+      }
+    },
+    {
+      "path": "/api/knowledge/course-fractions/nodes",
+      "body": {
+        "name": "分数比较",
+        "description": "",
+        "parentIds": [],
+        "difficulty": 1
+      }
+    }
+  ],
+  "pageErrors": [],
+  "external": [],
+  "screens": [
+    "course-timer-running-desktop",
+    "course-timer-running-mobile",
+    "course-timer-paused-mobile",
+    "graph-node-teach-mobile",
+    "graph-node-selected-teaching-mobile",
+    "saved-planet-current-graph-mobile",
+    "saved-planet-current-graph-desktop",
+    "node-teaching-pending-mobile",
+    "node-teaching-followup-mobile",
+    "graph-mastery-desktop",
+    "graph-added-node-denominator-desktop",
+    "node-evidence-review-desktop",
+    "node-evidence-review-mobile"
+  ],
+  "subMinutePreserved": true,
+  "savedGraphUsesCurrentNodes": true,
+  "pendingPreservesOriginalPractice": true,
+  "noAutomaticMasteryFromExplain": true,
+  "denominatorRefresh": true,
+  "syntheticReviewedStateDisplayed": true,
+  "success": true
+}

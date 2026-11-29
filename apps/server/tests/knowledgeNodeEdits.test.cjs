@@ -25,15 +25,15 @@ test('active HTTP node edit persists prerequisite and difficulty, keeps inverse 
  const snapshot=()=>db.knowledgeNode.findMany({where:{courseId:course.id},orderBy:{id:'asc'}});
  try{
   const a=await create({name:'起点',positionX:0,positionY:1}),b=await create({name:'中间',parentIds:[a.id],difficulty:2}),c=await create({name:'终点',masteryLevel:.25});
-  assert.equal(a.positionX,0);assert.equal(a.positionY,1);assert.deepEqual((await get(a.id)).childIds,[b.id]);assert.equal(c.masteryLevel,.25);
+  assert.equal(a.positionX,0);assert.equal(a.positionY,1);assert.deepEqual((await get(a.id)).childIds,[b.id]);assert.equal(c.masteryLevel,0);
   const payload={name:'新的终点',description:'编辑后保留的完整描述',parentIds:[b.id],difficulty:5,masteryLevel:.75,isUnlocked:true,positionX:0,positionY:1};
   assert.equal((await request('/knowledge/node/'+c.id,'PUT',payload)).status,200);
-  const reloaded=await get(c.id);for(const[key,value]of Object.entries(payload))assert.deepEqual(reloaded[key],value);
+  const reloaded=await get(c.id);for(const[key,value]of Object.entries(payload))assert.deepEqual(reloaded[key],key==='masteryLevel'?0:value);
   assert.ok(Date.parse(reloaded.updatedAt)>Date.parse(c.updatedAt));assert.deepEqual((await get(b.id)).childIds,[c.id]);
   assert.equal((await request('/knowledge/node/'+c.id,'PUT',{parentIds:[a.id],difficulty:1})).status,200);
   assert.deepEqual((await get(b.id)).childIds,[]);assert.deepEqual(new Set((await get(a.id)).childIds),new Set([b.id,c.id]));
   const before=await snapshot();
-  for(const body of[{parentIds:[c.id]},{parentIds:[a.id,a.id]},{difficulty:0},{difficulty:6},{difficulty:1.5},{positionX:1.1},{masteryLevel:-1},{name:' '}] ){
+  for(const body of[{parentIds:[c.id]},{parentIds:[a.id,a.id]},{difficulty:0},{difficulty:6},{difficulty:1.5},{positionX:1.1},{name:' '}] ){
    const r=await request('/knowledge/node/'+c.id,'PUT',body);assert.equal(r.status,400);assert.equal((await r.json()).code,'VALIDATION');assert.deepEqual(await snapshot(),before);
   }
   // c depends on a. Making a depend on c must reject the entire combined content/relation edit.

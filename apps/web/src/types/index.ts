@@ -10,6 +10,8 @@ export interface User {
   crystals: number;
   streakDays: number;
   totalStudyMinutes: number;
+  totalStudyMs?: number;
+  historicalStudyMinutes?: number;
   lastCheckInDate: string | null;
   avatarUrl?: string;
   bio: string;
@@ -40,6 +42,8 @@ export interface Course {
   planetStyleIndex: number;
   lastStudiedAt: string | null;
   totalStudyMinutes: number;
+  totalStudyMs?: number;
+  historicalStudyMinutes?: number;
   isArchived: boolean;
   semester?: string;
   credit: number;
@@ -47,6 +51,7 @@ export interface Course {
   courseImageUrl?: string;
   studySessionCount: number;
   knowledgeNodeCount?: number;
+  masteredNodeCount?: number;
 }
 
 // ==================== 知识节点 ====================

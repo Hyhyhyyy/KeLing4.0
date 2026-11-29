@@ -42,9 +42,9 @@ function buildReport(user: User, courses: Course[], tasks: Task[], now: Date): S
   const coursesWithStudyRecords = courses.filter(course => course.totalStudyMinutes > 0).length;
   const pendingTasks = tasks.filter(task => task.status === 'PENDING' || task.status === 'IN_PROGRESS').length;
   const courseRecords = courses.filter(course => course.masteryLevel > 0 && course.masteryLevel <= 1)
-    .slice(0, 6).map(course => `「${course.name}」的掌握度记录为 ${Math.round(course.masteryLevel * 100)}%。`);
-  if (!courseRecords.length) courseRecords.push('暂无非零掌握度记录');
-  const checks = ['掌握度为已有记录值'];
+    .slice(0, 6).map(course => `「${course.name}」已点亮 ${course.masteredNodeCount??0}/${course.knowledgeNodeCount??0} 个知识点。`);
+  if (!courseRecords.length) courseRecords.push('尚未点亮知识点，可从教星芽开始。');
+  const checks = ['点亮比例按当前知识图谱计算'];
   if (missingTaskMinutes) checks.push(`近 7 天有 ${missingTaskMinutes} 项任务未填时长`);
   if (pendingTasks) checks.push(`当前有 ${pendingTasks} 项待办`);
   if (!completed.length) checks.push('近 7 天暂无完成记录');
@@ -54,8 +54,8 @@ function buildReport(user: User, courses: Course[], tasks: Task[], now: Date): S
     '记录疑问，带着资料提问。',
   ];
   const summary = completed.length
-    ? `近 7 天保留的任务中，有 ${completed.length} 项标记为已完成，已填写的任务时长合计 ${recordedTaskMinutes} 分钟${missingTaskMinutes ? `，另有 ${missingTaskMinutes} 项时长缺失` : ''}。当前 ${courses.length} 门课程的累计记录时长为 ${courseLifetimeMinutes} 分钟。`
-    : `近 7 天暂无任务完成记录。当前有 ${courses.length} 门课程、${pendingTasks} 项待办；课程累计记录时长为 ${courseLifetimeMinutes} 分钟。`;
+    ? `近 7 天保留的任务中，有 ${completed.length} 项标记为已完成，任务历史自述时长合计 ${recordedTaskMinutes} 分钟${missingTaskMinutes ? `，另有 ${missingTaskMinutes} 项时长缺失` : ''}。当前 ${courses.length} 门课程的累计计时时长为 ${courseLifetimeMinutes} 分钟。`
+    : `近 7 天暂无任务完成记录。当前有 ${courses.length} 门课程、${pendingTasks} 项待办；课程累计计时时长为 ${courseLifetimeMinutes} 分钟。`;
   return { accountId: user.id, startDate, endDate: now, courseLifetimeMinutes, recordedTaskMinutes, missingTaskMinutes,
     completedTasks: completed.length, totalCourses: courses.length, coursesWithStudyRecords,
     streakDays: user.streakDays || 0, pendingTasks, summary, courseRecords, checks, suggestions };
@@ -112,7 +112,7 @@ const StudyReport: React.FC = () => {
           <SectionTitle kind="report" id="report-range-title">近 7 天任务记录</SectionTitle>
           <p className="date-range">{dateFormatter.format(current.startDate)} — {dateFormatter.format(current.endDate)} · 北京时间</p>
           <div className="overview-stats">
-            <div className="stat-box"><BookOpen size={20}/><span className="stat-value">{current.recordedTaskMinutes}</span><span className="stat-unit">分钟</span><span className="stat-label">已填写的任务时长</span></div>
+            <div className="stat-box"><BookOpen size={20}/><span className="stat-value">{current.recordedTaskMinutes}</span><span className="stat-unit">分钟</span><span className="stat-label">任务历史自述时长</span></div>
             <div className="stat-box"><CheckCircle size={20}/><span className="stat-value">{current.completedTasks}</span><span className="stat-unit">项</span><span className="stat-label">近 7 天完成</span></div>
             <div className="stat-box"><Flame size={20}/><span className="stat-value">{current.streakDays}</span><span className="stat-unit">天</span><span className="stat-label">连续签到</span></div>
           </div>
@@ -121,7 +121,7 @@ const StudyReport: React.FC = () => {
         <section className="data-detail-card">
           <h3 className="card-title">累计记录</h3>
           <div className="data-rows">
-            <div className="data-row"><span className="data-label">课程累计记录时长</span><span className="data-value">{current.courseLifetimeMinutes} 分钟</span></div>
+            <div className="data-row"><span className="data-label">课程累计计时时长</span><span className="data-value">{current.courseLifetimeMinutes} 分钟</span></div>
             <div className="data-row"><span className="data-label">当前课程数</span><span className="data-value">{current.totalCourses} 门</span></div>
             <div className="data-row"><span className="data-label">累计有时长记录的课程</span><span className="data-value">{current.coursesWithStudyRecords} 门</span></div>
             <div className="data-row"><span className="data-label">当前待完成 / 进行中的任务</span><span className="data-value">{current.pendingTasks} 项</span></div>

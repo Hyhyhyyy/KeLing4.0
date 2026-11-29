@@ -67,21 +67,21 @@ test('calendar uses Shanghai dates, valid month bounds and no invented historica
  await db.note.create({data:{userId:owner,title:'内部布局',content:'{}',sourceType:'KNOWLEDGE_LAYOUT_INTERNAL',createdAt:new Date('2026-11-01T16:00:00Z')}});
  await db.user.update({where:{id:owner},data:{totalStudyMinutes:9000}});
  const result=await getJourneyCalendar(db,owner,'2026-11');assert.equal(result.days.length,30);assert.equal(result.timezone,'Asia/Shanghai');
- assert.deepEqual(result.totals,{studyMinutes:23,completedTasks:2,checkinDays:1,notesCreated:1});
- assert.equal(result.days[0].studyMinutes,7);assert.equal(result.days[1].studyMinutes,5);assert.equal(result.days[1].checkedIn,false);assert.equal(result.days[29].studyMinutes,11);
+ assert.deepEqual(result.totals,{studyMinutes:0,studyMs:0,historicalStudyMinutes:23,completedTasks:2,checkinDays:1,notesCreated:1});
+ assert.equal(result.days[0].historicalStudyMinutes,7);assert.equal(result.days[1].historicalStudyMinutes,5);assert.equal(result.days[1].checkedIn,false);assert.equal(result.days[29].historicalStudyMinutes,11);
  assert.equal(calendarBounds('2028-02').count,29);assert.equal(calendarBounds('2027-02').count,28);
  for(const month of ['2026-13','2026-00','2026-2','1999-12','2101-01','2026-11 extra'])assert.throws(()=>calendarBounds(month),e=>e.code==='INVALID_MONTH');
 }));
 
-test('real completion service counts recorded minutes once toward achievements and daily trail',()=>fixture(async({db,owner})=>{
+test('task completion with legacy reported minutes does not grant timer time or duration achievements',()=>fixture(async({db,owner})=>{
  const task=await db.task.create({data:{userId:owner,title:'完成一项真实接口测试任务',description:'测试资料',type:'STUDY',status:'PENDING',estimatedMinutes:25}});
  const result=await completeOwnedTask(db,owner,task.id,60);assert.equal(result.task.actualMinutes,60);
  await completeOwnedTask(db,owner,task.id,60);
- const p=await getJourneyProfile(db,owner);assert.equal(p.facts.studyMinutes,60);assert.equal(p.facts.tasksCompleted,1);assert.ok(p.state.unlockedAchievementIds.includes('first_hour'));assert.ok(!p.state.unlockedAchievementIds.includes('hundred_hours'));
- const calendar=await getJourneyCalendar(db,owner,shared.journeyDate(new Date()).slice(0,7));assert.equal(calendar.totals.studyMinutes,60);assert.equal(calendar.totals.completedTasks,1);
+ const p=await getJourneyProfile(db,owner);assert.equal(p.facts.studyMinutes,0);assert.equal(p.facts.tasksCompleted,1);assert.ok(!p.state.unlockedAchievementIds.includes('first_hour'));assert.ok(!p.state.unlockedAchievementIds.includes('hundred_hours'));
+ const calendar=await getJourneyCalendar(db,owner,shared.journeyDate(new Date()).slice(0,7));assert.equal(calendar.totals.studyMinutes,0);assert.equal(calendar.totals.completedTasks,1);
 }));
 
-test('untimed completion never credits estimated minutes, explicit one minute and repeated completion stay at one',()=>fixture(async({db,owner})=>{
+test('untimed completion and legacy explicit minutes cannot increase official timer totals',()=>fixture(async({db,owner})=>{
  const make=title=>db.task.create({data:{userId:owner,title,description:'完成接口回归夹具',type:'STUDY',status:'PENDING',estimatedMinutes:120}});
  const untimed=await make('只标记完成');
  const completed=await completeOwnedTask(db,owner,untimed.id);assert.equal(completed.task.actualMinutes,0);
@@ -90,8 +90,8 @@ test('untimed completion never credits estimated minutes, explicit one minute an
  const timed=await make('提交已记录的一分钟');
  const first=await completeOwnedTask(db,owner,timed.id,1);assert.equal(first.task.actualMinutes,1);
  const repeated=await completeOwnedTask(db,owner,timed.id,99);assert.equal(repeated.alreadyCompleted,true);assert.equal(repeated.task.actualMinutes,1);
- profile=await getJourneyProfile(db,owner);assert.equal(profile.facts.studyMinutes,1);assert.equal(profile.facts.tasksCompleted,2);assert.equal(profile.achievements.find(a=>a.id==='first_hour').unlocked,false);
- const calendar=await getJourneyCalendar(db,owner,shared.journeyDate(new Date()).slice(0,7));assert.equal(calendar.totals.studyMinutes,1);assert.equal(calendar.totals.completedTasks,2);
+ profile=await getJourneyProfile(db,owner);assert.equal(profile.facts.studyMinutes,0);assert.equal(profile.facts.tasksCompleted,2);assert.equal(profile.achievements.find(a=>a.id==='first_hour').unlocked,false);
+ const calendar=await getJourneyCalendar(db,owner,shared.journeyDate(new Date()).slice(0,7));assert.equal(calendar.totals.studyMinutes,0);assert.equal(calendar.totals.completedTasks,2);
 }));
 
 test('HTTP profile enforces auth and strict inputs; internal state cannot enter notes, AI retrieval or source context',()=>fixture(async({db,owner,other})=>{
@@ -113,6 +113,6 @@ test('HTTP profile enforces auth and strict inputs; internal state cannot enter 
   assert.equal((await request('/journey/calendar?month=2026-13')).status,400);
   const course=await db.course.create({data:{userId:owner,name:'学习时长记录',code:'MANUAL',teacher:''}});
   const response=await request('/courses/'+course.id+'/mastery','POST',{studyMinutes:5});assert.equal(response.status,200);
-  const calendar=await(await request('/journey/calendar')).json();assert.equal(calendar.totals.studyMinutes,5);
+  const calendar=await(await request('/journey/calendar')).json();assert.equal(calendar.totals.studyMinutes,0);
  }finally{await new Promise(resolve=>server.close(resolve));}
 }));

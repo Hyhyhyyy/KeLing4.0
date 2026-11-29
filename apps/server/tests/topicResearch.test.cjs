@@ -39,3 +39,9 @@ test('topic analysis is general, preserves an abstract term and respects explici
 test('caller cancellation stops uncooperative search without generating fake fallback sources',async()=>{
  const c=new AbortController();const work=researchTopic(input,c.signal,async()=>new Promise(()=>{}));c.abort();await assert.rejects(work);
 });
+test('only unanimous known search failures expose a safe cause; mixed or opaque failures do not invent one',async()=>{
+ for(const [provider,code]of [[async()=>{throw {status:429,message:'private-search-key'};},'PROVIDER_LIMIT'],[async()=>{throw {name:'TimeoutError',message:'private-search-key'};},'TIMEOUT'],[async()=>({wrong:true}),'INVALID_RESPONSE']]){
+  const result=await researchTopic(input,undefined,provider);assert.equal(result.status,'unavailable');assert.equal(result.failure.code,code);assert.equal(result.failure.stage,'research');assert.ok(!JSON.stringify(result).includes('private-search-key'));
+ }
+ let calls=0;const mixed=await researchTopic(input,undefined,async()=>{throw {status:++calls===1?429:403};});assert.equal(mixed.failure,undefined);assert.equal(mixed.status,'unavailable');
+});

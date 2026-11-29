@@ -17,7 +17,7 @@ test('visitor cannot equip locked rewards; first saved note unlocks exactly its 
  assert.equal(repeated.state.revision,equipped.state.revision);
  h.guest(false);assert.equal((await h.journeyAPI.profile()).state.avatarId,'avatar-0');assert.equal((await h.journeyAPI.profile()).owned.furnitureIds.length,0);
 });
-test('calendar records completion minutes once and separates checks and notes on Beijing day',async()=>{
+test('calendar excludes self-reported task minutes and preserves checks and notes on Beijing day',async()=>{
  const h=harness();h.guest(false);
  const {task}=await h.handleGuestData('POST','/tasks',{title:'阅读一次课程',estimatedMinutes:25});
  await h.handleGuestData('POST',`/tasks/${task.id}/complete`,{actualMinutes:3});
@@ -27,8 +27,8 @@ test('calendar records completion minutes once and separates checks and notes on
  const today=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
  const calendar=await h.journeyAPI.calendar(today.slice(0,7));
  const day=calendar.days.find(d=>d.date===today);
- assert.equal(day.studyMinutes,3);assert.equal(day.completedTasks,1);assert.equal(day.notesCreated,1);assert.equal(day.checkedIn,true);
- assert.equal(calendar.totals.studyMinutes,3);assert.equal((await h.journeyAPI.profile()).facts.studyMinutes,3);
+ assert.equal(day.studyMinutes,0);assert.equal(day.completedTasks,1);assert.equal(day.notesCreated,1);assert.equal(day.checkedIn,true);
+ assert.equal(calendar.totals.studyMinutes,0);assert.equal((await h.journeyAPI.profile()).facts.studyMinutes,0);
  assert.equal((await h.journeyAPI.profile()).achievements.find(a=>a.id==='hundred_hours').unlocked,false);
  await assert.rejects(()=>h.journeyAPI.calendar('2026-13'),/月份无效/);
 });

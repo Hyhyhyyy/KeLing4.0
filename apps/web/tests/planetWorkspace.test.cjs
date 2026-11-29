@@ -23,9 +23,9 @@ test('arbitrary subject reaches real generation transport; failed or malformed g
  assert.equal(JSON.parse(captured.options.body).subject,'中国历史');assert.equal(captured.options.headers.Authorization,undefined);
  assert.equal(h.getGuestWorkspace().courses.length,0);
  h.setFetch(async()=>response({code:'NOT_CONFIGURED'},503));
- await assert.rejects(()=>h.planetAPI.generate({subject:'英语'}),/尚未连接可用的大模型/);
+ await assert.rejects(()=>h.planetAPI.generate({subject:'英语'}),/模型服务尚未连接/);
  h.setFetch(async()=>response({draft:{},draftToken:'invalid'}));
- await assert.rejects(()=>h.planetAPI.generate({subject:'英语'}),/不完整/);
+ await assert.rejects(()=>h.planetAPI.generate({subject:'英语'}),/未通过检查/);
  assert.equal(h.getGuestWorkspace().courses.length,0);
  assert.equal(h.context.localStorage.getItem('temporary-key'),null);
 });
@@ -98,9 +98,9 @@ test('generation preserves selected internet context and question volume in tran
 test('research failures keep the topic editable and create no course',async()=>{
  const h=harness();h.guest(false);
  h.setFetch(async()=>response({code:'INSUFFICIENT_RESEARCH'},422));
- await assert.rejects(()=>h.planetAPI.generate({subject:'无法核实的主题',contextMode:'internet_culture'}),/可靠资料不足/);
+ await assert.rejects(()=>h.planetAPI.generate({subject:'无法核实的主题',contextMode:'internet_culture'}),/检索资料不足/);
  h.setFetch(async()=>response({code:'RESEARCH_UNAVAILABLE'},503));
- await assert.rejects(()=>h.planetAPI.generate({subject:'奶龙学'}),/联网检索暂时不可用/);
+ await assert.rejects(()=>h.planetAPI.generate({subject:'奶龙学'}),/联网资料服务未能完成本次检索/);
  assert.equal(h.getGuestWorkspace().courses.length,0);
 });
 
@@ -210,7 +210,7 @@ test('guest question regeneration preserves other questions, clears replaced ans
  const changed=await h.planetAPI.regenerate(p.id,'question','用更贴近语境的题目','question-regenerate','question-0');
  assert.equal(changed.progress.answers['question-0'],undefined);assert.equal(changed.progress.answers['question-1'].correct,true);assert.equal(changed.progress.completedRegionIds.length,0);
  assert.equal(changed.draft.regions[1].questions[0].id,'question-1');
- h.setFetch(async()=>response({code:'ARTWORK_FAILED'},502));await assert.rejects(()=>h.planetAPI.regenerate(p.id,'artwork','像素风','image-regenerate'),/原形象已保留/);
+ h.setFetch(async()=>response({code:'ARTWORK_FAILED'},502));await assert.rejects(()=>h.planetAPI.regenerate(p.id,'artwork','像素风','image-regenerate'),/形象生成未完成.*具体原因/);
  assert.equal((await h.planetAPI.get(p.id)).draft.regions[0].questions[0].id,'new-question');
 });
 
@@ -291,4 +291,54 @@ test('regeneration forwards actual skipped artwork progress and shared course li
  const listed=await h.planetAPI.list();assert.equal(listCalls,2);assert.equal(listed[0].draft.artwork.url,result.draft.artwork.url);
  const skipped={...workProgress(3,'artwork'),steps:[{id:'artwork',state:'skipped',activity:'unavailable'},{id:'finalize',state:'completed'}]};assert.equal(h.parsePlanetWorkProgress(skipped).steps.filter(s=>s.state==='completed').length,1);
  unsubscribe();
+});
+
+
+test('generation HTTP failures use safe structured reason and stage, never raw provider details',async()=>{
+ const h=harness();h.guest(false);h.setFetch(async()=>response({code:'CONTENT_REVIEW_UNAVAILABLE',error:'SECRET_RAW_ERROR',failure:{code:'TIMEOUT',stage:'review',message:'SECRET_RAW_MESSAGE',suggestion:'SECRET_RAW_SUGGESTION',category:'configuration'},diagnostic:{message:'SECRET_DIAGNOSTIC'}},503));
+ await assert.rejects(()=>h.planetAPI.generate({subject:'测试主题'}),error=>{assert.match(error.message,/内容核对.*超时/);assert.doesNotMatch(error.message,/SECRET|配置|答案.*错误/);return true;});
+ assert.equal((await h.planetAPI.list()).length,0);
+});
+
+test('poll failures distinguish review format from content errors and preserve the last genuine progress',async()=>{
+ const h=harness();h.guest(false);h.context.setTimeout=(fn,ms)=>setTimeout(fn,ms===1500?1:ms);const updates=[];
+ h.setFetch(async url=>url.endsWith('/generate')?response({jobId:'failure-format',status:'RUNNING',progress:workProgress(1)},202):response({jobId:'failure-format',status:'FAILED',code:'CONTENT_REVIEW_INVALID',failure:{code:'CONTENT_REVIEW_INVALID',stage:'review'},progress:{...workProgress(2),steps:[{id:'compose',state:'completed'},{id:'review',state:'failed'}]}}));
+ await assert.rejects(()=>h.planetAPI.generate({subject:'测试主题'},undefined,p=>updates.push(p)),/内容核对.*审核结果的格式或证据引用未通过检查/);
+ assert.equal(updates.at(-1).steps.at(-1).state,'failed');assert.equal(updates.at(-1).steps.filter(s=>s.state==='completed').length,1);
+ h.setFetch(async()=>response({code:'CONTENT_REVIEW_FAILED'},422));await assert.rejects(()=>h.planetAPI.generate({subject:'测试主题'}),/答案、解释或依据仍未通过核对/);
+});
+
+test('unknown status and raw text do not become an invented quota or credential diagnosis',async()=>{
+ const h=harness();h.guest(false);h.setFetch(async()=>response({error:'余额不足 SECRET_KEY http://internal-service',message:'api-key rejected',diagnostic:{reason:'quota'}},429));
+ await assert.rejects(()=>h.planetAPI.generate({subject:'测试主题'}),error=>{assert.match(error.message,/服务未返回可确认的具体原因/);assert.doesNotMatch(error.message,/余额|配额|密钥|SECRET|internal|频繁/);return true;});
+ h.setFetch(async()=>{throw new TypeError('SECRET_NETWORK_DETAIL');});await assert.rejects(()=>h.planetAPI.generate({subject:'测试主题'}),error=>{assert.match(error.message,/网络请求未能完成/);assert.doesNotMatch(error.message,/SECRET|模型.*超时/);return true;});
+});
+
+test('question, artwork and similar regeneration use the same safe polling failure contract',async()=>{
+ const h=harness();h.account();h.context.setTimeout=(fn,ms)=>setTimeout(fn,ms===1500?1:ms);
+ for(const kind of ['question','artwork','similar']){h.setFetch(async url=>url.endsWith('/regenerate')?response({jobId:kind,status:'RUNNING'},202):response({jobId:kind,status:'FAILED',code:'MODEL_FAILED',failure:{code:'PROVIDER_LIMIT',stage:kind==='artwork'?'artwork':'compose',message:'SECRET_PROVIDER_TEXT'}}));await assert.rejects(()=>h.planetAPI.regenerate('existing',kind,'测试要求','request-'+kind,'question'),error=>{assert.match(error.message,/模型服务限制了这次请求/);assert.doesNotMatch(error.message,/SECRET/);return true;});}
+});
+
+test('successful generation with an artwork warning remains confirmable without changing signed content or saved format',async()=>{
+ const h=harness();h.guest(false);const generated=fixture();generated.draft.artwork={status:'fallback',prompt:'测试默认形象'};h.setFetch(async()=>response({...generated,warnings:[{code:'TIMEOUT',stage:'artwork',message:'SECRET_IMAGE_PROVIDER'}]}));
+ const result=await h.planetAPI.generate({subject:'天文学'});assert.equal(result.warnings[0].code,'TIMEOUT');assert.match(result.warnings[0].message,/超时/);assert.doesNotMatch(JSON.stringify(result),/SECRET/);assert.equal(JSON.stringify(result.draft),JSON.stringify(h.validatePlanetDraft(generated.draft)));
+ const record=await h.planetAPI.confirm(result,'warning-confirm');assert.equal(record.warnings,undefined);assert.equal(record.draft.warnings,undefined);const repeated=await h.planetAPI.confirm({...result,warnings:[]},'warning-confirm');assert.equal(repeated.id,record.id);
+ h.account();let sent;h.setFetch(async(_url,options)=>{sent=JSON.parse(options.body);return response({planet:record});});await h.planetAPI.confirm(result,'account-confirm');assert.equal(sent.warnings,undefined);assert.equal(sent.draftToken,generated.draftToken);
+});
+
+
+test('client request timeout reports only the local wait and does not declare server failure',async()=>{
+ const h=harness();h.guest(false);h.setFetch(async()=>{throw new DOMException('SECRET_ABORT_DETAIL','TimeoutError');});
+ await assert.rejects(()=>h.planetAPI.generate({subject:'保留的主题'}),error=>{assert.match(error.message,/本次等待已超时.*稍后查看结果/);assert.doesNotMatch(error.message,/模型服务|生成已停止|SECRET/);return true;});
+});
+
+
+test('existing answer and saved-record errors keep their own meaning instead of generation failure',async()=>{
+ const h=harness();h.account();for(const [code,expected] of [['ANSWER_LIMIT',/作答记录.*上限/],['INVALID_ANSWER',/答案.*格式或选项/]]){h.setFetch(async()=>response({code,error:'SECRET_ORIGINAL'},400));await assert.rejects(()=>h.planetAPI.answer('existing','question',0,'request-'+code),error=>{assert.match(error.message,expected);assert.doesNotMatch(error.message,/生成未完成|SECRET/);return true;});}h.setFetch(async()=>response({code:'INVALID_PLANET_RECORD'},500));await assert.rejects(()=>h.planetAPI.get('existing'),/已保存的星球记录未通过完整性检查/);
+});
+
+
+test('legacy authentication rejection remains actionable without exposing raw errors',async()=>{
+ const h=harness();h.account();h.setFetch(async()=>response({error:'SECRET_TOKEN_DETAIL'},401));await assert.rejects(()=>h.planetAPI.get('existing'),/登录状态未获验证.*重新登录/);
+ h.setFetch(async()=>response({failure:{code:'PROVIDER_AUTH',stage:'compose'},error:'SECRET_PROVIDER_DETAIL'},401));await assert.rejects(()=>h.planetAPI.generate({subject:'主题'}),/内容生成.*模型服务拒绝/);
 });

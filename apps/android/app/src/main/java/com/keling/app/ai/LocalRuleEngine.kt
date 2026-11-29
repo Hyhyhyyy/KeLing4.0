@@ -182,7 +182,7 @@ class EnhancedLocalRuleEngine {
         // 4. 薄弱点补强
         if (ctx.weakCourses.isNotEmpty()) {
             val weakest = ctx.weakCourses.first()
-            sb.appendLine("💧 建议补强：${weakest.name}（掌握度 ${(weakest.masteryLevel * 100).toInt()}%）")
+            sb.appendLine("💧 建议补强：${weakest.name}（历史自评 ${(weakest.masteryLevel * 100).toInt()}%）")
             sb.appendLine()
         }
 
@@ -224,7 +224,7 @@ class EnhancedLocalRuleEngine {
             )
         }
 
-        // 按掌握度排序
+        // 按历史自评排序
         val sortedCourses = ctx.courses.sortedBy { it.masteryLevel }
 
         sortedCourses.forEach { course ->

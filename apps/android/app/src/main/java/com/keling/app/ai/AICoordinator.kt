@@ -313,7 +313,7 @@ ${scenarioPrompt ?: ""}
 
             AIScenario.WEAKNESS_DIAGNOSE -> """
 【薄弱诊断模式】
-- 分析各门课程的掌握度
+- 分析各门课程的历史自评
 - 找出需要重点关注的领域
 - 给出具体的改进建议
             """.trimIndent()

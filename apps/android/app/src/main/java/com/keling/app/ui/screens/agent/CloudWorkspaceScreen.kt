@@ -11,7 +11,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.*
@@ -21,20 +20,23 @@ import com.keling.app.network.NoteData
 import com.keling.app.network.TaskData
 import com.keling.app.network.AssistantContextRef
 import com.keling.app.planet.GeneratedPlanetArt
+import com.keling.app.learning.*
 import com.keling.app.ui.components.*
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 
 @Composable
-fun CloudWorkspaceScreen(accountId: String, token: String, initialTab: String = "home", onNavigate: (String) -> Unit,
+fun CloudWorkspaceScreen(accountId: String, token: String, learning: LearningViewModel, initialTab: String = "home", onNavigate: (String) -> Unit,
     onAskAssistant: (AssistantContextRef, String) -> Unit) {
     val guest = com.keling.app.network.GuestWorkspaces.find(token)
     val vm: WorkspaceViewModel = viewModel(key = "workspace-$accountId-${token.hashCode()}", factory = object : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST") override fun <T : ViewModel> create(modelClass: Class<T>): T = WorkspaceViewModel(token) as T
     })
     val state by vm.state.collectAsStateWithLifecycle()
+    val learningState by learning.state.collectAsStateWithLifecycle()
+    LaunchedEffect(state.courses.map { it.id }) { learning.watchCourses(state.courses.map { it.id }) }
+    LaunchedEffect(learningState.timer?.id, learningState.timer?.version, learningState.timer?.elapsedMs?.div(15000)) { if (learningState.loaded) vm.refresh() }
     var tab by rememberSaveable { mutableStateOf(initialTab) }
     LaunchedEffect(initialTab) { tab = initialTab; vm.refresh() }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -58,6 +60,7 @@ fun CloudWorkspaceScreen(accountId: String, token: String, initialTab: String = 
     var planetCourseId by rememberSaveable { mutableStateOf<String?>(null) }
     var planetDraft by rememberSaveable { mutableStateOf(0) }
     var focus by remember { mutableStateOf<TaskData?>(null) }
+    var focusCourseId by rememberSaveable { mutableStateOf<String?>(null) }
     var complete by remember { mutableStateOf<TaskData?>(null) }; var minutes by rememberSaveable { mutableStateOf("25") }
     val pageScroll = androidx.compose.foundation.lazy.rememberLazyListState()
     LaunchedEffect(focus?.id, complete?.id) { if (focus != null || complete != null) pageScroll.animateScrollToItem(0) }
@@ -115,14 +118,16 @@ fun CloudWorkspaceScreen(accountId: String, token: String, initialTab: String = 
                 state.error?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
                 state.notice?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.primary) } }
                 if (tab == "notes") fileMessage?.let { message -> item { Text(message) } }
-                focus?.let { task -> item {
-                    FocusPanel(task, onDismiss = { focus = null }, onComplete = { actual -> focus = null; complete = task; minutes = actual.toString() })
-                } }
+                if (tab == "tasks" || focus != null || (tab != "greenhouse" && learningState.timer?.status in setOf("RUNNING", "PAUSED"))) item {
+                    if (focus?.courseId == null) StellarSelect("学习课程", focusCourseId.orEmpty(), state.courses.map { it.id to it.name }, !learningState.busy) { focusCourseId = it }
+                    StudyTimerPanel(learning, focus?.courseId ?: focusCourseId, focus?.id)
+                }
                 complete?.let { task -> item {
                     Card { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("确认完成：${task.title}", style = MaterialTheme.typography.titleLarge)
-                        OutlinedTextField(value = minutes, onValueChange = { minutes = it.filter(Char::isDigit).take(4) }, label = { Text("实际学习分钟（0–1440）") }, modifier = Modifier.fillMaxWidth())
-                        Button(onClick = { minutes.toIntOrNull()?.takeIf { it in 0..1440 }?.let { vm.complete(task.id, it) { complete = null } } }, enabled = !state.busy && minutes.toIntOrNull()?.let { it in 0..1440 } == true) { Text("保存记录") }
+                        Text("学习时长由计时器保存")
+                        Button(onClick = { vm.complete(task.id, 0) { complete = null } }, enabled = !state.busy && !(learningState.timer?.taskId == task.id && learningState.timer?.status in setOf("RUNNING", "PAUSED"))) { Text("保存完成记录") }
+                        if (learningState.timer?.taskId == task.id && learningState.timer?.status in setOf("RUNNING", "PAUSED")) Text("请先停止并保存本次学习")
                         TextButton(onClick = { complete = null }) { Text("取消") }
                     } }
                 } }
@@ -171,10 +176,12 @@ fun CloudWorkspaceScreen(accountId: String, token: String, initialTab: String = 
                             else CoursePlanetArt(course.planetStyleIndex, Modifier.size(84.dp))
                             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                                 Text(course.name, style = MaterialTheme.typography.titleMedium)
-                                if (learningPlanet == null && course.code != "AI_PLANET") Text(com.keling.app.data.PlanetStyles.name(course.planetStyleIndex), style = MaterialTheme.typography.labelMedium)
-                                Text("已学 ${course.totalStudyMinutes} 分钟", style = MaterialTheme.typography.bodySmall)
+                                Text("已学 ${studyDurationLabel(course.totalStudyMs ?: course.totalStudyMinutes * 60000L)}", style = MaterialTheme.typography.bodySmall)
+                                if (course.historicalStudyMinutes > 0) Text("历史自述 ${course.historicalStudyMinutes} 分钟", style = MaterialTheme.typography.bodySmall)
                             }
                         }
+                        CourseMasterySummary(learningState.mastery[course.id], learningState.masteryErrors[course.id]) { learning.refreshMastery(course.id) }
+                        StudyTimerPanel(learning, course.id)
                         if (learningPlanet != null) OutlinedButton(onClick = { onNavigate("planet:${learningPlanet.id}") }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("查看学习星球") }
                         else if (course.code != "AI_PLANET") OutlinedButton(onClick = { planetCourseId = course.id; planetDraft = course.planetStyleIndex; planetPickerOpen = true }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("更换星球形象") }
                         OutlinedButton(onClick = { onNavigate("cloud_graph:${course.id}") }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("知识图谱") }
@@ -195,7 +202,8 @@ fun CloudWorkspaceScreen(accountId: String, token: String, initialTab: String = 
                     item { Card { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("当前任务已完成 ${completedTasks.size} / ${state.tasks.size}", style = MaterialTheme.typography.titleLarge)
                         Text("当前任务学习 ${completedTasks.sumOf { it.actualMinutes ?: 0 }} 分钟")
-                        Text("累计学习 ${state.profile?.totalStudyMinutes ?: 0} 分钟")
+                        Text("累计学习 ${studyDurationLabel(state.profile?.totalStudyMs ?: (state.profile?.totalStudyMinutes ?: 0) * 60000L)}")
+                        if ((state.profile?.historicalStudyMinutes ?: 0) > 0) Text("历史自述 ${state.profile?.historicalStudyMinutes} 分钟", style = MaterialTheme.typography.bodySmall)
                         Text("${state.courses.size} 门课程 · ${state.notes.size} 篇笔记")
                     } } }
                     item { StellarSectionTitle("完成记录", motif = 3) }
@@ -289,20 +297,5 @@ fun CloudWorkspaceScreen(accountId: String, token: String, initialTab: String = 
     Card { Column(Modifier.fillMaxWidth().padding(16.dp)) { Text(task.title, style = MaterialTheme.typography.titleMedium); Text(task.description.take(300), style = MaterialTheme.typography.bodySmall); Text("预计 ${task.estimatedMinutes} 分钟 · ${if (task.status == "COMPLETED") "已完成" else if (task.status == "ABANDONED") "已放弃" else "待完成"}")
         if (task.status == "PENDING" || task.status == "IN_PROGRESS") Row { TextButton(onClick = focus, enabled = !busy) { Text("开始专注") }; TextButton(onClick = complete, enabled = !busy) { Text("确认完成") } }
         Row { TextButton(onClick = askAssistant, enabled = !busy) { Text("问 AI") }; delete?.let { TextButton(onClick = it, enabled = !busy) { Text("删除") } } }
-    } }
-}
-@Composable private fun FocusPanel(task: TaskData, onDismiss: () -> Unit, onComplete: (Int) -> Unit) {
-    val total = task.estimatedMinutes.coerceIn(1, 480) * 60000L
-    var remaining by rememberSaveable(task.id) { mutableStateOf(total) }; var deadline by rememberSaveable(task.id) { mutableStateOf(android.os.SystemClock.elapsedRealtime() + total) }; var active by rememberSaveable(task.id) { mutableStateOf(true) }
-    val view = LocalView.current
-    DisposableEffect(view, active) { val previous = view.keepScreenOn; view.keepScreenOn = active; onDispose { view.keepScreenOn = previous } }
-    LaunchedEffect(active, deadline) { while (active && remaining > 0) { remaining = (deadline - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0); delay(500) }; if (remaining == 0L) active = false }
-    Card { Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-        StellarSectionTitle("轨道计时器",motif=5)
-        Text(task.title, style = MaterialTheme.typography.titleLarge)
-        Box(Modifier.size(230.dp), contentAlignment = Alignment.Center) { StellarArt("timer_frame", null, Modifier.fillMaxSize()); Text("%02d:%02d".format(remaining / 60000, remaining / 1000 % 60), modifier = Modifier.padding(top = 18.dp), style = MaterialTheme.typography.displaySmall) }
-        TextButton(onClick = { if (active) { remaining = (deadline - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0); active = false } else { deadline = android.os.SystemClock.elapsedRealtime() + remaining; active = true } }, enabled = remaining > 0) { Text(if (active) "暂停" else "继续") }
-        Button(onClick = { onComplete(((total - remaining) / 60000).toInt()) }) { Text("结束并确认时长") }
-        TextButton(onClick = onDismiss) { Text("关闭计时") }
     } }
 }

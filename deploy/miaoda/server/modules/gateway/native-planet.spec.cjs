@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript'),Module=require('node:module');
 const file=require.resolve('./native-planet.service.ts'),mod=new Module(file,module);mod.filename=file;mod.paths=module.paths;const registrations={};
-mod.require=name=>name==='@nestjs/common'?{Inject:()=>()=>{},Injectable:()=>x=>x,Logger:class{log(){}warn(){}}}:name.includes('keling-server.cjs')?{registerTopicResearchProvider:f=>registrations.search=f,registerLearningPlanetGenerator:f=>registrations.planet=f,registerLearningQuestionGenerator:f=>registrations.question=f,registerLearningSimilarQuestionsGenerator:f=>registrations.similar=f,registerPlanetContentReviewer:f=>registrations.review=f}:name==='jsonrepair'?require(name):{};
+mod.require=name=>name==='@nestjs/common'?{Inject:()=>()=>{},Injectable:()=>x=>x,Logger:class{log(){}warn(){}}}:name.includes('keling-server.cjs')?{publicGenerationError:require('../../../../../apps/server/dist/learning/generationErrors').publicGenerationError,registerTopicResearchProvider:f=>registrations.search=f,registerLearningPlanetGenerator:f=>registrations.planet=f,registerLearningQuestionGenerator:f=>registrations.question=f,registerLearningSimilarQuestionsGenerator:f=>registrations.similar=f,registerPlanetContentReviewer:f=>registrations.review=f}:name==='jsonrepair'?require(name):{};
 mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,experimentalDecorators:true}}).outputText,file);const {NativePlanetService,isJsonOutputParseFailure,repairReviewJson}=mod.exports;
 const signal=()=>new AbortController().signal;
 test('native JSON instance descriptions satisfy the official 500-character input limit',()=>{
@@ -52,7 +52,7 @@ test('raw search uses official request contract and current user context, not mo
 });
 test('authorization errors and malformed search output fail without leaking provider text',async()=>{
  for(const response of [()=>new Response('private credential details',{status:403}),()=>new Response(JSON.stringify({data:{output:{summary:'fake citation'}}}))]){
-  new NativePlanetService({},{instance:{post:async()=>response()}},{get:()=>''}).onModuleInit();await assert.rejects(()=>registrations.search('term',signal()),e=>e.message==='Topic web search failed');
+  new NativePlanetService({},{instance:{post:async()=>response()}},{get:()=>''}).onModuleInit();await assert.rejects(()=>registrations.search('term',signal()),e=>['PROVIDER_AUTH','INVALID_RESPONSE'].includes(e.code)&&e.failure.stage==='research'&&!e.message.includes('private credential'));
  }
 });
 test('planet and single-question capabilities receive the selected lesson, count and original research',async()=>{
@@ -69,5 +69,16 @@ test('similar questions use the fresh research and only necessary parent fields,
  new NativePlanetService({load:id=>({call:async(action,input)=>{request={id,action,input};return output;}})},{},{}).onModuleInit();
  const input={subject:'主题',level:'入门',goal:'',contextMode:'auto',research:{sources:[{id:'s1',url:'https://fresh.example.org'}]},lesson:'原课文',question:{id:'q1',kind:'multiple_choice',prompt:'原题',options:['甲','乙','丙','丁'],answerIndex:0,answerIndices:[0,2],explanation:'解释',practiceResearch:{privateMarker:'do-not-copy'},similarTo:'old'},instruction:''};
  assert.deepEqual(await registrations.similar(input,signal()),{questions:output.questions});assert.equal(request.id,'keling-learning-similar-questions');assert.deepEqual(JSON.parse(request.input.research),input.research);const parent=JSON.parse(request.input.question);assert.deepEqual(Object.keys(parent).sort(),['kind','options','prompt']);assert.equal(parent.kind,'multiple_choice');assert.ok(!('practiceResearch'in parent));assert.ok(!('similarTo'in parent));assert.ok(request.input.instruction);
- output.questions=[];output.error='来源没有共同排序尺度';await assert.rejects(()=>registrations.similar(input,signal()),/Native similar-question generation failed/);
+ output.questions=[];output.error='来源没有共同排序尺度';await assert.rejects(()=>registrations.similar(input,signal()),e=>e.code==='INVALID_QUESTION');
+});
+test('all native text operations preserve explicit provider limits through safe stage-tagged errors',async()=>{
+ new NativePlanetService({load:()=>({call:async()=>{throw {status:429,message:'private-text-token'};}})},{},{}).onModuleInit();
+ const input={subject:'topic',level:'beginner',research:{},question:{kind:'single_choice',prompt:'parent',options:[]}};
+ for(const name of ['planet','question','similar','review'])await assert.rejects(()=>registrations[name](input,signal()),e=>e.code==='PROVIDER_LIMIT'&&e.failure.stage===(name==='review'?'review':'compose')&&!e.message.includes('private-text-token'));
+});
+test('native deadlines and explicit user cancellation keep distinct safe classifications',async()=>{
+ for(const [name,expected]of [['TimeoutError','TIMEOUT'],['AbortError','CANCELLED']]){
+  const controller=new AbortController();new NativePlanetService({load:()=>({call:async()=>{controller.abort(new DOMException('private signal reason',name));throw new Error('transport interrupted');}})},{},{}).onModuleInit();
+  await assert.rejects(()=>registrations.planet({subject:'topic'},controller.signal),e=>e.code===expected&&!e.message.includes('private signal'));
+ }
 });

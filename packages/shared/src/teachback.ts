@@ -1,9 +1,14 @@
 import type { PlanetDraft, PlanetSource } from './planet';
+import type { LearningNodeContent } from './learningProgress';
 
 /** Teaching evidence is independent of practice scoring and mastery records. */
 export type TeachbackPhase = 'explain' | 'clarify' | 'transfer' | 'review';
 export type TeachbackInputPhase = Exclude<TeachbackPhase, 'review'>;
-export type TeachbackEvidence = { kind: 'student' | 'lesson' | 'source'; id: string; quote: string };
+export type TeachbackEvidence = { kind: 'student' | 'lesson' | 'source' | 'node'; id: string; quote: string };
+export type TeachbackNodeAssessment = {
+  nodeId:string;verdict:'demonstrated'|'needs_clarification'|'insufficient_evidence';reason:string;
+  criteria:{kind:'concept'|'reasoning'|'transfer';supported:boolean;reason:string;evidence:TeachbackEvidence[]}[];
+};
 export type TeachbackObservation = { text: string; evidence: TeachbackEvidence[] };
 export type TeachbackReview = {
   explained: TeachbackObservation[];
@@ -18,6 +23,7 @@ export type TeachbackAssistant = {
   sourceIds: string[];
   evidence: TeachbackEvidence[];
   review?: TeachbackReview;
+  nodeAssessment?:TeachbackNodeAssessment;
 };
 export type TeachbackTurn = {
   id: string;
@@ -38,10 +44,13 @@ export type TeachbackSource = {
   lesson: string;
   objectives: string[];
   sources: PlanetSource[];
+  node?:LearningNodeContent&{courseId:string;fingerprint:string};
 };
 export type TeachbackSession = {
   id: string;
   planetId: string;
+  courseId?:string;
+  nodeId?:string;
   regionId: string;
   subject: string;
   regionTitle: string;
@@ -58,8 +67,12 @@ export type TeachbackSession = {
 };
 export type TeachbackStartInput = {
   planetId?: string;
+  courseId?:string;
+  nodeId?:string;
+  /** Guest preview only: the current local graph node, bound into this session snapshot. */
+  node?:LearningNodeContent;
   preview?: { draft: PlanetDraft; draftToken: string };
-  regionId: string;
+  regionId?: string;
   clientRequestId: string;
 };
 export type TeachbackTurnInput = {

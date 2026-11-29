@@ -25,11 +25,13 @@ import { plannerRouter } from './learning/plannerRoutes';
 import { expeditionRouter } from './expedition/routes';
 import { planetRouter } from './learning/planetRoutes';
 import { teachbackRouter } from './learning/teachbackRoutes';
+import { learningProgressRouter } from './learning/learningProgressRoutes';
 export { registerLearningPlanetGenerator } from './learning/planets';
 export { registerTopicResearchProvider } from './learning/topicResearch';
 export { registerLearningQuestionGenerator, registerLearningSimilarQuestionsGenerator, registerPlanetArtworkGenerator } from './learning/planetEnhancement';
 export { registerPlanetVisualDesigner } from './learning/planetVisual';
 export { registerPlanetContentReviewer } from './learning/planetReview';
+export { publicGenerationError } from './learning/generationErrors';
 export { registerNativeAiBridge } from './ai/native';
 export type { NativeAiBridge, NativeAiRequest, NativeAiMessage, NativeAiResult } from './ai/native';
 import { aiJobRouter } from './ai/jobs';
@@ -78,6 +80,7 @@ app.use('/api/agent', agentRouter(prisma));
 app.use('/api/learning/v1', plannerRouter(prisma));
 app.use('/api/learning/v1/planets', planetRouter(prisma));
 app.use('/api/learning/v1/teachback', teachbackRouter(prisma));
+app.use('/api/learning/v1', learningProgressRouter(prisma));
 app.use('/api/learning/v1', learningRouter(prisma));
 app.use('/api/expedition/v1', expeditionRouter(prisma));
 app.use('/api/journey', journeyRouter(prisma));
@@ -87,7 +90,7 @@ app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     timestamp: new Date().toISOString(),
-    version: '4.4.0-teachback-rc1'
+    version: '4.5.0-learning-rc1'
   });
 });
 

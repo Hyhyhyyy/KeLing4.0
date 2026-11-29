@@ -1,4 +1,5 @@
 import { AIError } from '../ai/catalog';
+import type { GenerationFailure } from '@keling/shared';
 
 type PlanetFailureDiagnostic = {
   stage:'structure'|'content-review';
@@ -11,6 +12,7 @@ type PlanetFailureDiagnostic = {
 
 /** Only fixed categories, schema paths and counts; never model content or provider errors. */
 export class PlanetDiagnosticError extends AIError {
+  failure?:GenerationFailure;
   constructor(code:string,message:string,status:number,readonly diagnostic:PlanetFailureDiagnostic){super(code,message,status);}
 }
 

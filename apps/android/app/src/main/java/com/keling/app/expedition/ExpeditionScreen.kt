@@ -163,7 +163,7 @@ fun ExpeditionScreen(vm: ExpeditionViewModel, tab: String, guest: Boolean, onNav
                     StellarSectionTitle("成长记录", motif = 0)
                     Text("Lv.${state.saved.account?.level ?: 1} · ${state.saved.account?.exp ?: 0} XP · ${state.saved.account?.crystals ?: 0} 结晶")
                     state.saved.account?.legacy?.let { Text("历史记录：Lv.${it.level}，${it.exp} XP，${it.crystals} 结晶，能量 ${it.energy}（只读）", style = MaterialTheme.typography.bodySmall) }
-                    Text(if (guest) "游客记录退出即清空" else "草稿存于本机 · 提交后同步", style = MaterialTheme.typography.bodySmall)
+                    if (!guest) Text("草稿存于本机 · 提交后同步", style = MaterialTheme.typography.bodySmall)
                 } } }
                 items(state.progress?.state?.objectives.orEmpty(), key = { it.objectiveKey }) { objective -> Text("${objectiveTitle(state, objective.objectiveKey)}：${evidenceLabel(objective.state)} · ${objective.evidenceIds.size} 条依据") }
                 items(state.saved.evidence[state.saved.selectedCourseId].orEmpty().reversed(), key = { it.id }) { evidence -> Card { Column(Modifier.fillMaxWidth().padding(12.dp)) {

@@ -22,7 +22,7 @@ data class ToolCommand(
  * - CREATE_NOTE_FROM_ANSWER：从当前 AI 回答生成学习笔记
  * - UPSERT_KG_NODE：在某课程的知识图谱中创建或更新节点
  * - DELETE_KG_NODE：删除知识图谱中的节点
- * - UPDATE_KG_NODE：更新已有节点的名称/描述/掌握度
+ * - UPDATE_KG_NODE：更新已有节点的名称/描述/历史自评
  * - LIST_KG_NODES：列出某课程下的全部知识图谱节点
  * - ADD_SCHEDULE_SLOT：为课程添加课时
  * - REMOVE_SCHEDULE_SLOT：删除某个课时

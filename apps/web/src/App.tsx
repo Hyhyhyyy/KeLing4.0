@@ -70,15 +70,16 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
   const [checked,setChecked]=React.useState(false);
   useEffect(()=>{
     let active=true;
-    const connect = () => {
+    const connect = (allowGuestStart = false) => {
       const state = useAppStore.getState();
-      return !state.token && !state.isGuest ? startGuest() : loadUser();
+      if (!state.token && !state.isGuest) return allowGuestStart ? startGuest() : Promise.resolve();
+      return loadUser();
     };
     const refresh = () => { if (document.visibilityState === 'visible') void connect(); };
     window.addEventListener('focus', refresh);
-    void connect().finally(()=>{if(active)setChecked(true);});
+    void connect(true).finally(()=>{if(active)setChecked(true);});
     return ()=>{active=false;window.removeEventListener('focus',refresh);};
-  },[loadUser,startGuest,isGuest]);
+  },[loadUser,startGuest]);
   if(authError)return <div className="loading-screen" role="alert"><p>{authError}</p><button className="btn btn-primary" onClick={()=>void loadUser()}>重试连接</button><button className="btn" onClick={logout}>退出登录</button><Link className="btn btn-secondary" to="/trial">游客试用 <NavigationArrow direction="right"/></Link></div>;
   if(!checked||(isLoading&&!isAuthenticated))return <div className="loading-screen" role="status"><div className="loading-spinner"/><p>正在连接账户…</p><Link className="btn btn-secondary" to="/trial">游客试用 <NavigationArrow direction="right"/></Link></div>;
   if(!isAuthenticated&&!isGuest)return <Navigate to="/login" replace/>;
@@ -125,7 +126,7 @@ const TopNav: React.FC = () => {
       </nav>
 
       <div className="nav-user">
-        {isGuest ? <span className="nav-trial-link">游客模式</span> : <Link className="nav-trial-link" to="/trial">游客试用</Link>}
+        {!isGuest && <Link className="nav-trial-link" to="/trial">游客试用</Link>}
         <div className="exp-nav-tools">{location.pathname.startsWith('/voyage/runs/') ? <a href="#exp-run-ai-help">本题问星芽</a> : <Link to="/ai">问星芽</Link>}<Link to="/settings">配置 AI</Link><Link to="/voyage/sync">同步</Link></div>
         <div className="user-stats">
           <span className="stat">Lv. {user?.level || 1}</span>
@@ -149,22 +150,21 @@ const TopNav: React.FC = () => {
 
 // 主布局
 const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isGuest, endGuest, offlineAccount, dataErrors, loadCourses, loadTasks, loadNotes, loadUser } = useAppStore();
+  const { isGuest, offlineAccount, dataErrors, loadCourses, loadTasks, loadNotes, loadUser } = useAppStore();
   const [retrying, setRetrying] = React.useState(false);
   const retryData = async () => {
     if (retrying) return; setRetrying(true);
     try { await Promise.all([...(dataErrors.courses ? [loadCourses()] : []), ...(dataErrors.tasks ? [loadTasks()] : []), ...(dataErrors.notes ? [loadNotes()] : []), ...(dataErrors.profile ? [loadUser()] : [])]); } finally { setRetrying(false); }
   };
-  const navigate = useNavigate();
   return (
-    <div className="app-layout">
+    <div className="app-layout" data-guest={isGuest || undefined}>
       <TopNav />
       <main className="main-content">
-        {isGuest && <aside className="guest-workspace-banner" aria-label="游客模式"><strong>游客模式 · 刷新或退出后清空</strong><button onClick={() => { endGuest(); navigate('/explore'); }}>退出并清空</button></aside>}
         {offlineAccount && <aside className="exp-offline-banner" role="status">离线 · 待同步<Link to="/voyage/sync">查看草稿</Link></aside>}
         {Object.values(dataErrors).some(Boolean) && <aside className="exp-offline-banner" role="alert"><span>{Object.values(dataErrors).filter(Boolean).join('；')}</span><button disabled={retrying} onClick={() => void retryData()}>{retrying ? '正在读取…' : '重新读取'}</button></aside>}
         {children}
       </main>
+      {isGuest && <span className="guest-workspace-badge" aria-label="游客模式">游客模式</span>}
     </div>
   );
 };

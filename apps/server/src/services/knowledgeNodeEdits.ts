@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { KnowledgeNode, Prisma, PrismaClient } from '@prisma/client';
 import { z } from 'zod';
 import { mutateOwnedTask } from './taskMutations';
+import { courseMastery } from '../learning/nodeMastery';
 
 export class KnowledgeNodeEditError extends Error {
   constructor(public code: 'VALIDATION' | 'NOT_FOUND', message: string, public status: number) { super(message); }
@@ -14,7 +15,6 @@ const fields = {
   description: z.string().max(20000),
   parentIds: ids,
   difficulty: z.number().int().min(1).max(5),
-  masteryLevel: z.number().finite().min(0).max(1),
   isUnlocked: z.boolean(),
   positionX: z.number().finite().min(0).max(1),
   positionY: z.number().finite().min(0).max(1),
@@ -91,7 +91,8 @@ export async function editKnowledgeNode(db: PrismaClient, userId: string, target
       if (creating && id === nodeId) continue;
       await tx.knowledgeNode.update({ where: { id }, data: { ...data, updatedAt } });
     }
-    return publicNode((await tx.knowledgeNode.findUnique({ where: { id: nodeId } }))!);
+    const saved=publicNode((await tx.knowledgeNode.findUnique({where:{id:nodeId}}))!);
+    const effective=await courseMastery(tx,userId,courseId);return {...saved,masteryLevel:effective.nodes.find(value=>value.id===nodeId)?.status==='mastered'?1:0};
   });
 }
 

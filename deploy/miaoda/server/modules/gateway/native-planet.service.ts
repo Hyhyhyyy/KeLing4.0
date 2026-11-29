@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { CapabilityService, PlatformHttpClientService } from '@lark-apaas/fullstack-nestjs-core';
 import { RequestContextService } from '@lark-apaas/nestjs-common';
 import { jsonrepair } from 'jsonrepair';
-import { registerLearningPlanetGenerator, registerLearningQuestionGenerator, registerLearningSimilarQuestionsGenerator, registerTopicResearchProvider, registerPlanetContentReviewer } from '../../../vendor/keling-server.cjs';
+import { registerLearningPlanetGenerator, registerLearningQuestionGenerator, registerLearningSimilarQuestionsGenerator, registerTopicResearchProvider, registerPlanetContentReviewer, publicGenerationError } from '../../../vendor/keling-server.cjs';
 
 const instanceId = 'keling-learning-planet';
 const actionKey = 'textToJson';
@@ -53,11 +53,11 @@ export class NativePlanetService implements OnModuleInit {
           instruction:input.instruction||'生成两道同题型且不同情境的补充练习',
         });
         signal.throwIfAborted();
-        if(!output||typeof output!=='object'||!('questions'in output)||!Array.isArray(output.questions)||output.questions.length!==2||('error'in output&&output.error))throw new Error('Invalid similar-question output');
+        if(!output||typeof output!=='object'||!('questions'in output)||!Array.isArray(output.questions)||output.questions.length!==2||('error'in output&&output.error))throw publicGenerationError({code:'INVALID_QUESTION'},'compose');
         return {questions:output.questions};
       }catch(error){
         this.logger.warn({pluginInstanceId:'keling-learning-similar-questions',actionKey,outputMode:'unary',inputKeys:['subject','level','goal','contextMode','research','lesson','question','instruction'],error:error instanceof Error?error.name:'UnknownError'});
-        throw new Error('Native similar-question generation failed');
+        throw publicGenerationError(signal.aborted?publicGenerationError(signal.reason,undefined,'CANCELLED'):error,'compose');
       }
     });
     registerPlanetContentReviewer(async (draft, signal, scopeQuestionId, repair) => {
@@ -75,7 +75,7 @@ export class NativePlanetService implements OnModuleInit {
           }
         }
         this.logger.warn({pluginInstanceId:'keling-planet-content-review', actionKey, outputMode:'unary', inputKeys:['draft','scopeQuestionId','previousOutput','validationFeedback'], error:error instanceof Error?error.name:'UnknownError'});
-        throw new Error('Planet content review failed');
+        throw publicGenerationError(signal.aborted?publicGenerationError(signal.reason,undefined,'CANCELLED'):error,'review','CONTENT_REVIEW_UNAVAILABLE');
       }
     });
     // Exact raw-search request and response contract from official ai-search-summary 1.0.14.
@@ -89,25 +89,25 @@ export class NativePlanetService implements OnModuleInit {
           { timeout: 30000, signal },
         );
         signal.throwIfAborted();
-        if (!response.ok) throw new Error('Search dependency rejected request');
+        if (!response.ok) throw publicGenerationError({status:response.status},'research','RESEARCH_UNAVAILABLE');
         const body: unknown = await response.json();
         if (!body || typeof body !== 'object' || !('data' in body)
           || !body.data || typeof body.data !== 'object' || !('output' in body.data)) {
-          throw new Error('Invalid search response envelope');
+          throw publicGenerationError({code:'INVALID_RESPONSE'},'research');
         }
         const output: unknown = body.data.output;
         if (!output || typeof output !== 'object' || !('results' in output) || !Array.isArray(output.results)) {
-          throw new Error('Invalid search results');
+          throw publicGenerationError({code:'INVALID_RESPONSE'},'research');
         }
         this.logger.log({ operation: 'topic-search', resultCount: output.results.length });
         return output;
       } catch (error) {
         this.logger.warn({ operation: 'topic-search', error: error instanceof Error ? error.name : 'UnknownError' });
-        throw new Error('Topic web search failed');
+        throw publicGenerationError(signal.aborted?publicGenerationError(signal.reason,undefined,'CANCELLED'):error,'research','RESEARCH_UNAVAILABLE');
       }
     });
     registerLearningPlanetGenerator(async (input, signal) => {
-      if (signal.aborted) throw new Error('Planet generation cancelled');
+      signal.throwIfAborted();
       let output: unknown;
       try {
         output = await this.capabilityService.load(instanceId).call(actionKey, {
@@ -116,14 +116,14 @@ export class NativePlanetService implements OnModuleInit {
           contextMode: input.contextMode ?? 'auto',
           previousOutput: input.previousOutput ?? '', validationFeedback: input.validationFeedback ?? '',
         });
-        if (signal.aborted) throw new Error('Planet generation cancelled');
-        if (!output || typeof output !== 'object' || Array.isArray(output)) throw new Error('Unexpected planet output type');
+        signal.throwIfAborted();
+        if (!output || typeof output !== 'object' || Array.isArray(output)) throw publicGenerationError({code:'INVALID_RESPONSE'},'compose');
         const value = output as Record<string, unknown>;
-        if (typeof value.title !== 'string' || typeof value.story !== 'string' || typeof value.planetStyleIndex !== 'number' || !Array.isArray(value.regions)) throw new Error('Missing planet output fields');
+        if (typeof value.title !== 'string' || typeof value.story !== 'string' || typeof value.planetStyleIndex !== 'number' || !Array.isArray(value.regions)) throw publicGenerationError({code:'INVALID_RESPONSE'},'compose');
         return value;
       } catch (error) {
         this.logger.warn({ pluginInstanceId: instanceId, actionKey, outputMode: 'unary', inputKeys: ['subject', 'level', 'goal'], resultType: typeof output, resultKeys: output && typeof output === 'object' ? Object.keys(output) : [], error: error instanceof Error ? error.name : 'UnknownError' });
-        throw new Error('Native planet generation failed');
+        throw publicGenerationError(signal.aborted?publicGenerationError(signal.reason,undefined,'CANCELLED'):error,'compose');
       }
     });
     registerLearningQuestionGenerator(async (input, signal) => {
@@ -137,13 +137,13 @@ export class NativePlanetService implements OnModuleInit {
         signal.throwIfAborted();
         if (!output || typeof output !== 'object' || !('question' in output)
           || !output.question || typeof output.question !== 'object' || Array.isArray(output.question)) {
-          throw new Error('Invalid generated question');
+          throw publicGenerationError({code:'INVALID_QUESTION'},'compose');
         }
         return output.question;
       } catch (error) {
         this.logger.warn({ pluginInstanceId: 'keling-learning-question', actionKey,
           error: error instanceof Error ? error.name : 'UnknownError' });
-        throw new Error('Native question regeneration failed');
+        throw publicGenerationError(signal.aborted?publicGenerationError(signal.reason,undefined,'CANCELLED'):error,'compose');
       }
     });
   }

@@ -1,6 +1,5 @@
 import { SelectFrame } from '../../components/NavigationArrow';
 import { ModuleTitle, SectionTitle } from '../../components/ModuleTitle';
-import { appPath } from '../../services/appPath';
 import { StellarSceneBanner } from '../../components/StellarScene';
 import { StellarSprite } from '../../components/StellarArt';
 import React, { useState, useEffect, useRef } from 'react';
@@ -12,7 +11,9 @@ import {
 import { useAppStore } from '../../store/useAppStore';
 import type { TaskType, TaskStatus } from '../../types';
 import AskAssistantButton from '../../components/AskAssistantButton';
-import { FocusClock } from '../../services/focusClock';
+import { studyTimer } from '../../services/learningProgress';
+import { useStudyTimer } from '../../services/useLearningProgress';
+import { StudyTimerPanel } from '../../components/StudyTimerPanel';
 import './Tasks.css';
 import '../../components/Journey.css';
 
@@ -46,30 +47,11 @@ const Tasks: React.FC = () => {
     priority: 2,
     estimatedMinutes: 25,
   });
-  const [activeTimer, setActiveTimer] = useState<string | null>(null);
-  const [timerSeconds, setTimerSeconds] = useState(0);
-  const clock = useRef(new FocusClock());
-  const [running, setRunning] = useState(false);
+  const timer=useStudyTimer(),activeTimer=timer.session?.status!=='STOPPED'?timer.session?.taskId:null,running=timer.session?.status==='RUNNING';
+  const [timerCourse,setTimerCourse]=useState('');
   const [busy, setBusy] = useState(false);
   const busyLock = useRef(false);
   const [error, setError] = useState('');
-
-  // 番茄钟计时器
-  useEffect(() => {
-    let interval: ReturnType<typeof setInterval>;
-    if (activeTimer && running) {
-      interval = setInterval(() => {
-        setTimerSeconds(Math.max(0, Math.floor(clock.current.milliseconds(activeTimer, performance.now()) / 1000)));
-      }, 1000);
-    }
-    return () => clearInterval(interval);
-  }, [activeTimer, running]);
-
-  useEffect(() => {
-    if (activeTimer && !tasks.some(task => task.id === activeTimer && task.status === 'IN_PROGRESS')) {
-      clock.current.remove(activeTimer); setActiveTimer(null); setRunning(false); setTimerSeconds(0);
-    }
-  }, [tasks, activeTimer]);
 
   const perform = async (action: () => Promise<void>) => {
     if (busyLock.current) return;
@@ -91,32 +73,23 @@ const Tasks: React.FC = () => {
 
   const handleStartTask = async (taskId: string) => {
     await perform(async () => {
-      if (tasks.find(task => task.id === taskId)?.status !== 'IN_PROGRESS') await updateTask(taskId, { status: 'IN_PROGRESS' });
-      clock.current.start(taskId, performance.now());
-      setActiveTimer(taskId); setRunning(true);
-      setTimerSeconds(Math.floor(clock.current.milliseconds(taskId, performance.now()) / 1000));
+      const task=tasks.find(item=>item.id===taskId),courseId=task?.courseId||timerCourse;
+      if(!courseId)throw new Error('请先选择这次学习的课程。');
+      if(timer.session?.taskId===taskId&&timer.session.status==='PAUSED')await studyTimer.action('resume');
+      else await studyTimer.start(courseId,taskId);
+      if(task?.status!=='IN_PROGRESS')await updateTask(taskId,{status:'IN_PROGRESS'});
     });
   };
-
-  const handlePause = () => {
-    if (!activeTimer) return;
-    clock.current.pause(performance.now()); setRunning(false);
-    setTimerSeconds(Math.floor(clock.current.milliseconds(activeTimer, performance.now()) / 1000));
-  };
-
   const handleCompleteTask = async (taskId: string) => {
     await perform(async () => {
-      if (activeTimer === taskId) handlePause();
-      await completeTask(taskId, clock.current.minutes(taskId, performance.now()) ?? 0);
-      clock.current.remove(taskId);
-      if (activeTimer === taskId) { setActiveTimer(null); setRunning(false); setTimerSeconds(0); }
+      if(timer.session?.taskId===taskId&&timer.session.status!=='STOPPED')await studyTimer.action('stop');
+      await completeTask(taskId,0);await loadCourses();
     });
   };
-
   const handleDeleteTask = async (taskId: string) => {
-    if (confirm('确定要删除这个任务吗？')) await perform(async () => {
-      await deleteTask(taskId); clock.current.remove(taskId);
-      if (activeTimer === taskId) { setActiveTimer(null); setRunning(false); setTimerSeconds(0); }
+    if(confirm('确定要删除这个任务吗？'))await perform(async()=>{
+      if(timer.session?.taskId===taskId&&timer.session.status!=='STOPPED')await studyTimer.action('stop');
+      await deleteTask(taskId);
     });
   };
 
@@ -141,12 +114,6 @@ const Tasks: React.FC = () => {
     };
   };
 
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-  };
-
   const filteredTasks = tasks.filter(task =>
     filter === 'all' || task.status === filter
   );
@@ -168,7 +135,7 @@ const Tasks: React.FC = () => {
         animate={{ opacity: 1, y: 0 }}
       >
         <ModuleTitle kind="tasks">学习任务 · 轨道专注</ModuleTitle>
-        <p>离开页面将清空本机计时</p>
+
       </motion.div>
 
       {error && <p role="alert" className="notebook-alert">{error}</p>}
@@ -195,25 +162,8 @@ const Tasks: React.FC = () => {
         </div>
       </motion.div>
 
-      {/* 计时器显示 */}
-      {activeTimer && (
-        <motion.div
-          className="active-timer"
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-        >
-          <div className="stellar-timer-face"><img src={appPath("/stellar/timer_frame.webp")} alt=""/><span className="timer-display">{formatTime(timerSeconds)}</span></div>
-          <button
-            className="btn-timer-stop"
-            disabled={busy}
-            onClick={() => running ? handlePause() : void handleStartTask(activeTimer)}
-          >
-            {running ? '暂停' : '继续'}
-          </button>
-        </motion.div>
-      )}
-
-      {running && <p id="task-context-help" className="notebook-context-help" role="status">问 AI 前请先暂停计时</p>}
+      <label className="teaching-node-select">无关联课程的任务，计入这颗星球<SelectFrame><select value={timerCourse} onChange={event=>setTimerCourse(event.target.value)}><option value="">选择课程</option>{courses.map(course=><option key={course.id} value={course.id}>{course.name}</option>)}</select></SelectFrame></label>
+      <StudyTimerPanel courseId={timerCourse}/>
 
       {/* 筛选标签 */}
       <div className="filter-tabs">
@@ -239,7 +189,7 @@ const Tasks: React.FC = () => {
             >
               <Target size={48} />
               <p>暂无任务</p>
-              <button className="btn btn-primary" aria-label="创建任务" disabled={busy} onClick={() => setShowCreateDialog(true)}>
+              <button className="btn btn-primary" aria-label="创建任务" disabled={busy||timer.busy} onClick={() => setShowCreateDialog(true)}>
                 创建任务
               </button>
             </motion.div>
@@ -293,10 +243,10 @@ const Tasks: React.FC = () => {
 
                     {/* 操作按钮 */}
                     <div className="task-actions">
-                      <AskAssistantButton source={{ kind: 'task', id: task.id }} prompt="请根据这项任务，帮我拆解可以执行的学习步骤，解释可能的难点，并给出开始第一步的方法。" disabled={busy || running} describedBy={running ? 'task-context-help' : undefined} label={`带着任务“${task.title}”问 AI`}>问 AI</AskAssistantButton>
+                      <AskAssistantButton source={{ kind: 'task', id: task.id }} prompt="请根据这项任务，帮我拆解可以执行的学习步骤，解释可能的难点，并给出开始第一步的方法。" disabled={busy||timer.busy} label={`带着任务“${task.title}”问 AI`}>问 AI</AskAssistantButton>
                       {(task.status === 'PENDING' || (task.status === 'IN_PROGRESS' && (activeTimer !== task.id || !running))) && (
                         <button
-                          disabled={busy}
+                          disabled={busy||timer.busy}
                           className="action-btn start"
                           onClick={() => handleStartTask(task.id)}
                           title={task.status === 'IN_PROGRESS' ? '继续计时' : '开始任务'}
@@ -307,7 +257,7 @@ const Tasks: React.FC = () => {
                       )}
                       {task.status === 'IN_PROGRESS' && (
                         <button
-                          disabled={busy}
+                          disabled={busy||timer.busy}
                           className="action-btn complete"
                           onClick={() => handleCompleteTask(task.id)}
                           title="完成任务" aria-label={`完成任务：${task.title}`}
@@ -317,7 +267,7 @@ const Tasks: React.FC = () => {
                       )}
                       {task.status === 'PENDING' && (
                         <button
-                          disabled={busy}
+                          disabled={busy||timer.busy}
                           className="action-btn delete"
                           onClick={() => handleDeleteTask(task.id)}
                           title="删除任务" aria-label={`删除任务：${task.title}`}
@@ -331,7 +281,7 @@ const Tasks: React.FC = () => {
                   {/* 计时器 */}
                   {activeTimer === task.id && (
                     <div className="task-timer">
-                      <span>{formatTime(timerSeconds)}</span>
+                      <span>{Math.floor(timer.elapsedMs/60000)} 分 {Math.floor(timer.elapsedMs/1000)%60} 秒</span>
                     </div>
                   )}
                 </motion.div>
@@ -343,7 +293,7 @@ const Tasks: React.FC = () => {
 
       {/* 添加任务按钮 */}
       <motion.button
-        className="fab-add" aria-label="创建任务" title="创建任务" disabled={busy}
+        className="fab-add" aria-label="创建任务" title="创建任务" disabled={busy||timer.busy}
         onClick={() => setShowCreateDialog(true)}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
@@ -370,7 +320,7 @@ const Tasks: React.FC = () => {
             >
               <div className="dialog-header">
                 <SectionTitle kind="tasks">创建培育任务</SectionTitle>
-                <button className="close-btn" aria-label="关闭创建任务" disabled={busy} onClick={() => { if (!busy) setShowCreateDialog(false); }}>
+                <button className="close-btn" aria-label="关闭创建任务" disabled={busy||timer.busy} onClick={() => { if (!busy) setShowCreateDialog(false); }}>
                   <X size={20} />
                 </button>
               </div>
@@ -383,13 +333,13 @@ const Tasks: React.FC = () => {
                   <input
                     type="text"
                     className="input"
-                    placeholder="输入任务标题" maxLength={180} aria-label="任务标题" disabled={busy}
+                    placeholder="输入任务标题" maxLength={180} aria-label="任务标题" disabled={busy||timer.busy}
                     value={newTask.title}
                     onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
                   />
                 </div>
 
-                <div className="form-group"><label htmlFor="task-description">任务内容</label><textarea id="task-description" className="input" value={newTask.description} maxLength={4000} disabled={busy} onChange={e => setNewTask({ ...newTask, description: e.target.value })}/></div>
+                <div className="form-group"><label htmlFor="task-description">任务内容</label><textarea id="task-description" className="input" value={newTask.description} maxLength={4000} disabled={busy||timer.busy} onChange={e => setNewTask({ ...newTask, description: e.target.value })}/></div>
                 {/* 任务类型 */}
                 <div className="form-group">
                   <label>任务类型</label>
@@ -397,7 +347,7 @@ const Tasks: React.FC = () => {
                     {TASK_TYPES.map((type) => (
                       <button
                         key={type.value}
-                        disabled={busy}
+                        disabled={busy||timer.busy}
                         className={`type-option ${newTask.type === type.value ? 'selected' : ''}`}
                         style={{ borderColor: newTask.type === type.value ? type.color : '#eee' }}
                         onClick={() => setNewTask({ ...newTask, type: type.value })}
@@ -413,7 +363,7 @@ const Tasks: React.FC = () => {
                 <div className="form-group">
                   <label>关联课程（可选）</label>
                   <SelectFrame><select
-                    className="input" disabled={busy} aria-label="关联课程"
+                    className="input" disabled={busy||timer.busy} aria-label="关联课程"
                     value={newTask.courseId}
                     onChange={(e) => setNewTask({ ...newTask, courseId: e.target.value })}
                   >
@@ -434,7 +384,7 @@ const Tasks: React.FC = () => {
                   </label>
                   <div className="duration-slider">
                     <input
-                      type="range" disabled={busy} aria-label="预计时长"
+                      type="range" disabled={busy||timer.busy} aria-label="预计时长"
                       min="5"
                       max="120"
                       step="5"

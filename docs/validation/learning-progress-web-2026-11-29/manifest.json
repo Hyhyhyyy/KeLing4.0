@@ -1,0 +1,129 @@
+{
+  "mode": "local synthetic UI; no production or model result claims",
+  "checks": {
+    "webTests": {
+      "passed": 123,
+      "failed": 0
+    },
+    "lint": {
+      "errors": 0,
+      "existingWarnings": 26
+    },
+    "build": {
+      "passed": true,
+      "main": "index-DSo1UZGv.js",
+      "planets": "Planets-CMNzlAzl.js",
+      "graph": "editor-EIFBOCLQ.js"
+    },
+    "realModels": 0
+  },
+  "privateLogs": [
+    {
+      "path": ".cache/learning-web-20261129/web-tests.log",
+      "sha256": "76b818d83e3f1bd38a756b4527d067b6719546d5799c4ed9b5b7c80a45b237d2",
+      "bytes": 13858
+    },
+    {
+      "path": ".cache/learning-web-20261129/lint.log",
+      "sha256": "9222e57bb4176da571a4590e150f211e9c6ebbbc15363815f7c76be33e23cc38",
+      "bytes": 3367
+    },
+    {
+      "path": ".cache/learning-web-20261129/build.log",
+      "sha256": "a213e41155bb6709b77f9a98bb30bb64c9768b677c8d2daceeed29ef650b18bf",
+      "bytes": 7516
+    }
+  ],
+  "files": [
+    {
+      "file": "course-timer-paused-mobile.png",
+      "bytes": 189536,
+      "sha256": "94847c4e81b125cd969ec94c747e5c2d4526e639ad564bcf25ecef7f11f1906b"
+    },
+    {
+      "file": "course-timer-running-desktop.png",
+      "bytes": 446080,
+      "sha256": "2412865f6d611ec02817bdc3af778e8cda436fd7fd8c4ffb45d06d961730f8e3"
+    },
+    {
+      "file": "course-timer-running-mobile.png",
+      "bytes": 188100,
+      "sha256": "8befe0bffcb462f391845d5d96b91dc4ca30cb82bd91fd51777212f3219039c9"
+    },
+    {
+      "file": "evidence.json",
+      "bytes": 2296,
+      "sha256": "dc7928d363e0332101475a60abf4789bf76b301c14ef664e2596f2972c95d612"
+    },
+    {
+      "file": "graph-added-node-denominator-desktop.png",
+      "bytes": 129344,
+      "sha256": "f161227391f604bf3e0ffa7aaea29055e7c5c45a5dee8e05e17fad02b657dac4"
+    },
+    {
+      "file": "graph-mastery-desktop.png",
+      "bytes": 129297,
+      "sha256": "949be40468c563421a8815d9b74ed6e5b0413156b1ff1be4234caf616e8fc900"
+    },
+    {
+      "file": "graph-node-selected-teaching-mobile.png",
+      "bytes": 95798,
+      "sha256": "ffeeb31b9d1015f84d3d2c9105abc519da23f206a71ec767fe970f308038a827"
+    },
+    {
+      "file": "graph-node-teach-mobile.png",
+      "bytes": 80875,
+      "sha256": "aed903a44a87202a811d41d5db6117a5990fc0932c335be120a6367c2203aac8"
+    },
+    {
+      "file": "graph-smoke.json",
+      "bytes": 256,
+      "sha256": "d461c38cfdf0bb6365cf588910620643964271baeb7750da525ef77fffd58a70"
+    },
+    {
+      "file": "node-evidence-review-desktop.png",
+      "bytes": 129886,
+      "sha256": "5e26e8196a1693cf21fdf657cc6e9d6821870f9497ebb93edf700140dceafc4e"
+    },
+    {
+      "file": "node-evidence-review-mobile.png",
+      "bytes": 75225,
+      "sha256": "8893aeda6484266d4e5a413fe7fd1a57af999e380428ba6eccb62d16fb7504d9"
+    },
+    {
+      "file": "node-teaching-followup-mobile.png",
+      "bytes": 55953,
+      "sha256": "1384f2b48454a07a5a72aa0d28ec4b9feee063d797bae5c012ac40d72a886479"
+    },
+    {
+      "file": "node-teaching-pending-mobile.png",
+      "bytes": 53509,
+      "sha256": "01fd6a939cbb007e734a3149dacc039e4ad70afec926efe9ba7db85e463a25ec"
+    },
+    {
+      "file": "README.md",
+      "bytes": 4480,
+      "sha256": "63ca6d5f0cccd2509d0981a8e2a62b839a2eea434b490fa99806a3a7b98bd5c5"
+    },
+    {
+      "file": "saved-planet-current-graph-desktop.png",
+      "bytes": 113662,
+      "sha256": "cd1376c57306dd93803ae349bffe1e87417743c463487f3371535698f1c89e13"
+    },
+    {
+      "file": "saved-planet-current-graph-mobile.png",
+      "bytes": 73232,
+      "sha256": "3766d06bff46118034c8c5bf19dabd0db3aa4130ef1691f62dada07a96ae7828"
+    },
+    {
+      "file": "verify-current-graph-smoke.cjs",
+      "bytes": 8757,
+      "sha256": "4ab35a2ba9bc9999d73b0dcd25a21eb6a0df925050533e81b14990e81db68f9d"
+    },
+    {
+      "file": "verify-learning-ui.cjs",
+      "bytes": 14055,
+      "sha256": "161b89c9b0d134e7006744fb0b13271245743122bb0f31dcaa964f6d21759425"
+    }
+  ]
+}

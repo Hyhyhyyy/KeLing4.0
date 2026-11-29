@@ -38,7 +38,9 @@ test('ten course appearances persist across clients without changing study data 
     const changed = await request('/courses/' + course.id, { planetStyleIndex: 0 }, 'PUT');
     assert.equal(changed.status, 200);
     const after = (await changed.json()).course;
-    for (const key of ['name', 'code', 'teacher', 'location', 'themeColor', 'masteryLevel', 'totalStudyMinutes', 'studySessionCount', 'plantStage']) assert.equal(after[key], before[key], key);
+    for (const key of ['name', 'code', 'teacher', 'location', 'themeColor', 'plantStage']) assert.equal(after[key], before[key], key);
+    assert.equal(after.masteryLevel,0);assert.equal(after.totalStudyMinutes,0);assert.equal(after.studySessionCount,0);assert.equal(after.historicalStudyMinutes,75);
+    const preserved=await db.course.findUnique({where:{id:course.id}});assert.equal(preserved.masteryLevel,.6);assert.equal(preserved.totalStudyMinutes,75);
     assert.equal(after.planetStyleIndex, 0);
     assert.deepEqual(await db.user.findUnique({ where: { id: owner } }), profileBefore);
     assert.equal((await db.knowledgeNode.findUnique({ where: { id: node.id } })).name, node.name);

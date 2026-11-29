@@ -161,7 +161,7 @@ class PlanetWorkProgressTest {
             vm.open("p1"); withTimeout(3000) { vm.state.first { it.current != null && !it.busy } }
             vm.similar("q1"); withTimeout(3000) { vm.state.first { it.error != null && !it.busy } }
             assertEquals(record, vm.state.value.current)
-            assertEquals("内容未通过复核", vm.state.value.error)
+            assertEquals(generationFailureText(generationFailure("CONTENT_REVIEW_FAILED", "compose")), vm.state.value.error)
             assertEquals("similar", vm.state.value.generationKind)
             assertEquals("failed", vm.state.value.generationProgress!!.steps.first { it.id == "compose" }.state)
         } finally { vm.shutdown(); client.close(); Dispatchers.resetMain() }

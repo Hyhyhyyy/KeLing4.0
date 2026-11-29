@@ -1,0 +1,9 @@
+{
+  "mode": "Isolated local Web UI + synthetic API state; 0 real models",
+  "writes": [],
+  "pageErrors": [],
+  "external": [],
+  "screens": [],
+  "success": true,
+  "scope": "current graph keyed remount + actual selected node navigation; zero mutations"
+}

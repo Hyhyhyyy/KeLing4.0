@@ -17,11 +17,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.keling.app.ui.components.*
 import com.keling.app.ui.screens.ai.ModelAccessPanel
 import com.keling.app.teachback.TeachbackPanel
+import com.keling.app.teachback.TeachbackNodePanel
+import com.keling.app.learning.*
 
 private enum class PlanetPhase(val label: String) { LEARN("学习"), PRACTICE("探索练习"), TEACH("教星芽") }
 
-@Composable fun PlanetScreen(vm: PlanetViewModel, guest: Boolean, onNavigate: (String) -> Unit) {
+@Composable fun PlanetScreen(vm: PlanetViewModel, guest: Boolean, learning: LearningViewModel, onNavigate: (String) -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
+    val learningState by learning.state.collectAsStateWithLifecycle()
+    var teachingNodeId by remember(vm) { mutableStateOf<String?>(null) }
+    LaunchedEffect(state.planets.map { it.courseId }) { learning.watchCourses(state.planets.map { it.courseId }) }
+    LaunchedEffect(state.current?.courseId) { state.current?.courseId?.let { learning.refreshMastery(it) }; teachingNodeId = null }
     val access by vm.access.state.collectAsStateWithLifecycle()
     var story by remember(vm) { mutableStateOf(!vm.prologueSeen) }
     var subject by remember(vm) { mutableStateOf("") }
@@ -56,7 +62,8 @@ private enum class PlanetPhase(val label: String) { LEARN("学习"), PRACTICE("�
         if ((state.loading || state.busy) && state.generationKind == null) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (state.generationKind != null && (state.busy || state.error != null)) PlanetWorkPanel(state.generationKind!!, state.generationProgress, state.busy, vm::cancelGeneration)
         LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp), state = planetListState, contentPadding = PaddingValues(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            state.error?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
+            state.error?.let { item { if (state.generationFailure != null) GenerationFailureCard(state.generationFailure!!, generation = state.generationKind != null) else Text(it, color = MaterialTheme.colorScheme.error) } }
+            state.generationWarnings.forEach { failure -> item { GenerationFailureCard(failure, warning = true) } }
             state.notice?.let { item { Text(it, color = MaterialTheme.colorScheme.primary) } }
             when {
                 state.current != null -> {
@@ -64,21 +71,22 @@ private enum class PlanetPhase(val label: String) { LEARN("学习"), PRACTICE("�
                     item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         PlanetPhase.entries.forEachIndexed { index, item ->
                             if (index > 0) StellarArrow(Modifier.size(22.dp))
-                            FilterChip(selected = phase == item, onClick = { if (item == PlanetPhase.LEARN && vm.teachback.state.value.context == "${planet.id}:$regionId") vm.teachback.markNotesViewed(); phase = item }, label = { Text(item.label) }, enabled = !state.busy, modifier = Modifier.weight(when (item) { PlanetPhase.LEARN -> .8f; PlanetPhase.PRACTICE -> 1.2f; PlanetPhase.TEACH -> 1f }))
+                            FilterChip(selected = phase == item, onClick = { if (item == PlanetPhase.LEARN && (vm.teachback.state.value.context == "${planet.id}:$regionId" || vm.teachback.state.value.context.startsWith("${planet.courseId}:node:"))) vm.teachback.markNotesViewed(); phase = item }, label = { Text(item.label) }, enabled = !state.busy, modifier = Modifier.weight(when (item) { PlanetPhase.LEARN -> .8f; PlanetPhase.PRACTICE -> 1.2f; PlanetPhase.TEACH -> 1f }))
                         }
                     } }
+                    item { StudyTimerPanel(learning, planet.courseId) }
                     if (phase == PlanetPhase.LEARN) {
                     item { PlanetHero(planet.draft, !state.busy) { vm.regenerate("artwork", null, it) } }
-                    item { PlanetGraphPreview(planet.draft) }
+                    item { CourseMasterySummary(learningState.mastery[planet.courseId], learningState.masteryErrors[planet.courseId]) { learning.refreshMastery(planet.courseId) } }
+                    item { CourseGraphPreview(learning, planet.courseId, onTeach = { teachingNodeId = it; phase = PlanetPhase.TEACH }, onEdit = { onNavigate("cloud_graph:${planet.courseId}") }) }
                     item { Text("探索记录 ${planet.progress.completedRegionIds.size} / ${planet.draft.regions.size}", style = MaterialTheme.typography.titleMedium) }
-                    item { OutlinedButton(onClick = { onNavigate("cloud_graph:${planet.courseId}") }) { Text("展开知识图谱") } }
                     item { Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         OutlinedButton(onClick = { onNavigate("ask_course:${planet.courseId}") }, modifier = Modifier.weight(1f)) { Text("问星芽") }
                         OutlinedButton(onClick = { onNavigate("planet_materials:${planet.courseId}") }, modifier = Modifier.weight(1f)) { Text("资料问答") }
                     } }
                     } else if (phase == PlanetPhase.PRACTICE) item { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text("探索练习", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                        TextButton(onClick = { if (vm.teachback.state.value.context == "${planet.id}:$regionId") vm.teachback.markNotesViewed(); phase = PlanetPhase.LEARN }) { Text("回看学习") }
+                        TextButton(onClick = { if (vm.teachback.state.value.context == "${planet.id}:$regionId" || vm.teachback.state.value.context.startsWith("${planet.courseId}:node:")) vm.teachback.markNotesViewed(); phase = PlanetPhase.LEARN }) { Text("回看学习") }
                     } }
                     item { StellarSelect("探索区域", regionId.orEmpty(), planet.draft.regions.map { it.id to it.title }, !state.busy) { regionId = it; reflection = ""; phase = PlanetPhase.LEARN } }
                     val region = planet.draft.regions.find { it.id == regionId }
@@ -123,7 +131,18 @@ private enum class PlanetPhase(val label: String) { LEARN("学习"), PRACTICE("�
                         } } }
                         item { StellarActionButton("换我教星芽", { phase = PlanetPhase.TEACH }, Modifier.fillMaxWidth(), !state.busy) }
                         } else {
-                            item { TeachbackPanel(vm.teachback, planet, region.id, !state.busy) }
+                            item {
+                                val mastery = learningState.mastery[planet.courseId]
+                                CourseMasterySummary(mastery, learningState.masteryErrors[planet.courseId]) { learning.refreshMastery(planet.courseId) }
+                                if (mastery != null) {
+                                    StellarSelect("本次讲清哪个知识点", teachingNodeId.orEmpty(), mastery.nodes.map { it.id to it.name }, !state.busy) { teachingNodeId = it }
+                                    val node = mastery.nodes.find { it.id == teachingNodeId }
+                                    if (node != null) TeachbackNodePanel(vm.teachback, planet.courseId, node, planet, region.id, !state.busy) { learning.refreshMastery(planet.courseId) }
+                                    else Text("选择一个知识点，开始教星芽", style = MaterialTheme.typography.bodyMedium)
+                                    TextButton(onClick = { teachingNodeId = null; vm.teachback.open(planet, region.id) }) { Text("查看原区域教学档案") }
+                                    if (node == null && vm.teachback.state.collectAsStateWithLifecycle().value.context == "${planet.id}:${region.id}") TeachbackPanel(vm.teachback, planet, region.id, false)
+                                }
+                            }
                         }
                     }
                     item { TextButton(onClick = vm::overview, enabled = !state.busy) { Text("返回星图") } }
@@ -181,12 +200,12 @@ private enum class PlanetPhase(val label: String) { LEARN("学习"), PRACTICE("�
                             }
                         }
                         StellarActionButton(if (state.busy) "请稍候…" else "生成我的学习星球", { vm.generate(subject, level, goal, ownModel, providerId, model, contextMode, questionCount, generateArtwork) }, Modifier.fillMaxWidth(), !state.busy && subject.isNotBlank())
-                        Text(if (guest) "游客星球退出即清空" else "确认后保存到账号", style = MaterialTheme.typography.bodySmall)
+                        if (!guest) Text("确认后保存到账号", style = MaterialTheme.typography.bodySmall)
                     } } }
                     items(state.planets, key = { it.id }) { planet -> Card(onClick = { if (!state.busy) vm.open(planet.id) }) {
                         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             GeneratedPlanetArt(planet.draft, Modifier.size(80.dp), null)
-                            Column(Modifier.weight(1f).padding(start = 12.dp)) { Text(planet.draft.title, style = MaterialTheme.typography.titleLarge); Text("${planet.draft.subject} · ${planet.progress.completedRegionIds.size}/${planet.draft.regions.size} 区域") }
+                            Column(Modifier.weight(1f).padding(start = 12.dp)) { Text(planet.draft.title, style = MaterialTheme.typography.titleLarge); CourseMasterySummary(learningState.mastery[planet.courseId], learningState.masteryErrors[planet.courseId]) { learning.refreshMastery(planet.courseId) } }
                             StellarArrow(Modifier.size(36.dp))
                         }
                     } }

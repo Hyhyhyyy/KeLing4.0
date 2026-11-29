@@ -119,7 +119,7 @@ test('explicit self-report is capped, content-idempotent, records minutes once a
  const replay=await service.selfReport(db,userId,input,new Date('2026-10-31T02:00:00Z'));assert.equal(replay.replayed,true);assert.equal(await db.studyRecord.count({where:{userId}}),1);
  for(let i=1;i<6;i++)await service.selfReport(db,userId,{...input,opId:randomUUID(),title:'另一学习记录'+i},NOW);
  const current=(await service.rewards(db,userId,NOW)).account;assert.equal(current.exp,23);assert.equal(current.crystals,8);assert.equal(current.quota.selfReportCount,5);
- const user=await db.user.findUnique({where:{id:userId}});assert.equal(user.totalStudyMinutes,18);assert.equal(user.energy,71);
+ const user=await db.user.findUnique({where:{id:userId}});assert.equal(user.totalStudyMinutes,18);assert.equal((await db.studyRecord.findMany({where:{userId,type:'SELF_REPORTED'}})).reduce((sum,row)=>sum+row.durationMinutes,0),18);assert.equal(user.energy,71);
  assert.equal(await db.rewardGrant.count({where:{userId,kind:'SELF_REPORT'}}),6);assert.equal(await db.rewardGrant.count({where:{userId,kind:'SELF_REPORT',exp:0}}),1);
  assert.equal(await db.expeditionProgress.count({where:{userId}}),0);
  const history=await service.selfReportHistory(db,userId);assert.equal(history.records.length,6);assert.equal(history.nextCursor,null);assert.ok(history.records.every(r=>r.type==='SELF_REPORTED'));await assert.rejects(service.selfReportHistory(db,randomUUID(),history.records[0].id),fail('NOT_FOUND'));

@@ -50,6 +50,20 @@ test('teachback isolates its context from questions, answers, progress and unrel
   }
 });
 
+test('course node teaching retains the associated planet lessons and sources without sending its questions', () => fixture(async f => {
+  const node=await f.db.knowledgeNode.create({data:{courseId:f.course.id,name:'整体与平均分',description:'讨论分数时须明确整体。'}});
+  const {session}=await f.service.create({courseId:f.course.id,nodeId:node.id,clientRequestId:randomUUID()},{userId:f.userId});
+  assert.equal(session.planetId,f.planet.id);
+  assert.equal(session.source.node.id,node.id);
+  assert.deepEqual(session.source.sources,f.planet.research.sources);
+  for(const region of f.planet.regions){assert.ok(session.source.lesson.includes(region.title));assert.ok(session.source.lesson.includes(region.lesson));}
+  const serialized=JSON.stringify(session.source);
+  for(const forbidden of ['HIDDEN_','answerIndex','questions','progress'])assert.ok(!serialized.includes(forbidden),forbidden);
+  assert.equal((await f.service.get(session.id,{userId:f.userId})).session.sourceStatus,'CURRENT');
+  await f.mutate(record=>{record.draft.regions[1].lesson+=' 新增一条实质讲义说明。';});
+  assert.equal((await f.service.get(session.id,{userId:f.userId})).session.sourceStatus,'STALE');
+}));
+
 test('three teaching inputs produce an archive with unresolved observations and never change planet scoring', () => fixture(async f => {
   const before = await f.db.note.findUnique({ where: { id: f.planet.id } }), courseBefore = await f.db.course.findUnique({ where: { id: f.course.id } }), notesBefore = await f.db.note.count({ where: { userId: f.userId } });
   let { session } = await f.create();

@@ -1,3 +1,4 @@
+import { timedLearningProjection } from '../learning/studyTimer';
 import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -82,7 +83,8 @@ export const register = async (req: Request, res: Response) => {
         energy: user.energy,
         crystals: user.crystals,
         streakDays: user.streakDays,
-        totalStudyMinutes: user.totalStudyMinutes
+        historicalStudyMinutes: user.totalStudyMinutes,
+        totalStudyMinutes: (await timedLearningProjection(prisma,user.id)).totalMinutes
       }
     });
   } catch (error) {
@@ -136,7 +138,8 @@ export const login = async (req: Request, res: Response) => {
         energy: user.energy,
         crystals: user.crystals,
         streakDays: user.streakDays,
-        totalStudyMinutes: user.totalStudyMinutes,
+        historicalStudyMinutes: user.totalStudyMinutes,
+        totalStudyMinutes: (await timedLearningProjection(prisma,user.id)).totalMinutes,
         lastCheckInDate: user.lastCheckInDate
       }
     });
@@ -218,7 +221,8 @@ export const getMe = async (req: AuthRequest, res: Response) => {
         energy: user.energy,
         crystals: user.crystals,
         streakDays: user.streakDays,
-        totalStudyMinutes: user.totalStudyMinutes,
+        historicalStudyMinutes: user.totalStudyMinutes,
+        totalStudyMinutes: (await timedLearningProjection(prisma,user.id)).totalMinutes,
         lastCheckInDate: user.lastCheckInDate,
         avatarUrl: user.avatarUrl,
         bio: user.bio,

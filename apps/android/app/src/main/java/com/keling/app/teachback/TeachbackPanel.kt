@@ -15,9 +15,22 @@ import com.keling.app.planet.planetSourceLink
 import com.keling.app.ui.components.*
 
 @Composable fun TeachbackPanel(vm: TeachbackViewModel, planet: PlanetRecord, regionId: String, enabled: Boolean) {
-    val state by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(planet.id, regionId) { vm.open(planet, regionId) }
     DisposableEffect(vm, planet.id, regionId) { onDispose { vm.pause() } }
+    TeachbackContent(vm, enabled)
+}
+
+@Composable fun TeachbackNodePanel(vm: TeachbackViewModel, courseId: String, node: com.keling.app.learning.NodeMastery, planet: PlanetRecord?, regionId: String?, enabled: Boolean, onReview: () -> Unit) {
+    val state by vm.state.collectAsStateWithLifecycle()
+    LaunchedEffect(courseId, node.id, node.fingerprint) { vm.openNode(courseId, node.content(), planet, regionId) }
+    DisposableEffect(vm, courseId, node.id) { onDispose { vm.pause() } }
+    LaunchedEffect(state.current?.id, state.current?.version) { if (state.current?.phase == "review" && state.current?.status == "READY") onReview() }
+    Text("本次教星芽：${node.name}", style = MaterialTheme.typography.titleLarge)
+    TeachbackContent(vm, enabled)
+}
+
+@Composable private fun TeachbackContent(vm: TeachbackViewModel, enabled: Boolean) {
+    val state by vm.state.collectAsStateWithLifecycle()
     var showNotes by remember(state.current?.id) { mutableStateOf(false) }
     var showArchive by remember(state.current?.id) { mutableStateOf(false) }
     val session = state.current
@@ -80,6 +93,15 @@ import com.keling.app.ui.components.*
                             TeachbackObservations("新情境中的解释", review.transfer, session, vm::viewEvidence)
                             Text("下一步", style = MaterialTheme.typography.titleMedium); Text(review.nextStep)
                         }
+                        assistant.nodeAssessment?.let { assessment ->
+                            HorizontalDivider()
+                            Text(when (assessment.verdict) { "demonstrated" -> "本节点讲解通过核对"; "needs_clarification" -> "本节点还需补讲"; else -> "本节点证据不足" }, style = MaterialTheme.typography.titleMedium)
+                            Text(assessment.reason)
+                            assessment.criteria.forEach { criterion ->
+                                Text("${when(criterion.kind) { "concept" -> "概念"; "reasoning" -> "原因"; else -> "新情境" }} · ${if(criterion.supported) "已有讲解依据" else "仍需补充"}", style = MaterialTheme.typography.labelLarge)
+                                Text(criterion.reason); TeachbackEvidencePanel(criterion.evidence, session, vm::viewEvidence)
+                            }
+                        }
                     }
                 } }
             } }
@@ -123,7 +145,7 @@ import com.keling.app.ui.components.*
     var expanded by remember(evidence, session.round, session.phase) { mutableStateOf(false) }
     TextButton(onClick = { if (!expanded) onView(evidence); expanded = !expanded }) { Text(if (expanded) "收起对应片段" else "查看对应片段") }
     if (expanded) evidence.forEach { item ->
-        val label = when (item.kind) { "student" -> "我的讲解"; "lesson" -> "本次讲义"; else -> session.source.sources.find { it.id == item.id }?.title ?: "参考来源" }
+        val label = when (item.kind) { "student" -> "我的讲解"; "lesson" -> "本次讲义"; "node" -> session.source.node?.name ?: "本次知识点"; else -> session.source.sources.find { it.id == item.id }?.title ?: "参考来源" }
         Text(label, style = MaterialTheme.typography.labelLarge); Text(item.quote, style = MaterialTheme.typography.bodyMedium)
     }
 }

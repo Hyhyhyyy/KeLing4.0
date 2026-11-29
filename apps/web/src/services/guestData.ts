@@ -1,3 +1,4 @@
+import { knowledgeNodeContentKey, type TeachbackSession } from '@keling/shared';
 import type { Achievement, CheckInRecord, Course, KnowledgeNode, Note, Task, User, UserAchievement } from '../types';
 import { getGuestSessionId, subscribeGuestSession } from './guestSession';
 
@@ -8,6 +9,8 @@ export type GuestNote = Note & { userId: string };
 export type GuestNode = KnowledgeNode & Versioned;
 export interface GuestWorkspace {
   sessionId: string;
+  timedIntervals?:{courseId:string;timerId:string;day:string;elapsedMs:number}[];
+  teachingEvidence?:TeachbackSession[];
   user: User;
   courses: GuestCourse[];
   tasks: GuestTask[];
@@ -99,7 +102,7 @@ function newNode(data: Input, courseId: string): GuestNode {
   const now = guestTimestamp();
   return { id: id(), courseId, name: text(data, 'name', '', 180, true).trim(), description: text(data, 'description'),
     parentIds: strings(data, 'parentIds'), childIds: [], difficulty: number(data, 'difficulty', 3, 1, 5, true),
-    masteryLevel: number(data, 'masteryLevel', 0, 0, 1), positionX: number(data, 'positionX', .5, 0, 1),
+    masteryLevel: 0, positionX: number(data, 'positionX', .5, 0, 1),
     positionY: number(data, 'positionY', .5, 0, 1), isUnlocked: boolean(data, 'isUnlocked', false), createdAt: now, updatedAt: now };
 }
 function createWorkspace(sessionId: string): GuestWorkspace {
@@ -143,8 +146,14 @@ function updateAchievements(w: GuestWorkspace) {
     if (item.isUnlocked) item.unlockedAt = guestTimestamp();
   }
 }
+export function guestNodeMastered(w:GuestWorkspace,node:KnowledgeNode){return !!w.teachingEvidence?.some(session=>session.source.node?.courseId===node.courseId&&knowledgeNodeContentKey(session.source.node)===knowledgeNodeContentKey(node)&&session.turns.some(turn=>turn.phase==='transfer'&&turn.status==='SUCCEEDED'&&turn.assistant?.nodeAssessment?.nodeId===node.id&&turn.assistant.nodeAssessment.verdict==='demonstrated'));}
+let timerProjection:(courseId?:string,day?:string)=>number=()=>0;
+export function setGuestTimerProjection(value:typeof timerProjection){timerProjection=value;}
+export function guestTimedMilliseconds(w:GuestWorkspace,courseId?:string,day?:string){return ((w.timedIntervals||[]).filter(item=>(!courseId||item.courseId===courseId)&&(!day||item.day===day)).reduce((sum,item)=>sum+item.elapsedMs,0)+timerProjection(courseId,day));}
+export function guestTimedMinutes(w:GuestWorkspace,courseId?:string,day?:string){return Math.floor(guestTimedMilliseconds(w,courseId,day)/60000);}
 function courseResponse(w: GuestWorkspace, course: GuestCourse) {
-  return { ...course, knowledgeNodeCount: w.nodes.filter(node => node.courseId === course.id).length };
+  const nodes=w.nodes.filter(node=>node.courseId===course.id),mastered=nodes.filter(node=>guestNodeMastered(w,node)).length;
+  return { ...course,historicalStudyMinutes:course.totalStudyMinutes,totalStudyMs:guestTimedMilliseconds(w,course.id),totalStudyMinutes:guestTimedMinutes(w,course.id),studySessionCount:new Set((w.timedIntervals||[]).filter(item=>item.courseId===course.id).map(item=>item.timerId)).size,masteryLevel:nodes.length?mastered/nodes.length:0,masteredNodeCount:mastered, knowledgeNodeCount: w.nodes.filter(node => node.courseId === course.id).length };
 }
 function refreshChildren(w: GuestWorkspace) {
   for (const node of w.nodes) node.childIds = w.nodes.filter(child => child.parentIds.includes(node.id)).map(child => child.id);
@@ -181,7 +190,7 @@ export async function handleGuestData(method: string, path: string, data: Input 
   const verb = method.toUpperCase();
   let result: unknown;
   if (verb === 'GET' && (path === '/auth/me' || path === '/user/profile')) {
-    result = { user: { ...w.user, courses: w.courses.filter(c => !c.isArchived).map(c => courseResponse(w, c)),
+    result = { user: { ...w.user,historicalStudyMinutes:w.user.totalStudyMinutes,totalStudyMs:guestTimedMilliseconds(w),totalStudyMinutes:guestTimedMinutes(w), courses: w.courses.filter(c => !c.isArchived).map(c => courseResponse(w, c)),
       _count: { tasks: w.tasks.filter(t => t.status === 'COMPLETED').length, notes: w.notes.length } } };
   } else if (verb === 'PUT' && path === '/user/profile') {
     if (Object.keys(data).some(key => !['name', 'bio', 'avatarUrl', 'weeklyStudyGoal'].includes(key))) return guestDataError(400, '资料字段无效');
@@ -209,7 +218,7 @@ export async function handleGuestData(method: string, path: string, data: Input 
     }
     if (verb === 'PUT' && !path.endsWith('/mastery')) {
       const next = { ...newCourse({ ...course, ...data }, w.user.id), id: course.id, createdAt: course.createdAt,
-        masteryLevel: number(data, 'masteryLevel', course.masteryLevel, 0, 1), isArchived: boolean(data, 'isArchived', course.isArchived),
+        masteryLevel: course.masteryLevel, isArchived: boolean(data, 'isArchived', course.isArchived),
         plantStage: course.plantStage, lastStudiedAt: course.lastStudiedAt, totalStudyMinutes: course.totalStudyMinutes,
         studySessionCount: course.studySessionCount, updatedAt: guestTimestamp(course.updatedAt) };
       Object.assign(course, next); result = { message: '更新成功', course };
@@ -217,7 +226,7 @@ export async function handleGuestData(method: string, path: string, data: Input 
     if (verb === 'POST' && path.endsWith('/mastery')) {
       const masteryLevel = number(data, 'masteryLevel', course.masteryLevel, 0, 1);
       const minutes = number(data, 'studyMinutes', 0, 0, 1440, true);
-      course.masteryLevel = masteryLevel;
+      void masteryLevel;
       if (has(data, 'studyMinutes')) { course.totalStudyMinutes += minutes; course.studySessionCount++; course.lastStudiedAt = guestTimestamp(); w.user.totalStudyMinutes += minutes; w.studyRecords.push({date:studyDate().replace(/^(....)(..)(..)$/,'$1-$2-$3'),minutes}); }
       course.updatedAt = guestTimestamp(course.updatedAt); result = { message: '更新成功', course };
     }
@@ -307,7 +316,7 @@ export async function handleGuestData(method: string, path: string, data: Input 
         task.status = 'COMPLETED'; task.actualMinutes = minutes; task.completedAt = guestTimestamp(); task.updatedAt = guestTimestamp(task.updatedAt);
         w.user.totalStudyMinutes += minutes; w.studyRecords.push({date:studyDate().replace(/^(....)(..)(..)$/,'$1-$2-$3'),minutes});
         const course = w.courses.find(c => c.id === task.courseId);
-        if (course) { course.totalStudyMinutes += minutes; course.studySessionCount++; course.lastStudiedAt = task.completedAt; course.updatedAt = guestTimestamp(course.updatedAt); }
+        if (course) { course.totalStudyMinutes += minutes; course.lastStudiedAt = task.completedAt; course.updatedAt = guestTimestamp(course.updatedAt); }
         result = { task, rewards: { energy: 0, crystals: 0, exp: 0 }, alreadyCompleted: false, message: '已记录学习；证据与建设奖励由远征结算。' };
       }
     }

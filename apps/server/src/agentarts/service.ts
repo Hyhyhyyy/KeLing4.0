@@ -1,3 +1,4 @@
+import { courseMastery } from '../learning/nodeMastery';
 import { PrismaClient } from '@prisma/client';
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { requestSchema, today, validatePlan } from './contract';
@@ -131,6 +132,6 @@ export class AgentService {
     const ranked=candidates.map(s=>({s,score:terms.filter(t=>(s.title+s.text).toLowerCase().includes(t)).length})).sort((a,b)=>b.score-a.score).slice(0,8).map(v=>v.s);
     const tasks=await this.db.task.findMany({where:{userId:run.userId,courseId:run.courseId},select:{title:true,status:true,estimatedMinutes:true,actualMinutes:true,scheduledAt:true},orderBy:{createdAt:'desc'},take:100});
     await this.appendEvent(runId,{name:'课程资料检索',type:'knowledge',status:'sources_retrieved',at:new Date().toISOString(),sourceIds:ranked.map(s=>s.id)});
-    return {course:{name:course.name,masteryLevel:course.masteryLevel},sources:ranked,tasks};
+    return {course:{name:course.name,masteryLevel:(await courseMastery(this.db,run.userId,course.id)).ratio},sources:ranked,tasks};
   }
 }

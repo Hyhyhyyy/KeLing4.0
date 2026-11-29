@@ -370,7 +370,7 @@ class EnhancedLearningProfileProvider(
     // ==================== 知识掌握趋势 ====================
 
     /**
-     * 获取课程掌握度趋势
+     * 获取课程历史自评趋势
      */
     fun getMasteryTrend(courseId: String): MasteryTrend? {
         val course = viewModel.getCourses().find { it.id == courseId } ?: return null
@@ -409,13 +409,13 @@ class EnhancedLearningProfileProvider(
     }
 
     /**
-     * 构建掌握度趋势上下文
+     * 构建历史自评趋势上下文
      */
     fun buildMasteryTrendContext(): String {
         val trends = getAllMasteryTrends()
 
         return buildString {
-            appendLine("【掌握度趋势】")
+            appendLine("【历史自评趋势】")
             trends.forEach { trend ->
                 val trendIcon = when (trend.trend) {
                     TrendDirection.RISING -> "📈"

@@ -1,3 +1,5 @@
+import { timedLearningProjection } from '../learning/studyTimer';
+import { projectLearningCourses } from '../learning/learningProjection';
 import { Response } from 'express';
 import { INTERNAL_NOTE_TYPES } from '../services/internalNotes';
 import { prisma } from '../database';
@@ -34,6 +36,7 @@ export const getProfile = async (req: AuthRequest, res: Response) => {
             id: true,
             name: true,
             masteryLevel: true,
+            totalStudyMinutes: true,
             themeColor: true,
             planetStyleIndex: true
           }
@@ -51,7 +54,8 @@ export const getProfile = async (req: AuthRequest, res: Response) => {
       return res.status(404).json({ error: '用户不存在' });
     }
 
-    res.json({ user });
+    const timed=await timedLearningProjection(prisma,req.userId);
+    res.json({user:{...user,historicalStudyMinutes:user.totalStudyMinutes,totalStudyMinutes:timed.totalMinutes,totalStudyMs:timed.totalMs,courses:await projectLearningCourses(prisma,req.userId,user.courses)}});
   } catch (error) {
     console.error('Get profile error:', error);
     res.status(500).json({ error: '获取资料失败' });

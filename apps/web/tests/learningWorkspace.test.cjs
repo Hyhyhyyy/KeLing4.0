@@ -60,3 +60,50 @@ test('explicit course AI preview includes only its current material/learning sum
  const newer=material('换版后的资料');const old=(await h.listLearningMaterials(scope,course))[0];await h.saveLearningMaterial(scope,course,input(newer),newer,'new-source',old);
  const third=await h.handleGuestAI('POST','/ai/context-preview',{kind:'course',id:course},{});assert.notEqual(second.fingerprint,third.fingerprint);assert.equal(third.sources.filter(source=>source.kind==='material').length,1);
 });
+
+
+function testClock(h,start='2026-11-29T15:59:40.000Z'){
+ let wall=Date.parse(start),mono=0;const NativeDate=Date;h.context.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[wall]));}static now(){return wall;}};h.context.performance={now:()=>mono};return{advance(ms){wall+=ms;mono+=ms;},shiftWall(ms){wall+=ms;}};
+}
+test('one explicit guest timer survives refresh, pauses without credit, accumulates precise milliseconds across sessions and Beijing midnight',async()=>{
+ const h=harness();h.guest();const clock=testClock(h),course=h.getGuestWorkspace().courses[0].id;
+ await h.studyTimer.refresh();assert.equal(h.studyTimer.getSnapshot().session,null);
+ await h.studyTimer.start(course);clock.advance(40000);await h.studyTimer.action('pause');
+ const first=h.studyTimer.getSnapshot().session.id;clock.advance(120000);await h.studyTimer.refresh();assert.equal(h.studyTimer.getSnapshot().session.id,first);assert.equal(h.studyTimer.getSnapshot().session.elapsedMs,40000);
+ await h.studyTimer.action('resume');clock.advance(30000);await h.studyTimer.action('stop');await h.studyTimer.action('stop');
+ const w=h.getGuestWorkspace();assert.equal(w.timedIntervals.reduce((sum,r)=>sum+r.elapsedMs,0),70000);assert.equal(h.guestTimedMinutes(w),1);assert.deepEqual([...new Set(w.timedIntervals.map(r=>r.day))],['2026-11-29','2026-11-30']);
+ await h.studyTimer.start(course);clock.advance(50000);await h.studyTimer.action('stop');assert.equal(h.guestTimedMinutes(w),2);assert.equal((await h.handleGuestData('GET',`/courses/${course}`)).course.studySessionCount,2);
+ assert.equal((await h.journeyAPI.calendar('2026-11')).days.find(d=>d.date==='2026-11-30').studyMinutes,1);
+});
+test('guest simultaneous starts cannot double time, old task completion does not add a second official session, ending guest clears it',async()=>{
+ const h=harness();h.guest();const clock=testClock(h),course=h.getGuestWorkspace().courses[0].id;
+ const {task}=await h.handleGuestData('POST','/tasks',{title:'同一段计时',courseId:course});await h.studyTimer.start(course,task.id);await assert.rejects(()=>h.studyTimer.start(course));clock.advance(65000);await h.studyTimer.action('stop');
+ await h.handleGuestData('POST',`/tasks/${task.id}/complete`,{actualMinutes:0});const saved=(await h.handleGuestData('GET',`/courses/${course}`)).course;assert.equal(saved.totalStudyMinutes,1);assert.equal(saved.studySessionCount,1);
+ h.guest(false);await h.studyTimer.refresh();assert.equal(h.studyTimer.getSnapshot().session,null);assert.equal(h.guestTimedMinutes(h.getGuestWorkspace()),0);
+});
+test('device wall-clock changes do not inflate active guest time',async()=>{
+ const h=harness();h.guest();const clock=testClock(h);await h.studyTimer.start(h.getGuestWorkspace().courses[0].id);clock.advance(10000);clock.shiftWall(86400000);assert.equal(h.guestTimedMinutes(h.getGuestWorkspace()),0);await h.studyTimer.action('stop');assert.equal(h.studyTimer.getSnapshot().session.elapsedMs,10000);
+});
+test('account timer uses server snapshot, current expectedVersion and conflict readback without retrying a mutation',async()=>{
+ const h=harness();h.account();const clock=testClock(h,'2035-01-01T00:00:00Z'),at='2026-11-29T12:00:00.000Z',calls=[];let record={id:'timer-one',courseId:'course-one',courseName:'分数',status:'RUNNING',version:3,elapsedMs:45000,asOf:at,runningSince:'2026-11-29T11:59:15Z',startedAt:at,updatedAt:at,creditedMinutes:0};
+ h.transport.defaults.adapter=async config=>{calls.push({url:config.url,method:config.method,data:config.data});if(config.method==='post'){record={...record,status:'PAUSED',version:4};throw Object.assign(new Error('synthetic'),{response:{status:409,data:{code:'TIMER_CONFLICT'}}});}return{data:{session:record,serverNow:at},status:200,statusText:'OK',headers:{},config};};
+ await h.studyTimer.refresh();const initial=h.studyTimer.getSnapshot();clock.advance(5000);assert.equal(h.studyTimerElapsed(initial.session,initial.serverNow+5000),50000);await assert.rejects(()=>h.studyTimer.action('pause'));assert.equal(calls.filter(c=>c.method==='post').length,1);assert.equal(JSON.parse(calls.find(c=>c.method==='post').data).expectedVersion,3);assert.equal(h.studyTimer.getSnapshot().session.version,4);assert.equal(h.studyTimer.getSnapshot().session.status,'PAUSED');
+});
+test('late account timer reads cannot overwrite a replacement guest workspace',async()=>{
+ const h=harness();h.account();let release;h.transport.defaults.adapter=config=>new Promise(resolve=>{release=()=>resolve({data:{session:{id:'old',version:1},serverNow:new Date().toISOString()},status:200,statusText:'OK',headers:{},config});});const pending=h.studyTimer.refresh();await new Promise(resolve=>setImmediate(resolve));h.guest(false);release();await pending;assert.equal(h.studyTimer.getSnapshot().session,null);
+});
+test('node mastery comes only from matching teaching evidence; adding, editing and deleting nodes recalculates the denominator',async()=>{
+ const h=harness();h.guest(false);const {course}=await h.handleGuestData('POST','/courses',{name:'分数'}),{node}=await h.handleGuestData('POST',`/knowledge/${course.id}/nodes`,{name:'单位整体',description:'先确定单位整体。',masteryLevel:1});
+ assert.equal((await h.getCourseMastery(course.id)).mastered,0);const content={id:node.id,name:node.name,description:node.description,parentIds:node.parentIds},fingerprint=await h.fingerprintKnowledgeNode(content);const lesson={id:'node-teaching',courseId:course.id,nodeId:node.id,phase:'review',source:{node:{...content,courseId:course.id,fingerprint}},turns:[{id:'transfer-one',phase:'transfer',round:1,status:'SUCCEEDED',assistant:{nodeAssessment:{nodeId:node.id,verdict:'demonstrated'}}}],updatedAt:new Date().toISOString()};h.rememberTeachingEvidence(lesson);
+ let summary=await h.getCourseMastery(course.id);assert.equal(summary.ratio,1);assert.equal(summary.nodes[0].evidence.sessionId,'node-teaching');assert.equal((await h.handleGuestData('GET','/courses')).courses[0].masteryLevel,1);
+ const extra=(await h.handleGuestData('POST',`/knowledge/${course.id}/nodes`,{name:'等值分数'})).node;assert.equal((await h.getCourseMastery(course.id)).ratio,.5);await h.handleGuestData('PUT',`/knowledge/node/${node.id}`,{description:'内容已改变'});assert.equal((await h.getCourseMastery(course.id)).mastered,0);await h.handleGuestData('DELETE',`/knowledge/node/${extra.id}`);assert.equal((await h.getCourseMastery(course.id)).total,1);assert.equal((await h.handleGuestData('GET','/courses')).courses[0].masteryLevel,0);
+});
+
+test('two timer consumers share one visible-page poll, observe a remote stop and release the poll on final unmount',async()=>{
+ const h=harness();h.account();let reads=0,poll=null,cleared=0,current=null;h.context.window.addEventListener=()=>{};h.context.window.removeEventListener=()=>{};h.context.document={visibilityState:'visible'};h.context.setInterval=(fn,ms)=>{assert.equal(ms,20000);assert.equal(poll,null);poll=fn;return 1;};h.context.clearInterval=()=>{cleared++;poll=null;};h.transport.defaults.adapter=async config=>{reads++;return{data:{session:current,serverNow:new Date().toISOString()},status:200,statusText:'OK',headers:{},config};};
+ const first=h.studyTimer.connect(),second=h.studyTimer.connect();await new Promise(resolve=>setImmediate(resolve));assert.equal(reads,1);h.context.document.visibilityState='hidden';poll();await new Promise(resolve=>setImmediate(resolve));assert.equal(reads,1);h.context.document.visibilityState='visible';current={id:'remote',courseId:'course',courseName:'分数',version:2,status:'STOPPED',elapsedMs:35000,asOf:new Date().toISOString(),creditedMinutes:0};poll();await new Promise(resolve=>setImmediate(resolve));assert.equal(h.studyTimer.getSnapshot().session.status,'STOPPED');first();assert.equal(cleared,0);second();assert.equal(cleared,1);
+});
+
+test('graph evidence projection refuses mismatched content fingerprints even when node IDs and positive status match',async()=>{
+ const h=harness();h.guest();const node=h.getGuestWorkspace().nodes[0],fingerprint=await h.fingerprintKnowledgeNode(node),mastery={courseId:node.courseId,nodes:[{...node,fingerprint,status:'mastered'}],mastered:1,total:1,ratio:1};assert.equal((await h.projectGraphMastery([node],mastery))[0].masteryLevel,1);assert.equal((await h.projectGraphMastery([{...node,description:'另一端刚修改的内容'}],mastery))[0].masteryLevel,0);assert.equal((await h.projectGraphMastery([{...node,positionX:.8}],mastery))[0].masteryLevel,1);
+});

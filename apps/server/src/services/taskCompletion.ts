@@ -21,16 +21,17 @@ export async function completeOwnedTask(db:PrismaClient,userId:string,id:string,
       return {task:existing,rewards:{energy:0,crystals:0,exp:0},alreadyCompleted:true};
     }
     // A plan is not a record of elapsed time. Untimed completion records zero minutes.
-    const actualMinutes=minutes ?? 0;
+    const actualMinutes=minutes ?? 0; // Retained as historical self-report; official time is projected exclusively from TIMED_LEARNING.
     const task=await tx.task.update({where:{id},data:{actualMinutes}});
     // Manual completion records time, not independently verified learning.
     // Historical task reward fields remain for provenance but are never paid again.
     const rewards={energy:0,crystals:0,exp:0};
     const user=await tx.user.update({where:{id:userId},data:{energy:{increment:rewards.energy},crystals:{increment:rewards.crystals},exp:{increment:rewards.exp},totalStudyMinutes:{increment:actualMinutes}}});
+    if(task.courseId)await tx.course.updateMany({where:{id:task.courseId,userId},data:{totalStudyMinutes:{increment:actualMinutes},studySessionCount:{increment:actualMinutes>0?1:0}}});
     let level=user.level,exp=user.exp;
     while(exp>=level*100){exp-=level*100;level++;}
     if(level!==user.level)await tx.user.update({where:{id:userId},data:{level,exp}});
-    if(task.courseId)await tx.course.updateMany({where:{id:task.courseId,userId},data:{totalStudyMinutes:{increment:actualMinutes},studySessionCount:{increment:1}}});
+
     const count=await tx.task.count({where:{userId,status:'COMPLETED'}});
     for(const [achievementId,target] of [['first_task',1],['task_master_10',10],['task_master_50',50]] as const){
       await tx.userAchievement.updateMany({where:{userId,achievementId,isUnlocked:false},data:{progress:Math.min(count,target),isUnlocked:count>=target,unlockedAt:count>=target?new Date():null}});

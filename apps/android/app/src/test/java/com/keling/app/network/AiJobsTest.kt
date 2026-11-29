@@ -44,7 +44,7 @@ class AiJobsTest {
         } } }
         try {
             try { awaitAiResult(client, client.post("https://fixture.test/start"), TrialAnswer.serializer(), "fixture-session", "https://fixture.test/api"); fail("Failed job must throw") }
-            catch (e: ApiException) { assertEquals("模型暂不可用", e.message) }
+            catch (e: ApiException) { assertEquals(generationFailureText(generationFailure("MODEL_FAILED")), e.message) }
         } finally { client.close() }
     }
 

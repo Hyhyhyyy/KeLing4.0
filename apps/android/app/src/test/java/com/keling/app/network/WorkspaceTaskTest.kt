@@ -20,11 +20,11 @@ class WorkspaceTaskTest {
             assertEquals(0, task.rewardsEnergy + task.rewardsExp + task.rewardsCrystals)
             assertTrue(other.taskList().tasks!!.isEmpty())
             guest.complete(task.id, 7); guest.complete(task.id, 7)
-            assertEquals(7, guest.profile.totalStudyMinutes)
+            assertEquals(0, guest.profile.totalStudyMinutes); assertEquals(7, guest.profile.historicalStudyMinutes)
             assertEquals("COMPLETED", guest.taskList().tasks!!.single().status)
             api.deleteTask(guest.token, task.id)
             assertTrue(guest.taskList().tasks!!.isEmpty())
-            assertEquals(7, guest.profile.totalStudyMinutes)
+            assertEquals(0, guest.profile.totalStudyMinutes); assertEquals(7, guest.profile.historicalStudyMinutes)
             GuestWorkspaces.close(guest.token)
             try { api.createTask(guest.token, WorkspaceTaskInput("结束后")); fail("Closed guest") } catch (e: ApiException) { assertEquals(410, e.statusCode) }
         } finally { GuestWorkspaces.close(guest.token); GuestWorkspaces.close(other.token); client.close() }

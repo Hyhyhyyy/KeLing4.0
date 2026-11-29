@@ -6,7 +6,7 @@ import io.ktor.client.request.*
 import io.ktor.http.*
 import kotlinx.serialization.Serializable
 
-@Serializable data class WorkspaceProfile(val id: String, val name: String, val avatarUrl: String? = null, val bio: String = "", val level: Int = 1, val energy: Int = 0, val crystals: Int = 0, val totalStudyMinutes: Int = 0, val streakDays: Int = 0)
+@Serializable data class WorkspaceProfile(val id: String, val name: String, val avatarUrl: String? = null, val bio: String = "", val level: Int = 1, val energy: Int = 0, val crystals: Int = 0, val totalStudyMinutes: Int = 0, val streakDays: Int = 0, val historicalStudyMinutes: Int = 0, val totalStudyMs: Long? = null)
 @Serializable data class WorkspaceUser(val user: WorkspaceProfile)
 @Serializable data class WorkspaceNoteInput(val title: String, val content: String, val expectedUpdatedAt: String? = null,
     val sourceType: String? = null, val tags: List<String>? = null)

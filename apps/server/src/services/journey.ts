@@ -1,3 +1,4 @@
+import { timedLearningProjection } from '../learning/studyTimer';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { z } from 'zod';
 import { createHash } from 'node:crypto';
@@ -21,7 +22,7 @@ export async function journeyFacts(db:DB,userId:string):Promise<JourneyFacts>{
   db.checkInRecord.count({where:{userId}}),
  ]);
  if(!user)throw new JourneyError('NOT_FOUND','账号不存在',404);
- return {planetsCreated,tasksCompleted,notesCreated,knowledgeNodes,checkinDays,studyMinutes:user.totalStudyMinutes};
+ return {planetsCreated,tasksCompleted,notesCreated,knowledgeNodes,checkinDays,studyMinutes:(await timedLearningProjection(db,userId)).totalMinutes};
 }
 async function readState(db:DB,userId:string):Promise<{state:JourneyState;exists:boolean}>{
  const row=await db.note.findFirst({where:{id:journeyNoteId(userId),userId,sourceType:JOURNEY_NOTE_TYPE},select:{content:true}});
@@ -58,16 +59,18 @@ export async function getJourneyCalendar(db:PrismaClient,userId:string,month:str
  const {from,until,count}=calendarBounds(month),range={gte:from,lt:until};
  const [tasks,records,checkins,notes]=await Promise.all([
   db.task.findMany({where:{userId,status:'COMPLETED',completedAt:range},select:{id:true,actualMinutes:true,completedAt:true}}),
-  db.studyRecord.findMany({where:{userId,createdAt:range},select:{taskId:true,durationMinutes:true,createdAt:true}}),
+  db.studyRecord.findMany({where:{userId,createdAt:range},select:{taskId:true,type:true,durationMinutes:true,createdAt:true}}),
   db.checkInRecord.findMany({where:{userId,date:{gte:month.replace('-','')+'01',lte:month.replace('-','')+String(count)}} ,select:{date:true}}),
   db.note.findMany({where:{userId,sourceType:{notIn:INTERNAL_NOTE_TYPES},createdAt:range},select:{createdAt:true}}),
  ]);
- const days:JourneyDay[]=Array.from({length:count},(_,i)=>({date:`${month}-${String(i+1).padStart(2,'0')}`,checkedIn:false,studyMinutes:0,completedTasks:0,notesCreated:0}));
+ const days:JourneyDay[]=Array.from({length:count},(_,i)=>({date:`${month}-${String(i+1).padStart(2,'0')}`,checkedIn:false,studyMinutes:0,studyMs:0,historicalStudyMinutes:0,completedTasks:0,notesCreated:0}));
  const byDate=new Map(days.map(d=>[d.date,d]));
- for(const task of tasks){const day=byDate.get(journeyDate(task.completedAt!));if(day){day.completedTasks++;day.studyMinutes+=Math.max(0,task.actualMinutes||0);}}
- // Task completions already carry their time. Skip linked record mirrors to prevent double counting.
- for(const record of records){if(record.taskId)continue;const day=byDate.get(journeyDate(record.createdAt));if(day)day.studyMinutes+=Math.max(0,record.durationMinutes);}
+ for(const task of tasks){const day=byDate.get(journeyDate(task.completedAt!));if(day){day.completedTasks++;day.historicalStudyMinutes!+=Math.max(0,task.actualMinutes||0);}}
+ // Historical self-reports stay visible separately. Timed intervals below include linked tasks.
+ for(const record of records){if(record.taskId||record.type==='TIMED_LEARNING')continue;const day=byDate.get(journeyDate(record.createdAt));if(day)day.historicalStudyMinutes!+=Math.max(0,record.durationMinutes);}
  for(const check of checkins){const value=check.date;const day=byDate.get(`${value.slice(0,4)}-${value.slice(4,6)}-${value.slice(6,8)}`);if(day)day.checkedIn=true;}
  for(const note of notes){const day=byDate.get(journeyDate(note.createdAt));if(day)day.notesCreated++;}
- return {month,timezone:'Asia/Shanghai',days,totals:days.reduce((s,d)=>({studyMinutes:s.studyMinutes+d.studyMinutes,completedTasks:s.completedTasks+d.completedTasks,checkinDays:s.checkinDays+(d.checkedIn?1:0),notesCreated:s.notesCreated+d.notesCreated}),{studyMinutes:0,completedTasks:0,checkinDays:0,notesCreated:0})};
+ const timed=await timedLearningProjection(db,userId);for(const day of days){day.studyMs=timed.byDay[day.date]||0;day.studyMinutes=Math.floor(day.studyMs/60000);}
+ const totals=days.reduce((sum,day)=>({studyMinutes:0,studyMs:sum.studyMs+(day.studyMs||0),historicalStudyMinutes:sum.historicalStudyMinutes+(day.historicalStudyMinutes||0),completedTasks:sum.completedTasks+day.completedTasks,checkinDays:sum.checkinDays+(day.checkedIn?1:0),notesCreated:sum.notesCreated+day.notesCreated}),{studyMinutes:0,studyMs:0,historicalStudyMinutes:0,completedTasks:0,checkinDays:0,notesCreated:0});totals.studyMinutes=Math.floor(totals.studyMs/60000);
+ return {month,timezone:'Asia/Shanghai',days,totals};
 }

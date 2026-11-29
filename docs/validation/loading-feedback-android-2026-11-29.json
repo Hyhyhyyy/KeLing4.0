@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-29",
+  "status": "frozen-in-4.5.0-learning-rc1",
+  "finalApkFrozen": true,
+  "productionModelCalls": 0,
+  "unitTestsPassed": 178,
+  "additionalParallelFailureTestPending": false,
+  "fixtureActivityRemoved": true,
+  "debugManifestRestored": true,
+  "fixtureScreenshotsAreProductionEvidence": false,
+  "device": {
+    "serial": "emulator-5584",
+    "ownedLauncherPid": 82056,
+    "width": 720,
+    "height": 1560,
+    "densityDpi": 320,
+    "state": "retained-for-authorized-4.5-validation"
+  },
+  "guest": {
+    "topExitBannerAbsent": true,
+    "cornerLabelBounds": [
+      608,
+      1526,
+      688,
+      1552
+    ],
+    "secureWindowPreserved": true,
+    "imeFixRetestPending": false,
+    "imeShownBadgeHiddenVerified": true
+  },
+  "safeGenerationCodes": 37,
+  "signedDraftSchemaChanged": false,
+  "existingQuestionRulesChanged": false
+}

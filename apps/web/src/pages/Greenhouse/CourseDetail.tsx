@@ -1,8 +1,12 @@
+import { StudyTimerPanel } from '../../components/StudyTimerPanel';
+import { PlanetTeaching } from '../Planets/PlanetTeaching';
+import { useCourseMastery } from '../../services/useLearningProgress';
+import { learningChanged,studyDurationLabel } from '../../services/learningProgress';
 import { NavigationArrow } from '../../components/NavigationArrow';
 import { ModuleTitle, SectionTitle } from '../../components/ModuleTitle';
 import { StellarSceneBanner } from '../../components/StellarScene';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   BookOpen, Clock, MapPin, User, Trash2,
@@ -19,7 +23,8 @@ import { CourseArtwork } from '../../components/CourseArtwork';
 import { PlanetCourseEntry } from '../../components/PlanetCourseEntry';
 import MaterialsPanel from '../Expedition/MaterialsPanel';
 import SchedulePanel from '../Expedition/SchedulePanel';
-import { coursePlanet, coursePlanetIndex } from '../../components/planetCatalog';
+import { coursePlanetIndex } from '../../components/planetCatalog';
+import { isInternalCourseCode } from '../../services/courseIdentity';
 import { assistantError } from '../../services/assistant';
 import '../Expedition/Expedition.css';
 import './CourseDetail.css';
@@ -27,6 +32,9 @@ import './CourseDetail.css';
 const CourseDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const [query]=useSearchParams(),mastery=useCourseMastery(id);
+  const [teachingNode,setTeachingNode]=useState(query.get('teachNode')||''),[teachingOpen,setTeachingOpen]=useState(!!query.get('teachNode'));
+  useEffect(()=>{const target=query.get('teachNode');if(target){setTeachingNode(target);setTeachingOpen(true);}},[query]);
   const coursePlanets = useCoursePlanets();
   const { updateCourse, deleteCourse } = useAppStore();
 
@@ -47,11 +55,14 @@ const CourseDetail: React.FC = () => {
     location: '',
     planetStyleIndex: 0
   });
+  const linkedPlanet=course?coursePlanets.byCourse[course.id]:undefined;
+  const generatedCourse=course?.code==='AI_PLANET'||!!linkedPlanet;
+  const protectedCode=generatedCourse||isInternalCourseCode(course?.code);
 
   const loadCourseDetail = useCallback(async () => {
     if (!id) return;
     const request = Symbol(id); detailRequest.current = request;
-    setIsLoading(true); setLoadError('');
+    setLoadError('');
     try {
       const [courseRes, nodesRes] = await Promise.all([
         courseAPI.getById(id),
@@ -79,6 +90,7 @@ const CourseDetail: React.FC = () => {
     void loadCourseDetail();
     return () => { detailRequest.current = null; };
   }, [loadCourseDetail]);
+  useEffect(()=>{const refresh=()=>void loadCourseDetail();window.addEventListener('focus',refresh);window.addEventListener('keling:learning-changed',refresh);const timer=setInterval(()=>{if(document.visibilityState!=='hidden')refresh();},30000);return()=>{window.removeEventListener('focus',refresh);window.removeEventListener('keling:learning-changed',refresh);clearInterval(timer);};},[loadCourseDetail]);
 
   const handleUpdateCourse = async () => {
     if (!course || !editData.name.trim() || isSaving) return;
@@ -88,9 +100,10 @@ const CourseDetail: React.FC = () => {
       // Only submit changed values so changing the illustration cannot rewrite course data.
       const changes: Partial<typeof editData> = {};
       for (const key of ['name', 'code', 'teacher', 'location'] as const) {
+        if(key==='code'&&protectedCode)continue;
         if (editData[key] !== (course[key] || '')) changes[key] = editData[key];
       }
-      if (editData.planetStyleIndex !== coursePlanetIndex(course.planetStyleIndex)) changes.planetStyleIndex = editData.planetStyleIndex;
+      if (!generatedCourse && editData.planetStyleIndex !== coursePlanetIndex(course.planetStyleIndex)) changes.planetStyleIndex = editData.planetStyleIndex;
       if (Object.keys(changes).length > 0) await updateCourse(course.id, changes);
       setShowEditDialog(false);
       await loadCourseDetail();
@@ -127,7 +140,7 @@ const CourseDetail: React.FC = () => {
 
     try {
       await knowledgeAPI.createNode(course.id, { name });
-      loadCourseDetail();
+      learningChanged();void mastery.refresh();loadCourseDetail();
     } catch (error: any) {
       alert(error.message);
     }
@@ -154,7 +167,7 @@ const CourseDetail: React.FC = () => {
     );
   }
 
-  const masteryPercent = Math.round(course.masteryLevel * 100);
+  const masteryPercent = Math.round((mastery.value?.ratio||0) * 100);
 
   return (
     <div className="course-detail-container">
@@ -171,7 +184,7 @@ const CourseDetail: React.FC = () => {
             <NavigationArrow direction="left"/>
           </button>
           <div className="header-actions">
-            <button className="course-appearance-button" onClick={()=>coursePlanets.byCourse[course.id]?navigate("/planets/"+encodeURIComponent(coursePlanets.byCourse[course.id].id)):openEditor()}><span>{coursePlanets.byCourse[course.id]?"调整星球外观":"更换星球"}</span></button>
+            <button className="course-appearance-button" disabled={generatedCourse&&!linkedPlanet&&coursePlanets.loading} onClick={()=>generatedCourse?(linkedPlanet?navigate('/planets/'+encodeURIComponent(linkedPlanet.id)):coursePlanets.refresh()):openEditor()}><span>{generatedCourse?(linkedPlanet?'调整星球外观':coursePlanets.loading?'读取星球…':'重新读取星球'):'更换星球'}</span></button>
             <button className="action-btn" aria-label="编辑课程" onClick={openEditor}>
               <Edit3 size={18} />
             </button>
@@ -185,9 +198,8 @@ const CourseDetail: React.FC = () => {
           <div className="course-icon">
             <CourseArtwork course={course} planet={coursePlanets.byCourse[course.id]} loading={coursePlanets.loading} size={176}/>
           </div>
-          <p className="course-appearance-name">{coursePlanets.byCourse[course.id]?.draft.artwork?.status==='generated'?'专属星球形象':coursePlanet(course.planetStyleIndex).name}</p>
           <ModuleTitle kind="courses">{course.name}</ModuleTitle>
-          {course.code && <span className="course-code">{course.code}</span>}
+          {course.code && !isInternalCourseCode(course.code) && <span className="course-code">{course.code}</span>}
         </div>
 
         <div className="course-meta">
@@ -202,7 +214,7 @@ const CourseDetail: React.FC = () => {
 
       <StellarSceneBanner scene="courseDetail" title="课程资料" compact/>
 
-      <PlanetCourseEntry courseId={course.id} subject={course.name} planets={coursePlanets}/>
+      <StudyTimerPanel courseId={course.id}/><div className="node-mastery-summary"><strong>已点亮 {mastery.value?.mastered??'—'} / {mastery.value?.total??'—'} 个知识点</strong><button className="btn btn-primary" onClick={()=>{setTeachingNode(value=>value||mastery.value?.nodes[0]?.id||'');setTeachingOpen(value=>!value);}}>{teachingOpen?'收起教学':'逐点教星芽'}</button></div>{mastery.error&&<p role="alert">{mastery.error}<button onClick={()=>void mastery.refresh()}>重新读取</button></p>}<div hidden={!teachingOpen}><PlanetTeaching showSummary={false} key={course.id} courseId={course.id} planet={linkedPlanet} initialNodeId={teachingNode}/></div><PlanetCourseEntry courseId={course.id} subject={course.name} planets={coursePlanets}/>
       <div className="exp-page">
         <MaterialsPanel key={course.id+'materials'} courseId={course.id}/>
         <SchedulePanel key={course.id+'schedule'} courseId={course.id}/>
@@ -217,7 +229,7 @@ const CourseDetail: React.FC = () => {
       >
         <div className="mastery-header">
           <Target size={20} />
-          <h3>掌握度</h3>
+          <h3>知识点亮</h3>
         </div>
         <div className="mastery-visual">
           <div className="mastery-circle">
@@ -239,15 +251,14 @@ const CourseDetail: React.FC = () => {
               />
             </svg>
             <div className="mastery-value">
-              {masteryPercent}%
+              {mastery.value?`${masteryPercent}%`:'—'}
             </div>
           </div>
         </div>
         <div className="mastery-stats">
           <div className="stat-item">
             <Clock size={16} />
-            <span className="stat-value">{course.totalStudyMinutes}</span>
-            <span className="stat-label">分钟</span>
+            <span className="stat-value">{studyDurationLabel(course)}</span>
           </div>
           <div className="stat-item">
             <BookOpen size={16} />
@@ -335,9 +346,9 @@ const CourseDetail: React.FC = () => {
                 <div className="node-mastery">
                   <div
                     className="mini-bar"
-                    style={{ background: course.themeColor, width: `${node.masteryLevel * 100}%` }}
+                    style={{ background: course.themeColor, width: mastery.value?.nodes.find(item=>item.id===node.id)?.status==='mastered'?'100%':'0%' }}
                   />
-                  <span>{Math.round(node.masteryLevel * 100)}%</span>
+                  <span>{mastery.value?.nodes.find(item=>item.id===node.id)?.status==='mastered'?'已点亮':'待教星芽'}</span><button className="btn btn-outline small" onClick={()=>{setTeachingNode(node.id);setTeachingOpen(true);}}>教这一点</button>
                 </div>
               </div>
             ))}
@@ -358,12 +369,12 @@ const CourseDetail: React.FC = () => {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="dialog-header">
-              <SectionTitle kind="courses" id="edit-course-title">课程与星球外观</SectionTitle>
+              <SectionTitle kind="courses" id="edit-course-title">{generatedCourse?'编辑课程':'课程与星球外观'}</SectionTitle>
               <button className="close-btn" aria-label="关闭编辑课程" disabled={isSaving} onClick={() => { if (!isSaving) setShowEditDialog(false); }}>×</button>
             </div>
 
             <div className="dialog-content">
-              {!coursePlanets.byCourse[course.id]&&<CoursePlanetPicker value={editData.planetStyleIndex} disabled={isSaving}
+              {!generatedCourse&&<CoursePlanetPicker value={editData.planetStyleIndex} disabled={isSaving}
                 onChange={planetStyleIndex => setEditData({ ...editData, planetStyleIndex })} />}
               <div className="form-group">
                 <label htmlFor="edit-course-name">课程名称</label>
@@ -375,7 +386,7 @@ const CourseDetail: React.FC = () => {
                   onChange={(e) => setEditData({ ...editData, name: e.target.value })}
                 />
               </div>
-              <div className="form-group">
+              {!protectedCode&&<div className="form-group">
                 <label>课程代码</label>
                 <input
                   type="text"
@@ -383,7 +394,7 @@ const CourseDetail: React.FC = () => {
                   value={editData.code}
                   onChange={(e) => setEditData({ ...editData, code: e.target.value })}
                 />
-              </div>
+              </div>}
               <div className="form-group">
                 <label>教师</label>
                 <input

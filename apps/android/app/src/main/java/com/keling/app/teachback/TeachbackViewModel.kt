@@ -2,6 +2,7 @@ package com.keling.app.teachback
 
 import com.keling.app.network.ApiException
 import com.keling.app.planet.PlanetRecord
+import com.keling.app.learning.LearningNodeContent
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import java.util.UUID
@@ -19,6 +20,8 @@ class TeachbackViewModel(private val api: TeachbackService, parentScope: Corouti
     val state = mutable.asStateFlow()
     private var planet: PlanetRecord? = null
     private var regionId = ""
+    private var courseId: String? = null
+    private var node: LearningNodeContent? = null
     private var operation: Job? = null
     private var epoch = 0L
     private var closed = false
@@ -31,8 +34,17 @@ class TeachbackViewModel(private val api: TeachbackService, parentScope: Corouti
 
     fun open(planet: PlanetRecord, regionId: String) {
         if (closed) return
-        this.planet = planet; this.regionId = regionId
+        this.planet = planet; this.regionId = regionId; this.courseId = null; this.node = null
         val context = "${planet.id}:$regionId"
+        if (mutable.value.context == context) { if (!mutable.value.busy) refresh(); return }
+        epoch++; operation?.cancel()
+        update { it.copy(context = context, sessions = emptyList(), activeId = null, busy = false, error = null) }
+        refresh()
+    }
+    fun openNode(courseId: String, node: LearningNodeContent, planet: PlanetRecord?, regionId: String?) {
+        if (closed) return
+        this.courseId = courseId; this.node = node; this.planet = planet; this.regionId = regionId.orEmpty()
+        val context = "$courseId:node:${node.id}"
         if (mutable.value.context == context) { if (!mutable.value.busy) refresh(); return }
         epoch++; operation?.cancel()
         update { it.copy(context = context, sessions = emptyList(), activeId = null, busy = false, error = null) }
@@ -62,8 +74,8 @@ class TeachbackViewModel(private val api: TeachbackService, parentScope: Corouti
         }
     }
     fun refresh() = launchAction { version ->
-        val p = planet ?: return@launchAction
-        val sessions = api.list(p.id, regionId)
+        val n = node; val c = courseId
+        val sessions = if (n != null && c != null) api.listNode(c, n.id) else api.list((planet ?: return@launchAction).id, regionId)
         if (version != epoch) return@launchAction
         val active = mutable.value.activeId?.takeIf { id -> sessions.any { it.id == id } }
             ?: selected[mutable.value.context]?.takeIf { id -> sessions.any { it.id == id } }
@@ -72,9 +84,10 @@ class TeachbackViewModel(private val api: TeachbackService, parentScope: Corouti
         sessions.find { it.id == active }?.let { accept(it, version); awaitReady(it, version) }
     }
     fun start() = launchAction { version ->
-        val p = planet ?: return@launchAction
         val key = mutable.value.context
-        val result = api.start(p, regionId, createReceipts.getOrPut(key) { UUID.randomUUID().toString() })
+        val requestId = createReceipts.getOrPut(key) { UUID.randomUUID().toString() }
+        val n = node; val c = courseId
+        val result = if (n != null && c != null) api.startNode(c, n, planet, regionId.takeIf { it.isNotBlank() }, requestId) else api.start(planet ?: return@launchAction, regionId, requestId)
         if (version != epoch) return@launchAction
         createReceipts.remove(key); selected[key] = result.id
         update { it.copy(activeId = result.id) }; accept(result, version); awaitReady(result, version)
@@ -87,7 +100,7 @@ class TeachbackViewModel(private val api: TeachbackService, parentScope: Corouti
     fun edit(text: String) = editDraft { it.copy(text = text.take(TEACHBACK_MAX_TEXT)) }
     fun setUsedNotes(value: Boolean) = editDraft { it.copy(usedNotes = value || it.notesViewed) }
     fun markNotesViewed() = editDraft { it.copy(usedNotes = true, notesViewed = true, notesRevision = it.notesRevision + 1) }
-    fun viewEvidence(evidence: List<TeachbackEvidence>) { if (evidence.any { it.kind == "lesson" || it.kind == "source" }) markNotesViewed() }
+    fun viewEvidence(evidence: List<TeachbackEvidence>) { if (evidence.any { it.kind in setOf("lesson", "source", "node") }) markNotesViewed() }
     private fun editDraft(block: (TeachbackDraft) -> TeachbackDraft) {
         val id = mutable.value.activeId ?: return
         update { it.copy(drafts = it.drafts + (id to block(it.drafts[id] ?: TeachbackDraft()))) }

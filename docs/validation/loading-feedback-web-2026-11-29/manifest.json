@@ -1,0 +1,128 @@
+{
+  "mode": "local synthetic UI; no production or model result claims",
+  "checks": {
+    "webTests": {
+      "passed": 112,
+      "failed": 0
+    },
+    "lint": {
+      "errors": 0,
+      "existingWarnings": 26
+    },
+    "realModels": 0
+  },
+  "privateLogs": [
+    {
+      "path": ".cache/loading-feedback-web-20261129/web-tests.log",
+      "sha256": "a7399d5189244104af439ab50d5e8560256f3f0b3d82e05d4fcb0a326786eafc",
+      "bytes": 12533
+    },
+    {
+      "path": ".cache/loading-feedback-web-20261129/lint.log",
+      "sha256": "8cf6ff20f59db0393edd9d21c6d122e9edbb05f748c224d160067187967011e5",
+      "bytes": 3361
+    }
+  ],
+  "files": [
+    {
+      "file": "account-without-guest-badge-desktop.png",
+      "bytes": 406834,
+      "sha256": "c361a1b2b628d17dac993766782fb32c796a6c0f6fa2633710bf55e3bcab6bef"
+    },
+    {
+      "file": "ai-course-detail-desktop.png",
+      "bytes": 432323,
+      "sha256": "bb03e210126a087468c8d34ff1de19b8fab0826adf855c488970fff7c5682a19"
+    },
+    {
+      "file": "ai-course-detail-mobile.png",
+      "bytes": 185979,
+      "sha256": "0c0e3b57fa0467054be9ba30b74f5e0abbd58ff545d3d8b485921feb6ec7aed7"
+    },
+    {
+      "file": "ai-course-editor-during-loading-desktop.png",
+      "bytes": 261974,
+      "sha256": "45d5ea085e1c99a7e9e9afd96d2fec307214d5cb508ad1647ef01f5eeb231744"
+    },
+    {
+      "file": "artwork-warning-confirmable-mobile.png",
+      "bytes": 61578,
+      "sha256": "dae07f14d256104cc479c2bcdb6d5aefd33928e147126ebe1752449e23016c80"
+    },
+    {
+      "file": "course-evidence.json",
+      "bytes": 545,
+      "sha256": "131187aead59f2d22daca07ed234c1748b5601cbcea306a9bbea7192023cdb5d"
+    },
+    {
+      "file": "course-starmap-clean-mobile.png",
+      "bytes": 248545,
+      "sha256": "a29420d110830b17d81c7195cf0d01a268d2e68e41405a2e0a75e9267af41b0b"
+    },
+    {
+      "file": "evidence.json",
+      "bytes": 5780,
+      "sha256": "bef8705db964d50baea04871cad539ca1f777bcdbc382ad9a4d4339280b1c17c"
+    },
+    {
+      "file": "failure-review-timeout-mobile.png",
+      "bytes": 68539,
+      "sha256": "75e645fa3ce39a9b4b373e5d71bf2aa8a170f68db556aaf10d98f445c89e81a9"
+    },
+    {
+      "file": "failure-unknown-mobile.png",
+      "bytes": 65969,
+      "sha256": "21750e6f1528ddc56e19963224e2d11b740d6ae887778aca66f9c183a6183454"
+    },
+    {
+      "file": "guest-settings-exit-mobile.png",
+      "bytes": 58805,
+      "sha256": "aca1e5bc660cfbc7f4c0e296dc055629d72c11519380cc48804017e929e50520"
+    },
+    {
+      "file": "loading-frame-1-desktop.png",
+      "bytes": 239991,
+      "sha256": "f561970bba5927e9749708a2a7fd8fcf72e90898cca764ca7d397ac3cffb2189"
+    },
+    {
+      "file": "loading-frame-2-desktop.png",
+      "bytes": 241842,
+      "sha256": "dfda4edd4c25bf2869bcdecd0d83dd2dd5e6d98d2a916fa25e666ab819f393bc"
+    },
+    {
+      "file": "loading-frame-3-mobile.png",
+      "bytes": 117403,
+      "sha256": "a610010a2caca88a22d74f1b5a027068aa4be0d8b716b7945cee88d1d38e1be8"
+    },
+    {
+      "file": "loading-frame-4-mobile.png",
+      "bytes": 116347,
+      "sha256": "402b5815190c259724f9edefeed3d2caac587b4c9bed9827b25ed374e23b21d7"
+    },
+    {
+      "file": "loading-large-text-mobile.png",
+      "bytes": 134940,
+      "sha256": "f1c7fc130061846bc79dd7e125cdca681e85293317fafe780f1277f78ad3d7fa"
+    },
+    {
+      "file": "README.md",
+      "bytes": 4013,
+      "sha256": "71dd59031c3b66c6256f99d3f5064d8f5b042b8b75d408dcd94e86fe9dac6a42"
+    },
+    {
+      "file": "verify-course-ui.cjs",
+      "bytes": 6417,
+      "sha256": "9b0326535a567b0579c41d70e45ee3c47b9fe71628f390f3eff4f61d4e00e470"
+    },
+    {
+      "file": "verify-mock.cjs",
+      "bytes": 11040,
+      "sha256": "aaf0485049bac9cb075d5ab998721deabfc12e92bd14aa0bdbaa69a4ff9242ad"
+    },
+    {
+      "file": "verify-public-guest.cjs",
+      "bytes": 3607,
+      "sha256": "e506415571efc60e61ab7c595324683c88c3293a6b4b35b91e52377c976fc99f"
+    }
+  ]
+}

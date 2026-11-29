@@ -114,14 +114,11 @@ export const courseAPI = {
     location: string;
     themeColor: string;
     planetStyleIndex: number;
-    masteryLevel: number;
     isArchived: boolean;
   }>) => api.put(`/courses/${id}`, data),
 
   delete: (id: string) => api.delete(`/courses/${id}`),
 
-  updateMastery: (id: string, data: { masteryLevel?: number; studyMinutes?: number }) =>
-    api.post(`/courses/${id}/mastery`, data),
 };
 
 // ==================== 任务 API ====================
@@ -177,7 +174,6 @@ export const knowledgeAPI = {
   updateNode: (id: string, data: Partial<{
     name: string;
     description: string;
-    masteryLevel: number;
     isUnlocked: boolean;
     parentIds: string[];
     difficulty: number;

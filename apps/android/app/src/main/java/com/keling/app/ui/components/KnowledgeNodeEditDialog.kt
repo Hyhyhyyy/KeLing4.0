@@ -62,7 +62,7 @@ fun KnowledgeNodeEditDialog(
     var nodeName by remember { mutableStateOf(node?.name ?: "") }
     var nodeDescription by remember { mutableStateOf(node?.description ?: "") }
     var difficulty by remember { mutableStateOf(node?.difficulty ?: 3) }
-    var masteryLevel by remember { mutableStateOf(node?.masteryLevel ?: 0f) }
+    val masteryLevel = node?.masteryLevel ?: 0f
     var selectedParentIds by remember { mutableStateOf(node?.parentIds ?: emptyList()) }
 
     // 验证
@@ -156,24 +156,6 @@ fun KnowledgeNodeEditDialog(
                         onDifficultyChange = { difficulty = it }
                     )
 
-                    // 掌握度滑块
-                    Text(
-                        text = "自评掌握度：${(masteryLevel * 100).toInt()}%",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = EarthBrown
-                    )
-
-                    Slider(
-                        value = masteryLevel,
-                        onValueChange = { masteryLevel = it },
-                        valueRange = 0f..1f,
-                        colors = SliderDefaults.colors(
-                            thumbColor = getLevelColor(nodeLevel),
-                            activeTrackColor = getLevelColor(nodeLevel),
-                            inactiveTrackColor = WarmGray.copy(alpha = 0.3f)
-                        )
-                    )
-
                     // 父节点选择
                     if (availableParents.isNotEmpty()) {
                         Text(
@@ -195,7 +177,6 @@ fun KnowledgeNodeEditDialog(
                             name = nodeName,
                             description = nodeDescription,
                             difficulty = difficulty,
-                            masteryLevel = masteryLevel,
                             level = nodeLevel
                         )
                     }
@@ -384,12 +365,6 @@ private fun ParentNodeSelector(
                         modifier = Modifier.weight(1f)
                     )
 
-                    // 掌握度
-                    Text(
-                        text = "${(parent.masteryLevel * 100).toInt()}%",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = EarthBrownLight
-                    )
                 }
             }
         }
@@ -403,7 +378,6 @@ private fun NodePreviewCard(
     name: String,
     description: String,
     difficulty: Int,
-    masteryLevel: Float,
     level: Int
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "preview")
@@ -472,41 +446,6 @@ private fun NodePreviewCard(
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // 掌握度进度条
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "自评掌握度",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = EarthBrownLight
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(4.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(WarmGray.copy(alpha = 0.3f))
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .fillMaxWidth(masteryLevel)
-                            .clip(RoundedCornerShape(2.dp))
-                            .background(getLevelColor(level))
-                    )
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "${(masteryLevel * 100).toInt()}%",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = getLevelColor(level),
-                    fontWeight = FontWeight.Bold
-                )
-            }
         }
     }
 }

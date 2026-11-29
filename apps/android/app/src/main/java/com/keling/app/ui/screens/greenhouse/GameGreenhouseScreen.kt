@@ -467,7 +467,7 @@ private fun PastoralPlanetCard(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // 掌握度进度条
+                // 历史自评进度条
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -490,7 +490,7 @@ private fun PastoralPlanetCard(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = "掌握度 ${(course.masteryLevel * 100).toInt()}%",
+                    text = "历史自评 ${(course.masteryLevel * 100).toInt()}%",
                     style = MaterialTheme.typography.labelSmall,
                     color = EarthBrownLight
                 )

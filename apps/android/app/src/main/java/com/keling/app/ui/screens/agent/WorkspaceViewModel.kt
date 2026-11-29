@@ -59,6 +59,8 @@ class WorkspaceViewModel(private val token: String, private val api: WorkspaceAp
         require(name.isNotBlank()); agent.createCourse(token, name.trim(), planetStyleIndex); onSaved(); load()
     }
     fun updatePlanet(courseId: String, planetStyleIndex: Int, onSaved: () -> Unit) = action {
+        val course = mutable.value.courses.firstOrNull { it.id == courseId }
+        require(course != null && course.code != "AI_PLANET" && courseId !in mutable.value.coursePlanets) { "请在学习星球中重绘形象" }
         api.updatePlanet(token, courseId, planetStyleIndex); onSaved(); load()
         mutable.update { it.copy(notice = if (token.startsWith("guest-memory:")) "形象已保存" else "形象已保存") }
     }

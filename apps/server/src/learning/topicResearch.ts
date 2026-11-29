@@ -1,4 +1,5 @@
-import type { PlanetResearch, PlanetSource } from '@keling/shared';
+import type { GenerationFailure, PlanetResearch, PlanetSource } from '@keling/shared';
+import { publicGenerationError } from './generationErrors';
 
 export type TopicResearchInput = { subject:string; level:string; goal:string; contextMode?:'auto'|'general'|'internet_culture';purpose?:'learning'|'artwork' };
 export type TopicSearchProvider = (query:string, signal:AbortSignal)=>Promise<unknown>;
@@ -35,7 +36,7 @@ export function topicQueries(input:TopicResearchInput):{intent:string;queries:st
  return {intent,queries:queries.map(q=>q.slice(0,300))};
 }
 
-export async function researchTopic(input:TopicResearchInput,signal:AbortSignal=new AbortController().signal,search:TopicSearchProvider|undefined=provider):Promise<PlanetResearch>{
+export async function researchTopic(input:TopicResearchInput,signal:AbortSignal=new AbortController().signal,search:TopicSearchProvider|undefined=provider):Promise<PlanetResearch&{failure?:GenerationFailure}>{
  const {intent,queries}=topicQueries(input),base={intent,queries,searchedAt:new Date().toISOString()};
  signal.throwIfAborted();
  if(!search)return {...base,status:'unavailable',sources:[]};
@@ -46,15 +47,16 @@ export async function researchTopic(input:TopicResearchInput,signal:AbortSignal=
   Promise.resolve().then(()=>search(query,searchSignal)).then(resolve,reject).finally(()=>searchSignal.removeEventListener('abort',aborted));
  })));
  signal.throwIfAborted();
- const urls=new Set<string>(),sources:PlanetSource[]=[],ranked:Omit<PlanetSource,'id'>[][]=[];let succeeded=0;
+ const urls=new Set<string>(),sources:PlanetSource[]=[],ranked:Omit<PlanetSource,'id'>[][]=[],failures:GenerationFailure[]=[];let succeeded=0;
  for(const result of results){
-  if(result.status!=='fulfilled')continue;
+  if(result.status!=='fulfilled'){failures.push(publicGenerationError(result.reason,'research','RESEARCH_UNAVAILABLE').failure);continue;}
   try{const rows=normalizeSearchResults(result.value);succeeded++;ranked.push(rows);
-  }catch{/* A malformed dependency response counts as failed, never as a successful search. */}
+  }catch{failures.push(publicGenerationError({code:'INVALID_RESPONSE'},'research').failure);}
  }
  // Interleave ranks so a full first query cannot crowd out every result from the second intent.
  for(let rank=0;sources.length<10&&ranked.some(rows=>rank<rows.length);rank++){
   for(const rows of ranked){const row=rows[rank];if(!row||urls.has(row.url))continue;urls.add(row.url);sources.push({...row,id:`s${sources.length+1}`});if(sources.length===10)break;}
  }
- return {...base,status:sources.length>=2?'grounded':succeeded?'insufficient':'unavailable',sources};
+ const failure=!succeeded&&failures.length&&failures.every(item=>item.code===failures[0].code)?failures[0]:undefined;
+ return {...base,status:sources.length>=2?'grounded':succeeded?'insufficient':'unavailable',sources,...(failure?{failure}:{})};
 }

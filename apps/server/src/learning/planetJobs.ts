@@ -6,6 +6,7 @@ import { generateNativePlanet,planetGenerationInput } from './planets';
 import { diagnosticForJob } from './planetDiagnostics';
 import type { PlanetWorkKind,PlanetWorkProgress } from '@keling/shared';
 import { PlanetWorkTracker,runWithPlanetWork } from './planetWork';
+import { publicGenerationError } from './generationErrors';
 
 const mode='LEARNING_PLANET_GENERATION';
 const hash=(value:string)=>createHash('sha256').update(value).digest('hex');
@@ -27,17 +28,17 @@ export async function startPlanetWorkJob(db:PrismaClient,operation:(signal:Abort
   const result=await Promise.race([runWithPlanetWork(tracker,()=>operation(abort.signal)),new Promise<never>((_,reject)=>{timeout=setTimeout(()=>{abort.abort();reject(new AIError('TIMEOUT','星球生成超时，请重试',504));},300_000);})]);
   const progress=tracker.finish(true);await writes;
   await db.agentRun.updateMany({where:{id:job.id,mode,status:'RUNNING',expiresAt:{gt:new Date()}},data:{status:'SUCCEEDED',result:JSON.stringify({...result as object,progress})}});
- }catch(e){abort.abort();const progress=tracker.finish(false);await writes;const error=e instanceof AIError?{code:e.code,error:e.message,...(diagnosticForJob(e)?{diagnostic:diagnosticForJob(e)}:{})}:{code:'MODEL_FAILED',error:'公共模型暂时未能生成星球，请重试'};await db.agentRun.updateMany({where:{id:job.id,mode,status:'RUNNING'},data:{status:'FAILED',error:JSON.stringify(error),result:JSON.stringify({progress})}});}finally{if(timeout)clearTimeout(timeout);}})();
+ }catch(e){abort.abort();const before=tracker.snapshot(),active=before.steps.filter(step=>step.state==='running'),stage=active.length===1?active[0].id:undefined,safe=publicGenerationError(e,stage),progress=tracker.finish(false);await writes;const error={code:safe.code,error:safe.message,failure:safe.failure,...(diagnosticForJob(e)?{diagnostic:diagnosticForJob(e)}:{})};await db.agentRun.updateMany({where:{id:job.id,mode,status:'RUNNING'},data:{status:'FAILED',error:JSON.stringify(error),result:JSON.stringify({progress})}});}finally{if(timeout)clearTimeout(timeout);}})();
  retain(work.catch(()=>console.error('Could not persist planet generation outcome',job.id)));
  return {jobId:job.id,status:'RUNNING' as const,progress:tracker.snapshot(),...(!userId?{jobToken}:{})};
 }
 export async function getPlanetGenerationJob(db:PrismaClient,id:string,userId?:string,token=''){
  if(!userId&&!/^[a-f0-9]{64}$/.test(token))throw new AIError('NOT_FOUND','生成记录不存在',404);
  const where={id,mode,userId:ownerKey(userId,token)};
- await db.agentRun.updateMany({where:{...where,status:'RUNNING',expiresAt:{lte:new Date()}},data:{status:'FAILED',error:JSON.stringify({code:'TIMEOUT',error:'星球生成超时或服务已重启，请重新生成'})}});
+ const expired=publicGenerationError({code:'TIMEOUT'});await db.agentRun.updateMany({where:{...where,status:'RUNNING',expiresAt:{lte:new Date()}},data:{status:'FAILED',error:JSON.stringify({code:expired.code,error:expired.message,failure:expired.failure})}});
  const job=await db.agentRun.findFirst({where});if(!job)throw new AIError('NOT_FOUND','生成记录不存在',404);
  if(job.status==='SUCCEEDED')return {jobId:id,status:'SUCCEEDED',...JSON.parse(job.result)};
  const progress=(()=>{try{return JSON.parse(job.result||'{}').progress as PlanetWorkProgress|undefined;}catch{return undefined;}})();
- if(job.status==='FAILED')return {jobId:id,status:'FAILED',...JSON.parse(job.error||'{"code":"MODEL_FAILED","error":"生成失败"}'),...(progress?{progress}: {})};
+ if(job.status==='FAILED'){const stored=JSON.parse(job.error||'{"code":"MODEL_FAILED"}'),safe=publicGenerationError(stored);return {jobId:id,status:'FAILED',code:safe.code,error:safe.message,failure:safe.failure,...(stored.diagnostic?{diagnostic:stored.diagnostic}:{}),...(progress?{progress}: {})};}
  return {jobId:id,status:'RUNNING',...(progress?{progress}:{})};
 }

@@ -92,10 +92,16 @@ internal fun <T : io.ktor.client.engine.HttpClientEngineConfig> createApiHttpCli
                         in 500..599 -> "服务暂时不可用，请稍后重试"
                         else -> "请求失败（${response.status.value}），请检查输入后重试"
                     }
-                    val errorBody = if (response.status.value in listOf(400, 409, 422)) runCatching {
+                    val errorBody = runCatching {
                         Json.parseToJsonElement(response.bodyAsText()).jsonObject
-                    }.getOrNull() else null
-                    val detail = (errorBody?.get("error") as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull?.take(240)
+                    }.getOrNull()
+                    val path = response.call.request.url.encodedPath
+                    val generating = path.contains("/learning/v1/planets/") && (path.endsWith("/generate") || path.endsWith("/regenerate") || path.endsWith("/regenerate-preview") || path.contains("/generation-jobs/"))
+                    if (generating || errorBody?.get("failure") is kotlinx.serialization.json.JsonObject) {
+                        val failure = readGenerationFailure(errorBody ?: kotlinx.serialization.json.buildJsonObject { }, fallbackCode = generationHttpFallbackCode(response.status.value))
+                        throw ApiException(response.status.value, generationFailureText(failure), failure.code, failure)
+                    }
+                    val detail = if (response.status.value in listOf(400, 409, 422)) (errorBody?.get("error") as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull?.take(240) else null
                     val code = (errorBody?.get("code") as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull?.take(80)
                     throw ApiException(response.status.value, detail ?: message, code)
                 }
@@ -103,7 +109,7 @@ internal fun <T : io.ktor.client.engine.HttpClientEngineConfig> createApiHttpCli
             configure()
 }
 
-class ApiException(val statusCode: Int, message: String, val code: String? = null) : Exception(message)
+class ApiException(val statusCode: Int, message: String, val code: String? = null, val generationFailure: GenerationFailure? = null) : Exception(message)
 
 // ==================== 请求/响应数据类 ====================
 
@@ -165,7 +171,9 @@ data class CourseData(
     val totalStudyMinutes: Int = 0,
     val isArchived: Boolean = false,
     val studySessionCount: Int = 0,
-    val hasBinaryTreeHistory: Boolean = false
+    val hasBinaryTreeHistory: Boolean = false,
+    val historicalStudyMinutes: Int = 0,
+    val totalStudyMs: Long? = null
 )
 
 @Serializable

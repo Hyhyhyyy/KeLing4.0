@@ -148,7 +148,7 @@ class FullGuestWorkspaceTest {
             assertEquals(1, guest.taskList().tasks!!.size)
             val task = guest.taskList().tasks!!.single()
             guest.complete(task.id, 7); guest.complete(task.id, 10)
-            assertEquals(7, guest.profile.totalStudyMinutes)
+            assertEquals(0, guest.profile.totalStudyMinutes); assertEquals(7, guest.profile.historicalStudyMinutes)
             assertEquals(0, guest.profile.energy)
             val other = guest.createCourse("其他课程").course!!
             guest.addSource(other.id, "其他资料", "不包含先前任务")

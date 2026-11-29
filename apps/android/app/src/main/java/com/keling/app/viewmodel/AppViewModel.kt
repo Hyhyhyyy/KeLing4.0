@@ -1013,7 +1013,7 @@ class AppViewModel(application: Application, private val accountId: String, memo
                 "task_master_10" -> completedTasks.coerceAtMost(10)
                 "task_master_50" -> completedTasks.coerceAtMost(50)
                 "first_course" -> if (courses.isNotEmpty()) 1 else 0
-                "mastery_80" -> if (courses.any { it.masteryLevel >= 0.8f }) 1 else 0
+                "mastery_80" -> achievement.progress // Historical self-assessments cannot award new verified mastery achievements.
                 "streak_3" -> user.streakDays.coerceAtMost(3)
                 "streak_7" -> user.streakDays.coerceAtMost(7)
                 "streak_30" -> user.streakDays.coerceAtMost(30)
@@ -1421,18 +1421,18 @@ class AppViewModel(application: Application, private val accountId: String, memo
             }
         }
 
-        // 2. 基于掌握度的推荐
+        // 2. 基于历史自评的推荐
         _courses.value.filter { it.masteryLevel < 0.5f }.forEach { course ->
             recommendations.add(
                 TaskRecommendation(
                     id = "rec_mastery_${course.id}",
                     title = "${course.name}·加强训练",
-                    description = "当前掌握度${(course.masteryLevel * 100).toInt()}%，需要重点学习",
+                    description = "历史自评${(course.masteryLevel * 100).toInt()}%，需要重点学习",
                     courseId = course.id,
                     type = TaskType.DEEP_EXPLORATION,
                     estimatedMinutes = 30,
                     priority = 4,
-                    reason = "掌握度较低，建议重点突破",
+                    reason = "历史自评较低，建议重点突破",
                     relevanceScore = 0.8f
                 )
             )

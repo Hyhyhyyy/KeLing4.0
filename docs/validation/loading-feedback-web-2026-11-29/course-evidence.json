@@ -1,0 +1,21 @@
+{
+  "mode": "Isolated course UI fixtures only; no real model requests",
+  "writes": [
+    {
+      "path": "/api/courses/ai",
+      "method": "PUT",
+      "body": {
+        "name": "中国古代史·复习"
+      }
+    }
+  ],
+  "pageErrors": [],
+  "aiIdentityProtectedBeforePlanetLoads": true,
+  "editDoesNotSendInternalCodeOrDefaultStyle": true,
+  "aiDetailClean": true,
+  "mobileNoOverflow": true,
+  "internalCodesHiddenRealCodeRetained": true,
+  "manualCoursePickerNamesRetained": true,
+  "sampleIdentityNotEditable": true,
+  "success": true
+}

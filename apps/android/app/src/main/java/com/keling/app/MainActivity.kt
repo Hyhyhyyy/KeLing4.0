@@ -34,6 +34,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.platform.LocalDensity
+import androidx.lifecycle.repeatOnLifecycle
 import com.keling.app.components.Hexagon
 import com.keling.app.ui.components.*
 import com.keling.app.data.Course
@@ -260,10 +261,16 @@ fun MainAppContent(authViewModel: AuthViewModel, viewModel: AppViewModel, onRetr
         com.keling.app.planet.PlanetViewModel(session.token)
     } }
     DisposableEffect(planetVm) { onDispose { planetVm?.shutdown() } }
+    val learningVm = assistantAccount?.let { session -> remember(session.userId, session.token) { com.keling.app.learning.LearningViewModel(session.token) } }
+    DisposableEffect(learningVm) { onDispose { learningVm?.shutdown() } }
+    val learningLifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(learningVm, learningLifecycle) {
+        learningLifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            learningVm?.refresh()
+            while (true) { kotlinx.coroutines.delay(15000); if (learningVm?.state?.value?.timer?.status in setOf("RUNNING", "PAUSED")) learningVm?.refresh(false) }
+        }
+    }
     val scope = rememberCoroutineScope()
-
-    // 登出确认对话框
-    var showLogoutDialog by remember { mutableStateOf(false) }
 
     // 退出确认对话框（双击返回键退出）
     var showExitDialog by remember { mutableStateOf(false) }
@@ -293,6 +300,7 @@ fun MainAppContent(authViewModel: AuthViewModel, viewModel: AppViewModel, onRetr
     // 主页面列表（显示底部导航栏）
     val mainScreens = listOf("home", "star_map", "base", "profile", "account_profile", "settings", "dashboard")
     val isMainScreen = currentScreen in mainScreens
+    val showGuestLabel = guest != null && !rememberKeyboardVisible()
     val needsLocalData = currentScreen.startsWith("offline_") || currentScreen in listOf("greenhouse_course", "knowledge_graph", "task_detail")
 
     // 检查更新的函数
@@ -413,21 +421,6 @@ fun MainAppContent(authViewModel: AuthViewModel, viewModel: AppViewModel, onRetr
         topBar = {
             com.keling.app.ui.components.StellarTheme {
                 Column(Modifier.fillMaxWidth().heightIn(max = 300.dp).verticalScroll(rememberScrollState())) {
-                    if (guest != null || showLogoutDialog) Surface(color = MaterialTheme.colorScheme.secondaryContainer) {
-                        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(if (guest != null) "游客 · 退出即清空" else "账号会话", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                                TextButton(onClick = { showLogoutDialog = !showLogoutDialog }) { Text(if (showLogoutDialog) "取消" else "退出试用") }
-                            }
-                            if (showLogoutDialog) {
-                                Text(if (guest != null) "退出将清空游客记录与 Key。" else "退出当前账号？")
-                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    Button(onClick = { if (guest != null) onGuestExit() else authViewModel.logout(); viewModel.clearAllData(); showLogoutDialog = false }) { Text("确认退出") }
-                                    OutlinedButton(onClick = { showLogoutDialog = false }) { Text("继续使用") }
-                                }
-                            }
-                        }
-                    }
                     if (isCheckingUpdate) LinearProgressIndicator(Modifier.fillMaxWidth())
                     if (showNoUpdateToast) Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("当前无需更新", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
@@ -458,7 +451,7 @@ fun MainAppContent(authViewModel: AuthViewModel, viewModel: AppViewModel, onRetr
                     if (syncState.error != null && needsLocalData) Surface(color = MaterialTheme.colorScheme.errorContainer) {
                         Column(Modifier.fillMaxWidth().padding(12.dp)) {
                             Text(syncState.error.orEmpty(), style = MaterialTheme.typography.bodySmall)
-                            Row { TextButton(onClick = onRetrySync) { Text("重试同步") }; TextButton(onClick = { showLogoutDialog = true }) { Text(if (guest != null) "退出试用" else "退出登录") } }
+                            Row { TextButton(onClick = onRetrySync) { Text("重试同步") }; TextButton(onClick = { viewModel.navigateTo("settings") }) { Text("打开设置") } }
                         }
                     }
                 }
@@ -469,6 +462,7 @@ fun MainAppContent(authViewModel: AuthViewModel, viewModel: AppViewModel, onRetr
             if (isMainScreen && !(forceUpdate && showUpdateDialog)) {
                 KeLingBottomNavigation(
                     currentScreen = currentScreen,
+                    showGuestLabel = showGuestLabel,
                     onNavigate = { screen ->
                         if (screen != currentScreen) {
                             viewModel.navigateTo(screen)
@@ -476,6 +470,8 @@ fun MainAppContent(authViewModel: AuthViewModel, viewModel: AppViewModel, onRetr
                         }
                     }
                 )
+            } else if (showGuestLabel) {
+                Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 4.dp), contentAlignment = Alignment.BottomEnd) { GuestModeLabel() }
             }
         }
     ) { paddingValues ->
@@ -491,14 +487,14 @@ fun MainAppContent(authViewModel: AuthViewModel, viewModel: AppViewModel, onRetr
                 if (syncState.error == null) LoadingScreen()
                 else Text("数据读取失败，请重试。", Modifier.padding(24.dp))
             } else if (currentScreen.startsWith("cloud_graph:")) {
-                assistantAccount?.let { session -> com.keling.app.graph.CloudGraphScreen(session.token, currentScreen.removePrefix("cloud_graph:")) { viewModel.navigateTo("greenhouse") } }
+                assistantAccount?.let { session -> com.keling.app.graph.CloudGraphScreen(session.token, currentScreen.removePrefix("cloud_graph:"), learningVm!!, planetVm!!.teachback, planetVm.state.value.planets.find { it.courseId == currentScreen.removePrefix("cloud_graph:") }) { viewModel.navigateTo("greenhouse") } }
             } else if (currentScreen.startsWith("course_materials:") || currentScreen.startsWith("planet_materials:")) {
                 assistantAccount?.let { session -> com.keling.app.expedition.LearningMaterialsScreen(session.token, currentScreen.substringAfter(':'), onNotebook = { viewModel.navigateTo("notes") }) {
                     viewModel.navigateTo(if (currentScreen.startsWith("planet_materials:")) "planet" else "greenhouse")
                 } }
             } else when (currentScreen) {
                 "home", "star_map", "planet" -> {
-                    planetVm?.let { model -> com.keling.app.planet.PlanetScreen(model, guest != null) { target ->
+                    planetVm?.let { model -> com.keling.app.planet.PlanetScreen(model, guest != null, learningVm!!) { target ->
                         if (target.startsWith("ask_course:")) {
                             assistantLaunch = com.keling.app.ui.screens.ai.AssistantContextLaunch(com.keling.app.network.AssistantContextRef("course", target.substringAfter(':')), "请结合这颗星球的知识内容，帮我梳理学习重点。")
                             assistantOrigin = "planet"; viewModel.navigateTo("ai")
@@ -521,7 +517,7 @@ fun MainAppContent(authViewModel: AuthViewModel, viewModel: AppViewModel, onRetr
                 }
                 "greenhouse", "tasks", "notes", "account_profile", "dashboard", "cloud_workspace", "report" -> {
                     assistantAccount?.let { session ->
-                        com.keling.app.ui.screens.agent.CloudWorkspaceScreen(session.userId, session.token,
+                        com.keling.app.ui.screens.agent.CloudWorkspaceScreen(session.userId, session.token, learningVm!!,
                             initialTab = when (currentScreen) { "cloud_workspace" -> "notes"; "account_profile" -> "profile"; "dashboard" -> "home"; else -> currentScreen },
                             onNavigate = { target ->
                                 if (target.startsWith("planet:")) {
@@ -650,6 +646,7 @@ fun MainAppContent(authViewModel: AuthViewModel, viewModel: AppViewModel, onRetr
 @Composable
 private fun KeLingBottomNavigation(
     currentScreen: String,
+    showGuestLabel: Boolean = false,
     onNavigate: (String) -> Unit
 ) {
     val items = listOf(
@@ -669,7 +666,10 @@ private fun KeLingBottomNavigation(
     }
     Surface(modifier = Modifier.fillMaxWidth(), color = Color(0xFFFFFCF4), shadowElevation = 6.dp) {
         Column(Modifier.navigationBarsPadding()) {
-            Text("学习甲板 · 左右滑动切换", Modifier.padding(horizontal = 16.dp, vertical = 4.dp), color = Color(0xFF52675F), fontSize = 12.sp)
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("学习甲板 · 左右滑动切换", Modifier.weight(1f), color = Color(0xFF52675F), fontSize = 12.sp)
+                if (showGuestLabel) GuestModeLabel(Modifier.padding(start = 8.dp))
+            }
             LazyRow(state = scrollState, modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 items(items, key = { it.screen }) { item -> BottomNavItemView(item, currentScreen == item.screen) { onNavigate(item.screen) } }
             }
@@ -1689,7 +1689,7 @@ fun PlanetCard(
 
             // 掌握程度百分比
             Text(
-                text = "${(course.masteryLevel * 100).toInt()}%",
+                text = "历史自评 ${(course.masteryLevel * 100).toInt()}%",
                 style = MaterialTheme.typography.bodySmall,
                 color = color
             )
@@ -1888,7 +1888,7 @@ fun KelingTopBar(
 
 /**
  * 温室页面 - 星际花园
- * 管理知识星球，查看掌握度和相关任务
+ * 管理知识星球，查看历史自评和相关任务
  */
 @Composable
 fun GreenhouseScreen(
@@ -2173,7 +2173,7 @@ private fun CourseCard(
 
                     Spacer(modifier = Modifier.height(4.dp))
 
-                    // 掌握度进度条
+                    // 历史自评进度条
                     Row(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -2185,7 +2185,7 @@ private fun CourseCard(
                         )
                         Spacer(modifier = Modifier.width(Spacing.sm))
                         Text(
-                            text = "${(course.masteryLevel * 100).toInt()}%",
+                            text = "历史自评 ${(course.masteryLevel * 100).toInt()}%",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = courseColor
@@ -2345,7 +2345,7 @@ fun GreenhouseCourseScreen(
                                 )
                                 Spacer(modifier = Modifier.width(Spacing.sm))
                                 Text(
-                                    text = "${(course.masteryLevel * 100).toInt()}%",
+                                    text = "历史自评 ${(course.masteryLevel * 100).toInt()}%",
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = courseColor
@@ -2439,9 +2439,9 @@ fun GreenhouseCourseScreen(
                                             color = EarthBrown,
                                             modifier = Modifier.weight(1f)
                                         )
-                                        // 掌握度指示
+                                        // 历史自评指示
                                         Text(
-                                            text = "${(node.masteryLevel * 100).toInt()}%",
+                                            text = "历史自评 ${(node.masteryLevel * 100).toInt()}%",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = if (node.masteryLevel >= 0.6f) MossGreen
                                                    else if (node.masteryLevel >= 0.3f) StellarOrange
@@ -3695,7 +3695,7 @@ private fun KnowledgeNodeChip(
                 color = EarthBrown
             )
             Text(
-                text = "掌握度 ${(mastery * 100).toInt()}%",
+                text = "历史自评 ${(mastery * 100).toInt()}%",
                 style = MaterialTheme.typography.bodySmall,
                 color = EarthBrown.copy(alpha = 0.7f)
             )
@@ -4055,7 +4055,7 @@ fun AIScreen(
 
                         limited.forEach { node ->
                             Text(
-                                text = "• ${node.name}（掌握度 ${(node.masteryLevel * 100).toInt()}%）",
+                                text = "• ${node.name}（历史自评 ${(node.masteryLevel * 100).toInt()}%）",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = EarthBrown.copy(alpha = 0.9f)
                             )

@@ -483,7 +483,7 @@ private fun StudyDataSection(report: StudyReport?) {
                     value = "${report?.coursesStudied ?: 0} 门"
                 )
                 DataRow(
-                    label = "平均掌握度",
+                    label = "平均历史自评",
                     value = "${((report?.averageMastery ?: 0f) * 100).toInt()}%"
                 )
             }

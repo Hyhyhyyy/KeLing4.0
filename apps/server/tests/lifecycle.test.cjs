@@ -55,7 +55,7 @@ test('two devices complete once, zero minutes stays zero and invalid/cross-user 
  const after=await db.user.findUniqueOrThrow({where:{id}});
  assert.equal(after.exp-before.exp,0);assert.equal(after.crystals,before.crystals);assert.equal(after.energy,before.energy);assert.equal(after.totalStudyMinutes-before.totalStudyMinutes,0);
  assert.equal((await db.task.findUniqueOrThrow({where:{id:task.id}})).actualMinutes,0);
- assert.equal((await db.course.findUniqueOrThrow({where:{id:course.id}})).studySessionCount,1);
+ assert.equal((await db.course.findUniqueOrThrow({where:{id:course.id}})).studySessionCount,0);
 }));
 
 test('reward persistence failure rolls back completion so it can safely be retried',()=>fixture(async(db,id,course)=>{
@@ -65,4 +65,5 @@ test('reward persistence failure rolls back completion so it can safely be retri
  assert.equal((await db.task.findUniqueOrThrow({where:{id:task.id}})).status,'PENDING');
  assert.equal((await completeOwnedTask(db,id,task.id,15)).alreadyCompleted,false);
  assert.equal((await db.user.findUniqueOrThrow({where:{id}})).totalStudyMinutes,15);
+ assert.equal((await require('../src/learning/studyTimer').timedLearningProjection(db,id)).totalMinutes,0);
 }));

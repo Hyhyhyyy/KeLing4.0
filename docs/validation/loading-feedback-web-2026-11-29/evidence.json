@@ -1,0 +1,251 @@
+{
+  "mode": "Isolated local UI + synthetic transport; no real model requests",
+  "base": "http://127.0.0.1:5188",
+  "frames": [
+    {
+      "name": "loading-frame-1-desktop",
+      "text": "好奇心，是探索的第一束光。",
+      "nodes": 1,
+      "textAlign": "center",
+      "fontWeight": "700",
+      "spanCount": 1,
+      "contained": true,
+      "animation": "none",
+      "clientHeight": 47,
+      "scrollHeight": 47
+    },
+    {
+      "name": "loading-frame-2-desktop",
+      "text": "把问题装进行囊，沿着线索出发。",
+      "nodes": 1,
+      "textAlign": "center",
+      "fontWeight": "700",
+      "spanCount": 1,
+      "contained": true,
+      "animation": "none",
+      "clientHeight": 47,
+      "scrollHeight": 47
+    },
+    {
+      "name": "loading-frame-3-mobile",
+      "text": "每一次追问，都在拓宽知识星图。",
+      "nodes": 1,
+      "textAlign": "center",
+      "fontWeight": "700",
+      "spanCount": 1,
+      "contained": true,
+      "animation": "none",
+      "clientHeight": 52,
+      "scrollHeight": 52
+    },
+    {
+      "name": "loading-frame-4-mobile",
+      "text": "星芽陪你寻找下一条航线。",
+      "nodes": 1,
+      "textAlign": "center",
+      "fontWeight": "700",
+      "spanCount": 1,
+      "contained": true,
+      "animation": "none",
+      "clientHeight": 52,
+      "scrollHeight": 52
+    },
+    {
+      "name": "loading-large-text-mobile",
+      "text": "星芽陪你寻找下一条航线。",
+      "nodes": 1,
+      "textAlign": "center",
+      "fontWeight": "700",
+      "spanCount": 1,
+      "contained": true,
+      "animation": "none",
+      "clientHeight": 144,
+      "scrollHeight": 144
+    }
+  ],
+  "externalRequests": [],
+  "pageErrors": [],
+  "fourDistinctFrames": true,
+  "noTimerProgressAdvance": true,
+  "guestBadge": {
+    "right": 12,
+    "bottom": 12,
+    "width": 70,
+    "height": 28
+  },
+  "largeTextWrapSafe": true,
+  "reducedMotionStopsRotation": true,
+  "safeSpecificFailure": true,
+  "failureRetainsInputs": true,
+  "failureStopsAnimation": true,
+  "unknownDoesNotInventCause": true,
+  "artworkWarningDoesNotFailDraft": true,
+  "settingsExitWorks": true,
+  "guestMemoryCleared": true,
+  "accountHasNoBadge": true,
+  "accountExitDoesNotCreateGuest": true,
+  "explicitGuestReentryWorks": true,
+  "apiCalls": [
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/catalog"
+    },
+    {
+      "method": "POST",
+      "path": "/api/learning/v1/planets/generate"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-jobs/mock-loading"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-jobs/mock-loading"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-jobs/mock-loading"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-jobs/mock-loading"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-jobs/mock-loading"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-jobs/mock-loading"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-jobs/mock-loading"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-jobs/mock-loading"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-jobs/mock-loading"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-jobs/mock-loading"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-jobs/mock-loading"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-jobs/mock-loading"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-jobs/mock-loading"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-jobs/mock-loading"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-jobs/mock-loading"
+    },
+    {
+      "method": "POST",
+      "path": "/api/learning/v1/planets/generate"
+    },
+    {
+      "method": "POST",
+      "path": "/api/learning/v1/planets/generate"
+    },
+    {
+      "method": "GET",
+      "path": "/api/model-access/catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/model-access/catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/courses"
+    },
+    {
+      "method": "GET",
+      "path": "/api/tasks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notes"
+    },
+    {
+      "method": "GET",
+      "path": "/api/courses"
+    },
+    {
+      "method": "GET",
+      "path": "/api/tasks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notes"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/courses"
+    },
+    {
+      "method": "GET",
+      "path": "/api/tasks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notes"
+    },
+    {
+      "method": "GET",
+      "path": "/api/model-access/catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/model-access/catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/catalog"
+    }
+  ],
+  "success": true
+}

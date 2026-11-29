@@ -201,8 +201,10 @@ export async function selfReport(db: PrismaClient, userId: string, input: SelfRe
     const grants = next.grants.map(g => ({ ...g, id: randomUUID() }));
     for (const grant of grants) await tx.rewardGrant.create({ data: { ...grant, userId, createdAt: new Date(grant.createdAt) } });
     await saveAccount(tx, userId, next.account);
-    await tx.user.update({ where: { id: userId }, data: { totalStudyMinutes: { increment: input.durationMinutes } } });
-    if (input.courseId) await tx.course.update({ where: { id: input.courseId }, data: { totalStudyMinutes: { increment: input.durationMinutes }, studySessionCount: { increment: 1 }, lastStudiedAt: now } });
+    // Legacy counters remain self-reported history; official elapsed time comes from TIMED_LEARNING only.
+    await tx.user.update({where:{id:userId},data:{totalStudyMinutes:{increment:input.durationMinutes}}});
+    if(input.courseId)await tx.course.update({where:{id:input.courseId},data:{totalStudyMinutes:{increment:input.durationMinutes},studySessionCount:{increment:1}}});
+
     const receipt = { account: next.account, record: recordRow, rewardGrants: grants, alreadyRecorded: false, replayed: false };
     await record(tx, userId, input.opId, 'SELF_REPORT', userId, input, op.hash, receipt); return receipt;
   });

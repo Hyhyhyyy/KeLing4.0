@@ -1,0 +1,133 @@
+{
+  "date": "2026-11-29",
+  "version": "4.5.0-learning-rc1",
+  "scope": "local server/shared validation; not deployment or real model acceptance",
+  "test": {
+    "command": "npm test",
+    "total": 220,
+    "passed": 220,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 62924.8853,
+    "database": "isolated temporary SQLite",
+    "modelCalls": 0,
+    "log": ".cache/learning-progress-server-tests-20261129.log",
+    "logSha256": "13ea2bb886284d0c3501d4ece6207e59817c54a1024b2ce63795cdb47e05e6b7"
+  },
+  "productionDatabaseModified": false,
+  "schemaMigration": false,
+  "businessQuestionSchemaChanged": false,
+  "files": [
+    {
+      "path": "packages/shared/src/learningProgress.ts",
+      "sha256": "4ec2768ce41427a3153287b8335ffda027518cf64f18fd83fcf06f6b58f154ff"
+    },
+    {
+      "path": "packages/shared/src/teachback.ts",
+      "sha256": "051d079ae5feeb1c691191a1822d0b5ea922afe0c7a4f580001e107e1e16df07"
+    },
+    {
+      "path": "packages/shared/src/journey.ts",
+      "sha256": "0ad5b3c188b88131626252b50456beb77be10d5a2724181a8d7ffaea085aa40a"
+    },
+    {
+      "path": "apps/server/src/learning/studyTimer.ts",
+      "sha256": "80f849652ccee54f8f0ef66e47ded8531bec6c94461a690f9b4c7b02c6f57472"
+    },
+    {
+      "path": "apps/server/src/learning/nodeMastery.ts",
+      "sha256": "be98885d73a1b92a8e191a405ce071e909f70633acc6a63b0206fa6466d929ed"
+    },
+    {
+      "path": "apps/server/src/learning/learningProjection.ts",
+      "sha256": "95d68cb4bde0a025fd550530672dac38b5ad89eab2b90efab18458c8cc33a507"
+    },
+    {
+      "path": "apps/server/src/learning/learningProgressRoutes.ts",
+      "sha256": "670a92e9390f0e492cda309a2a32399c82197f19212f934de4b660d4f17ea811"
+    },
+    {
+      "path": "apps/server/src/learning/teachback.ts",
+      "sha256": "2071ac97d1cbae3209859f27939a7d62174874d456b7b12dee1af384f3e593f6"
+    },
+    {
+      "path": "apps/server/src/learning/teachbackModel.ts",
+      "sha256": "49eeb814087c74bdc550820eba6cdefd201fea0d309e331be9e08b0b584c10ba"
+    },
+    {
+      "path": "apps/server/src/services/journey.ts",
+      "sha256": "d74011df791cc89319e38cf375adb1c4ccd8460ae0c385e4e5024f5401946425"
+    },
+    {
+      "path": "apps/server/src/services/taskCompletion.ts",
+      "sha256": "ba8b4274b5f727839a2b46ba3d00a8006734f250626ff2460ec0be44bab084a5"
+    },
+    {
+      "path": "apps/server/src/services/knowledgeNodeEdits.ts",
+      "sha256": "85b49102888949bd98028ffa288d5d23042cd6ee296057e5d903e0f4121d1967"
+    },
+    {
+      "path": "apps/server/src/controllers/courses.ts",
+      "sha256": "b4578a552608a6da076ae41f9889f73075ec7f2903a2eb2757399e5694c7b19a"
+    },
+    {
+      "path": "apps/server/src/controllers/knowledge.ts",
+      "sha256": "98f036400cb6bb5589e2900aecdfa186990dc602910d104ae21da3a76248c8a3"
+    },
+    {
+      "path": "apps/server/src/controllers/user.ts",
+      "sha256": "ec4c872146114e40ac5bd8b5c09a301871f761e400dc3b7245ea26ca4a1dd259"
+    },
+    {
+      "path": "apps/server/src/controllers/auth.ts",
+      "sha256": "ed46ee870ab220186d4e832c7a60a9beb8073ebcc499195aad76299176db9a66"
+    },
+    {
+      "path": "apps/server/src/agentarts/service.ts",
+      "sha256": "1736b29b53cb2cee58643d497742362e39c2dd63c8ccec6546dcc22cb10299af"
+    },
+    {
+      "path": "apps/server/src/expedition/service.ts",
+      "sha256": "be5dbdd4068f562a5ec1574f06ed56a0fcee33d5f0ad6fc4676aa985dd35bc68"
+    },
+    {
+      "path": "apps/server/tests/learningProgress.test.cjs",
+      "sha256": "abdbdede5b2e03e558f56c1c0ce90e96a77f16a7afbe7b4ceea97bf19229312c"
+    },
+    {
+      "path": "apps/server/tests/teachback.test.cjs",
+      "sha256": "48448f236bc6667a7d07a592d57b83d1d3b003d0d99cdbacfc4a111a621f8cb5"
+    }
+  ],
+  "limitations": [
+    "Timer records explicit server elapsed time, not attention.",
+    "Disconnected stop cannot backdate official server elapsed time.",
+    "Guest state is local and does not assert cross-device synchronization.",
+    "Semantic model assessment needs separate real positive/negative acceptance.",
+    "Synthetic fixtures prove contracts and transaction behavior, not model factual accuracy."
+  ],
+  "supplementalReadMerge": {
+    "command": "node --test --test-name-pattern=\"public node read merges\" -r ./apps/server/node_modules/ts-node/register apps/server/tests/learningProgress.test.cjs",
+    "selection": "public node read merges",
+    "passed": 1,
+    "failed": 0,
+    "durationMs": 8075.1083,
+    "typecheck": "tsc -p apps/server/tsconfig.json --noEmit passed",
+    "databaseAccess": false,
+    "modelCalls": 0,
+    "log": ".cache/learning-progress-readmerge-20261129.log",
+    "logSha256": "01e613efaf8130580f38582f484b72c8fd9b3dad1624ff8f4e3353c2c4109357"
+  },
+  "finalFullVerification": {
+    "command": "npm test",
+    "total": 221,
+    "passed": 221,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 37200.2311,
+    "log": ".cache/learning-state-20261129/server-final-tests.log",
+    "logSha256": "6e61fd91ebc096443b8e7d57c9b1bfe5d9497073adf73e6f6e0ce57d5f99c6db",
+    "database": "isolated temporary SQLite",
+    "realModelCalls": 0
+  }
+}

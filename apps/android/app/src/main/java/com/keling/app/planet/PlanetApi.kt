@@ -18,17 +18,23 @@ import kotlinx.coroutines.withTimeout
 @Serializable data class GeneratePlanetInput(val subject: String, val level: String = "入门", val goal: String = "", val model: String? = null, val providerId: String? = null, val credentials: AccessCredentials? = null, val contextMode: String = "auto", val questionCount: Int = 12, val generateArtwork: Boolean = true) {
     override fun toString() = "GeneratePlanetInput(subject=$subject, credentials=[redacted])"
 }
-@Serializable data class GeneratedPlanet(val draft: PlanetDraft, val draftToken: String, @kotlinx.serialization.Transient val rawDraft: JsonObject? = null)
+@Serializable data class GeneratedPlanet(val draft: PlanetDraft, val draftToken: String, @kotlinx.serialization.Transient val rawDraft: JsonObject? = null, @kotlinx.serialization.Transient val warnings: List<GenerationFailure> = emptyList())
 @Serializable data class PlanetEnvelope(val planet: PlanetRecord)
 @Serializable data class PlanetList(val planets: List<PlanetRecord> = emptyList())
 @Serializable private data class ConfirmPlanet(val draft: PlanetDraft, val draftToken: String, val clientRequestId: String)
-@Serializable private data class PlanetGenerationResponse(val draft: PlanetDraft? = null, val draftToken: String? = null, val jobId: String? = null, val jobToken: String? = null, val status: String? = null, val code: String? = null, val error: String? = null, val planet: PlanetRecord? = null, @kotlinx.serialization.Transient val rawDraft: JsonObject? = null, @kotlinx.serialization.Transient val progress: PlanetWorkProgress? = null)
+@Serializable private data class PlanetGenerationResponse(val draft: PlanetDraft? = null, val draftToken: String? = null, val jobId: String? = null, val jobToken: String? = null, val status: String? = null, val code: String? = null, val planet: PlanetRecord? = null, @kotlinx.serialization.Transient val rawDraft: JsonObject? = null, @kotlinx.serialization.Transient val progress: PlanetWorkProgress? = null, @kotlinx.serialization.Transient val failure: GenerationFailure? = null, @kotlinx.serialization.Transient val warnings: List<GenerationFailure> = emptyList())
 @Serializable private data class RegeneratePlanetInput(val kind: String, val instruction: String, val clientRequestId: String, val questionId: String? = null, val draft: PlanetDraft? = null, val draftToken: String? = null)
-data class PlanetRegenerationResult(val generated: GeneratedPlanet? = null, val planet: PlanetRecord? = null)
+data class PlanetRegenerationResult(val generated: GeneratedPlanet? = null, val planet: PlanetRecord? = null, val warnings: List<GenerationFailure> = emptyList())
 @OptIn(ExperimentalSerializationApi::class)
 private val signedPlanetJson = Json { encodeDefaults = true; explicitNulls = false }
 private val planetResponseJson = Json { ignoreUnknownKeys = true }
-private fun decodePlanetResponse(raw: JsonObject): PlanetGenerationResponse = planetResponseJson.decodeFromJsonElement(PlanetGenerationResponse.serializer(), raw).copy(rawDraft = raw["draft"] as? JsonObject, progress = parsePlanetWorkProgress(raw["progress"]))
+private fun decodePlanetResponse(raw: JsonObject): PlanetGenerationResponse {
+    val response = planetResponseJson.decodeFromJsonElement(PlanetGenerationResponse.serializer(), raw)
+    val progress = parsePlanetWorkProgress(raw["progress"])
+    return response.copy(rawDraft = raw["draft"] as? JsonObject, progress = progress,
+        failure = if (response.status == "FAILED") readGenerationFailure(raw, progress?.steps?.filter { it.state == "failed" }?.singleOrNull()?.id) else null,
+        warnings = readGenerationWarnings(raw))
+}
 private fun signedPlanetBody(body: JsonElement, rawDraft: JsonObject?): JsonObject = if (rawDraft == null) body.jsonObject else JsonObject(body.jsonObject + ("draft" to rawDraft))
 
 class PlanetApi(private val token: String, private val client: HttpClient = KelingHttpClient.client, private val baseUrl: String = ApiConfig.actualBaseUrl) {
@@ -56,7 +62,7 @@ class PlanetApi(private val token: String, private val client: HttpClient = Keli
         return withTimeout(600_000) {
             val result = awaitJob(decodePlanetResponse(client.post(url("/generate")) { auth(); contentType(ContentType.Application.Json); timeout { requestTimeoutMillis = 120_000; socketTimeoutMillis = 120_000 }; setBody(input) }.body()), onProgress)
             guest?.ensureOpen()
-            GeneratedPlanet(requireNotNull(result.draft), requireNotNull(result.draftToken), result.rawDraft)
+            GeneratedPlanet(requireNotNull(result.draft), requireNotNull(result.draftToken), result.rawDraft, result.warnings)
         }
     }
     private suspend fun awaitJob(initial: PlanetGenerationResponse, onProgress: (PlanetWorkProgress) -> Unit): PlanetGenerationResponse {
@@ -64,7 +70,7 @@ class PlanetApi(private val token: String, private val client: HttpClient = Keli
         result.progress?.let(onProgress)
         while (result.planet == null && (result.draft == null || result.draftToken == null)) {
             guest?.ensureOpen()
-            if (result.status == "FAILED") throw ApiException(502, result.error ?: "生成失败", result.code)
+            if (result.status == "FAILED") { val failure = result.failure ?: generationFailure(result.code); throw ApiException(502, generationFailureText(failure), failure.code, failure) }
             require(!initial.jobId.isNullOrBlank() && result.status in listOf("RUNNING", "PENDING")) { "生成服务返回的任务无效，请重试" }
             delay(1500)
             result = decodePlanetResponse(client.get(url("/generation-jobs/${initial.jobId}")) { auth(); initial.jobToken?.takeIf { it.isNotBlank() }?.let { header("X-Planet-Job-Token", it) } }.body())
@@ -83,9 +89,9 @@ class PlanetApi(private val token: String, private val client: HttpClient = Keli
             auth(); contentType(ContentType.Application.Json); timeout { requestTimeoutMillis = 120_000; socketTimeoutMillis = 120_000 }
             setBody(signedPlanetBody(signedPlanetJson.encodeToJsonElement(RegeneratePlanetInput.serializer(), RegeneratePlanetInput(kind, instruction.trim(), requestId, questionId, signed?.draft, signed?.draftToken)), signed?.rawDraft))
         }.body()), onProgress)
-        val preview = result.draft?.let { GeneratedPlanet(it, requireNotNull(result.draftToken), result.rawDraft) }
-        if (guest != null && current != null) PlanetRegenerationResult(planet = guest!!.learningPlanets.replaceDraft(current.id, requireNotNull(preview)))
-        else PlanetRegenerationResult(preview, result.planet)
+        val preview = result.draft?.let { GeneratedPlanet(it, requireNotNull(result.draftToken), result.rawDraft, result.warnings) }
+        if (guest != null && current != null) PlanetRegenerationResult(planet = guest!!.learningPlanets.replaceDraft(current.id, requireNotNull(preview)), warnings = result.warnings)
+        else PlanetRegenerationResult(preview, result.planet, result.warnings)
     }
     suspend fun list(): PlanetList = guest?.let { PlanetList(it.learningPlanets.list()) } ?: client.get(url()) { auth() }.body()
     suspend fun get(id: String): PlanetRecord = guest?.learningPlanets?.get(id) ?: client.get(url("/$id")) { auth() }.body<PlanetEnvelope>().planet

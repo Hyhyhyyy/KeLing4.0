@@ -42,7 +42,7 @@ class JourneyRulesTest {
    guest.complete(task.id,2);guest.complete(task.id,2)
    val month=java.time.YearMonth.now(java.time.ZoneId.of("Asia/Shanghai")).toString()
    val cal=guest.journeyCalendar(month)
-   assertEquals(2,cal.totals.studyMinutes);assertEquals(1,cal.totals.checkinDays);assertEquals(1,cal.totals.completedTasks)
+   assertEquals(0,cal.totals.studyMinutes);assertEquals(2,guest.profile.historicalStudyMinutes);assertEquals(1,cal.totals.checkinDays);assertEquals(1,cal.totals.completedTasks)
    val p=guest.journeyProfile(catalog);assertTrue("furniture-1" in p.owned.furnitureIds);assertFalse("furniture-9" in p.owned.furnitureIds)
   }finally{com.keling.app.network.GuestWorkspaces.close(guest.token)}
   assertThrows(com.keling.app.network.ApiException::class.java){guest.journeyCalendar("2026-11")}

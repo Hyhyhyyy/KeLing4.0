@@ -1,3 +1,4 @@
+import { courseMastery, publicNodeMasteryLevel } from '../learning/nodeMastery';
 import { Request, Response } from 'express';
 import { prisma } from '../database';
 import { AuthRequest } from '../middleware/auth';
@@ -28,10 +29,12 @@ export const getNodes = async (req: AuthRequest, res: Response) => {
       where: { courseId: courseId }
     });
 
+    const mastery=await courseMastery(prisma,req.userId,courseId);
     res.json({
       ...await getKnowledgeLayoutMetadata(prisma, req.userId, courseId, nodes),
       nodes: nodes.map(n => ({
         ...n,
+        masteryLevel:publicNodeMasteryLevel(n,mastery),
         parentIds: JSON.parse(n.parentIds),
         childIds: JSON.parse(n.childIds)
       }))
@@ -78,9 +81,11 @@ export const getNode = async (req: AuthRequest, res: Response) => {
       return res.status(404).json({ error: '知识节点不存在' });
     }
 
+    const mastery=await courseMastery(prisma,req.userId,node.courseId);
     res.json({
       node: {
         ...node,
+        masteryLevel:publicNodeMasteryLevel(node,mastery),
         parentIds: JSON.parse(node.parentIds),
         childIds: JSON.parse(node.childIds)
       }

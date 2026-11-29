@@ -85,14 +85,14 @@ test('unlisted artwork and fonts never request storage', async () => {
   });
 });
 
-test('Android download signs only the frozen teachback RC1 package and does not cache its redirect', async () => {
+test('Android download signs only the frozen learning state RC1 package and does not cache its redirect', async () => {
   await fixture(async (origin, calls) => {
     const response = await fetch(origin + '/download/android?path=/private-file', { redirect: 'manual' });
     assert.equal(response.status, 302);
     assert.equal(response.headers.get('cache-control'), 'no-store');
-    assert.equal(response.headers.get('x-content-sha256'), 'fa83b2e16d215c8707d9b6e0177cda0b65ce6b8cf26c52fb6892fb327a41ebc1');
+    assert.equal(response.headers.get('x-content-sha256'), 'a05b668995dfaedbbb2625d6778fe142b38a715fb6ced876845cd9ce70bcfaaf');
     assert.equal(response.headers.get('location'), 'https://example.invalid/public-art.webp');
-    assert.deepEqual(calls, [{ method: 'sign', bucket: 'bucket_aadk4xawzf4xg', asset: '/1883169949397031.apk', seconds: 3600 }]);
+    assert.deepEqual(calls, [{ method: 'sign', bucket: 'bucket_aadk4xawzf4xg', asset: '/1883202994464808.apk', seconds: 3600 }]);
   });
 });
 
@@ -171,14 +171,14 @@ test('a failed font download does not prevent a successful retry', async () => {
 
 test('version checks use the verified published APK without a GitHub network dependency', async () => {
   await fixture(async (origin, calls) => {
-    for (const code of [34,35]) {
+    for (const code of [35,36]) {
       const r=await fetch(origin+'/api/app/version?versionCode='+code);
       const value=await r.json();
       assert.equal(r.status,200); assert.equal(value.success,true);
-      assert.equal(value.latestVersion.versionCode,35);
-      assert.equal(value.latestVersion.fileSize,86081299);
-      assert.equal(value.latestVersion.sha256,'fa83b2e16d215c8707d9b6e0177cda0b65ce6b8cf26c52fb6892fb327a41ebc1');
-      assert.equal(value.needUpdate,code<35); assert.equal(value.forceUpdate,false);
+      assert.equal(value.latestVersion.versionCode,36);
+      assert.equal(value.latestVersion.fileSize,86325027);
+      assert.equal(value.latestVersion.sha256,'a05b668995dfaedbbb2625d6778fe142b38a715fb6ced876845cd9ce70bcfaaf');
+      assert.equal(value.needUpdate,code<36); assert.equal(value.forceUpdate,false);
       assert.equal(r.headers.get('cache-control'),'no-store');
     }
     assert.equal(calls.length,0);

@@ -1,4 +1,7 @@
-import type { TeachbackActionInput, TeachbackSession, TeachbackSessionResponse, TeachbackTurnInput } from '@keling/shared';
+import { fingerprintKnowledgeNode } from '@keling/shared';
+import { getGuestWorkspace } from './guestData';
+import type { LearningNodeContent, TeachbackActionInput, TeachbackSession, TeachbackSessionResponse, TeachbackTurnInput } from '@keling/shared';
+import { rememberTeachingEvidence } from './learningProgress';
 import { hostingCredentials, hostingHeaders } from './appPath';
 import { getGuestSessionId, subscribeGuestSession } from './guestSession';
 import { getGuestPlanetTeachingPreview } from './planets';
@@ -26,16 +29,35 @@ async function request(path:string,body?:unknown,signal?:AbortSignal,sessionId?:
     return data;
   }catch(error){checkScope(scope);if(signal?.aborted)throw new Error('已停止等待，你的讲述已保留。');if(error instanceof Error&&error.name==='Error')throw error;throw new Error('网络连接中断，你的讲述已保留。');}
 }
-function remember(value:unknown):TeachbackSession {
+export async function guestTeachingIsCurrent(session:TeachbackSession):Promise<boolean>{
+  if(!getGuestSessionId()||!session.source.node)return true;
+  const expected=identity(),snapshot=session.source.node,current=getGuestWorkspace().nodes.find(node=>node.id===snapshot.id&&node.courseId===snapshot.courseId);
+  if(!current)return false;const fingerprint=await fingerprintKnowledgeNode(current);checkScope(expected);return fingerprint===snapshot.fingerprint;
+}
+async function requireCurrentGuestNode(session:TeachbackSession){if(!await guestTeachingIsCurrent(session))throw Object.assign(new Error(messages.TEACHBACK_STALE_SOURCE),{code:'TEACHBACK_STALE_SOURCE'});}
+async function remember(value:unknown):Promise<TeachbackSession> {
   const result=sessionResponse(value);
+  if(getGuestSessionId()&&!await guestTeachingIsCurrent(result.session))result.session={...result.session,sourceStatus:'STALE'};
   if(getGuestSessionId()){
     if(result.sessionToken)guestTokens.set(result.session.id,result.sessionToken);
     guestSessions.set(result.session.id,structuredClone(result.session));
   }
+  rememberTeachingEvidence(result.session);
   return result.session;
 }
 function wait(signal:AbortSignal){return new Promise<void>((resolve,reject)=>{if(signal.aborted){reject(new Error('已停止等待。'));return;}const stop=()=>{clearTimeout(timer);reject(new Error('已停止等待。'));};const timer=setTimeout(()=>{signal.removeEventListener('abort',stop);resolve();},1500);signal.addEventListener('abort',stop,{once:true});});}
 export const teachbackAPI={
+  async listForCourse(courseId:string,nodeId?:string,signal?:AbortSignal):Promise<TeachbackSession[]>{
+    if(getGuestSessionId())return structuredClone([...guestSessions.values()].filter(session=>session.courseId===courseId&&(!nodeId||session.nodeId===nodeId)));
+    const data=await request(`/sessions?courseId=${encodeURIComponent(courseId)}${nodeId?'&nodeId='+encodeURIComponent(nodeId):''}`,undefined,signal) as {sessions?:unknown[]};
+    if(!Array.isArray(data.sessions))throw new Error('教学记录无法读取，请重试。');return data.sessions.map(session=>sessionResponse({session}).session).filter(session=>session.courseId===courseId&&(!nodeId||session.nodeId===nodeId));
+  },
+  async startNode(courseId:string,node:LearningNodeContent,clientRequestId:string,planetId?:string,regionId?:string,signal?:AbortSignal):Promise<TeachbackSession>{
+    const scope=identity(),guest=!!getGuestSessionId();
+    if(guest&&!planetId)throw new Error('请先生成学习星球，或登录后保存课程。');
+    const context=guest?{preview:await getGuestPlanetTeachingPreview(planetId!),node}:{nodeId:node.id};checkScope(scope);
+    return remember(await request('/sessions',{...context,courseId,...(regionId?{regionId}:{}),clientRequestId},signal));
+  },
   async list(planetId:string,regionId:string,signal?:AbortSignal):Promise<TeachbackSession[]>{
     if(getGuestSessionId())return structuredClone([...guestSessions.values()].filter(session=>session.planetId===planetId&&session.regionId===regionId));
     const data=await request(`/sessions?planetId=${encodeURIComponent(planetId)}&regionId=${encodeURIComponent(regionId)}`,undefined,signal) as {sessions?:unknown[]};
@@ -54,9 +76,10 @@ export const teachbackAPI={
     return current;
   },
   async turn(session:TeachbackSession,input:TeachbackTurnInput,signal:AbortSignal,onUpdate:(session:TeachbackSession)=>void):Promise<TeachbackSession>{
-    const result=remember(await request('/sessions/'+encodeURIComponent(session.id)+'/turns',input,signal,session.id));
+    await requireCurrentGuestNode(session);
+    const result=await remember(await request('/sessions/'+encodeURIComponent(session.id)+'/turns',input,signal,session.id));
     return this.waitForReady(result,signal,onUpdate);
   },
   async cancel(session:TeachbackSession,input:TeachbackActionInput,signal?:AbortSignal):Promise<TeachbackSession>{return remember(await request('/sessions/'+encodeURIComponent(session.id)+'/cancel',input,signal,session.id));},
-  async nextRound(session:TeachbackSession,input:TeachbackActionInput,signal?:AbortSignal):Promise<TeachbackSession>{return remember(await request('/sessions/'+encodeURIComponent(session.id)+'/rounds',input,signal,session.id));},
+  async nextRound(session:TeachbackSession,input:TeachbackActionInput,signal?:AbortSignal):Promise<TeachbackSession>{await requireCurrentGuestNode(session);return remember(await request('/sessions/'+encodeURIComponent(session.id)+'/rounds',input,signal,session.id));},
 };

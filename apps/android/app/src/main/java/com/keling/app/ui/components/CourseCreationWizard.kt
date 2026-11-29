@@ -366,8 +366,8 @@ private fun BasicInfoStep(
             )
         )
 
-        // 课程代码
-        OutlinedTextField(
+        // Internal routing markers are retained in the record but are not editable course codes.
+        if (courseCode !in setOf("AI_PLANET", "SAMPLE", "BINARY_TREE_SAMPLE")) OutlinedTextField(
             value = courseCode,
             onValueChange = onCodeChange,
             modifier = Modifier.fillMaxWidth(),

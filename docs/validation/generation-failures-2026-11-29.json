@@ -1,0 +1,114 @@
+{
+  "date": "2026-11-29",
+  "targetVersion": "4.4.1-ui-rc1",
+  "scope": "safe generation failure propagation only",
+  "serverTests": {
+    "passed": 208,
+    "total": 208,
+    "isolatedSqlite": true
+  },
+  "nativeAdapterTests": {
+    "passed": 18,
+    "total": 18
+  },
+  "productionModelCalls": 0,
+  "deploymentPerformed": false,
+  "templateCopyModified": false,
+  "generationRulesChanged": false,
+  "signedDraftSchemaChanged": false,
+  "classificationCodes": 37,
+  "stages": [
+    "research",
+    "compose",
+    "review",
+    "visual_prepare",
+    "artwork",
+    "finalize"
+  ],
+  "files": [
+    {
+      "path": "packages/shared/src/generationFailure.ts",
+      "sha256": "6ecd56a2517d3401668ef19b5b73f5ac136716e11305f3701e835d3aa74294f4"
+    },
+    {
+      "path": "apps/server/src/learning/generationErrors.ts",
+      "sha256": "41ce6fe596cf9f336f464a2b5aed1121973ca533c7604dda6b16cd4db68f1647"
+    },
+    {
+      "path": "apps/server/src/learning/planetDiagnostics.ts",
+      "sha256": "6011f2d56a238c38204809327c94844074ba63e4f3ee1eacf9e72bd5b1de11cd"
+    },
+    {
+      "path": "apps/server/src/learning/planetEnhancement.ts",
+      "sha256": "4ce95d04099ee10ecdbbebc9403fc529f0316ff51458921ba9946e1fb8deaf85"
+    },
+    {
+      "path": "apps/server/src/learning/planetJobs.ts",
+      "sha256": "6a769447892aacf1d435c37adf6c4f5492de557f8819a9478412e4f2a6c579ac"
+    },
+    {
+      "path": "apps/server/src/learning/planetReview.ts",
+      "sha256": "2381eb811e7e825a060fe41be69f203c1d8fb44a6132a076c306f60453d6620e"
+    },
+    {
+      "path": "apps/server/src/learning/planetRoutes.ts",
+      "sha256": "3a1b65ed043b5b892e36823f0319db9f034bf7aed527a454aac68ffd8eb60c8d"
+    },
+    {
+      "path": "apps/server/src/learning/planetVisual.ts",
+      "sha256": "aa479ab679134e65a463c4b3c5a858b17114ec8a81399e3bc1b5ae4e178e8e1d"
+    },
+    {
+      "path": "apps/server/src/learning/planets.ts",
+      "sha256": "8750a302f66a45adfe302c0bc05af0b47ce8ce0787fefb34313a8794be518ea3"
+    },
+    {
+      "path": "apps/server/src/learning/topicResearch.ts",
+      "sha256": "07b40c7e6edeb358563c66078ab8d3fc8b1f08ff609d8998ca68e8c7414d8837"
+    },
+    {
+      "path": "apps/server/tests/generationErrors.test.cjs",
+      "sha256": "f27304ab98e3ceee50d4342b4ef44e2e6a84a99bda3f1d0d6a7192ee0789ee5a"
+    },
+    {
+      "path": "apps/server/tests/planets.test.cjs",
+      "sha256": "cc87beffac69d061cbd81b8af60875db0ff0f27820526b888c30d2d2324bd72c"
+    },
+    {
+      "path": "apps/server/tests/topicResearch.test.cjs",
+      "sha256": "f6338771eb382c25a5b138339bc93ee1085c2e39e7486113a2228ced82ee9f54"
+    },
+    {
+      "path": "apps/server/tests/planetVisual.test.cjs",
+      "sha256": "9053ee1d3d5a01112e70e959e6703013fb7cbf2d7dc2a1ae37191d22439e48db"
+    },
+    {
+      "path": "deploy/miaoda/server/modules/gateway/native-planet.service.ts",
+      "sha256": "edec7011ad169794fee2f10e3e93cb47c7e1655dcdcd43fadf98cb265c8faa7c"
+    },
+    {
+      "path": "deploy/miaoda/server/modules/gateway/native-artwork.service.ts",
+      "sha256": "dabaed83feb829400cbb54138e7d07974a2e200d60377d87bfaea0c85efb0bb5"
+    },
+    {
+      "path": "deploy/miaoda/server/modules/gateway/native-planet.spec.cjs",
+      "sha256": "97c8acdbe3dba0eafe51958ab341f518bc863dbb3eacb00eba3fe89a7d73a8d1"
+    },
+    {
+      "path": "deploy/miaoda/server/modules/gateway/native-artwork.spec.cjs",
+      "sha256": "abbe8268f4531e1a489829f7e7ae179030467b13adc598c7b1512613a2c1f276"
+    },
+    {
+      "path": "deploy/miaoda/vendor/keling-server.d.cts",
+      "sha256": "e0b81b86e9b769601afe6b5be0c3686ffa105f3be0c1e579d6d698816e4afe26"
+    },
+    {
+      "path": ".cache/ui-failure-server-tests-20261129.log",
+      "sha256": "9f21bdf7c8e6c709b49f305c7aa47dc883666983892f56cddce5002fa674af86"
+    },
+    {
+      "path": ".cache/ui-failure-native-tests-20261129.log",
+      "sha256": "809cd7f87876a3a374a91f3f6cf6a55fc6bc5fc1e9c7280a7e45ec55ae18e324"
+    }
+  ]
+}

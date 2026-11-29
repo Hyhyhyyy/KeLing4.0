@@ -24,9 +24,11 @@ suspend fun <T> awaitAiResult(
     suspend fun read(value: HttpResponse): JsonObject {
         val text = value.bodyAsText()
         val body = runCatching { aiJobJson.parseToJsonElement(text).jsonObject }
-            .getOrElse { throw ApiException(502, "模型响应格式错误，请重试") }
-        if (!value.status.isSuccess()) throw ApiException(value.status.value,
-            body["error"]?.jsonPrimitive?.contentOrNull ?: "模型暂不可用，请重试")
+            .getOrElse { val failure = generationFailure("INVALID_RESPONSE"); throw ApiException(502, generationFailureText(failure), failure.code, failure) }
+        if (!value.status.isSuccess()) {
+            val failure = readGenerationFailure(body, fallbackCode = generationHttpFallbackCode(value.status.value))
+            throw ApiException(value.status.value, generationFailureText(failure), failure.code, failure)
+        }
         return body
     }
     val first = read(response)
@@ -49,7 +51,7 @@ suspend fun <T> awaitAiResult(
                 "RUNNING" -> Unit
                 "SUCCEEDED" -> completed = job["result"]?.takeUnless { it is JsonNull }
                     ?: throw ApiException(502, "模型任务没有返回结果，请重试")
-                "FAILED" -> throw ApiException(502, job["error"]?.jsonPrimitive?.contentOrNull ?: "模型生成失败，请重试")
+                "FAILED" -> { val failure = readGenerationFailure(job); throw ApiException(502, generationFailureText(failure), failure.code, failure) }
                 else -> throw ApiException(502, "模型任务状态异常，请重试")
             }
         }

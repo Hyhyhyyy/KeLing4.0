@@ -1,3 +1,5 @@
+import { projectLearningCourses } from '../learning/learningProjection';
+import { courseMastery, publicNodeMasteryLevel } from '../learning/nodeMastery';
 import { Request, Response } from 'express';
 import { prisma } from '../database';
 import { AuthRequest } from '../middleware/auth';
@@ -38,7 +40,7 @@ export const getCourses = async (req: AuthRequest, res: Response) => {
       })
     );
 
-    res.json({ courses: coursesWithCount });
+    res.json({ courses: await projectLearningCourses(prisma, req.userId, coursesWithCount) });
   } catch (error) {
     console.error('Get courses error:', error);
     res.status(500).json({ error: '获取课程失败' });
@@ -70,13 +72,16 @@ export const getCourse = async (req: AuthRequest, res: Response) => {
       where: { courseId: course.id }
     });
 
+    const projected=(await projectLearningCourses(prisma, req.userId, [course]))[0];
+    const mastery=await courseMastery(prisma, req.userId, course.id);
     res.json({
       course: {
-        ...course,
+        ...projected,
         hasBinaryTreeHistory: course.code !== 'AI_PLANET' && (await binaryTreeHistoryCourseIds(prisma, req.userId, [course.id])).has(course.id),
         schedule: JSON.parse(course.schedule),
         knowledgeNodes: nodes.map(n => ({
           ...n,
+          masteryLevel: publicNodeMasteryLevel(n,mastery),
           parentIds: JSON.parse(n.parentIds),
           childIds: JSON.parse(n.childIds)
         }))
@@ -127,7 +132,7 @@ export const createCourse = async (req: AuthRequest, res: Response) => {
     res.status(201).json({
       message: '创建成功',
       course: {
-        ...course,
+        ...(await projectLearningCourses(prisma, req.userId, [course]))[0],
         schedule: JSON.parse(course.schedule)
       }
     });
@@ -161,6 +166,7 @@ export const updateCourse = async (req: AuthRequest, res: Response) => {
       throw new TaskCompletionError('课程不存在',404);
     }
 
+    if(isArchived===true&&await tx.agentRun.findFirst({where:{mode:'LEARNING_STUDY_TIMER',userId:'study-timer:user:'+req.userId,courseId,status:{in:['RUNNING','PAUSED']}}}))throw new TaskCompletionError('请先停止这颗星球的学习计时，再归档课程',409);
     const updateData: any = {};
     if (name) updateData.name = name;
     if (code !== undefined) updateData.code = code;
@@ -169,7 +175,7 @@ export const updateCourse = async (req: AuthRequest, res: Response) => {
     if (location !== undefined) updateData.location = location;
     if (themeColor) updateData.themeColor = themeColor;
     if (planetStyleIndex !== undefined) updateData.planetStyleIndex = planetStyleIndex;
-    if (masteryLevel !== undefined) updateData.masteryLevel = masteryLevel;
+    // Mastery is derived only from current node teaching evidence.
     if (isArchived !== undefined) updateData.isArchived = isArchived;
 
     return tx.course.update({
@@ -178,15 +184,12 @@ export const updateCourse = async (req: AuthRequest, res: Response) => {
     });
     });
 
-    // 检查掌握度成就
-    if (masteryLevel !== undefined && masteryLevel >= 0.8) {
-      await updateAchievement(req.userId, 'mastery_80', 1);
-    }
+    // Manual course edits cannot grant teaching mastery achievements.
 
     res.json({
       message: '更新成功',
       course: {
-        ...course,
+        ...(await projectLearningCourses(prisma, req.userId, [course]))[0],
         schedule: JSON.parse(course.schedule)
       }
     });
@@ -215,6 +218,7 @@ export const deleteCourse = async (req: AuthRequest, res: Response) => {
       throw new TaskCompletionError('课程不存在',404);
     }
 
+    if(await tx.agentRun.findFirst({where:{mode:'LEARNING_STUDY_TIMER',userId:'study-timer:user:'+req.userId,courseId,status:{in:['RUNNING','PAUSED']}}}))throw new TaskCompletionError('请先停止这颗星球的学习计时，再删除课程',409);
     await tx.questRun.updateMany({where:{userId:req.userId,courseId,status:{in:['ACTIVE','PAUSED','AWAITING_FEEDBACK']}},data:{status:'CONTENT_STALE',revision:{increment:1},leaseEpoch:{increment:1},leaseTokenHash:'',leaseExpiresAt:null}});
     await tx.materialVersion.updateMany({where:{userId:req.userId,courseId,deletedAt:null},data:{deletedAt:new Date()}});
     await tx.task.updateMany({where:{userId:req.userId,courseId},data:{courseId:null}});
@@ -234,68 +238,13 @@ export const deleteCourse = async (req: AuthRequest, res: Response) => {
 
 // 更新掌握度
 export const updateMastery = async (req: AuthRequest, res: Response) => {
+  if(!req.userId)return res.status(401).json({error:'未认证'});
   try {
-    if (!req.userId) {
-      return res.status(401).json({ error: '未认证' });
-    }
-
-    const courseId = String(req.params.id);
-    const { masteryLevel, studyMinutes } = req.body;
-    if (masteryLevel !== undefined && (typeof masteryLevel !== 'number' || !Number.isFinite(masteryLevel) || masteryLevel < 0 || masteryLevel > 1)) return res.status(400).json({error:'自评掌握度须在0至1之间'});
-    if (studyMinutes !== undefined && (!Number.isInteger(studyMinutes) || studyMinutes < 0 || studyMinutes > 1440)) return res.status(400).json({error:'学习时长须为0至1440的整数'});
-
-    const course = await mutateWorkspace(prisma, req.userId, async tx => {
-    const existing = await tx.course.findFirst({
-      where: { id: courseId, userId: req.userId }
-    });
-
-    if (!existing) {
-      throw new TaskCompletionError('课程不存在',404);
-    }
-
-    const updateData: any = {};
-    if (masteryLevel !== undefined) {
-      updateData.masteryLevel = masteryLevel;
-    }
-    if (studyMinutes !== undefined) {
-      updateData.totalStudyMinutes = existing.totalStudyMinutes + studyMinutes;
-      updateData.lastStudiedAt = new Date();
-      updateData.studySessionCount = existing.studySessionCount + 1;
-    }
-
-    const updated = await tx.course.update({
-      where: { id: courseId },
-      data: updateData
-    });
-
-    // 更新用户总学习时长
-    if (studyMinutes) {
-      await tx.studyRecord.create({data:{userId:req.userId!,courseId,type:'SELF_REPORTED_COURSE',durationMinutes:studyMinutes,notes:'课程学习时长记录'}});
-      await tx.user.update({
-        where: { id: req.userId },
-        data: {
-          totalStudyMinutes: {
-            increment: studyMinutes
-          }
-        }
-      });
-    }
-    return updated;
-    });
-
-    res.json({
-      message: '更新成功',
-      course: {
-        masteryLevel: course.masteryLevel,
-        totalStudyMinutes: course.totalStudyMinutes,
-        lastStudiedAt: course.lastStudiedAt
-      }
-    });
-  } catch (error) {
-    if(error instanceof TaskCompletionError)return res.status(error.status).json({error:error.message});
-    console.error('Update mastery error:', error);
-    res.status(500).json({ error: '更新掌握度失败' });
-  }
+    const course=await prisma.course.findFirst({where:{id:String(req.params.id),userId:req.userId}});
+    if(!course)return res.status(404).json({error:'课程不存在'});
+    const projected=(await projectLearningCourses(prisma,req.userId,[course]))[0];
+    return res.json({message:'掌握度由知识点教学审核更新；学习时长请使用开始学习计时',course:projected});
+  }catch{return res.status(500).json({error:'学习进度读取失败'});}
 };
 
 // 辅助函数：更新成就进度

@@ -1,0 +1,43 @@
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {publicGenerationError}=require('../src/learning/generationErrors');
+const {AIError}=require('../src/ai/catalog');
+const {generationFailure,readGenerationFailure,generationFailureText,readGenerationWarnings}=require('@keling/shared');
+const {generatePlanetArtwork,registerPlanetArtworkGenerator}=require('../src/learning/planetEnhancement');
+const secret='synthetic-secret-never-echo';
+test('safe failures preserve existing application auth, limits and practice codes before HTTP inference',()=>{
+ for(const [code,status]of [['AUTH_REQUIRED',401],['RATE_LIMITED',429],['INVALID_ANSWER',400],['ANSWER_LIMIT',409],['INVALID_PLANET_RECORD',409],['NOT_CONFIGURED',503],['INVALID_PLANET',422]]){
+  const safe=publicGenerationError(new AIError(code,secret,status));assert.equal(safe.code,code);assert.ok(!JSON.stringify(safe).includes(secret));
+ }
+});
+test('explicit upstream statuses and names are classified without guessing quota balance or parsing free text',()=>{
+ for(const [input,code]of [[{status:429},'PROVIDER_LIMIT'],[{statusCode:403},'PROVIDER_AUTH'],[{name:'TimeoutError'},'TIMEOUT'],[{code:'ECONNRESET'},'NETWORK'],[new SyntaxError(secret),'INVALID_RESPONSE'],[{name:'PluginError',code:'EXECUTION_ERROR',message:'runtime.errors.parseJsonFailed'},'INVALID_RESPONSE'],[{status:503},'PROVIDER_ERROR'],[new Error('timeout invalid json 429 '+secret),'MODEL_FAILED']]){
+  const safe=publicGenerationError({...input,message:input.message??secret,name:input.name});assert.equal(safe.code,code);assert.ok(!JSON.stringify(safe).includes(secret));assert.ok(!safe.message.includes('余额不足'));
+ }
+});
+test('opaque wrappers retain confirmed timeout evidence and the most specific inner stage',()=>{
+ for(const code of ['MODEL_FAILED','NATIVE_MODEL_FAILED','ARTWORK_FAILED','CONTENT_REVIEW_UNAVAILABLE']){
+  const safe=publicGenerationError({code,diagnostic:{stage:'content-review',reason:'timeout'},message:secret},'compose');assert.equal(safe.code,'TIMEOUT');assert.equal(safe.failure.stage,'review');
+ }
+ assert.equal(publicGenerationError({code:'ARTWORK_FAILED',status:429},'artwork').code,'PROVIDER_LIMIT');
+ const nested=publicGenerationError({failure:{code:'PROVIDER_AUTH',stage:'artwork',message:secret},diagnostic:{stage:'content-review'}},'compose');assert.equal(nested.failure.stage,'artwork');
+ assert.equal(publicGenerationError(new Error(secret),'review').code,'MODEL_FAILED');
+ assert.equal(publicGenerationError({code:'CONTENT_REVIEW_FAILED'},'compose').failure.stage,'review');
+ assert.equal(publicGenerationError(new AIError('ARTWORK_FAILED',secret,502)).code,'ARTWORK_FAILED');
+});
+test('clients rebuild allowlisted text and never trust remote messages, categories or diagnostic contents',()=>{
+ const raw={code:'MODEL_FAILED',error:secret,failure:{code:'TIMEOUT',stage:'artwork',message:secret,suggestion:secret,category:'access',retryable:false},diagnostic:{reason:secret}};
+ const safe=readGenerationFailure(raw);assert.equal(safe.category,'timeout');assert.equal(safe.retryable,true);assert.match(generationFailureText(safe),/形象绘制.*超时/);assert.ok(!JSON.stringify(safe).includes(secret));
+ assert.equal(readGenerationFailure({code:'invented',message:secret}).code,'MODEL_FAILED');assert.equal(generationFailure('constructor','__proto__').stage,undefined);
+ assert.equal(readGenerationWarnings({warnings:[raw.failure]}).length,1);assert.ok(!JSON.stringify(readGenerationWarnings({warnings:[raw.failure]})).includes(secret));
+});
+test('optional image failure carries a warning; required redraw exposes the same safe error and no fake image',async()=>{
+ const signal=new AbortController().signal,prepared=async()=>({prompt:'test prompt',references:[]});
+ try{
+  registerPlanetArtworkGenerator(async()=>{throw {status:429,message:secret,headers:{Authorization:secret}};});
+  const out=await generatePlanetArtwork({},signal,'',false,prepared);assert.equal(out.status,'fallback');assert.equal(out.url,undefined);assert.equal(out.warning.code,'PROVIDER_LIMIT');assert.equal(out.warning.stage,'artwork');assert.ok(!JSON.stringify(out).includes(secret));
+  await assert.rejects(()=>generatePlanetArtwork({},signal,'',true,prepared),e=>e.code==='PROVIDER_LIMIT'&&!e.message.includes(secret));
+  registerPlanetArtworkGenerator(async()=>{throw new Error(secret);});await assert.rejects(()=>generatePlanetArtwork({},signal,'',true,prepared),e=>e.code==='ARTWORK_FAILED');
+  registerPlanetArtworkGenerator(async()=> 'http://127.0.0.1/private');await assert.rejects(()=>generatePlanetArtwork({},signal,'',true,prepared),e=>e.code==='INVALID_RESPONSE');
+  registerPlanetArtworkGenerator(undefined);assert.equal((await generatePlanetArtwork({},signal)).warning.code,'NOT_CONFIGURED');
+ }finally{registerPlanetArtworkGenerator(undefined);}
+});

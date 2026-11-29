@@ -94,7 +94,7 @@ class ConversationManager(
 
         AIScenario.WEAKNESS_DIAGNOSE to """
             你正在诊断用户的知识薄弱点。
-            - 分析各门课程的掌握度
+            - 分析各门课程的历史自评
             - 找出需要重点关注的领域
             - 给出具体的改进建议
         """.trimIndent(),

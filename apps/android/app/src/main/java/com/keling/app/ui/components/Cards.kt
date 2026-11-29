@@ -227,7 +227,7 @@ fun PlanetCard(
                 overflow = TextOverflow.Ellipsis
             )
 
-            // 掌握度进度条
+            // 历史自评进度条
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(top = 4.dp)
@@ -241,7 +241,7 @@ fun PlanetCard(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "${(course.masteryLevel * 100).toInt()}%",
+                    text = "历史自评 ${(course.masteryLevel * 100).toInt()}%",
                     style = MaterialTheme.typography.labelSmall,
                     color = courseColor
                 )

@@ -32,3 +32,21 @@ test('read-only preview accepts labelled cross-branch edges without treating the
  assert.equal(api.graphEdges(p.nodes).length,2);
  assert.throws(()=>api.validateGraphInput({...payload,edges:[{source:'root',target:'missing',kind:'related'}]}),/节点无效/);
 });
+test('a preview or older host never presents a historical score as teaching evidence',()=>{
+ const p=api.validateGraphInput({...input([{...node('a'),masteryLevel:1}]),readOnly:true});
+ assert.equal(p.masteryMode,'none');
+ const display=api.nodeMasteryPresentation(p.nodes[0],p.masteryMode);
+ assert.equal(display.visible,false);assert.equal(display.mastered,false);assert.equal(display.label,'知识关联');
+});
+test('the evidence projection distinguishes mastered and unmastered points even in a read-only graph',()=>{
+ const p=api.validateGraphInput({...input([{...node('a'),masteryLevel:1},node('b')]),masteryMode:'teachback',readOnly:true});
+ assert.equal(api.nodeMasteryPresentation(p.nodes[0],p.masteryMode).label,'已点亮');
+ assert.equal(api.nodeMasteryPresentation(p.nodes[1],p.masteryMode).label,'待教星芽');
+ assert.equal(p.nodes.filter(n=>api.nodeMasteryPresentation(n,p.masteryMode).mastered).length,1);
+});
+test('fractional, malformed or out-of-range historical scores cannot light a point',()=>{
+ for(const level of [.8,1.2,-1,'1',null,NaN,Infinity]){
+  const p=api.validateGraphInput({...input([{...node('a'),masteryLevel:level}]),masteryMode:'teachback'});
+  assert.equal(api.nodeMasteryPresentation(p.nodes[0],p.masteryMode).mastered,false);
+ }
+});

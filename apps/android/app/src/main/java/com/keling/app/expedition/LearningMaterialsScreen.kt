@@ -84,7 +84,6 @@ import kotlinx.serialization.json.*
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
             if (courseId == null) item { Text("请先选择课程") }
             error?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }; notice?.let { item { Text(it, color = MaterialTheme.colorScheme.primary) } }
-            if (guest != null) item { Text("游客资料退出即清空", style = MaterialTheme.typography.bodySmall) }
             item { Card { Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 StellarSectionTitle(if (editing == null) "导入课程材料" else "更新《${editing!!.title}》v${editing!!.version}", motif = 2)
                 OutlinedTextField(title, { title = it.take(120); preview = null }, label = { Text("资料标题") }, modifier = Modifier.fillMaxWidth(), enabled = !busy)

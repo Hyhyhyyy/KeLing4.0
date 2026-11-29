@@ -26,8 +26,8 @@ export type JourneyState={version:1;revision:number;avatarId:string;frameId:stri
 export type JourneyProgress=JourneyAchievement & {progress:number;unlocked:boolean};
 export type JourneyProfile={state:JourneyState;facts:JourneyFacts;achievements:JourneyProgress[];owned:{frameIds:string[];titleIds:string[];furnitureIds:string[]}};
 export type JourneyPatch={expectedRevision:number;avatarId?:string;frameId?:string|null;titleId?:string|null;furnitureSlots?:(string|null)[]};
-export type JourneyDay={date:string;checkedIn:boolean;studyMinutes:number;completedTasks:number;notesCreated:number};
-export type JourneyCalendar={month:string;timezone:'Asia/Shanghai';days:JourneyDay[];totals:{studyMinutes:number;completedTasks:number;checkinDays:number;notesCreated:number}};
+export type JourneyDay={date:string;checkedIn:boolean;studyMinutes:number;studyMs?:number;historicalStudyMinutes?:number;completedTasks:number;notesCreated:number};
+export type JourneyCalendar={month:string;timezone:'Asia/Shanghai';days:JourneyDay[];totals:{studyMinutes:number;studyMs?:number;historicalStudyMinutes?:number;completedTasks:number;checkinDays:number;notesCreated:number}};
 export function emptyJourneyFacts():JourneyFacts{return {planetsCreated:0,tasksCompleted:0,notesCreated:0,knowledgeNodes:0,studyMinutes:0,checkinDays:0};}
 export function emptyJourneyState():JourneyState{return {version:1,revision:0,avatarId:'avatar-0',frameId:null,titleId:null,furnitureSlots:Array(10).fill(null),unlockedAchievementIds:[]};}
 export function journeyProfile(state:JourneyState,facts:JourneyFacts):JourneyProfile{

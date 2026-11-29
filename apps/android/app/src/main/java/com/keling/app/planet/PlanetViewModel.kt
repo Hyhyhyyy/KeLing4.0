@@ -8,7 +8,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import java.util.UUID
 
-data class PlanetUiState(val planets: List<PlanetRecord> = emptyList(), val providers: List<PlanetProvider> = emptyList(), val current: PlanetRecord? = null, val generated: GeneratedPlanet? = null, val busy: Boolean = false, val loading: Boolean = true, val error: String? = null, val notice: String? = null, val feedback: Map<String, PlanetFeedback> = emptyMap(), val catalogError: String? = null, val generationKind: String? = null, val generationProgress: PlanetWorkProgress? = null)
+data class PlanetUiState(val planets: List<PlanetRecord> = emptyList(), val providers: List<PlanetProvider> = emptyList(), val current: PlanetRecord? = null, val generated: GeneratedPlanet? = null, val busy: Boolean = false, val loading: Boolean = true, val error: String? = null, val notice: String? = null, val feedback: Map<String, PlanetFeedback> = emptyMap(), val catalogError: String? = null, val generationKind: String? = null, val generationProgress: PlanetWorkProgress? = null, val generationFailure: GenerationFailure? = null, val generationWarnings: List<GenerationFailure> = emptyList())
 class PlanetViewModel(val token: String, private val api: PlanetApi = PlanetApi(token)) : ViewModel() {
     var prologueSeen = false
     private val mutable = MutableStateFlow(PlanetUiState()); val state = mutable.asStateFlow()
@@ -27,12 +27,18 @@ class PlanetViewModel(val token: String, private val api: PlanetApi = PlanetApi(
     private fun action(generationKind: String? = null, block: suspend () -> Unit) {
         if (closed || mutable.value.busy) return
         val version = ++actionVersion
-        update { it.copy(busy = true, error = null, notice = null, generationKind = generationKind, generationProgress = null) }
+        update { it.copy(busy = true, error = null, notice = null, generationKind = generationKind, generationProgress = null, generationFailure = null, generationWarnings = if (generationKind != null) emptyList() else it.generationWarnings) }
         job = viewModelScope.launch {
-            try { block() } catch (_: TimeoutCancellationException) { update { it.copy(error = "生成等待超时，输入已保留，请稍后重试") } }
+            try { block() } catch (e: TimeoutCancellationException) { reportError(e, generationKind) }
             catch (e: CancellationException) { throw e }
-            catch (e: Exception) { update { it.copy(error = safeError(e)) } }
+            catch (e: Exception) { reportError(e, generationKind) }
             finally { if (version == actionVersion) update { it.copy(busy = false, loading = false) } }
+        }
+    }
+    private fun reportError(error: Exception, kind: String?) {
+        update { old ->
+            val failure = if (kind != null) planetGenerationFailure(error, old.generationProgress) else (error as? ApiException)?.generationFailure
+            old.copy(error = failure?.let(::generationFailureText) ?: safeError(error), generationFailure = failure)
         }
     }
     private fun progress(version: Long, next: PlanetWorkProgress) {
@@ -63,14 +69,14 @@ class PlanetViewModel(val token: String, private val api: PlanetApi = PlanetApi(
             if (ownModel) accessState.model else model.ifBlank { null },
             if (ownModel) accessState.providerId else providerId.ifBlank { null },
             if (ownModel) AccessCredentials(accessState.providerId, accessState.apiKey, accessState.baseUrl.ifBlank { null }) else null, contextMode, questionCount, generateArtwork)) { progress(version, it) }
-        draftRequestId = UUID.randomUUID().toString(); update { it.copy(generated = result, current = null) }
+        draftRequestId = UUID.randomUUID().toString(); update { it.copy(generated = result, current = null, generationWarnings = result.warnings) }
     }
     fun confirm() { val generated = mutable.value.generated ?: return; action {
         val record = api.confirm(generated, draftRequestId); update { it.copy(generated = null, current = record, planets = it.planets.filterNot { old -> old.id == record.id } + record) }
     } }
-    fun open(id: String) = action { val record = api.get(id); update { it.copy(current = record, generated = null, feedback = emptyMap()) } }
-    fun overview() { if (!mutable.value.busy) update { it.copy(current = null, generated = null, feedback = emptyMap(), error = null, notice = null) } }
-    fun discardPreview() { if (!mutable.value.busy) update { it.copy(generated = null) } }
+    fun open(id: String) = action { val record = api.get(id); update { it.copy(current = record, generated = null, feedback = emptyMap(), generationWarnings = emptyList()) } }
+    fun overview() { if (!mutable.value.busy) update { it.copy(current = null, generated = null, feedback = emptyMap(), error = null, notice = null, generationFailure = null, generationWarnings = emptyList()) } }
+    fun discardPreview() { if (!mutable.value.busy) update { it.copy(generated = null, generationWarnings = emptyList()) } }
     fun similar(questionId: String) = regenerate("similar", questionId, "围绕这道题的知识点，搜索并生成两道同题型的新练习")
     fun regenerate(kind: String, questionId: String?, instruction: String) = action(kind) {
         val version = actionVersion
@@ -81,7 +87,8 @@ class PlanetViewModel(val token: String, private val api: PlanetApi = PlanetApi(
         val result = api.regenerate(before.current, before.generated, kind, questionId, instruction, requestId) { progress(version, it) }
         require(result.generated != null || result.planet != null) { "重新生成结果不完整，原内容已保留" }
         val notice = when (kind) { "artwork" -> "星球形象已更新"; "similar" -> "已找到两道相似碎片"; else -> "探索题已更新" }
-        update { old ->
+        update { previous ->
+            val old = previous.copy(generationWarnings = result.warnings)
             if (result.planet != null) old.copy(current = result.planet, planets = old.planets.map { if (it.id == result.planet.id) result.planet else it }, feedback = if (kind == "question") old.feedback - questionId.orEmpty() else old.feedback, notice = notice)
             else old.copy(generated = result.generated, notice = notice)
         }

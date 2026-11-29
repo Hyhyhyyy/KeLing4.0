@@ -3,6 +3,7 @@ import { AIError } from '../ai/catalog';
 import { researchTopic } from './topicResearch';
 import { collectVisualReferences } from './visualReferences';
 import { planetStep } from './planetWork';
+import { publicGenerationError } from './generationErrors';
 
 export type VisualReference={sourceId:string;pageUrl:string;imageUrl:string;alt:string};
 export type PlanetVisualInput={subject:string;meaning:string;instruction:string;research:PlanetResearch;references:VisualReference[]};
@@ -34,10 +35,10 @@ export async function preparePlanetVisual(draft:PlanetDraft,instruction:string,s
  planetStep('visual_prepare','running','visual_search');
  const research=await researchTopic({subject:draft.subject,level:draft.level,goal:draft.meaningAnalysis?.overview.slice(0,140)||draft.goal,contextMode:'general',purpose:'artwork'},signal);
  signal.throwIfAborted();
- if(research.status!=='grounded')throw new AIError('VISUAL_RESEARCH_UNAVAILABLE','未找到足够的形象资料，未生成通用替代图，请补充具体角色或主题',503);
+ if(research.status!=='grounded')throw publicGenerationError({code:research.failure?.code??'VISUAL_RESEARCH_UNAVAILABLE'},'visual_prepare');
  const input:PlanetVisualInput={subject:draft.subject,meaning:draft.meaningAnalysis?.overview||draft.goal,instruction,research,references:[]};
  planetStep('visual_prepare','running','visual_design');
- const design=validatePlanetVisualDesign(await designer(input,signal),research);
+ const output=await designer(input,signal);let design:PlanetVisualDesign;try{design=validatePlanetVisualDesign(output,research);}catch{throw publicGenerationError({code:'VISUAL_DESIGN_INVALID'},'visual_prepare');}
  signal.throwIfAborted();planetStep('visual_prepare','running','visual_reference');
  const selected=design.referenceSourceIds.map(id=>research.sources.find(s=>s.id===id)!);
  const references=await collectReferences(selected,signal);

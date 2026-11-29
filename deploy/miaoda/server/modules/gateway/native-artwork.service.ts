@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { CapabilityService } from '@lark-apaas/fullstack-nestjs-core';
-import { registerPlanetArtworkGenerator, registerPlanetVisualDesigner } from '../../../vendor/keling-server.cjs';
+import { registerPlanetArtworkGenerator, registerPlanetVisualDesigner, publicGenerationError } from '../../../vendor/keling-server.cjs';
 
 const PUBLIC_ORIGIN = 'https://ucn5aajxnx7f.feishuapp.com';
 const PUBLIC_PLUGIN_PATH = /^\/(?:spark\/)?app\/app_17h4dw5jwdg\/runtime\/api\/v1\/storage\/object\/bucket_aadk4xawzf4xg_static\/(.+)$/;
@@ -36,21 +36,23 @@ export class NativeArtworkService implements OnModuleInit {
         signal.throwIfAborted();return result;
       } catch (error) {
         this.logger.warn({pluginInstanceId:'keling-planet-visual-design', actionKey:'textToJson', outputMode:'unary', inputKeys:['subject','meaning','instruction','research','references'], error:error instanceof Error?error.name:'UnknownError'});
-        throw new Error('Planet visual design failed');
+        throw publicGenerationError(signal.aborted?publicGenerationError(signal.reason,undefined,'CANCELLED'):error,'visual_prepare','ARTWORK_FAILED');
       }
     });
     registerPlanetArtworkGenerator(async (prompt, signal, referenceImages) => {
       signal.throwIfAborted();
       const useReferences=!!referenceImages?.length,instanceId=useReferences?'keling-planet-artwork-reference':'keling-planet-artwork',actionKey=useReferences?'imageToImage':'textToImage';
       try {
-        if(useReferences&&(referenceImages!.length>5||referenceImages!.some(url=>url.includes('/api/v1/storage/object/')||normalizePlanetArtworkUrl(url)!==url)))throw new Error('Invalid external visual references');
+        try {
+          if(useReferences&&(referenceImages!.length>5||referenceImages!.some(url=>url.includes('/api/v1/storage/object/')||normalizePlanetArtworkUrl(url)!==url)))throw new Error('Invalid external visual references');
+        }catch{throw publicGenerationError({code:'VISUAL_DESIGN_INVALID'},'visual_prepare');}
         const result = await this.capabilities.load(instanceId).call(actionKey, useReferences?{prompt,referenceImages}:{prompt});
         signal.throwIfAborted();
-        if (!result || typeof result !== 'object' || !('images' in result) || !Array.isArray(result.images) || typeof result.images[0] !== 'string') throw new Error('Invalid image response');
-        return normalizePlanetArtworkUrl(result.images[0]);
+        if (!result || typeof result !== 'object' || !('images' in result) || !Array.isArray(result.images) || typeof result.images[0] !== 'string') throw publicGenerationError({code:'INVALID_RESPONSE'},'artwork');
+        try{return normalizePlanetArtworkUrl(result.images[0]);}catch{throw publicGenerationError({code:'INVALID_RESPONSE'},'artwork');}
       } catch (error) {
         this.logger.warn({pluginInstanceId:instanceId, actionKey, outputMode:'unary', inputKeys:useReferences?['prompt','referenceImages']:['prompt'], errorType:error instanceof Error?error.name:'UnknownError'});
-        throw new Error('Planet artwork generation failed');
+        throw publicGenerationError(signal.aborted?publicGenerationError(signal.reason,undefined,'CANCELLED'):error,'artwork','ARTWORK_FAILED');
       }
     });
   }

@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript'),Module=require('node:module');
 const file=require.resolve('./native-artwork.service.ts'),mod=new Module(file,module);mod.filename=file;mod.paths=module.paths;let generator,designer;
-mod.require=name=>name==='@nestjs/common'?{Inject:()=>()=>{},Injectable:()=>x=>x,Logger:class{warn(){}}}:name.includes('keling-server.cjs')?{registerPlanetArtworkGenerator:f=>{generator=f;},registerPlanetVisualDesigner:f=>{designer=f;}}:{};
+mod.require=name=>name==='@nestjs/common'?{Inject:()=>()=>{},Injectable:()=>x=>x,Logger:class{warn(){}}}:name.includes('keling-server.cjs')?{publicGenerationError:require('../../../../../apps/server/dist/learning/generationErrors').publicGenerationError,registerPlanetArtworkGenerator:f=>{generator=f;},registerPlanetVisualDesigner:f=>{designer=f;}}:{};
 mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,experimentalDecorators:true}}).outputText,file);
 const {NativeArtworkService,normalizePlanetArtworkUrl}=mod.exports;
 const prefix='/spark/app/app_17h4dw5jwdg/runtime/api/v1/storage/object/bucket_aadk4xawzf4xg_static/';
@@ -25,5 +25,14 @@ test('relative image normalization rejects other apps, private buckets, traversa
 test('native artwork preserves the generated prompt and normalizes only successful plugin output',async()=>{
  let request;new NativeArtworkService({load:id=>({call:async(action,input)=>{request={id,action,input};return{images:[prefix+'plugin%2Factual_generated_image']};}})}).onModuleInit();
  const url=await generator('actual topic prompt',new AbortController().signal);assert.equal(request.id,'keling-planet-artwork');assert.equal(request.action,'textToImage');assert.deepEqual(request.input,{prompt:'actual topic prompt'});assert.equal(url,'https://ucn5aajxnx7f.feishuapp.com'+prefix+'plugin%2Factual_generated_image');
- new NativeArtworkService({load:()=>({call:async()=>({images:[prefix+'private/a']})})}).onModuleInit();await assert.rejects(()=>generator('topic',new AbortController().signal),e=>e.message==='Planet artwork generation failed');
+ new NativeArtworkService({load:()=>({call:async()=>({images:[prefix+'private/a']})})}).onModuleInit();await assert.rejects(()=>generator('topic',new AbortController().signal),e=>e.code==='INVALID_RESPONSE'&&e.failure.stage==='artwork');
+});
+test('native artwork and planner preserve classified dependency failure without exposing its message',async()=>{
+ new NativeArtworkService({load:()=>({call:async()=>{throw {status:429,message:'private-image-token'};}})}).onModuleInit();
+ await assert.rejects(()=>generator('topic',new AbortController().signal),e=>e.code==='PROVIDER_LIMIT'&&e.failure.stage==='artwork'&&!e.message.includes('private-image-token'));
+ await assert.rejects(()=>designer({subject:'topic',research:{},references:[]},new AbortController().signal),e=>e.code==='PROVIDER_LIMIT'&&e.failure.stage==='visual_prepare');
+});
+test('image deadline cancellation remains a timeout instead of claiming the user stopped it',async()=>{
+ const controller=new AbortController();new NativeArtworkService({load:()=>({call:async()=>{controller.abort(new DOMException('private timer text','TimeoutError'));throw new Error('transport interrupted');}})}).onModuleInit();
+ await assert.rejects(()=>generator('topic',controller.signal),e=>e.code==='TIMEOUT'&&e.failure.stage==='artwork');
 });

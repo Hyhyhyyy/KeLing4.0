@@ -73,8 +73,9 @@ async function finishGeneration(raw:unknown,input:GenerationInput,enriched:Enhan
    if(review.issues.length)throw new AIError('CONTENT_REVIEW_FAILED','修复后内容仍有矛盾或依据缺口，未创建星球，请补充资料或重试',422);
   }
   planetStep('review','completed');
-  if(input.generateArtwork){const prepared=visual?.task;draft.artwork=await generatePlanetArtwork(draft,signal,'',false,prepared?async()=>{const value=await prepared;if(value.ok===false)throw value.error;return value.value;}:undefined);}
-  planetStep('finalize','running','packaging');return sealPlanet(draft,input,userId,providerId,model);
+  let warning;
+  if(input.generateArtwork){const prepared=visual?.task,result=await generatePlanetArtwork(draft,signal,'',false,prepared?async()=>{const value=await prepared;if(value.ok===false)throw value.error;return value.value;}:undefined);const {warning:artworkWarning,...artwork}=result;warning=artworkWarning;draft.artwork=artwork;}
+  planetStep('finalize','running','packaging');return {...sealPlanet(draft,input,userId,providerId,model),...(warning?{warnings:[warning]}:{})};
  }finally{visual?.abort.abort();}
 }
 function sealPlanet(raw:unknown,input:GenerationInput,userId:string|undefined,providerId:string,model:string){

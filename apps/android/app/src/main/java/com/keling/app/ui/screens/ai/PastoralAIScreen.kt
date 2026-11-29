@@ -580,7 +580,7 @@ private fun PastoralKnowledgeCard(
             } else {
                 limited.forEach { node ->
                     Text(
-                        text = "• ${node.name}（掌握度 ${(node.masteryLevel * 100).toInt()}%）",
+                        text = "• ${node.name}（历史自评 ${(node.masteryLevel * 100).toInt()}%）",
                         style = MaterialTheme.typography.bodySmall,
                         color = EarthBrown.copy(alpha = 0.8f)
                     )

@@ -203,7 +203,7 @@ class AiToolExecutor(
                         "当前「${params.courseId}」的知识图谱还没有任何节点。"
                     } else {
                         val lines = nodes.take(20).joinToString("\n") { n ->
-                            "- ${n.name}（掌握度 ${(n.masteryLevel * 100).toInt()}%）"
+                            "- ${n.name}（历史自评 ${(n.masteryLevel * 100).toInt()}%）"
                         }
                         "「${params.courseId}」知识图谱中的节点：\n$lines"
                     }

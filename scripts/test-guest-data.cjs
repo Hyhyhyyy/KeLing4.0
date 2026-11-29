@@ -45,7 +45,7 @@ test('API results are detached copies; profile updates cannot forge reward field
   assert.equal((await request('GET', '/user/profile')).user.name, '本次昵称');
 });
 
-test('task completion records actual minutes once, balances once, and rejects reopening', async () => {
+test('task completion preserves historical self-report once without crediting official timer minutes', async () => {
   fresh();
   seedGuestSample();
   const course = (await request('GET', '/courses')).courses[0];
@@ -53,8 +53,8 @@ test('task completion records actual minutes once, balances once, and rejects re
   const responses = await Promise.all([request('POST', `/tasks/${task.id}/complete`, { actualMinutes: 7 }), request('POST', `/tasks/${task.id}/complete`, { actualMinutes: 9 })]);
   assert.equal(responses.filter(r => r.alreadyCompleted).length, 1);
   const { user } = await request('GET', '/auth/me');
-  assert.equal(user.totalStudyMinutes, 7); assert.equal(user.energy, 0); assert.equal(user.crystals, 0); assert.equal(user.exp, 0);
-  assert.equal((await request('GET', `/courses/${course.id}`)).course.totalStudyMinutes, 7);
+  assert.equal(user.totalStudyMinutes, 0); assert.equal(user.historicalStudyMinutes, 7); assert.equal(user.energy, 0); assert.equal(user.crystals, 0); assert.equal(user.exp, 0);
+  const savedCourse=(await request('GET', `/courses/${course.id}`)).course;assert.equal(savedCourse.totalStudyMinutes,0);assert.equal(savedCourse.historicalStudyMinutes,7);
   assert.equal((await request('GET', '/tasks')).tasks[0].actualMinutes, 7);
   await assert.rejects(request('PUT', `/tasks/${task.id}`, { status: 'PENDING' }), failure(409));
   const achievements = (await request('GET', '/achievements/user')).achievements;

@@ -1,3 +1,4 @@
+import { getCourseMastery, projectGraphMastery, learningChanged } from '../../services/learningProgress';
 import { NavigationArrow, SelectFrame } from '../../components/NavigationArrow';
 import { ModuleTitle } from '../../components/ModuleTitle';
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
@@ -12,10 +13,10 @@ import { assistantError } from '../../services/assistant';
 import { useCourseDialogFocus } from '../../components/useCourseDialogFocus';
 import './KnowledgeGraph.css';
 
-type NodeDraft = Pick<KnowledgeNode, 'name' | 'description' | 'parentIds' | 'masteryLevel' | 'difficulty'>;
+type NodeDraft = Pick<KnowledgeNode, 'name' | 'description' | 'parentIds' | 'difficulty'>;
 type Position = {id:string;positionX:number;positionY:number};
 type GraphData = {nodes:KnowledgeNode[];layoutSaved:boolean;savedNodeIds:string[];layoutUpdatedAt:string|null;preserveLayout?:boolean};
-const blankDraft = (): NodeDraft => ({ name:'',description:'',parentIds:[],masteryLevel:0,difficulty:1 });
+const blankDraft = (): NodeDraft => ({ name:'',description:'',parentIds:[],difficulty:1 });
 export default function KnowledgeGraph() {
  const navigate=useNavigate(),{courseId=''}=useParams<{courseId:string}>(),{courses,user,isGuest}=useAppStore();
  const course=courses.find(c=>c.id===courseId);
@@ -28,13 +29,13 @@ export default function KnowledgeGraph() {
  const send=useCallback((type:string,data:Record<string,unknown>={})=>iframeRef.current?.contentWindow?.postMessage({protocol:1,type:'keling-graph:'+type,sessionId,courseId,...data},window.location.origin),[sessionId,courseId]);
  const loadNodes=useCallback(async(preserveLayout=false)=>{
   if(!courseId){setIsLoading(false);return false;}const request=Symbol(),scope=sessionId;loadRequest.current=request;setIsLoading(true);
-  try{const {data}=await knowledgeAPI.getNodes(courseId);if(loadRequest.current!==request||identity.current!==scope)return false;setNodes(data.nodes||[]);setPayload({...data,preserveLayout});setError('');return true;}
+  try{const [{data},mastery]=await Promise.all([knowledgeAPI.getNodes(courseId),getCourseMastery(courseId)]);data.nodes=await projectGraphMastery(data.nodes,mastery);if(loadRequest.current!==request||identity.current!==scope)return false;setNodes(data.nodes||[]);setPayload({...data,preserveLayout});setError('');return true;}
   catch(e){if(loadRequest.current===request)setError(assistantError(e));return false;}finally{if(loadRequest.current===request)setIsLoading(false);}
  },[courseId,sessionId]);
  useEffect(()=>{setReady(false);setPayload(null);setNodes([]);setDirty(false);setNotice('');setShowEditDialog(false);void loadNodes();return()=>{loadRequest.current=null;};},[loadNodes]);
- useEffect(()=>{if(ready&&payload)send('init',{nodes:payload.nodes.map(({id,name,description,parentIds,masteryLevel,difficulty,positionX,positionY})=>({id,name,description,parentIds,masteryLevel,difficulty,positionX,positionY})),layoutSaved:payload.layoutSaved,savedNodeIds:payload.savedNodeIds,preserveLayout:payload.preserveLayout});},[ready,payload,send]);
+ useEffect(()=>{if(ready&&payload)send('init',{masteryMode:'teachback',nodes:payload.nodes.map(({id,name,description,parentIds,masteryLevel,difficulty,positionX,positionY})=>({id,name,description,parentIds,masteryLevel,difficulty,positionX,positionY})),layoutSaved:payload.layoutSaved,savedNodeIds:payload.savedNodeIds,preserveLayout:payload.preserveLayout});},[ready,payload,send]);
  useEffect(()=>{const resize=()=>{const frame=iframeRef.current;if(frame&&window.innerWidth>700)frame.style.height=Math.max(360,window.innerHeight-frame.getBoundingClientRect().top-24)+'px';};const timer=requestAnimationFrame(resize);window.addEventListener('resize',resize);return()=>{cancelAnimationFrame(timer);window.removeEventListener('resize',resize);};},[notice,error,isLoading]);
- const edit=useCallback((id:string)=>{const node=nodeRef.current.find(n=>n.id===id);if(!node)return;setEditingNode(node);setDraft({name:node.name,description:node.description,parentIds:[...node.parentIds],masteryLevel:node.masteryLevel,difficulty:node.difficulty});setShowEditDialog(true);setError('');},[]);
+ const edit=useCallback((id:string)=>{const node=nodeRef.current.find(n=>n.id===id);if(!node)return;setEditingNode(node);setDraft({name:node.name,description:node.description,parentIds:[...node.parentIds],difficulty:node.difficulty});setShowEditDialog(true);setError('');},[]);
  const saveLayout=useCallback(async(positions:Position[])=>{
   if(savingRef.current)return;savingRef.current=true;setLayoutSaving(true);setError('');const scope=sessionId;
   try{
@@ -48,18 +49,19 @@ export default function KnowledgeGraph() {
  },[sessionId,courseId,send,isGuest,loadNodes]);
  useEffect(()=>{const receive=(event:MessageEvent)=>{if(event.origin!==window.location.origin||event.source!==iframeRef.current?.contentWindow)return;const data=event.data;if(!data||data.protocol!==1||typeof data.type!=='string')return;if(data.type==='keling-graph:ready'){setReady(true);return;}if(data.sessionId!==sessionId||data.courseId!==courseId)return;
   if(['keling-graph:readyState','keling-graph:layoutChanged','keling-graph:saveState'].includes(data.type)){setDirty(data.dirty===true);if(data.dirty)setNotice('');}
+  if(data.type==='keling-graph:teachRequested'&&typeof data.nodeId==='string'&&(!dirty||confirm('布局尚未保存，先去教星芽吗？')))navigate(`/greenhouse/${courseId}?teachNode=${encodeURIComponent(data.nodeId)}`);
   if(data.type==='keling-graph:editRequested'&&typeof data.nodeId==='string')edit(data.nodeId);
   if(data.type==='keling-graph:saveRequested'&&Array.isArray(data.positions))void saveLayout(data.positions);
   if(data.type==='keling-graph:error')setError(typeof data.message==='string'?data.message:'图谱加载失败');
- };window.addEventListener('message',receive);return()=>window.removeEventListener('message',receive);},[courseId,sessionId,edit,saveLayout]);
+ };window.addEventListener('message',receive);return()=>window.removeEventListener('message',receive);},[courseId,sessionId,edit,saveLayout,navigate,dirty]);
  useEffect(()=>{if(!dirty)return;const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
  const reload=()=>{if(!dirty||confirm('重新读取会放弃未保存的布局，继续吗？'))void loadNodes(false);};
  async function handleSaveNode(){
   if(saving||!draft.name.trim())return;setSaving(true);setError('');const scope=sessionId,nodeData={...draft,name:draft.name.trim()};
-  try{if(editingNode)await knowledgeAPI.updateNode(editingNode.id,nodeData);else{const {data}=await knowledgeAPI.createNode(courseId,{name:nodeData.name,description:nodeData.description,parentIds:nodeData.parentIds,difficulty:nodeData.difficulty});if(identity.current!==scope)return;setEditingNode(data.node);if(nodeData.masteryLevel>0)await knowledgeAPI.updateNode(data.node.id,{masteryLevel:nodeData.masteryLevel});}if(identity.current!==scope)return;if(await loadNodes(true)){setShowEditDialog(false);setEditingNode(null);}}
+  try{if(editingNode)await knowledgeAPI.updateNode(editingNode.id,nodeData);else{const {data}=await knowledgeAPI.createNode(courseId,{name:nodeData.name,description:nodeData.description,parentIds:nodeData.parentIds,difficulty:nodeData.difficulty});if(identity.current!==scope)return;setEditingNode(data.node);}if(identity.current!==scope)return;learningChanged();if(await loadNodes(true)){setShowEditDialog(false);setEditingNode(null);}}
   catch(e){if(identity.current===scope)setError(assistantError(e));}finally{if(identity.current===scope)setSaving(false);}
  }
- async function handleDeleteNode(){if(saving||!editingNode||!confirm('确定要删除这个知识点吗？'))return;setSaving(true);const scope=sessionId;try{await knowledgeAPI.deleteNode(editingNode.id);if(identity.current===scope&&await loadNodes(true)){setShowEditDialog(false);setEditingNode(null);}}catch(e){if(identity.current===scope)setError(assistantError(e));}finally{if(identity.current===scope)setSaving(false);}}
+ async function handleDeleteNode(){if(saving||!editingNode||!confirm('确定要删除这个知识点吗？'))return;setSaving(true);const scope=sessionId;try{await knowledgeAPI.deleteNode(editingNode.id);learningChanged();if(identity.current===scope&&await loadNodes(true)){setShowEditDialog(false);setEditingNode(null);}}catch(e){if(identity.current===scope)setError(assistantError(e));}finally{if(identity.current===scope)setSaving(false);}}
  return <div className="knowledge-graph-container">
   <header className="graph-header"><button className="back-btn" onClick={()=>{if(!dirty||confirm('布局尚未保存，离开图谱吗？'))navigate(-1);}}><NavigationArrow direction="left"/>返回</button><div className="header-info"><ModuleTitle kind="courses">{course?.name||'知识图谱'}</ModuleTitle></div><div className="graph-header-actions"><button className="btn btn-secondary" disabled={layoutSaving||saving} onClick={reload}>重新读取</button><button className="btn btn-primary" disabled={layoutSaving||saving||isLoading} onClick={()=>{setEditingNode(null);setDraft(blankDraft());setShowEditDialog(true);setError('');}}><Plus size={18}/>添加知识点</button></div></header>
   {error&&<p role="alert" className="graph-notice graph-error">{error}</p>}{notice&&<p role="status" className="graph-notice">{notice}</p>}
@@ -126,20 +128,6 @@ export default function KnowledgeGraph() {
                     <option key={node.id} value={node.id}>{node.name}</option>
                   ))}
                 </select></SelectFrame>
-              </div>
-
-              <div className="form-group">
-                <label>掌握度</label>
-                <input
-                  type="range"
-                  min="0"
-                  max="100"
-                  aria-label="掌握度"
-                  disabled={saving}
-                  value={Math.round(draft.masteryLevel * 100)}
-                  onChange={e => setDraft(prev => ({ ...prev, masteryLevel: parseInt(e.target.value) / 100 }))}
-                />
-                <span className="range-value">{Math.round(draft.masteryLevel * 100)}%</span>
               </div>
 
               <div className="form-group">

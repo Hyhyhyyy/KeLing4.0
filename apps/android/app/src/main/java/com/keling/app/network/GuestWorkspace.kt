@@ -2,6 +2,8 @@ package com.keling.app.network
 
 import com.keling.app.ui.screens.ai.ModelAccessSession
 import com.keling.app.graph.*
+import com.keling.app.learning.*
+import com.keling.app.teachback.TeachbackSession
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.timeout
@@ -19,7 +21,7 @@ import java.util.UUID
 /** Local capability only. Guest identifiers are never network bearer credentials. */
 object GuestWorkspaces {
     private val workspaces = mutableMapOf<String, GuestWorkspace>()
-    fun create(client: HttpClient? = null): GuestWorkspace = GuestWorkspace(client).also { workspaces[it.token] = it }
+    fun create(client: HttpClient? = null, timerClock: () -> Long = stableGuestClock()): GuestWorkspace = GuestWorkspace(client, timerClock).also { workspaces[it.token] = it }
     fun find(token: String): GuestWorkspace? {
         if (!token.startsWith("guest-memory:")) return null
         return workspaces[token]?.also { it.ensureOpen() } ?: throw ApiException(410, "本次试用已结束，请重新进入")
@@ -31,7 +33,7 @@ object GuestWorkspaces {
 @Serializable private data class GuestPlanResult(val result: AgentPlan, val model: String)
 @Serializable private data class GuestHistory(val role: String, val content: String)
 
-class GuestWorkspace internal constructor(private val suppliedClient: HttpClient? = null) {
+class GuestWorkspace internal constructor(private val suppliedClient: HttpClient? = null, timerClock: () -> Long = stableGuestClock()) {
     val token = "guest-memory:${UUID.randomUUID()}"
     val accountId = token
     val modelAccess = ModelAccessSession()
@@ -44,8 +46,10 @@ class GuestWorkspace internal constructor(private val suppliedClient: HttpClient
     private fun now(): String { clock = maxOf(clock + 1, System.currentTimeMillis()); return Instant.ofEpochMilli(clock).toString() }
     private fun id() = UUID.randomUUID().toString()
     fun ensureOpen() { if (closed) throw ApiException(410, "本次试用已结束") }
-    var profile = WorkspaceProfile(accountId, "游客探索者")
-        private set
+    private var profileRecord = WorkspaceProfile(accountId, "游客探索者")
+    var profile: WorkspaceProfile
+        get() { val ms = timedProjection().sumOf { it.elapsedMs }; return profileRecord.copy(totalStudyMinutes = (ms / 60000).toInt(), totalStudyMs = ms) }
+        private set(value) { profileRecord = value }
     private val courses = mutableListOf<CourseData>()
     private val notes = mutableListOf<NoteData>()
     private val tasks = mutableListOf<TaskData>()
@@ -57,6 +61,56 @@ class GuestWorkspace internal constructor(private val suppliedClient: HttpClient
     private val journeyCheckins = mutableSetOf<String>()
     private val journeyStudyMinutes = mutableMapOf<String,Int>()
     private var journeyState = com.keling.app.journey.JourneyState()
+    private val nodeEvidence = mutableMapOf<String, Pair<String, NodeMasteryEvidenceSummary>>()
+    private data class TimedSlice(val timerId: String, val courseId: String, val day: String, val elapsedMs: Long)
+    private val timedSlices = mutableListOf<TimedSlice>()
+    private fun splitTimed(timerId: String, courseId: String, start: Long, end: Long): List<TimedSlice> {
+        val result = mutableListOf<TimedSlice>(); var cursor = start
+        while (cursor < end) {
+            val day = Instant.ofEpochMilli(cursor).atZone(ZoneId.of("Asia/Shanghai")).toLocalDate()
+            val next = minOf(end, day.plusDays(1).atStartOfDay(ZoneId.of("Asia/Shanghai")).toInstant().toEpochMilli())
+            result += TimedSlice(timerId, courseId, day.toString(), next - cursor); cursor = next
+        }
+        return result
+    }
+    private fun timedProjection(): List<TimedSlice> {
+        val running = studyTimer.runningInterval()
+        return timedSlices + if (running == null) emptyList() else splitTimed(studyTimer.get().session!!.id, running.first, running.second, running.third)
+    }
+    val studyTimer = GuestStudyTimer(::ensureOpen, { courseId, taskId ->
+        val course = courses.find { it.id == courseId && !it.isArchived } ?: throw ApiException(404, "课程不存在")
+        if (taskId != null && tasks.none { it.id == taskId && (it.courseId == null || it.courseId == courseId) && it.status != "COMPLETED" }) throw ApiException(400, "请选择当前课程的未完成任务")
+        course.name
+    }, { courseId, timerId, start, end ->
+        ensureOpen()
+        val before = timedSlices.filter { it.courseId == courseId }.sumOf { it.elapsedMs }
+        timedSlices += splitTimed(timerId, courseId, start, end)
+        ((before + (end - start).coerceAtLeast(0)) / 60000 - before / 60000).toInt()
+    }, timerClock)
+    fun rememberNodeEvidence(session: TeachbackSession) {
+        ensureOpen()
+        val node = session.source.node ?: return
+        if (courses.none { it.id == node.courseId }) return
+        val current = graphDocument(node.courseId).nodes.find { it.id == node.id } ?: return
+        val fingerprint = fingerprintKnowledgeNode(LearningNodeContent(current.id, current.name, current.description, current.parentIds))
+        if (fingerprint != node.fingerprint) return
+        session.turns.filter { it.status == "SUCCEEDED" && it.phase == "transfer" }.forEach { turn ->
+            val review = turn.assistant?.nodeAssessment ?: return@forEach
+            if (review.nodeId == node.id && review.verdict == "demonstrated" && setOf("concept", "reasoning", "transfer").all { kind -> review.criteria.any { it.kind == kind && it.supported && it.evidence.any { e -> e.kind == "student" } } }) {
+                nodeEvidence["${node.courseId}:${node.id}"] = fingerprint to NodeMasteryEvidenceSummary(session.id, turn.round, turn.id, turn.completedAt ?: session.updatedAt)
+            }
+        }
+    }
+    fun courseMastery(courseId: String): CourseMastery {
+        ensureOpen()
+        val nodes = graphDocument(courseId).nodes.map { node ->
+            val fp = fingerprintKnowledgeNode(LearningNodeContent(node.id, node.name, node.description, node.parentIds))
+            val proof = nodeEvidence["$courseId:${node.id}"]?.takeIf { it.first == fp }?.second
+            NodeMastery(node.id, node.name, node.description, node.parentIds, fp, if (proof == null) "unmastered" else "mastered", proof)
+        }
+        val count = nodes.count { it.status == "mastered" }
+        return CourseMastery(courseId, count, nodes.size, if (nodes.isEmpty()) 0.0 else count.toDouble() / nodes.size, nodes)
+    }
     private fun recordJourneyMinutes(minutes:Int) { val day=LocalDate.now(ZoneId.of("Asia/Shanghai")).toString(); journeyStudyMinutes[day]=(journeyStudyMinutes[day]?:0)+minutes }
     fun journeyProfile(catalog:com.keling.app.journey.JourneyCatalog):com.keling.app.journey.JourneyProfile {
         ensureOpen()
@@ -70,8 +124,11 @@ class GuestWorkspace internal constructor(private val suppliedClient: HttpClient
     fun journeyCalendar(month:String):com.keling.app.journey.JourneyCalendar {
         ensureOpen();val m=java.time.YearMonth.parse(month)
         fun day(stamp:String?)=runCatching{Instant.parse(stamp.orEmpty()).atZone(ZoneId.of("Asia/Shanghai")).toLocalDate().toString()}.getOrDefault("")
-        val days=(1..m.lengthOfMonth()).map { n -> val date=m.atDay(n).toString();com.keling.app.journey.JourneyDay(date,date in journeyCheckins,journeyStudyMinutes[date]?:0,tasks.count{it.status=="COMPLETED"&&day(it.completedAt.orEmpty())==date},notes.count{day(it.createdAt)==date}) }
-        return com.keling.app.journey.JourneyCalendar(month,days=days,totals=com.keling.app.journey.JourneyTotals(days.sumOf{it.studyMinutes},days.sumOf{it.completedTasks},days.count{it.checkedIn},days.sumOf{it.notesCreated}))
+        val timed = timedProjection()
+        val timedDays = timed.groupBy { it.day }.mapValues { (_, slices) -> (slices.sumOf { it.elapsedMs } / 60000).toInt() }
+        val days=(1..m.lengthOfMonth()).map { n -> val date=m.atDay(n).toString();com.keling.app.journey.JourneyDay(date,date in journeyCheckins,timedDays[date]?:0,tasks.count{it.status=="COMPLETED"&&day(it.completedAt.orEmpty())==date},notes.count{day(it.createdAt)==date}) }
+        val monthlyMinutes = (timed.filter { it.day.startsWith("$month-") }.sumOf { it.elapsedMs } / 60000).toInt()
+        return com.keling.app.journey.JourneyCalendar(month,days=days,totals=com.keling.app.journey.JourneyTotals(monthlyMinutes,days.sumOf{it.completedTasks},days.count{it.checkedIn},days.sumOf{it.notesCreated}))
     }
     private var experience = 0
     val learningMaterials = com.keling.app.expedition.GuestLearningStore(::ensureOpen)
@@ -84,8 +141,8 @@ class GuestWorkspace internal constructor(private val suppliedClient: HttpClient
             { id -> com.keling.app.expedition.legacyExpeditionCourses(courses).any { it.id == id } },
             com.keling.app.expedition.LegacySnapshot(profile.level, experience, profile.crystals, profile.energy, now()),
             { account -> ensureOpen(); profile = profile.copy(level = account.level, crystals = account.crystals); experience = account.exp },
-            { record -> ensureOpen(); recordJourneyMinutes(record.durationMinutes); profile = profile.copy(totalStudyMinutes = profile.totalStudyMinutes + record.durationMinutes)
-                courses.replaceAll { if (it.id == record.courseId) it.copy(totalStudyMinutes = it.totalStudyMinutes + record.durationMinutes, studySessionCount = it.studySessionCount + 1) else it } }
+            { record -> ensureOpen(); recordJourneyMinutes(record.durationMinutes); profile = profile.copy(historicalStudyMinutes = profile.historicalStudyMinutes + record.durationMinutes)
+                courses.replaceAll { if (it.id == record.courseId) it.copy(historicalStudyMinutes = it.historicalStudyMinutes + record.durationMinutes) else it } }
         ).also { expeditionGame = it }
     }
     private val conversations = mutableMapOf<String, AssistantConversation>()
@@ -97,7 +154,10 @@ class GuestWorkspace internal constructor(private val suppliedClient: HttpClient
     private val runs = mutableMapOf<String, AgentRun>()
     private val runCourses = mutableMapOf<String, String>()
     private val runFingerprints = mutableMapOf<String, String>()
-    fun courseList(): CourseResponse { ensureOpen(); return CourseResponse(courses = courses.toList()) }
+    fun courseList(): CourseResponse {
+        ensureOpen(); val projection = timedProjection()
+        return CourseResponse(courses = courses.map { course -> val slices = projection.filter { it.courseId == course.id }; val ms = slices.sumOf { it.elapsedMs }; course.copy(totalStudyMinutes = (ms / 60000).toInt(), totalStudyMs = ms, studySessionCount = slices.map { it.timerId }.distinct().size) })
+    }
     fun cloudCourses() = CloudCourses(courses.map { CloudCourse(it.id, it.name, sources[it.id]?.size ?: 0, it.planetStyleIndex) })
     fun createCourse(name: String, planetStyleIndex: Int = 0, code: String = ""): CloudCourses {
         ensureOpen(); require(name.trim().length in 1..100); com.keling.app.data.PlanetStyles.requireIndex(planetStyleIndex)
@@ -110,7 +170,7 @@ class GuestWorkspace internal constructor(private val suppliedClient: HttpClient
         if (index < 0) throw ApiException(404, "课程不存在")
         val updated = courses[index].copy(planetStyleIndex = planetStyleIndex)
         courses[index] = updated
-        return CourseResponse(course = updated)
+        return CourseResponse(course = courseList().courses!!.first { it.id == courseId })
     }
     fun sourceList(courseId: String): CloudNodes { ensureOpen(); require(courses.any { it.id == courseId }); return CloudNodes(sources[courseId].orEmpty().map { CloudNode(it.id, it.title, it.text) }) }
     fun addSource(courseId: String, name: String, text: String): String {
@@ -212,8 +272,8 @@ class GuestWorkspace internal constructor(private val suppliedClient: HttpClient
         val index = tasks.indexOfFirst { it.id == id }; if (index < 0) throw ApiException(404, "任务不存在")
         val old = tasks[index]; if (old.status == "COMPLETED") return TaskResponse(task = old, rewards = RewardsData())
         val task = old.copy(status = "COMPLETED", actualMinutes = minutes, completedAt = now()); tasks[index] = task
-        recordJourneyMinutes(minutes); profile = profile.copy(totalStudyMinutes = profile.totalStudyMinutes + minutes)
-        courses.replaceAll { if (it.id == task.courseId) it.copy(totalStudyMinutes = it.totalStudyMinutes + minutes, studySessionCount = it.studySessionCount + 1) else it }
+        recordJourneyMinutes(minutes); profile = profile.copy(historicalStudyMinutes = profile.historicalStudyMinutes + minutes)
+        courses.replaceAll { if (it.id == task.courseId) it.copy(historicalStudyMinutes = it.historicalStudyMinutes + minutes) else it }
         return TaskResponse(task = task, rewards = RewardsData())
     }
     fun preview(ref: AssistantContextRef): AssistantContextPreview {
@@ -358,6 +418,7 @@ class GuestWorkspace internal constructor(private val suppliedClient: HttpClient
         runs[runId] = current.copy(status = "CANCELLED", error = "已取消本次等待，目标已保留")
     }
     fun close() {
+        studyTimer.close(); nodeEvidence.clear(); timedSlices.clear()
         expeditionGame?.close(); expeditionJournal.close(); learningMaterials.close(); learningPlanets.clear(); graphMetadata.clear(); graphSavedPositions.clear(); graphLayoutStamps.clear(); scheduleConfirmations.clear()
         journeyCheckins.clear(); journeyStudyMinutes.clear(); journeyState=com.keling.app.journey.JourneyState()
         closed = true; scope.cancel(); modelAccess.close(); courses.clear(); sources.clear(); tasks.clear(); notes.clear(); conversations.clear(); settings.clear(); requests.clear(); requestSignatures.clear(); running.clear(); noteForTurn.clear(); runs.clear(); runCourses.clear(); runFingerprints.clear(); profile = WorkspaceProfile(accountId, ""); checkedDate = ""; experience = 0

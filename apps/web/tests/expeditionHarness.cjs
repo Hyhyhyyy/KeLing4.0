@@ -9,6 +9,8 @@ export * from './src/services/expedition'; export * from './src/services/expedit
 export * from './src/services/learningMaterials'; export * from './src/services/learningSchedule';
 export * from './src/pages/Expedition/treeOperations';
 export * from './src/services/focusClock';
+export * from './src/services/learningProgress';
+export {fingerprintKnowledgeNode,studyTimerElapsed} from '@keling/shared';
 export * from './src/services/aiJobs';
 export * from './src/services/sampleCourse';
 export { planetAPI, subscribePlanetChanges } from './src/services/planets';
@@ -22,7 +24,7 @@ module.exports = function harness() {
   const exports = {}, stored = new Map();
   const localStorage = { getItem: key => stored.get(key) || null, setItem: (key, value) => stored.set(key, value), removeItem: key => stored.delete(key) };
   let fetcher = () => { throw new Error('Unexpected external network request'); };
-  const context = { module: {exports}, exports, require, process, crypto: globalThis.crypto, structuredClone, TextEncoder, TextDecoder, Date, URL,
+  const context = { module: {exports}, exports, require, process, crypto: globalThis.crypto, structuredClone, performance, TextEncoder, TextDecoder, Date, URL,
     URLSearchParams, Buffer, AbortController, AbortSignal, DOMException, setTimeout, clearTimeout, setInterval, clearInterval, console,
     window: { localStorage, dispatchEvent() {} }, CustomEvent: class { constructor(type,init){this.type=type;this.detail=init?.detail;} }, localStorage, indexedDB: new IDBFactory(), fetch: (...args) => fetcher(...args), Response, Request, Headers };
   vm.runInNewContext(output, context);

@@ -2,11 +2,13 @@ package com.keling.app.planet
 
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -14,6 +16,10 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.keling.app.ui.components.StellarArt
 import kotlinx.coroutines.delay
@@ -41,10 +47,10 @@ private val explorationHints = listOf("好奇心，是探索的第一束光。",
                 StellarArt("mascot_mentor", null, Modifier.size(48.dp).graphicsLayer { translationY = if (moving) kotlin.math.sin(scan * Math.PI * 2).toFloat() * 3.dp.toPx() else 0f })
                 Column(Modifier.weight(1f).padding(start = 8.dp)) {
                     Text(heading, style = MaterialTheme.typography.titleMedium)
-                    Text(if (active) explorationHints[hint] else "本次探索暂未完成", style = MaterialTheme.typography.bodySmall)
                 }
                 if (active) TextButton(onClick = onCancel) { Text("停止") }
             }
+            PlanetExplorationHint(if (active) explorationHints[hint] else "本次探索暂未完成")
             if (progress == null) {
                 if (moving) LinearProgressIndicator(Modifier.fillMaxWidth())
                 Text(if (active) "等待服务响应" else "输入与原内容已保留", style = MaterialTheme.typography.bodySmall)
@@ -72,6 +78,15 @@ private val explorationHints = listOf("好奇心，是探索的第一束光。",
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable internal fun PlanetExplorationHint(text: String) {
+    val height = (48 * LocalDensity.current.fontScale + 16).dp
+    Box(Modifier.fillMaxWidth().height(height).clipToBounds().background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 1f)).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+        key(text) {
+            Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }

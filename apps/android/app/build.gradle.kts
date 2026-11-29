@@ -87,9 +87,9 @@ android {
         targetSdk = 34
 
         // 版本号，每次更新应用要+1
-        versionCode = 35
+        versionCode = 36
         // 版本名称，用户看到的版本
-        versionName = "4.4.0-teachback-rc1"
+        versionName = "4.5.0-learning-rc1"
         buildConfigField("String", "API_BASE_URL", "\"${apiBaseUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
 
         // 启用矢量图支持，这样图标可以缩放不失真
@@ -104,7 +104,7 @@ android {
         res.srcDir(launcherResourceDirectory)
         res.srcDir(fontResourceDirectory)
     }
-    sourceSets.getByName("test").resources.setSrcDirs(listOf(expeditionTestResourceDirectory))
+    sourceSets.getByName("test").resources.setSrcDirs(listOf(expeditionTestResourceDirectory, "src/test/resources"))
 
 
 

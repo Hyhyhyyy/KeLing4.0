@@ -946,7 +946,7 @@ private fun EnhancedPlanetGardenItem(
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            // 掌握度进度条
+            // 历史自评进度条
             val masteryPercent = (course.masteryLevel * 100).toInt()
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -968,7 +968,7 @@ private fun EnhancedPlanetGardenItem(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = "$masteryPercent%",
+                    text = "历史自评 $masteryPercent%",
                     style = MaterialTheme.typography.labelSmall,
                     color = planetColor,
                     fontWeight = FontWeight.Bold,
@@ -1863,7 +1863,7 @@ private fun GlassmorphismPlanetGardenItem(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = "$masteryPercent%",
+                    text = "历史自评 $masteryPercent%",
                     style = MaterialTheme.typography.labelSmall,
                     color = planetColor,
                     fontWeight = FontWeight.Bold,

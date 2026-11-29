@@ -2,6 +2,8 @@ package com.keling.app.teachback
 
 import com.keling.app.network.*
 import com.keling.app.planet.*
+import com.keling.app.learning.LearningNodeContent
+import com.keling.app.learning.fingerprintKnowledgeNode
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.*
@@ -19,6 +21,8 @@ interface TeachbackService {
     suspend fun send(id: String, input: TeachbackTurnInput): TeachbackSession
     suspend fun cancel(id: String, input: TeachbackActionInput): TeachbackSession
     suspend fun repeat(id: String, input: TeachbackActionInput): TeachbackSession
+    suspend fun listNode(courseId: String, nodeId: String): List<TeachbackSession> = emptyList()
+    suspend fun startNode(courseId: String, node: LearningNodeContent, planet: PlanetRecord?, regionId: String?, requestId: String): TeachbackSession = error("节点教学尚未接入")
     fun close() {}
 }
 
@@ -26,6 +30,21 @@ class TeachbackApi(private val token: String, private val client: HttpClient = K
     private val guest get() = GuestWorkspaces.find(token)
     private val guestTokens = mutableMapOf<String, String>()
     private val guestContexts = mutableMapOf<String, Pair<String, String>>()
+    private val guestNodeContexts = mutableMapOf<String, Pair<String, String>>()
+    private val guestSources = mutableMapOf<String, TeachbackNodeSource>()
+    private fun guestNodeIsCurrent(source: TeachbackNodeSource): Boolean {
+        val workspace = guest ?: return true
+        val current = runCatching { workspace.graphDocument(source.courseId).nodes.find { it.id == source.id } }.getOrNull() ?: return false
+        return fingerprintKnowledgeNode(LearningNodeContent(current.id,current.name,current.description,current.parentIds)) == source.fingerprint
+    }
+    private fun received(session: TeachbackSession): TeachbackSession {
+        checkOpen()
+        if (guest == null) return session
+        session.source.node?.let { source -> guestSources[session.id] = source; if (!guestNodeIsCurrent(source)) return session.copy(sourceStatus = "STALE") }
+        guest?.rememberNodeEvidence(session)
+        return session
+    }
+    private fun requireCurrentGuestNode(id: String) { guestSources[id]?.let { if (!guestNodeIsCurrent(it)) throw ApiException(409,"知识点已变化，请新建教学档案","TEACHBACK_STALE_SOURCE") } }
     private fun url(path: String = "") = "$baseUrl/learning/v1/teachback/sessions$path"
     private fun checkOpen() { if (token.startsWith("guest-memory:")) requireNotNull(guest) { "游客体验已结束" }.ensureOpen() }
     private fun HttpRequestBuilder.auth(id: String? = null) {
@@ -37,6 +56,30 @@ class TeachbackApi(private val token: String, private val client: HttpClient = K
         checkOpen()
         return if (guest != null) guestContexts.filterValues { it == planetId to regionId }.keys.toList().map { get(it) }
         else client.get(url()) { auth(); parameter("planetId", planetId); parameter("regionId", regionId) }.body<TeachbackList>().sessions
+    }
+    override suspend fun listNode(courseId: String, nodeId: String): List<TeachbackSession> {
+        checkOpen()
+        return if (guest != null) guestNodeContexts.filterValues { it == courseId to nodeId }.keys.toList().map { get(it) }
+        else client.get(url()) { auth(); parameter("courseId", courseId); parameter("nodeId", nodeId) }.body<TeachbackList>().sessions
+    }
+    override suspend fun startNode(courseId: String, node: LearningNodeContent, planet: PlanetRecord?, regionId: String?, requestId: String): TeachbackSession {
+        checkOpen()
+        val signed = if (guest != null) planet?.let { guest!!.learningPlanets.signedPreview(it.id) } ?: throw IllegalArgumentException("游客节点教学需要先生成学习星球") else null
+        val body = buildJsonObject {
+            put("courseId", courseId); put("clientRequestId", requestId)
+            if (signed == null) put("nodeId", node.id) else {
+                put("node", teachbackSignedJson.encodeToJsonElement(LearningNodeContent.serializer(), node))
+                putJsonObject("preview") { put("draft", signed.rawDraft ?: teachbackSignedJson.encodeToJsonElement(PlanetDraft.serializer(), signed.draft)); put("draftToken", signed.draftToken) }
+                if (regionId != null) put("regionId", regionId)
+            }
+        }
+        val result = client.post(url()) { auth(); contentType(ContentType.Application.Json); setBody(body) }.body<TeachbackEnvelope>()
+        checkOpen()
+        if (signed != null) {
+            guestTokens[result.session.id] = requireNotNull(result.sessionToken?.takeIf { it.isNotBlank() }) { "未收到教学档案凭据，请重试" }
+            guestNodeContexts[result.session.id] = courseId to node.id
+        }
+        return received(result.session)
     }
     override suspend fun start(planet: PlanetRecord, regionId: String, requestId: String): TeachbackSession {
         checkOpen(); require(planet.draft.regions.any { it.id == regionId }) { "请选择当前星球的学习区域" }
@@ -53,17 +96,19 @@ class TeachbackApi(private val token: String, private val client: HttpClient = K
             guestTokens[result.session.id] = requireNotNull(result.sessionToken?.takeIf { it.isNotBlank() }) { "未收到教学档案凭据，请重试" }
             guestContexts[result.session.id] = planet.id to regionId
         }
-        return result.session
+        return received(result.session)
     }
-    override suspend fun get(id: String): TeachbackSession { checkOpen(); return client.get(url("/${safeId(id)}")) { auth(id) }.body<TeachbackEnvelope>().session.also { checkOpen() } }
+    override suspend fun get(id: String): TeachbackSession { checkOpen(); return received(client.get(url("/${safeId(id)}")) { auth(id) }.body<TeachbackEnvelope>().session) }
     override suspend fun send(id: String, input: TeachbackTurnInput): TeachbackSession {
         checkOpen(); require(input.text.isNotBlank() && input.text.length <= TEACHBACK_MAX_TEXT) { "请写下讲解，最多4000字" }
-        return client.post(url("/${safeId(id)}/turns")) { auth(id); contentType(ContentType.Application.Json); setBody(input) }.body<TeachbackEnvelope>().session.also { checkOpen() }
+        requireCurrentGuestNode(id)
+        return received(client.post(url("/${safeId(id)}/turns")) { auth(id); contentType(ContentType.Application.Json); setBody(input) }.body<TeachbackEnvelope>().session)
     }
     override suspend fun cancel(id: String, input: TeachbackActionInput): TeachbackSession = action(id, "cancel", input)
     override suspend fun repeat(id: String, input: TeachbackActionInput): TeachbackSession = action(id, "rounds", input)
     private suspend fun action(id: String, path: String, input: TeachbackActionInput): TeachbackSession {
-        checkOpen(); return client.post(url("/${safeId(id)}/$path")) { auth(id); contentType(ContentType.Application.Json); setBody(input) }.body<TeachbackEnvelope>().session.also { checkOpen() }
+        checkOpen(); if (path == "rounds") requireCurrentGuestNode(id)
+        return received(client.post(url("/${safeId(id)}/$path")) { auth(id); contentType(ContentType.Application.Json); setBody(input) }.body<TeachbackEnvelope>().session)
     }
-    override fun close() { guestTokens.clear(); guestContexts.clear() }
+    override fun close() { guestTokens.clear(); guestContexts.clear(); guestNodeContexts.clear(); guestSources.clear() }
 }

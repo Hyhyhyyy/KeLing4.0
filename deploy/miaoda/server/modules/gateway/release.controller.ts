@@ -3,12 +3,12 @@ import type { Response } from 'express';
 
 // Frozen only after the same APK is uploaded and its SHA-256 is verified on GitHub.
 export const currentAndroidRelease = {
-  versionCode: 35,
-  versionName: '4.4.0-teachback-rc1',
+  versionCode: 36,
+  versionName: '4.5.0-learning-rc1',
   updateUrl: 'https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/download/android',
-  updateLog: '新增教星芽：学生讲解、星芽追问、检查复述与迁移应用；独立教学档案支持跨端接续与补教；保留原有练习和作答记录。',
-  fileSize: 86081299,
-  sha256: 'fa83b2e16d215c8707d9b6e0177cda0b65ce6b8cf26c52fb6892fb327a41ebc1',
+  updateLog: '开始学习后统一计时，支持线下自学与跨端恢复；教星芽通过的知识点点亮星图，增删改节点后重新计算掌握度；修复加载文案、失败提示与游客标识，清理遗留名称。',
+  fileSize: 86325027,
+  sha256: 'a05b668995dfaedbbb2625d6778fe142b38a715fb6ced876845cd9ce70bcfaaf',
 };
 
 @Controller('api/app')

@@ -88,6 +88,33 @@ class TeachbackTest {
         } finally { GuestWorkspaces.close(workspace.token); client.close() }
     }
 
+    @Test fun guestNodeChangesMakeExistingTeachingReadOnlyWithoutTouchingPractice() = runBlocking {
+        lateinit var current: TeachbackSession
+        var posts = 0
+        val client = createApiHttpClient(MockEngine) { engine { addHandler { request ->
+            assertNull(request.headers[HttpHeaders.Authorization])
+            if (request.method == HttpMethod.Post) {
+                posts++; assertTrue(request.url.encodedPath.endsWith("/sessions"))
+                val body = Json.parseToJsonElement((request.body as TextContent).text).jsonObject
+                assertTrue(body.containsKey("preview")); assertTrue(body.containsKey("node")); assertFalse(body.containsKey("nodeId")); assertFalse(body.containsKey("answers"))
+            }
+            respond(json.encodeToString(TeachbackEnvelope.serializer(), TeachbackEnvelope(current, "fixture-token")), HttpStatusCode.OK, headers)
+        } } }
+        val workspace = GuestWorkspaces.create(client)
+        try {
+            val original = PlanetApi(workspace.token, client).confirm(GeneratedPlanet(planet().draft,"signed-token"),"confirm")
+            val node = workspace.courseMastery(original.courseId).nodes.first()
+            current = session().copy(courseId=original.courseId,nodeId=node.id,sourceStatus="SNAPSHOT",source=session().source.copy(node=TeachbackNodeSource(node.id,node.name,node.description,node.parentIds,original.courseId,node.fingerprint)))
+            val api = TeachbackApi(workspace.token,client,"https://fixture.test/api")
+            assertEquals("SNAPSHOT",api.startNode(original.courseId,node.content(),original,"region","start-node").sourceStatus)
+            workspace.saveGraphNode(original.courseId,node.id,com.keling.app.graph.GraphNodeInput(node.name,"修改后的知识点",node.parentIds,3,1f))
+            assertEquals("STALE",api.get(current.id).sourceStatus)
+            try { api.send(current.id,TeachbackTurnInput("turn",1,"继续讲解",false));fail() } catch(e:ApiException) {assertEquals("TEACHBACK_STALE_SOURCE",e.code)}
+            try { api.repeat(current.id,TeachbackActionInput("round",1));fail() } catch(e:ApiException) {assertEquals("TEACHBACK_STALE_SOURCE",e.code)}
+            assertEquals(1,posts);assertEquals(original,workspace.learningPlanets.get(original.id));assertEquals(0,workspace.courseMastery(original.courseId).mastered)
+        } finally {GuestWorkspaces.close(workspace.token);client.close()}
+    }
+
     private inner class FakeService : TeachbackService {
         var value = session()
         var submitted = mutableListOf<TeachbackTurnInput>()

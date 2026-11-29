@@ -1,3 +1,4 @@
+import { studyDurationLabel } from '../../services/learningProgress';
 import { NavigationArrow } from '../../components/NavigationArrow';
 import { ModuleTitle, SectionTitle } from '../../components/ModuleTitle';
 import { appPath } from '../../services/appPath';
@@ -12,7 +13,7 @@ import { useCourseDialogFocus } from '../../components/useCourseDialogFocus';
 import { CoursePlanetPicker } from '../../components/CoursePlanet';
 import { useCoursePlanets } from '../../services/useCoursePlanets';
 import { CourseArtwork } from '../../components/CourseArtwork';
-import { coursePlanet } from '../../components/planetCatalog';
+import { isInternalCourseCode } from '../../services/courseIdentity';
 
 const THEME_COLORS = [
   '#6366f1', '#8b5cf6', '#ec4899', '#f59e0b',
@@ -23,7 +24,7 @@ const Greenhouse: React.FC = () => {
   const navigate = useNavigate();
   const coursePlanets = useCoursePlanets();
   const { courses, createCourse, deleteCourse, loadCourses } = useAppStore();
-  useEffect(() => { void loadCourses(); const refresh = () => void loadCourses(); window.addEventListener('focus',refresh); return () => window.removeEventListener('focus',refresh); },[loadCourses]);
+  useEffect(() => { void loadCourses(); const refresh = () => void loadCourses(); window.addEventListener('focus',refresh);window.addEventListener('keling:learning-changed',refresh);const interval=setInterval(()=>{if(document.visibilityState!=='hidden')refresh();},30000);return()=>{window.removeEventListener('focus',refresh);window.removeEventListener('keling:learning-changed',refresh);clearInterval(interval);}; },[loadCourses]);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   useCourseDialogFocus(dialogRef, showCreateDialog);
@@ -134,8 +135,7 @@ const Greenhouse: React.FC = () => {
 
                 <div className="course-body">
                   <h3>{course.name}</h3>
-                  <p className="course-appearance-name">{coursePlanets.byCourse[course.id]?.draft.artwork?.status==='generated'?'专属星球形象':coursePlanet(course.planetStyleIndex).name}</p>
-                  {course.code && <span className="course-code">{course.code}</span>}
+                  {course.code && !isInternalCourseCode(course.code) && <span className="course-code">{course.code}</span>}
 
                   <div className="course-meta">
                     {course.teacher && (
@@ -148,8 +148,8 @@ const Greenhouse: React.FC = () => {
 
                   <div className="mastery-section">
                     <div className="mastery-label">
-                      <span>掌握度</span>
-                      <span className="mastery-value">{Math.round(course.masteryLevel * 100)}%</span>
+                      <span>知识点亮</span>
+                      <span className="mastery-value">{course.masteredNodeCount??'—'} / {course.knowledgeNodeCount??0}</span>
                     </div>
                     <div className="mastery-bar">
                       <div
@@ -160,13 +160,13 @@ const Greenhouse: React.FC = () => {
                   </div>
 
                   <div className="course-stats">
-                    <span><Clock size={12} /> {course.totalStudyMinutes}分钟</span>
+                    <span><Clock size={12} /> {studyDurationLabel(course)}</span>
                     <span><BookOpen size={12} /> {course.knowledgeNodeCount || 0}节点</span>
                   </div>
                 </div>
 
                 <button type="button" className="course-footer" onClick={event => { event.stopPropagation(); navigate(`/greenhouse/${course.id}`); }} aria-label={`查看 ${course.name}，管理课程与星球外观`}>
-                  <span>查看详情 · 更换星球</span>
+                  <span>查看详情</span>
                   <NavigationArrow direction="right"/>
                 </button>
               </motion.div>

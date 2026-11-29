@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { PlanetDraft } from '@keling/shared';
 import { AIError } from '../ai/catalog';
 import { PlanetDiagnosticError } from './planetDiagnostics';
+import { publicGenerationError } from './generationErrors';
 import { planetStep } from './planetWork';
 
 const issueCodes = ['ANSWER_EXPLANATION_CONFLICT', 'ORDER_BASIS_MISSING', 'ORDER_NOT_UNIQUE', 'LESSON_SUPPORT_MISSING', 'SOURCE_SUPPORT_MISSING', 'UNCERTAINTY_DROPPED', 'UNIT_MISMATCH'] as const;
@@ -164,6 +165,8 @@ export async function reviewPlanetContent(draft:PlanetDraft,signal:AbortSignal,s
     if(error instanceof ReviewValidationError){error.diagnostic.attempt=attempt;error.diagnostic.phase=phase;throw error;}
     if(signal.aborted)throw new PlanetDiagnosticError('CANCELLED','内容审核已停止',409,{stage:'content-review',reason:'cancelled',attempt,phase});
     const timedOut=deadline.aborted||(error instanceof AIError&&error.code==='TIMEOUT');
-    throw new PlanetDiagnosticError('CONTENT_REVIEW_UNAVAILABLE','内容审核未能完成，原内容未保存，请稍后重试',503,{stage:'content-review',reason:timedOut?'timeout':awaitingProvider?'provider_error':'unexpected_error',attempt,phase});
+    const failure=new PlanetDiagnosticError('CONTENT_REVIEW_UNAVAILABLE','内容审核未能完成，原内容未保存，请稍后重试',503,{stage:'content-review',reason:timedOut?'timeout':awaitingProvider?'provider_error':'unexpected_error',attempt,phase});
+    failure.failure=publicGenerationError(timedOut?{code:'TIMEOUT'}:error,'review','CONTENT_REVIEW_UNAVAILABLE').failure;
+    throw failure;
   }finally{if(abortHandler)active.removeEventListener('abort',abortHandler);}
 }
