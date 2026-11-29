@@ -1,6 +1,6 @@
-import { fingerprintKnowledgeNode } from '@keling/shared';
+import { fingerprintKnowledgeNode, teachbackAttachmentErrorMessages } from '@keling/shared';
 import { getGuestWorkspace } from './guestData';
-import type { LearningNodeContent, TeachbackActionInput, TeachbackSession, TeachbackSessionResponse, TeachbackTurnInput } from '@keling/shared';
+import type { LearningNodeContent, TeachbackActionInput, TeachbackSession, TeachbackSessionResponse, TeachbackTurnInput, TeachbackAttachment, TeachbackAttachmentInput, TeachbackAttachmentCapabilities } from '@keling/shared';
 import { rememberTeachingEvidence } from './learningProgress';
 import { hostingCredentials, hostingHeaders } from './appPath';
 import { getGuestSessionId, subscribeGuestSession } from './guestSession';
@@ -25,9 +25,9 @@ async function request(path:string,body?:unknown,signal?:AbortSignal,sessionId?:
   try{
     const response=await fetch(base+path,{method:body===undefined?'GET':'POST',credentials:hostingCredentials,redirect:'error',cache:'no-store',headers:{...hostingHeaders(),'Content-Type':'application/json',...(accountToken?{Authorization:`Bearer ${accountToken}`} :{}),...(sessionToken?{'X-Teachback-Token':sessionToken}:{})},signal:signal?AbortSignal.any([signal,AbortSignal.timeout(90000)]):AbortSignal.timeout(90000),...(body===undefined?{}:{body:JSON.stringify(body)})});
     const data=await response.json().catch(()=>null);checkScope(scope);
-    if(!response.ok)throw Object.assign(new Error(messages[data?.code]||'教学请求未完成，你的讲述已保留。'),{code:typeof data?.code==='string'?data.code:'REQUEST_FAILED'});
+    if(!response.ok)throw Object.assign(new Error((path.includes('/attachments')&&data?.code==='TIMEOUT'?'附件读取超时，文件与讲述已保留，请重新读取结果。':undefined)||messages[data?.code]||teachbackAttachmentErrorMessages[data?.code]||(path.includes('/attachments')?'附件请求未完成，文件与讲述已保留。':'教学请求未完成，你的讲述已保留。')),{code:typeof data?.code==='string'?data.code:'REQUEST_FAILED'});
     return data;
-  }catch(error){checkScope(scope);if(signal?.aborted)throw new Error('已停止等待，你的讲述已保留。');if(error instanceof Error&&error.name==='Error')throw error;throw new Error('网络连接中断，你的讲述已保留。');}
+  }catch(error){checkScope(scope);if(signal?.aborted)throw new Error('已停止等待，你的讲述已保留。');if(error&&typeof error==='object'&&'name' in error&&error.name==='TimeoutError')throw new Error('本次等待已超时，可稍后重新读取结果；你的讲述已保留。');if(error instanceof Error&&error.name==='Error')throw error;throw new Error('网络连接中断，你的讲述已保留。');}
 }
 export async function guestTeachingIsCurrent(session:TeachbackSession):Promise<boolean>{
   if(!getGuestSessionId()||!session.source.node)return true;
@@ -47,6 +47,33 @@ async function remember(value:unknown):Promise<TeachbackSession> {
 }
 function wait(signal:AbortSignal){return new Promise<void>((resolve,reject)=>{if(signal.aborted){reject(new Error('已停止等待。'));return;}const stop=()=>{clearTimeout(timer);reject(new Error('已停止等待。'));};const timer=setTimeout(()=>{signal.removeEventListener('abort',stop);resolve();},1500);signal.addEventListener('abort',stop,{once:true});});}
 export const teachbackAPI={
+  async attachmentCapabilities(signal?:AbortSignal):Promise<TeachbackAttachmentCapabilities>{
+    const value=await request('/attachment-capabilities',undefined,signal) as TeachbackAttachmentCapabilities;
+    if(!Array.isArray(value?.formats)||!Number.isSafeInteger(value.maxFileBytes)||!Number.isSafeInteger(value.maxAttachments)||!Number.isSafeInteger(value.maxSelectedChars))throw new Error('附件能力暂时无法读取，请重试。');
+    return value;
+  },
+  async listAttachments(sessionId:string,signal?:AbortSignal):Promise<TeachbackAttachment[]>{
+    const value=await request(`/sessions/${encodeURIComponent(sessionId)}/attachments`,undefined,signal,sessionId) as {attachments:TeachbackAttachment[]};
+    if(!Array.isArray(value?.attachments))throw new Error('附件记录暂时无法读取，请重试。');return value.attachments;
+  },
+  async uploadAttachment(session:TeachbackSession,input:TeachbackAttachmentInput,signal?:AbortSignal):Promise<TeachbackAttachment>{
+    await requireCurrentGuestNode(session);
+    const value=await request(`/sessions/${encodeURIComponent(session.id)}/attachments`,input,signal,session.id) as {attachment:TeachbackAttachment};
+    if(!value?.attachment?.id)throw new Error('附件未返回解析记录，请重试。');return value.attachment;
+  },
+  async getAttachment(sessionId:string,id:string,signal?:AbortSignal):Promise<TeachbackAttachment>{
+    const value=await request(`/sessions/${encodeURIComponent(sessionId)}/attachments/${encodeURIComponent(id)}`,undefined,signal,sessionId) as {attachment:TeachbackAttachment};
+    if(!value?.attachment?.id)throw new Error('附件记录暂时无法读取，请重试。');return value.attachment;
+  },
+  async waitForAttachment(sessionId:string,attachment:TeachbackAttachment,signal:AbortSignal,onUpdate:(value:TeachbackAttachment)=>void):Promise<TeachbackAttachment>{
+    const scope=identity(),deadline=AbortSignal.timeout(150000),active=AbortSignal.any([signal,deadline]);let current=attachment;onUpdate(current);
+    try{while(current.status==='PARSING'){await wait(active);checkScope(scope);current=await this.getAttachment(sessionId,current.id,active);onUpdate(current);}return current;}
+    catch(error){if(deadline.aborted&&!signal.aborted)throw new Error('本次等待已超时，可稍后重新读取解析结果；文件与讲述已保留。');throw error;}
+  },
+  async cancelAttachment(sessionId:string,id:string,signal?:AbortSignal):Promise<TeachbackAttachment>{
+    const value=await request(`/sessions/${encodeURIComponent(sessionId)}/attachments/${encodeURIComponent(id)}/cancel`,{},signal,sessionId) as {attachment:TeachbackAttachment};
+    if(!value?.attachment?.id)throw new Error('附件取消未完成，请重试。');return value.attachment;
+  },
   async listForCourse(courseId:string,nodeId?:string,signal?:AbortSignal):Promise<TeachbackSession[]>{
     if(getGuestSessionId())return structuredClone([...guestSessions.values()].filter(session=>session.courseId===courseId&&(!nodeId||session.nodeId===nodeId)));
     const data=await request(`/sessions?courseId=${encodeURIComponent(courseId)}${nodeId?'&nodeId='+encodeURIComponent(nodeId):''}`,undefined,signal) as {sessions?:unknown[]};

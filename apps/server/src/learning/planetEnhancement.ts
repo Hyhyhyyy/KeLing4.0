@@ -1,3 +1,5 @@
+import {planetQuestionMediaInstructions} from './questionMedia';
+import {normalizeGeneratedQuestionAnswers} from './planetGeneratedOutput';
 import { PlanetDraft, PlanetQuestion, PlanetResearch, PlanetArtwork, GenerationFailure, PlanetWorkStepId } from '@keling/shared';
 import { AIError } from '../ai/catalog';
 import { researchTopic } from './topicResearch';
@@ -27,7 +29,8 @@ export const planetDesignInstructions=`你是课灵的跨学科科普与语境�
 叙述传接、攻守、移动方向或相对位置时，先明确参照方和动作主体，逐句核对本方/对方、进攻/防守、起点/终点，不能在转述中颠倒关系。材料未提及的选项只能判断为“本次材料未支持”，不能直接命题为现实中不存在或错误；若依据只是所给材料，题干必须明确“根据本次材料”。填空acceptedAnswers要包含课文或题面已经出现的语义等价写法，例如连接符、范围表达和常用同义名的合适变体；各项仍为与题干单位匹配的裸答案，不加解释、不把错误表达纳入。简答的必答要求与rubric一致，不能题干说任选若干项而把全部可选方向都当作必需项。
 输出完整JSON，title/story/planetStyleIndex(0至9)/meaningAnalysis{overview,interpretations:[{label,description,context}],contrasts:[],caveats:[]}/regions/knowledgeGraph。knowledgeGraph={nodes:[{id,title,summary,sourceIds}],edges:[{source,target,label,kind}]}。结合用户基础和全部相关检索资料组织清晰总结图，节点4至48个，边最多96条，分支与层级数量按内容决定，不限制成三个框；涵盖义项、关键事实、应用、争议、边界，用真实sourceIds。hierarchy边组成无环层级，related边表示跨分支关系。概括证据差异，不把弱来源自动当事实。
 恰好3个学习区域，id r1/r2/r3，先修依次[]/[r1]/[r2]，每区独立300至500字lesson，title,description,estimatedMinutes(5至60),objectives(1至4),sourceIds,questions。总题数精确questionCount，按各区内容合理分配，每区1至6题。支持六种题型，按资料适用性选择：6题至少3类，12或18题至少4类，不需要凑齐六类，禁止只单选。缺少明确顺序依据时不要出排序题。
-每题{id,kind,prompt,options,answerIndex,explanation,sourceIds}，kind六类：single_choice单选4至6选项、answerIndex；multiple_choice多选4至6选项、answerIndices至少2个正确索引；true_false判断2选项、answerIndex；fill_blank填空options:[],answerIndex:0,acceptedAnswers:[所有可接受的简短文字变体]；ordering排序3至6options、answerIndices为完整正确顺序；short_answer简答options:[],answerIndex:0,referenceAnswer和rubric(2至4核对点)，只作自核不声称AI判分。题目id全局唯一，每题必须由本区课文支持，题型不适用字段不要输出。正文中文为主，保留必要外语。生成内容均待核实，医学法律财务不作个体决策建议。`;
+每题{id,kind,prompt,options,answerIndex,explanation,sourceIds}，kind六类：single_choice单选4至6选项、answerIndex；multiple_choice多选4至6选项、answerIndices至少2个正确索引；true_false判断2选项、answerIndex；fill_blank填空options:[],answerIndex:0,acceptedAnswers:[所有可接受的简短文字变体]；ordering排序3至6options、answerIndices为完整正确顺序；short_answer简答options:[],answerIndex:0,referenceAnswer和rubric(2至4核对点)，只作自核不声称AI判分。题目id全局唯一，每题必须由本区课文支持，题型不适用字段不要输出。正文中文为主，保留必要外语。生成内容均待核实，医学法律财务不作个体决策建议。
+${planetQuestionMediaInstructions}`;
 export function assertPlanetQuality(draft:PlanetDraft,count:number){
  const qs=draft.regions.flatMap(r=>r.questions),kinds=new Set(qs.map(q=>q.kind??'single_choice')),minimumKinds=count===6?3:4;
  if(qs.some(q=>q.similarTo||q.practiceResearch))throw new AIError('INVALID_PLANET','初次星球生成不能冒充后续搜索的补充练习',422);
@@ -44,7 +47,7 @@ export async function generateOneQuestion(draft:PlanetDraft,questionId:string,in
  const input=evidence?.status==='grounded'?{...base,research:evidence}:await groundedInput(base,signal);
  if(evidence?.status==='grounded')planetStep('research','completed','reusing_evidence');
  planetStep('compose','running','drafting');
- return {question:await questionGenerator({...input,lesson:region.lesson,question,instruction},signal),research:input.research};
+ return {question:normalizeGeneratedQuestionAnswers(await questionGenerator({...input,lesson:region.lesson,question,instruction},signal)),research:input.research};
 }
 /** Fresh research for optional practice; source IDs remain local to the generated questions. */
 export async function prepareSimilarQuestions(draft:PlanetDraft,questionId:string,instruction:string,signal:AbortSignal){

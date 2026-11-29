@@ -30,3 +30,17 @@ test('flat physical subjects retain their own proportions rather than inheriting
  d.silhouette='形'.repeat(400);d.surface='地'.repeat(600);d.details='细'.repeat(400);d.features=Array.from({length:6},()=>({trait:'特'.repeat(180),sourceIds:['s2']}));
  assert.ok(composePlanetVisualPrompt(d,'调'.repeat(800)).length<=3000);
 });
+
+test('invalid feature mapping gets one repair with the same research and cancellation signal',async()=>{
+ let calls=0;const signal=new AbortController().signal;registerPlanetVisualDesigner(async(input,active)=>{calls++;assert.equal(active,signal);assert.equal(input.research,evidence);if(calls===1){const d=design();d.mainSubject.surfaceFeature=99;return d;}assert.match(input.validationFeedback,/从0开始/);assert.ok(JSON.parse(input.previousOutput).mainSubject.surfaceFeature===99);return design();});
+ const out=await preparePlanetVisual(draft,'',signal);assert.equal(out.design.mainSubject.surfaceFeature,1);assert.equal(calls,2);
+});
+test('visual format recovery stays bounded and does not retry dependency failure',async()=>{
+ let calls=0;registerPlanetVisualDesigner(async()=>{calls++;const d=design();d.mainSubject.evidence[0].quote='不存在的引用';return d;});await assert.rejects(()=>preparePlanetVisual(draft,'',new AbortController().signal),e=>e.code==='VISUAL_DESIGN_INVALID');assert.equal(calls,2);
+ calls=0;registerPlanetVisualDesigner(async()=>{calls++;throw new Error('synthetic unavailable');});await assert.rejects(()=>preparePlanetVisual(draft,'',new AbortController().signal));assert.equal(calls,1);
+});
+
+test('an empty designer result can be repaired without a serialization crash',async()=>{
+ let calls=0;registerPlanetVisualDesigner(async input=>{if(++calls===1)return undefined;assert.equal(input.previousOutput,'null');return design();});
+ const out=await preparePlanetVisual(draft,'',new AbortController().signal);assert.equal(calls,2);assert.equal(out.design.identity,design().identity);
+});

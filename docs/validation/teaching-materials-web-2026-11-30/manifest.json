@@ -1,0 +1,195 @@
+{
+  "scope": "Isolated synthetic API UI; no production writes or real models",
+  "tests": {
+    "main": 108,
+    "updatesAndPwa": 8,
+    "total": 116,
+    "focusedAfterFinalChange": 12
+  },
+  "lint": {
+    "errors": 0,
+    "existingWarnings": 26
+  },
+  "build": {
+    "status": "passed",
+    "main": "index-CCjqvctD.js",
+    "teaching": "PlanetTeaching-DSL0PAT_.js",
+    "planets": "Planets-8wUMR8g0.js"
+  },
+  "source": [
+    {
+      "path": "apps/web/src/pages/Planets/PlanetQuestionMaterials.tsx",
+      "bytes": 3357,
+      "sha256": "3ad487ccda48c2ba91239b80aec4d71289fe775aea6c6b04c80d8d1407b4ea7f"
+    },
+    {
+      "path": "apps/web/src/pages/Planets/PlanetQuestionMaterials.css",
+      "bytes": 1400,
+      "sha256": "0b2ed9f107e30d0a93c6fd0083757c7750e5a0b8d474e91a867b321568bb1db2"
+    },
+    {
+      "path": "apps/web/src/pages/Planets/TeachingAttachments.tsx",
+      "bytes": 9838,
+      "sha256": "a3a60b0ff0fbfcf938d8424b689a5e04e9befe3fb14a02cf1816b6a7ec183d64"
+    },
+    {
+      "path": "apps/web/src/pages/Planets/TeachingAttachments.css",
+      "bytes": 3434,
+      "sha256": "9acd1df37e6fb3a930b1d153a6af76b7c9b4090627b50b1d05373a251c6b3d9d"
+    },
+    {
+      "path": "apps/web/src/pages/Planets/PlanetPractice.tsx",
+      "bytes": 7849,
+      "sha256": "174399b86bf4cc39bdfeabc8b50b0f5ef75c7473ee2255f2c25210981ae5066e"
+    },
+    {
+      "path": "apps/web/src/pages/Planets/PlanetTeaching.tsx",
+      "bytes": 19904,
+      "sha256": "d9cb753bd4a3340f238b3c1e43a50eaa6f2f1ce490ee27a783b70ffcb66595e2"
+    },
+    {
+      "path": "apps/web/src/pages/Planets/Planets.tsx",
+      "bytes": 19750,
+      "sha256": "deefe55b3857268e2fa554c9a28a14e13a2e44c3142cf6d0699e53cbc38b7062"
+    },
+    {
+      "path": "apps/web/src/pages/Planets/TeachingEvidence.tsx",
+      "bytes": 1903,
+      "sha256": "4fd37dbf01f079b28036a0550e9c0ab000b27a27c4e64c1f6e0ea375806a8458"
+    },
+    {
+      "path": "apps/web/src/services/planetHints.ts",
+      "bytes": 1940,
+      "sha256": "cd706b34790ff0557b0eb47f65631b0504d4ee171913b24b81efb404865c8334"
+    },
+    {
+      "path": "apps/web/src/services/teachback.ts",
+      "bytes": 12696,
+      "sha256": "5525a93001328740e6617ada94bb50af0cdbb42b24769b345a6a740af5cb65da"
+    },
+    {
+      "path": "apps/web/src/services/teachingAttachments.ts",
+      "bytes": 2587,
+      "sha256": "fec7591facfb38c039a587532385c375fd5b429ca95964ca8241e912bbbef810"
+    },
+    {
+      "path": "apps/web/tests/expeditionHarness.cjs",
+      "bytes": 3133,
+      "sha256": "a1c0267c1e3e7c80f48a91d8bf8f071f2accce6b5a9471658e9542250017e3fc"
+    },
+    {
+      "path": "apps/web/tests/planetWorkspace.test.cjs",
+      "bytes": 44651,
+      "sha256": "102102ccb94bdf8d8e5ace47b7754278f05992678f3d5f64fbe2274588bf7020"
+    },
+    {
+      "path": "apps/web/tests/teachbackWorkspace.test.cjs",
+      "bytes": 17650,
+      "sha256": "8c8a585733763689bf21e6f6d544d135f969a362dcf9b4e27db252ca7aaa5d46"
+    }
+  ],
+  "files": [
+    {
+      "path": "attachment-archive-desktop.png",
+      "bytes": 115304,
+      "sha256": "596c4267df2cd8816031c2181a50c7188e96f087b5fce1e9e285af2d116d97fb"
+    },
+    {
+      "path": "attachment-archive-mobile-full.png",
+      "bytes": 290576,
+      "sha256": "75aca61496ab091de5be19a89b8e29871b508c13372b0c6721f259bed32a88e1"
+    },
+    {
+      "path": "attachment-archive-mobile.png",
+      "bytes": 57551,
+      "sha256": "39ced9bd3bbc8ef65ee6bd2f16d133b389d6478e3c0f46979f9ff9bf22728f02"
+    },
+    {
+      "path": "attachment-cancel-mobile.png",
+      "bytes": 66921,
+      "sha256": "c3d3c34ae83e7886b75a99607adcc2fef48509ccdc860a25abdd4abd62f58f86"
+    },
+    {
+      "path": "attachment-parse-failure-mobile-full.png",
+      "bytes": 207342,
+      "sha256": "319ae41dd1db0a37d59c126f0372f311dde80d9996254d474a8e42f8868395cb"
+    },
+    {
+      "path": "attachment-parse-failure-mobile.png",
+      "bytes": 59306,
+      "sha256": "de0b0ab03c67a46aa893248e6dea447ee8e4cc7aa0a99294a74f76599468502b"
+    },
+    {
+      "path": "attachment-selection-desktop.png",
+      "bytes": 97215,
+      "sha256": "ed530cb9e289433f3241f81369edaf49083bcf585701783d4cc5920889e31a59"
+    },
+    {
+      "path": "attachment-selection-mobile.png",
+      "bytes": 69890,
+      "sha256": "d56756e21b1b2c614125a44f2c02f53c98ecae5458c71ef211b6f7bcace68ca2"
+    },
+    {
+      "path": "evidence.json",
+      "bytes": 2289,
+      "sha256": "c371d2e3ac4f9e6bb6922adadadb095972604d9b46e1a5a1eb154f71d366d043"
+    },
+    {
+      "path": "question-diagram-zoom-mobile.png",
+      "bytes": 46274,
+      "sha256": "6349d9d3ef33f2e8b028cadf7242492bc7d61b2aca785db57d66f065792db5af"
+    },
+    {
+      "path": "question-materials-desktop.png",
+      "bytes": 79399,
+      "sha256": "d4a8084e3e5f8db1cd21612863becee1248450a296610eb6653380e8caa6ea96"
+    },
+    {
+      "path": "question-materials-mobile.png",
+      "bytes": 55833,
+      "sha256": "e993e35d989cf3570cbe1ac3f3aa0a71d31de3538c6c95ba4e674de580ce849f"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3514,
+      "sha256": "da9787fcc2bf3742c07656e868828d8cd0b7797ee313e0fbf23b2d4dbea7dc5b"
+    },
+    {
+      "path": "teaching-failure-retains-material-mobile-full.png",
+      "bytes": 248099,
+      "sha256": "cfeefb7a2cd06f5ce613f59555eb69397a007a36f3189d05923071bc5371493b"
+    },
+    {
+      "path": "teaching-failure-retains-material-mobile.png",
+      "bytes": 69850,
+      "sha256": "d9cdc2804471af50fecec00f4f739401ac0bef02091edabcd579bd1c292428f1"
+    },
+    {
+      "path": "verify.cjs",
+      "bytes": 16749,
+      "sha256": "4cf9778adf63ed9879a87e944bbdc471913c9428680bb529841e3ad0f070d1d7"
+    }
+  ],
+  "privateLogs": [
+    {
+      "path": ".cache/teaching-materials-web-20261130/web-tests.log",
+      "bytes": 12378,
+      "sha256": "ebc0bd92d15e2fd3cac30555aa904b54fce46b830b59aa53c157aaa6ae86a536"
+    },
+    {
+      "path": ".cache/teaching-materials-web-20261130/web-updates-tests.log",
+      "bytes": 1145,
+      "sha256": "75e5ee33435b6b99979a5b4c2e6983cd84a5d12ec421e949b43906c41a68a302"
+    },
+    {
+      "path": ".cache/teaching-materials-web-20261130/build.log",
+      "bytes": 7516,
+      "sha256": "f2f925413c954ce0219cf3e0aab29d415e2ab6bef6df617bef8c14d6230bdf5b"
+    },
+    {
+      "path": ".cache/teaching-materials-web-20261130/lint.log",
+      "bytes": 3281,
+      "sha256": "16bc94f2d6a7e383c47e28b8e74f539e9aeb847281d684d72f87b0535618ca98"
+    }
+  ]
+}

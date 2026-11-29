@@ -15,6 +15,7 @@ export * from './src/services/aiJobs';
 export * from './src/services/sampleCourse';
 export { planetAPI, subscribePlanetChanges } from './src/services/planets';
 export { teachbackAPI } from './src/services/teachback';
+export * from './src/services/teachingAttachments';
 export { journeyAPI } from './src/services/journey';
 export { validatePlanetDraft, emptyPlanetProgress, answerPlanetQuestion, parsePlanetWorkProgress } from '@keling/shared';
 export * from '@keling/shared/expedition';
@@ -25,7 +26,7 @@ module.exports = function harness() {
   const localStorage = { getItem: key => stored.get(key) || null, setItem: (key, value) => stored.set(key, value), removeItem: key => stored.delete(key) };
   let fetcher = () => { throw new Error('Unexpected external network request'); };
   const context = { module: {exports}, exports, require, process, crypto: globalThis.crypto, structuredClone, performance, TextEncoder, TextDecoder, Date, URL,
-    URLSearchParams, Buffer, AbortController, AbortSignal, DOMException, setTimeout, clearTimeout, setInterval, clearInterval, console,
+    URLSearchParams, Buffer, btoa, AbortController, AbortSignal, DOMException, setTimeout, clearTimeout, setInterval, clearInterval, console,
     window: { localStorage, dispatchEvent() {} }, CustomEvent: class { constructor(type,init){this.type=type;this.detail=init?.detail;} }, localStorage, indexedDB: new IDBFactory(), fetch: (...args) => fetcher(...args), Response, Request, Headers };
   vm.runInNewContext(output, context);
   const api = context.module.exports;

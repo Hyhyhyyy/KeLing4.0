@@ -34,6 +34,8 @@ fun planetTutorPayload(draft: PlanetDraft, region: PlanetRegion, question: Plane
         }
         putJsonArray("sources") {
             if (region.lesson.isNotBlank()) add(buildJsonObject { put("id", region.id.take(160)); put("title", region.title.take(180)); put("text", region.lesson.take(6000)); put("kind", "lesson") })
+            val material = planetQuestionMaterialText(question, draft.research)
+            if (material.isNotBlank()) add(buildJsonObject { put("id", "question-material:${question.id.take(130)}"); put("title", "本题题面材料"); put("text", material.take(6000)); put("kind", "lesson") })
         }
     }
 }

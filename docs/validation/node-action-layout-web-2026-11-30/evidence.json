@@ -1,0 +1,121 @@
+{
+  "mode": "Local product UI + isolated synthetic course/node responses; no real model calls",
+  "checks": [
+    {
+      "label": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "rows": [
+        {
+          "title": "二分查找的搜索不变量",
+          "lines": 1,
+          "buttonWidth": 78,
+          "buttonHeight": 34.796875,
+          "barWidth": 40,
+          "inside": true,
+          "status": "已点亮",
+          "statusNoWrap": true
+        },
+        {
+          "title": "有序性与适用条件",
+          "lines": 1,
+          "buttonWidth": 78,
+          "buttonHeight": 34.796875,
+          "barWidth": 0,
+          "inside": true,
+          "status": "待教星芽",
+          "statusNoWrap": true
+        },
+        {
+          "title": "循环终止与空区间",
+          "lines": 1,
+          "buttonWidth": 78,
+          "buttonHeight": 34.796875,
+          "barWidth": 0,
+          "inside": true,
+          "status": "待教星芽",
+          "statusNoWrap": true
+        }
+      ]
+    },
+    {
+      "label": "mobile",
+      "width": 390,
+      "height": 844,
+      "rows": [
+        {
+          "title": "二分查找的搜索不变量",
+          "lines": 1,
+          "buttonWidth": 78,
+          "buttonHeight": 34.796875,
+          "barWidth": 40,
+          "inside": true,
+          "status": "已点亮",
+          "statusNoWrap": true
+        },
+        {
+          "title": "有序性与适用条件",
+          "lines": 1,
+          "buttonWidth": 78,
+          "buttonHeight": 34.796875,
+          "barWidth": 0,
+          "inside": true,
+          "status": "待教星芽",
+          "statusNoWrap": true
+        },
+        {
+          "title": "循环终止与空区间",
+          "lines": 1,
+          "buttonWidth": 78,
+          "buttonHeight": 34.796875,
+          "barWidth": 0,
+          "inside": true,
+          "status": "待教星芽",
+          "statusNoWrap": true
+        }
+      ]
+    },
+    {
+      "label": "narrow",
+      "width": 320,
+      "height": 800,
+      "rows": [
+        {
+          "title": "二分查找的搜索不变量",
+          "lines": 1,
+          "buttonWidth": 78,
+          "buttonHeight": 34.796875,
+          "barWidth": 40,
+          "inside": true,
+          "status": "已点亮",
+          "statusNoWrap": true
+        },
+        {
+          "title": "有序性与适用条件",
+          "lines": 1,
+          "buttonWidth": 78,
+          "buttonHeight": 34.796875,
+          "barWidth": 0,
+          "inside": true,
+          "status": "待教星芽",
+          "statusNoWrap": true
+        },
+        {
+          "title": "循环终止与空区间",
+          "lines": 1,
+          "buttonWidth": 78,
+          "buttonHeight": 34.796875,
+          "barWidth": 0,
+          "inside": true,
+          "status": "待教星芽",
+          "statusNoWrap": true
+        }
+      ]
+    }
+  ],
+  "writes": [],
+  "external": [],
+  "pageErrors": [],
+  "targetNodeClicks": true,
+  "success": true
+}

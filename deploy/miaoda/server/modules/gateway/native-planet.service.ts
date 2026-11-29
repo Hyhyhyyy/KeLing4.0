@@ -44,12 +44,12 @@ export class NativePlanetService implements OnModuleInit {
   onModuleInit(): void {
     registerLearningSimilarQuestionsGenerator(async(input,signal)=>{
       signal.throwIfAborted();
-      const {kind,prompt,options}=input.question;
+      const {kind,prompt,options,materials}=input.question;
       try {
         const output:unknown=await this.capabilityService.load('keling-learning-similar-questions').call('textToJson',{
           subject:input.subject,level:input.level,goal:input.goal||'围绕原题知识点迁移练习',contextMode:input.contextMode??'auto',
           research:JSON.stringify(input.research),lesson:input.lesson,
-          question:JSON.stringify({kind:kind??'single_choice',prompt,options}),
+          question:JSON.stringify({kind:kind??'single_choice',prompt,options,...(materials?{materials}:{})}),
           instruction:input.instruction||'生成两道同题型且不同情境的补充练习',
         });
         signal.throwIfAborted();

@@ -1,3 +1,4 @@
+import {planetQuestionMediaReviewInstructions,questionMediaTextFields} from './questionMedia';
 import { z } from 'zod';
 import type { PlanetDraft,PlanetRegion,PlanetQuestion } from '@keling/shared';
 import { AIError } from '../ai/catalog';
@@ -37,7 +38,8 @@ code只能ANSWER_EXPLANATION_CONFLICT、ORDER_BASIS_MISSING、ORDER_NOT_UNIQUE�
 每道本次范围内的ordering题都必须且只能有一个orderingChecks项。basis仅chronology/numeric/explicit_sequence/unsupported，direction仅ascending/descending。chronology或numeric必须用共同尺度和一个明确unit，items覆盖全部选项且optionIndex是0起始的真实选项位置，value必须是材料可支持的有限数值，并逐字出现在该项证据quote中，不得编造数值或隐含换算。explicit_sequence只用于材料明确给出的先后步骤，unit写position，value为依据该顺序得到的序位，不得用它绕过时间或数量的数值检查。
 每个items项至少一条真实证据，排序依据只能引用source或lesson，不能拿题目自身答案和解析循环证明。材料无共同尺度、只有并列关系、必要比较值未给出或无法得到唯一依据时，basis写unsupported、unit写空字符串、items写[]，direction保留ascending；不要编造值满足格式。已有可比较值但出现并列时保留相同value，服务器将判定不唯一。服务器会按value和direction重新计算顺序，与answerIndices比较，并验证引用文字是否实际存在。
 “同年、随后、此前”等指代不能直接冒充摘录中出现的数值。可以引用同一原文中包含明确年份与该事件的完整连续片段；不能拼接或改写。多个事件只有同年而无更细时间或明确先后时不能确定唯一排序，报告ORDER_NOT_UNIQUE；年份完全缺乏可核对数值时用unsupported。修复建议应改成资料能支持的题型或提供真实明确顺序，不能为维持排序题而虚构月日或顺序。
-若输入附有previousOutput和validationFeedback，这是仅一次审核输出格式修复，不是重写课程。返回完整审核对象，按反馈修复缺项、错误字段名和引用；保留已识别的实质问题，不得删除问题以宣布通过。quote必须逐字来自所指原字段，不能只把错误引用润色一下。原排序证据无法逐字核实时可降为unsupported并保留问题；不得凭空更换比较值凑参考答案。`;
+若输入附有previousOutput和validationFeedback，这是仅一次审核输出格式修复，不是重写课程。返回完整审核对象，按反馈修复缺项、错误字段名和引用；保留已识别的实质问题，不得删除问题以宣布通过。quote必须逐字来自所指原字段，不能只把错误引用润色一下。原排序证据无法逐字核实时可降为unsupported并保留问题；不得凭空更换比较值凑参考答案。
+${planetQuestionMediaReviewInstructions}`;
 
 /** Deployment adapter registration; no HTTP request can install a reviewer. */
 export function registerPlanetContentReviewer(callback:PlanetContentReviewer|undefined){reviewer=callback;}
@@ -63,7 +65,7 @@ export function validateReview(raw:unknown,draft:PlanetDraft,scopeQuestionId?:st
   const texts=new Map<string,string[]>();
   const sourceResearch=(questionId?:string)=>questions.find(q=>q.id===(scopeQuestionId||questionId))?.practiceResearch??draft.research;
   for(const region of regions)texts.set('lesson:'+region.id,[region.lesson]);
-  for(const q of questions)texts.set('question:'+q.id,[q.prompt,...q.options,q.explanation,q.referenceAnswer||'',...(q.rubric||[])]);
+  for(const q of questions)texts.set('question:'+q.id,[q.prompt,...q.options,q.explanation,q.referenceAnswer||'',...(q.rubric||[]),...questionMediaTextFields(q)]);
   for(const node of nodes)texts.set('graphNode:'+node.id,[node.title,node.summary]);
   const evidenceProblem=(evidence:z.infer<typeof evidenceSchema>,path:(string|number)[],questionId?:string):ValidationProblem|undefined=>{
     const source=evidence.kind==='source'?sourceResearch(questionId)?.sources.find(s=>s.id===evidence.id):undefined;

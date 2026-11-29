@@ -33,6 +33,7 @@ export { registerPlanetVisualDesigner } from './learning/planetVisual';
 export { registerPlanetContentReviewer } from './learning/planetReview';
 export { publicGenerationError } from './learning/generationErrors';
 export { registerNativeAiBridge } from './ai/native';
+export { registerTeachbackFileParser, publicTeachbackAttachmentError } from './learning/teachbackAttachments';
 export type { NativeAiBridge, NativeAiRequest, NativeAiMessage, NativeAiResult } from './ai/native';
 import { aiJobRouter } from './ai/jobs';
 import { journeyRouter } from './routes/journey';
@@ -90,7 +91,7 @@ app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     timestamp: new Date().toISOString(),
-    version: '4.5.1-learning-rc2'
+    version: '4.6.0-media-rc1'
   });
 });
 

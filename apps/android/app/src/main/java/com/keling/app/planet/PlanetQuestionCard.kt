@@ -47,7 +47,7 @@ fun planetArtworkLink(url: String): String? = planetSourceLink(url)?.takeIf {
 fun planetSimilarButtonLabel(question: PlanetQuestion, questions: List<PlanetQuestion>): String =
     if (!question.similarTo.isNullOrBlank() || questions.any { it.similarTo == question.id }) "再做两道" else "相似碎片搜索"
 
-@Composable internal fun PlanetQuestionCard(question: PlanetQuestion, answer: PlanetAnswer?, feedback: PlanetFeedback?, enabled: Boolean, similarLabel: String, onSimilar: () -> Unit, onTutor: () -> Unit, onRegenerate: (String) -> Unit, onAnswer: (PlanetResponse) -> Unit) {
+@Composable internal fun PlanetQuestionCard(question: PlanetQuestion, answer: PlanetAnswer?, feedback: PlanetFeedback?, enabled: Boolean, similarLabel: String, onSimilar: () -> Unit, onTutor: () -> Unit, onRegenerate: (String) -> Unit, research: PlanetResearch?, onAnswer: (PlanetResponse) -> Unit) {
     var selected by rememberSaveable(question.id) { mutableStateOf(answer?.selectedIndex?.takeIf { it in question.options.indices }) }
     var multiple by rememberSaveable(question.id) { mutableStateOf(answer?.selectedIndices.orEmpty()) }
     var ordering by rememberSaveable(question.id) { mutableStateOf(answer?.orderedIndices ?: question.options.indices.toList()) }
@@ -68,6 +68,7 @@ fun planetSimilarButtonLabel(question: PlanetQuestion, questions: List<PlanetQue
     Card { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text((if (question.similarTo.isNullOrBlank()) "" else "相似碎片 · ") + planetQuestionLabel(question.kind), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
         Text(question.prompt, style = MaterialTheme.typography.titleMedium)
+        PlanetQuestionMediaPanel(question, research)
         TextButton(onClick = onTutor) { Text("问星芽") }
         when (question.kind) {
             "single_choice", "true_false", "multiple_choice" -> question.options.forEachIndexed { index, option ->

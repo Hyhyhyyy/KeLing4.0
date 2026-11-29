@@ -13,6 +13,7 @@ import { getPlanet } from './planets';
 import { currentLearningNode,nodeFingerprint,recordNodeMastery } from './nodeMastery';
 import type { LearningNodeContent } from '@keling/shared';
 import { generateTeachback, TeachbackContext, TeachbackGenerator, validateTeachbackOutput, TeachbackValidationError, TeachbackValidationDiagnostic } from './teachbackModel';
+import { TeachbackAttachmentService, teachbackAttachmentSelections } from './teachbackAttachments';
 
 const MODE = 'LEARNING_PLANET_TEACHBACK';
 const REQUEST_MS = 150_000;
@@ -23,7 +24,7 @@ const identifier = z.string().min(1).max(100).regex(/^[A-Za-z0-9][A-Za-z0-9_-]*$
 const nodeInput=z.object({id:identifier,name:z.string().trim().min(1).max(180),description:z.string().max(20000),parentIds:z.array(identifier).max(500)}).strict();
 export const teachbackStartInput = z.object({ planetId:identifier.optional(),courseId:identifier.optional(),nodeId:identifier.optional(),node:nodeInput.optional(), preview:z.object({draft:z.unknown(),draftToken:z.string().min(1).max(3000)}).strict().optional(),regionId:identifier.optional(),clientRequestId:requestId }).strict().refine(value=>value.preview?!value.planetId:Number(!!value.planetId)+Number(!!value.courseId)===1).refine(value=>!!value.nodeId||!!value.node||!!value.regionId);
 
-export const teachbackTurnInput = z.object({ clientRequestId: requestId, expectedVersion: z.number().int().min(1), text: z.string().trim().min(1).max(TEACHBACK_MAX_TEXT), usedNotes: z.boolean() }).strict();
+export const teachbackTurnInput = z.object({ clientRequestId: requestId, expectedVersion: z.number().int().min(1), text: z.string().trim().min(1).max(TEACHBACK_MAX_TEXT), usedNotes: z.boolean(), attachments: teachbackAttachmentSelections.optional() }).strict();
 export const teachbackActionInput = z.object({ clientRequestId: requestId, expectedVersion: z.number().int().min(1) }).strict();
 export type TeachbackAccess = { userId?: string; token?: string };
 type Stored = { schema: 1; session: TeachbackSession; context: TeachbackContext; origin: 'saved' | 'preview' | 'course'; startHash: string; requestHashes: Record<string, string>; actions: Record<string, string>; validationFailures?:Record<string,TeachbackValidationDiagnostic> };
@@ -61,7 +62,14 @@ function decode(row: Row): Stored {
 }
 
 export class TeachbackService {
-  constructor(private db: PrismaClient, private generate: TeachbackGenerator = generateTeachback, private retain: RetainBackground = retainBackground) {}
+  readonly attachments: TeachbackAttachmentService;
+  constructor(private db: PrismaClient, private generate: TeachbackGenerator = generateTeachback, private retain: RetainBackground = retainBackground) {
+    this.attachments = new TeachbackAttachmentService(db, async (id, access, write) => {
+      const row=await this.load(id,access);
+      if(write&&(await this.present(decode(row),access)).sourceStatus==='STALE')throw new AIError('TEACHBACK_STALE_SOURCE','知识点或讲义已改变，请在新档案中添加附件',409);
+      return {owner:row.userId};
+    },retain);
+  }
 
   private ownerWhere(id: string, access: TeachbackAccess) {
     if (access.userId) return { id, mode: MODE, userId: sessionOwner(access.userId) };
@@ -183,7 +191,7 @@ export class TeachbackService {
 
   async turn(id: string, raw: unknown, access: TeachbackAccess): Promise<TeachbackSessionResponse> {
     const input = teachbackTurnInput.parse(raw), row = await this.load(id, access), stored = decode(row);
-    const requestHash = hash({ text: input.text, usedNotes: input.usedNotes });
+    const requestHash = hash({ text: input.text, usedNotes: input.usedNotes, ...(input.attachments?.length?{attachments:input.attachments}:{}) });
     if (stored.requestHashes[input.clientRequestId]) {
       if (stored.requestHashes[input.clientRequestId] !== requestHash) throw conflict();
       return { session: await this.present(stored, access) };
@@ -194,7 +202,8 @@ export class TeachbackService {
     if (stored.session.version !== input.expectedVersion || stored.session.status !== 'READY') throw conflict();
     if (stored.session.phase === 'review') throw new AIError('TEACHBACK_ROUND_COMPLETE', '本轮已进入回看，可开启下一轮补教', 409);
     if (stored.session.turns.length >= MAX_ATTEMPTS) throw new AIError('TEACHBACK_LIMIT', '本教学档案已达到轮次范围，请建立新档案', 409);
-    const turn: TeachbackTurn = { id: randomUUID(), requestId: input.clientRequestId, round: stored.session.round, phase: stored.session.phase, studentText: input.text, usedNotes: input.usedNotes, status: 'RUNNING', createdAt: new Date().toISOString() };
+    const attachments=await this.attachments.freeze(id,input.attachments||[],access);
+    const turn: TeachbackTurn = { id: randomUUID(), requestId: input.clientRequestId, round: stored.session.round, phase: stored.session.phase, studentText: input.text, usedNotes: input.usedNotes||attachments.length>0, ...(attachments.length?{attachments}:{}), status: 'RUNNING', createdAt: new Date().toISOString() };
     stored.session.turns.push(turn); stored.requestHashes[input.clientRequestId] = requestHash; stored.session.status = 'RUNNING'; this.bump(stored);
     if (!await this.cas(row, stored, new Date(Date.now() + REQUEST_MS))) {
       const latest = decode(await this.load(id, access));

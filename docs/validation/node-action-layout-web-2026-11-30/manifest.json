@@ -1,0 +1,35 @@
+{
+  "build": "passed",
+  "privateBuildLog": ".cache/node-action-layout-20261130/build.log",
+  "privateBuildLogSha256": "e56d01139e30449c249eea2ac0c77fac67ecd7fee5b82c0f30ff969b9d26d2c8",
+  "files": [
+    {
+      "path": "node-actions-desktop.png",
+      "bytes": 100479,
+      "sha256": "7c76e07f084aa164a3e5dba76f16375c454dbca5ede9dad14e6bb299ead1f1f4"
+    },
+    {
+      "path": "node-actions-mobile.png",
+      "bytes": 63866,
+      "sha256": "bd7d9ccbd9aa3a341bfe0b030e25db8987cc77465d48b056d554762b0cc5cd3c"
+    },
+    {
+      "path": "node-actions-narrow.png",
+      "bytes": 56220,
+      "sha256": "484b2c6f74d6361ff9878ab3c4639cf159026aa2267fc5be155d5d612bbcbb4d"
+    },
+    {
+      "path": "evidence.json",
+      "bytes": 3002,
+      "sha256": "ee523e48a1f590a5dd5ce6fd257a31161fbdf7a74434ccf5a5bc21d5b3e59ad9"
+    },
+    {
+      "path": "verify-node-actions.cjs",
+      "bytes": 5272,
+      "sha256": "c9218cb43b438520f34395515b9c7c2d4fbd00cd2d2c3ce76d63d94bb8d79a39"
+    }
+  ],
+  "sourceSha256": "e5176bf0b5357e39a5b0636133ad99058037b846256c137db5f7b095dabeb401",
+  "mainBundle": "index-DZRTh_nn.js",
+  "source": "apps/web/src/pages/Greenhouse/CourseDetail.css"
+}

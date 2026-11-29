@@ -6,7 +6,7 @@ import { planetStep } from './planetWork';
 import { publicGenerationError } from './generationErrors';
 
 export type VisualReference={sourceId:string;pageUrl:string;imageUrl:string;alt:string};
-export type PlanetVisualInput={subject:string;meaning:string;instruction:string;research:PlanetResearch;references:VisualReference[]};
+export type PlanetVisualInput={subject:string;meaning:string;instruction:string;research:PlanetResearch;references:VisualReference[];previousOutput?:string;validationFeedback?:string};
 export type PlanetVisualDesign={kind:'character'|'discipline'|'concept';identity:string;mainSubject:{name:string;mapping:'direct'|'analogy';rationale:string;evidence:{sourceId:string;quote:string}[];silhouetteFeature:number;surfaceFeature:number};features:{trait:string;sourceIds:string[]}[];silhouette:string;surface:string;details:string;palette:string[];referenceSourceIds:string[]};
 type Designer=(input:PlanetVisualInput,signal:AbortSignal)=>Promise<unknown>;
 let designer:Designer|undefined;
@@ -49,7 +49,13 @@ export async function preparePlanetVisual(draft:PlanetDraft,instruction:string,s
  if(research.status!=='grounded')throw publicGenerationError({code:research.failure?.code??'VISUAL_RESEARCH_UNAVAILABLE'},'visual_prepare');
  const input:PlanetVisualInput={subject:draft.subject,meaning:draft.meaningAnalysis?.overview||draft.goal,instruction,research,references:[]};
  planetStep('visual_prepare','running','visual_design');
- const output=await designer(input,signal);let design:PlanetVisualDesign;try{design=validatePlanetVisualDesign(output,research);}catch(error){throw error instanceof AIError&&error.code==='VISUAL_DESIGN_INVALID'?error:visualFailure('VISUAL_PLAN_INVALID');}
+ const activeDesigner=designer;let output=await activeDesigner(input,signal),design:PlanetVisualDesign;
+ try{design=validatePlanetVisualDesign(output,research);}catch(error){
+  const failure=error instanceof AIError&&error.code==='VISUAL_DESIGN_INVALID'?error:visualFailure('VISUAL_PLAN_INVALID');
+  signal.throwIfAborted();planetStep('visual_prepare','running','repairing');
+  output=await activeDesigner({...input,previousOutput:(JSON.stringify(output)??'null').slice(0,16000),validationFeedback:failure.message+' 请检查mainSubject的mapping、两项从0开始的features索引、这些特征与主体逐字引用sourceId的对应关系，以及source snippet逐字引文。返回完整设计，不改主题、不造引用、不削弱主体形态。'},signal);
+  try{design=validatePlanetVisualDesign(output,research);}catch(finalError){throw finalError instanceof AIError&&finalError.code==='VISUAL_DESIGN_INVALID'?finalError:visualFailure('VISUAL_PLAN_INVALID');}
+ }
  signal.throwIfAborted();planetStep('visual_prepare','running','visual_reference');
  const selected=design.referenceSourceIds.map(id=>research.sources.find(s=>s.id===id)!);
  const references=await collectReferences(selected,signal);

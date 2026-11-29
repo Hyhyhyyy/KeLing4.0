@@ -1,6 +1,6 @@
 {
   "name": "keling-monorepo",
-  "version": "4.5.1-learning-rc2",
+  "version": "4.6.0-media-rc1",
   "private": true,
   "description": "课灵 - 多端知识管理应用",
   "workspaces": [

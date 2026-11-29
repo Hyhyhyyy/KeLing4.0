@@ -72,7 +72,8 @@ import com.keling.app.ui.components.*
                 Card { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("我 · 老师 / 第 ${turn.round} 轮 · ${teachbackPhaseLabel(turn.phase)}", style = MaterialTheme.typography.titleMedium)
                     Text(turn.studentText)
-                    Text(if (turn.usedNotes) "参考了讲义" else "本次未标记参考讲义", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+                    Text(if (turn.usedNotes) "参考了讲义或文件" else "本次未标记参考资料", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+                    TeachbackTurnAttachments(turn.attachments, vm::markNotesViewed)
                     if (turn.status == "FAILED" || turn.status == "CANCELLED") {
                         Text(if (turn.status == "CANCELLED") "本次等待已取消，讲解原文保留" else turn.error?.message ?: "星芽暂未回应，讲解原文保留", color = MaterialTheme.colorScheme.error)
                         if (turn.phase == session.phase && turn.round == session.round) TextButton(onClick = { vm.restore(turn) }, enabled = !state.busy && teachbackCanSend(session)) { Text("接着修改这段讲解") }
@@ -112,11 +113,12 @@ import com.keling.app.ui.components.*
                 Card { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(when (session.phase) { "clarify" -> "把疑点讲得更清楚"; "transfer" -> "先检查星芽的复述，再教新情境"; else -> "用自己的话，讲给星芽听" }, style = MaterialTheme.typography.titleLarge)
                     OutlinedTextField(state.draft.text, vm::edit, modifier = Modifier.fillMaxWidth(), enabled = enabled && !state.busy, minLines = 5, maxLines = 12, label = { Text(when (session.phase) { "clarify" -> "回应星芽的问题，补上原因或例子"; "transfer" -> "指出复述中的问题，解释新情境"; else -> "是什么、为什么，以及一个例子" }) })
+                    TeachbackAttachmentPanel(vm, enabled)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(state.draft.usedNotes, vm::setUsedNotes, enabled = !state.busy && !state.draft.notesViewed)
-                        Text("这段讲解参考了讲义", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        Text("这段讲解参考了讲义或文件", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                     }
-                    StellarActionButton(if (session.phase == "explain") "讲给星芽" else "把这段讲清楚", vm::send, Modifier.fillMaxWidth(), enabled && !state.busy && state.draft.text.isNotBlank())
+                    StellarActionButton(if (session.phase == "explain") "讲给星芽" else "把这段讲清楚", vm::send, Modifier.fillMaxWidth(), enabled && vm.canSendDraft())
                 } }
             } else if (session.phase == "review") {
                 Text("回看讲解与疑点，再决定下一步。", style = MaterialTheme.typography.bodyLarge)
@@ -145,7 +147,7 @@ import com.keling.app.ui.components.*
     var expanded by remember(evidence, session.round, session.phase) { mutableStateOf(false) }
     TextButton(onClick = { if (!expanded) onView(evidence); expanded = !expanded }) { Text(if (expanded) "收起对应片段" else "查看对应片段") }
     if (expanded) evidence.forEach { item ->
-        val label = when (item.kind) { "student" -> "我的讲解"; "lesson" -> "本次讲义"; "node" -> session.source.node?.name ?: "本次知识点"; else -> session.source.sources.find { it.id == item.id }?.title ?: "参考来源" }
+        val label = when (item.kind) { "student" -> "我的讲解"; "lesson" -> "本次讲义"; "node" -> session.source.node?.name ?: "本次知识点"; "attachment" -> session.turns.flatMap { it.attachments }.firstOrNull { file -> file.spans.any { it.id == item.id } }?.let { file -> file.name + (file.spans.find { it.id == item.id }?.page?.let { " · 第 $it 页" } ?: "") } ?: "本次文件片段"; else -> session.source.sources.find { it.id == item.id }?.title ?: "参考来源" }
         Text(label, style = MaterialTheme.typography.labelLarge); Text(item.quote, style = MaterialTheme.typography.bodyMedium)
     }
 }

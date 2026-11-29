@@ -37,6 +37,17 @@ async function completeQuestion(db,owner,planet,q){const request={questionId:q.i
 async function generated(owner,body=content()){const {draft,draftToken}=await generatePlanet({subject:'数学',level:'入门',goal:'分数'},owner,undefined,syntheticCompletion(body,(_data,args)=>assert.equal(args[5],8192)),env);return {draft,draftToken};}
 async function fixture(fn){const db=new PrismaClient(),owner=randomUUID(),other=randomUUID();try{for(const id of[owner,other])await db.user.create({data:{id,email:id+'@planet.test',passwordHash:'synthetic'}});await fn({db,owner,other});}finally{await db.user.deleteMany({where:{id:{in:[owner,other]}}});await db.$disconnect();}}
 
+test('equivalent generated fill answers are deduplicated before repair without changing grading semantics',async()=>fixture(async({owner})=>{
+ const body=content();for(const q of body.regions.flatMap(r=>r.questions))if(q.kind==='fill_blank')q.acceptedAnswers=['二',' 二 ','2','２'];let calls=0;
+ const out=await generatePlanet({subject:'合成'},owner,undefined,syntheticCompletion(body,()=>calls++),env);assert.equal(calls,1);
+ for(const q of out.draft.regions.flatMap(r=>r.questions).filter(q=>q.kind==='fill_blank'))assert.deepEqual(q.acceptedAnswers,['二','2']);
+}));
+test('generated question link and diagram survive signed confirmation and stored readback',async()=>fixture(async({db,owner})=>{
+ const body=content();body.regions[0].questions[0].materials={links:[{sourceId:'s1',label:'合成材料原文',excerpt:'这条合成来源只用于检验引用合同'}],diagram:{title:'两处位置',description:'左侧矩形和右侧圆形，仅作接口测试，不按比例。',elements:[{kind:'rect',x:50,y:80,width:140,height:100,tone:'mint'},{kind:'ellipse',cx:400,cy:130,rx:70,ry:50,tone:'gold'}]}};
+ const preview=await generated(owner,body),saved=await confirmPlanet(db,owner,{...preview,clientRequestId:randomUUID()}),read=await getPlanet(db,owner,saved.id);
+ assert.deepEqual(read.draft.regions[0].questions[0].materials,body.regions[0].questions[0].materials);
+}));
+
 test('optional artwork warning remains outside the signed draft and does not prevent confirmation',async()=>fixture(async({db,owner})=>{
  const out=await generatePlanet({subject:'数学'},owner,undefined,syntheticCompletion(content()),env);assert.equal(out.draft.artwork.status,'fallback');assert.equal(out.warnings[0].code,'NOT_CONFIGURED');assert.equal(out.warnings[0].stage,'artwork');assert.ok(!('warning'in out.draft.artwork));assert.ok(!('warnings'in out.draft));
  const saved=await confirmPlanet(db,owner,{draft:out.draft,draftToken:out.draftToken,clientRequestId:randomUUID()});assert.equal(saved.draft.artwork.status,'fallback');assert.deepEqual(saved.progress.answers,{});

@@ -8,6 +8,7 @@ import { moveOrder, questionKind, questionLabels, questionResponse } from './pra
 import { PlanetRegenerate } from './PlanetRegenerate';
 import { PlanetSimilar } from './PlanetSimilar';
 import { PlanetHint } from './PlanetHint';
+import { PlanetQuestionMaterials } from './PlanetQuestionMaterials';
 
 export type PracticeRecord={question:PlanetQuestion;response:PlanetResponse;feedback:PlanetFeedback};
 type Props={planet:PlanetRecord;regionIndex:number;questionIndex:number;busy:boolean;setBusy:(v:boolean)=>void;setError:(v:string)=>void;onPlanet:(v:PlanetRecord)=>void;onNext:()=>void;onQuestion:(index:number)=>void;onResponse:(v:PracticeRecord)=>void};
@@ -36,7 +37,7 @@ export function PlanetPractice(props:Props) {
     <SectionTitle kind="voyage">探索练习 {questionIndex+1} / {region.questions.length}</SectionTitle>
     <nav className="planet-question-nav" aria-label="本区练习">{region.questions.map((item,i)=>{const answer=planet.progress.answers[item.id];return <button type="button" key={item.id} disabled={busy} aria-current={i===questionIndex?'step':undefined} aria-label={`第${i+1}题${answer?.correct||answer?.reviewed?'，已探索':''}`} onClick={()=>onQuestion(i)}>{i+1}{answer?.correct||answer?.reviewed?<span className="planet-question-done" aria-hidden="true"/>:null}</button>;})}</nav>
     <span className="planet-question-kind">{questionLabels[kind]}{q.similarTo?' · 相似碎片':''}</span>
-    <fieldset className="planet-question" disabled={busy}><legend>{q.prompt}</legend>
+    <fieldset className="planet-question" disabled={busy}><legend>{q.prompt}</legend><PlanetQuestionMaterials question={q} draft={planet.draft}/>
       {['single_choice','true_false','multiple_choice'].includes(kind)&&q.options.map((option,index)=><label key={index} className={feedback&&(kind==='multiple_choice'?feedback.expectedIndices?.includes(index):index===feedback.expectedIndex)?'planet-answer-reference':''}><input type={kind==='multiple_choice'?'checkbox':'radio'} name={q.id} checked={kind==='multiple_choice'?multiple.includes(index):selected===index} onChange={()=>{if(kind==='multiple_choice')setMultiple(v=>v.includes(index)?v.filter(i=>i!==index):[...v,index]);else setSelected(index);clearFeedback();}}/><span>{kind==='true_false'?'':`${String.fromCharCode(65+index)}. `}{option}</span></label>)}
       {kind==='fill_blank'&&<label className="planet-text-answer"><span>你的答案</span><input type="text" autoComplete="off" value={answerText} maxLength={500} onChange={e=>{setAnswerText(e.target.value);clearFeedback();}} placeholder="填写关键词或短句"/></label>}
       {kind==='short_answer'&&<label className="planet-text-answer"><span>用自己的话回答</span><textarea value={answerText} maxLength={2000} rows={5} onChange={e=>{setAnswerText(e.target.value);clearFeedback();}} placeholder="写下你的解释、例子或判断依据"/></label>}

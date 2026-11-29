@@ -1,0 +1,11 @@
+{
+  "id": "keling-teachback-document",
+  "pluginKey": "@official-plugins/ai-doc-parser",
+  "pluginVersion": "1.0.16",
+  "name": "课灵教学附件文档读取",
+  "description": "读取学生提供的Word附件正文，作为教学参考而非掌握证据",
+  "paramsSchema": {"type":"object","properties":{"fileUrl":{"type":"array","format":"plugin-file-url","description":"本会话拥有的单个文档，由FileService生成的临时签名URL","items":{"type":"string"}}},"required":["fileUrl"]},
+  "formValue": {"fileUrl":"{{input.fileUrl}}"},
+  "createdAt":1795971600000,
+  "updatedAt":1795971600000
+}

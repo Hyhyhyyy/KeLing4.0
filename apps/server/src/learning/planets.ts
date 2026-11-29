@@ -1,6 +1,7 @@
 import { randomUUID, createHash } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
+import {normalizeGeneratedPlanetAnswers,normalizeGeneratedQuestionAnswers} from './planetGeneratedOutput';
 import { PrismaClient, Prisma } from '@prisma/client';
 import { PlanetDraft, PlanetRecord, PlanetFeedback, PlanetResponse, PLANET_NOTE_TYPE, validatePlanetDraft, emptyPlanetProgress, answerPlanetQuestion, completedPlanetRegionIds, normalizePlanetText } from '@keling/shared';
 import { EnhancedPlanetInput, groundedInput, planetDesignInstructions, assertPlanetQuality, generatePlanetArtwork, generateOneQuestion, prepareSimilarQuestions,canGeneratePlanetArtwork } from './planetEnhancement';
@@ -41,7 +42,7 @@ async function finishGeneration(raw:unknown,input:GenerationInput,enriched:Enhan
  const validate=(value:unknown)=>{
   planetStep('compose','running','validating');
   if(value&&typeof value==='object'&&'topicSupported' in value&&value.topicSupported===false)throw new AIError('RESEARCH_INSUFFICIENT','检索资料尚不能支持这个主题的可靠解释，请补充具体用法、别称或背景；未创建星球',422);
-  const sealed=sealPlanet({...value as object,artwork:undefined,research:enriched.research},input,userId,providerId,model);
+  const sealed=sealPlanet({...normalizeGeneratedPlanetAnswers(value) as object,artwork:undefined,research:enriched.research},input,userId,providerId,model);
   try{assertPlanetQuality(sealed.draft,input.questionCount);}catch(error){if(!(error instanceof AIError)||error.code!=='INVALID_PLANET')throw error;throw new PlanetDiagnosticError(error.code,error.message,error.status,reportRejectedPlanet(sealed.draft,error));}
   return sealed.draft;
  };
@@ -148,7 +149,7 @@ async function appendSimilarQuestions(draft:PlanetDraft,questionId:string,instru
     if(['single_choice','multiple_choice'].includes(item.kind??'single_choice')&&(!Array.isArray(item.options)||item.options.length<4))throw invalidQuestion('相似选择题至少需要四个选项','选择题选项不完整，未保存，请重试');
     if(item.kind==='multiple_choice'&&(!Array.isArray(item.answerIndices)||item.answerIndices.length<2))throw invalidQuestion('相似多选题至少需要两个正确选项','选择题选项不完整，未保存，请重试');
     const id='q_'+randomUUID().replace(/-/g,'');ids.push(id);seen.add(fingerprint(item));
-    region.questions.push({...item,id,similarTo:questionId,practiceResearch:prepared.research});
+    region.questions.push({...normalizeGeneratedQuestionAnswers(item) as typeof item,id,similarTo:questionId,practiceResearch:prepared.research});
    }
    let valid:PlanetDraft;try{valid=validatePlanetDraft(next);}catch(error){throw new PlanetDiagnosticError('INVALID_QUESTION','相似练习的答案、结构或新来源不完整，已保留原内容',422,reportRejectedPlanet(next,error));}
    planetStep('compose','completed');planetStep('review','running','reviewing');

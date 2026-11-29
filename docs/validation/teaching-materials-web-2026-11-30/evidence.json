@@ -1,0 +1,72 @@
+{
+  "mode": "Local product UI + isolated synthetic APIs; no real AI or production writes",
+  "external": [],
+  "unexpectedWrites": [],
+  "pageErrors": [],
+  "turnInputs": [
+    {
+      "clientRequestId": "13917423-e527-407f-8a3e-fbbe5cc48c7b",
+      "expectedVersion": 1,
+      "text": "我把同一块饼平均分，先说明整体，再说明每份大小相同。",
+      "usedNotes": true,
+      "attachments": [
+        {
+          "attachmentId": "a2",
+          "contentHash": "content-a2",
+          "spanIds": [
+            "span-a2-0"
+          ]
+        }
+      ]
+    },
+    {
+      "clientRequestId": "f771ed37-6f4c-4ee9-b1da-58a80c37c70f",
+      "expectedVersion": 3,
+      "text": "我把同一块饼平均分，先说明整体，再说明每份大小相同。",
+      "usedNotes": true,
+      "attachments": [
+        {
+          "attachmentId": "a2",
+          "contentHash": "content-a2",
+          "spanIds": [
+            "span-a2-0"
+          ]
+        }
+      ]
+    }
+  ],
+  "screens": [
+    "question-materials-desktop.png",
+    "question-materials-mobile.png",
+    "question-diagram-zoom-mobile.png",
+    "attachment-parse-failure-mobile.png",
+    "attachment-parse-failure-mobile-full.png",
+    "attachment-selection-desktop.png",
+    "attachment-selection-mobile.png",
+    "teaching-failure-retains-material-mobile.png",
+    "teaching-failure-retains-material-mobile-full.png",
+    "attachment-archive-mobile.png",
+    "attachment-archive-mobile-full.png",
+    "attachment-archive-desktop.png",
+    "attachment-cancel-mobile.png"
+  ],
+  "localWaitThenRefreshUsesSameAttachment": true,
+  "parseCancelRetainsFileAndText": true,
+  "uncertainUploadRetriesSameRequest": true,
+  "cancelCompletionRaceUsesReturnedReady": true,
+  "checks": {
+    "fileSelectionRequiresExplicitUpload": true,
+    "parseFailurePreservesFileAndText": true,
+    "selectedSpansOnlySent": true,
+    "teachingFailureRetainsAttachmentsAndText": true,
+    "retryUsesNewRequestId": true,
+    "successClearsCurrentSelection": true,
+    "archiveShowsFrozenTextAndPage": true,
+    "attachmentEvidenceNamed": true,
+    "practiceInputSurvivesPendingTeaching": true,
+    "questionLinksFromResearchOnly": true,
+    "safeSvgNoRawMarkup": true,
+    "mobileZoomScrollsOnlyFigure": true
+  },
+  "success": true
+}

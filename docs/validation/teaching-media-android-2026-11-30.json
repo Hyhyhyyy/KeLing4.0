@@ -1,0 +1,156 @@
+{
+  "date": "2026-11-30",
+  "version": "4.6.0-media-rc1",
+  "versionCode": 38,
+  "scope": "Android implementation, JVM tests, isolated rendering/file-picker fixture, final APK install. No production attachment/model claim.",
+  "apk": {
+    "apk": "C:\\Users\\lenovo\\Documents\\ChatGPT\\KeLing_ICT\\apps\\android\\app\\build\\teaching-media-proof\\final\\keling-4.6.0-media-rc1.apk",
+    "bytes": 85536483,
+    "sha256": "19e43db35f42a0227a3676cdecd0fc05dfd9927d8aa2709f8f93fb5003604494",
+    "certificateSha256": "e7b4d86c7a02fb6bb1d21215c393b347d2d67652e5e45dfbe3a3d6c66b7c67a3",
+    "fixtureAbsent": true,
+    "productionHttpsBaseVerified": true
+  },
+  "verification": {
+    "fullUnitTests": 198,
+    "targetedTests": 36,
+    "newAttachmentTests": 11,
+    "newMediaTests": 4,
+    "regressionTargetedTests": 21,
+    "lint": {
+      "Fatal": 0,
+      "Error": 0,
+      "Warning": 40,
+      "Information": 0
+    },
+    "failureMappingsMatched": 13,
+    "resources": {
+      "graph": [
+        {
+          "path": "assets/graph-editor/editor-45BADF5U.css",
+          "sha256": "dc40a22e36ad0f469db053f1047c2645b11f589d9ce4168869094fc4b79eec78"
+        },
+        {
+          "path": "assets/graph-editor/editor-EIFBOCLQ.js",
+          "sha256": "fb78605a41be1dfcc1eb641073d8707d0bd7e769442486dd6ec391817b8b44db"
+        },
+        {
+          "path": "assets/graph-editor/index.html",
+          "sha256": "e5aeaa07ea04b9981c4c2111cc0e2ce14edc4fc61126180d104682e789792ba5"
+        },
+        {
+          "path": "assets/graph-editor/licenses.json",
+          "sha256": "f8bd2bdeca1a91a826783473ddf853a3ad581404810403c544e13f4e7e822a6a"
+        },
+        {
+          "path": "assets/graph-editor/manifest.json",
+          "sha256": "2ae1247bcb79189e7c334878f50751fa8d79321d1e4f2fdf4c05405e6a6c12b3"
+        }
+      ],
+      "stellarImages": 70,
+      "stellarJson": [
+        "assets/stellar/manifest.json",
+        "assets/stellar/subject-planets.json"
+      ],
+      "stellarTotal": 72,
+      "fontPath": "res/font/stzhongs.ttf",
+      "fontSha256": "e822a3f2859a6cc982f04c6ad1eabc18371ce26d6874b710188a30c35dced0f1"
+    }
+  },
+  "ui": {
+    "device": "dedicated AVD emulator-5584 / Android34",
+    "pixels": [
+      720,
+      1560
+    ],
+    "densityDpi": 320,
+    "widthDp": 360,
+    "fixtureVersionCode": 37,
+    "fixtureBuildBoundary": "4.6 feature code with pre-release code37 metadata; final wording clarifies that selected spans are used for the teaching turn and labels archive spans as selected spans.",
+    "actualFilePicker": true,
+    "fixtureTextFileBytes": 304,
+    "parsedSpans": 4,
+    "selectedSpans": [
+      2,
+      3
+    ],
+    "selectedUtf16Chars": 53,
+    "draftAndSelectionRetainedAcrossPanelSwitch": true,
+    "failedAttachmentBlockedSend": true,
+    "previousSelectionRetainedOnFailure": true,
+    "archiveContainedOnlySelectedSpans": true,
+    "diagramAllFivePrimitivesRendered": true,
+    "diagramEnlargementAndHorizontalPan": true,
+    "finalInstallVerifiedCode": 38,
+    "accountActions": "existing session; normal launch/read only",
+    "productionModelCalls": 0,
+    "productionMutations": 0
+  },
+  "deviceClosure": {
+    "status": "closed",
+    "serial": "emulator-5584",
+    "verifiedAbsentAt": "2026-11-29T17:24:04.965184+00:00",
+    "testFilesRemoved": true,
+    "onlyOwnedDeviceClosed": true
+  },
+  "build": {
+    "command": "gradle -p apps/android :app:testDebugUnitTest :app:assembleDebug :app:lintDebug --console=plain --max-workers=2 --no-daemon",
+    "result": "BUILD SUCCESSFUL",
+    "logPath": ".cache/attachments-android-20261130/final-build.log",
+    "logSha256": "e3f8207adb669cb8c730c91e08af468471ab3d4b8490d45bd9a0bb04e201f644",
+    "fixtureInjection": "cache-only Gradle init script, omitted from final build; main/debug source manifests unchanged except root version metadata"
+  },
+  "screenshots": [
+    {
+      "file": "final-code38-home.png",
+      "sha256": "90f38f3b00bf514806fc5f8fc51a74bc0d12ed81c890d0d54d4146813f56291c",
+      "scope": "final APK installation and read-only existing account"
+    },
+    {
+      "file": "fixture-attachment-ready.png",
+      "sha256": "3bdb712eeee3ef9961681c1a4db4519a63fc532c9c4f028365e6870cc4315864",
+      "scope": "local deterministic UI fixture; no real parsing/model"
+    },
+    {
+      "file": "fixture-attachment-spans.png",
+      "sha256": "2c8f1234e88c48e05f7c845105c3f1835487e7f31cf02813303f989b6d529265",
+      "scope": "local deterministic UI fixture; no real parsing/model"
+    },
+    {
+      "file": "fixture-diagram-enlarged.png",
+      "sha256": "3ea65abbb4b67e151f235330443d7829cbdf35570bd0f7cc582c3a675152a128",
+      "scope": "local deterministic UI fixture; no real parsing/model"
+    },
+    {
+      "file": "fixture-diagram-pan-right.png",
+      "sha256": "070114b58a02084802a67af7288aa35c34014990fde0a6084da73f8608dc3261",
+      "scope": "local deterministic UI fixture; no real parsing/model"
+    },
+    {
+      "file": "fixture-parse-failure-preserved.png",
+      "sha256": "91104e189266225a65d02b3cd0abedb633eb1bd349f9e40510709a1f7c07ed22",
+      "scope": "local deterministic UI fixture; no real parsing/model"
+    },
+    {
+      "file": "fixture-question-material.png",
+      "sha256": "049807a8b6f0b76ab2944ccd53eb31cd4c49006f81910645c49711046402b0e9",
+      "scope": "local deterministic UI fixture; no real parsing/model"
+    },
+    {
+      "file": "fixture-selected-spans.png",
+      "sha256": "82b464a7079dfc7037214b674d814f408bbd2cb090d735969fb02f47be832962",
+      "scope": "local deterministic UI fixture; no real parsing/model"
+    },
+    {
+      "file": "fixture-turn-attachment-archive.png",
+      "sha256": "e6decf14f26146ed2ef711103aa0518d8140216f413ffd864a2ead4dfd66d234",
+      "scope": "local deterministic UI fixture; no real parsing/model"
+    }
+  ],
+  "limits": [
+    "DOCX/PNG/JPEG are enabled only by live server capabilities; no real production parsing/OCR call was made by Android in this validation.",
+    "Temporary local service returns deterministic parse results and a clearly labelled teaching reply; it is not model evidence.",
+    "No physical device or accessibility service test in this round.",
+    "No deployment, upload, commit or push performed by this agent."
+  ]
+}

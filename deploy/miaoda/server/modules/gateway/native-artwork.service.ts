@@ -32,6 +32,7 @@ export class NativeArtworkService implements OnModuleInit {
         const result: unknown = await this.capabilities.load('keling-planet-visual-design').call('textToJson', {
           subject:input.subject, meaning:input.meaning, instruction:input.instruction,
           research:JSON.stringify(input.research), references:JSON.stringify(input.references),
+          previousOutput:input.previousOutput??'',validationFeedback:input.validationFeedback??'',
         });
         signal.throwIfAborted();return result;
       } catch (error) {

@@ -6,7 +6,7 @@ import java.time.Instant
 import java.text.Normalizer
 import java.util.Locale
 
-@Serializable data class PlanetQuestion(val id: String, val prompt: String, val options: List<String> = emptyList(), val answerIndex: Int = 0, val explanation: String, val kind: String = "single_choice", val answerIndices: List<Int>? = null, val acceptedAnswers: List<String>? = null, val referenceAnswer: String? = null, val rubric: List<String>? = null, val sourceIds: List<String>? = null, val similarTo: String? = null, val practiceResearch: PlanetResearch? = null)
+@Serializable data class PlanetQuestion(val id: String, val prompt: String, val options: List<String> = emptyList(), val answerIndex: Int = 0, val explanation: String, val kind: String = "single_choice", val answerIndices: List<Int>? = null, val acceptedAnswers: List<String>? = null, val referenceAnswer: String? = null, val rubric: List<String>? = null, val sourceIds: List<String>? = null, val similarTo: String? = null, val practiceResearch: PlanetResearch? = null, val materials: PlanetQuestionMaterials? = null)
 @Serializable data class PlanetRegion(val id: String, val title: String, val description: String, val prerequisiteIds: List<String> = emptyList(), val estimatedMinutes: Int, val lesson: String, val objectives: List<String>, val questions: List<PlanetQuestion>, val sourceIds: List<String>? = null)
 @Serializable data class PlanetGenerator(val providerId: String, val model: String, val at: String)
 @Serializable data class PlanetSource(val id: String, val title: String, val url: String, val snippet: String, val publishedAt: String? = null)

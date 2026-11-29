@@ -1,3 +1,4 @@
+import { validatePlanetQuestionMaterials, type PlanetQuestionMaterials } from './planetQuestionMedia';
 /** Generated practice is deliberately separate from audited expedition/mastery evidence. */
 export type PlanetQuestionKind = 'single_choice'|'multiple_choice'|'true_false'|'fill_blank'|'ordering'|'short_answer';
 export type PlanetSource = {id:string;title:string;url:string;snippet:string;publishedAt?:string};
@@ -5,7 +6,7 @@ export type PlanetResearch = {status:'grounded'|'insufficient'|'unavailable';int
 export type PlanetMeaningAnalysis = {overview:string;interpretations:{label:string;description:string;context:string}[];contrasts:string[];caveats:string[]};
 export type PlanetArtwork = {status:'generated'|'fallback';url?:string;prompt:string;provider?:string;generatedAt?:string};
 export type PlanetKnowledgeGraph = {nodes:{id:string;title:string;summary:string;sourceIds:string[]}[];edges:{source:string;target:string;label:string;kind:'hierarchy'|'related'}[]};
-export type PlanetQuestion = {id:string;prompt:string;options:string[];answerIndex:number;explanation:string;kind?:PlanetQuestionKind;answerIndices?:number[];acceptedAnswers?:string[];referenceAnswer?:string;rubric?:string[];sourceIds?:string[];similarTo?:string;practiceResearch?:PlanetResearch};
+export type PlanetQuestion = {id:string;prompt:string;options:string[];answerIndex:number;explanation:string;kind?:PlanetQuestionKind;answerIndices?:number[];acceptedAnswers?:string[];referenceAnswer?:string;rubric?:string[];sourceIds?:string[];similarTo?:string;practiceResearch?:PlanetResearch;materials?:PlanetQuestionMaterials};
 export type PlanetRegion = {id:string;title:string;description:string;prerequisiteIds:string[];estimatedMinutes:number;lesson:string;objectives:string[];questions:PlanetQuestion[];sourceIds?:string[]};
 export type PlanetDraft = {id:string;subject:string;level:string;goal:string;title:string;story:string;planetStyleIndex:number;regions:PlanetRegion[];reviewStatus:'UNREVIEWED';generatedBy:{providerId:string;model:string;at:string};research?:PlanetResearch;meaningAnalysis?:PlanetMeaningAnalysis;artwork?:PlanetArtwork;knowledgeGraph?:PlanetKnowledgeGraph};
 export type PlanetResponse = {selectedIndex?:number;selectedIndices?:number[];text?:string;orderedIndices?:number[];selfReview?:boolean};
@@ -53,6 +54,7 @@ export function validatePlanetDraft(raw:unknown):PlanetDraft{
    if(q.sourceIds!==undefined)result.sourceIds=sourceIds(q.sourceIds,practice?new Set(practice.sources.map(s=>s.id)):knownSources);
    if(q.similarTo!==undefined){result.similarTo=identifier(q.similarTo);if(!result.sourceIds?.length)throw new Error('相似碎片必须引用本次检索资料');}
    if(practice)result.practiceResearch=practice;
+   if(q.materials!==undefined)result.materials=validatePlanetQuestionMaterials(q.materials,practice?.sources??evidence?.sources??[]);
    return result;
   })};
   const baseCount=result.questions.filter(q=>!q.similarTo).length;if(baseCount<1||baseCount>6)throw new Error('每区基础练习数量须为 1 至 6 道');

@@ -105,6 +105,7 @@ private enum class PlanetPhase(val label: String) { LEARN("学习"), PRACTICE("�
                             Card { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text("相似碎片", style = MaterialTheme.typography.titleMedium)
                                 Text(question.prompt)
+                                PlanetQuestionMediaPanel(question, planet.draft.research)
                                 PlanetSources(question.practiceResearch ?: planet.draft.research, question.sourceIds)
                             } }
                         }
@@ -119,7 +120,7 @@ private enum class PlanetPhase(val label: String) { LEARN("学习"), PRACTICE("�
                             val answer = planet.progress.answers[question.id]
                             val feedback = state.feedback[question.id]
                             answerStateHolder.SaveableStateProvider("${planet.id}:${question.id}") {
-                                PlanetQuestionCard(question, answer, feedback, !state.busy && unlocked, planetSimilarButtonLabel(question, region.questions), { vm.similar(question.id) }, { tutorQuestionId = question.id }, { vm.regenerate("question", question.id, it) }) { vm.answer(question.id, it) }
+                                PlanetQuestionCard(question, answer, feedback, !state.busy && unlocked, planetSimilarButtonLabel(question, region.questions), { vm.similar(question.id) }, { tutorQuestionId = question.id }, { vm.regenerate("question", question.id, it) }, planet.draft.research) { vm.answer(question.id, it) }
                             }
                         }
                         item { Card { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -158,6 +159,7 @@ private enum class PlanetPhase(val label: String) { LEARN("学习"), PRACTICE("�
                         Text("${region.questions.size} 道探索题 · 约 ${region.estimatedMinutes} 分钟", style = MaterialTheme.typography.bodySmall)
                         region.questions.forEach { question -> key(question.id) {
                             Text("${if (question.similarTo.isNullOrBlank()) "" else "相似碎片 · "}${planetQuestionLabel(question.kind)}：${question.prompt}", style = MaterialTheme.typography.bodyMedium)
+                            PlanetQuestionMediaPanel(question, draft.research)
                             PlanetSources(question.practiceResearch ?: draft.research, question.sourceIds)
                             TextButton(onClick = { tutorQuestionId = question.id }) { Text("问星芽") }
                             OutlinedButton(onClick = { vm.similar(question.id) }, enabled = !state.busy) { Text(planetSimilarButtonLabel(question, region.questions)) }
