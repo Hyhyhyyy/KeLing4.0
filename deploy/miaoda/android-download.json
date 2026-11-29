@@ -1,17 +1,17 @@
 {
   "appId": "app_17h4dw5jwdg",
   "route": "/download/android",
-  "versionName": "4.3.2-progress-rc1",
-  "versionCode": 34,
-  "fileName": "KeLing-ICT-4.3.2-progress-rc1-debug.apk",
-  "bytes": 85236835,
-  "sha256": "e93e055ce99289e308079a84057284a170f6c5db280fee19d1bfba2f3a607549",
+  "versionName": "4.4.0-teachback-rc1",
+  "versionCode": 35,
+  "fileName": "KeLing-ICT-4.4.0-teachback-rc1-debug.apk",
+  "bytes": 86081299,
+  "sha256": "fa83b2e16d215c8707d9b6e0177cda0b65ce6b8cf26c52fb6892fb327a41ebc1",
   "contentType": "application/vnd.android.package-archive",
   "storageBucket": "bucket_aadk4xawzf4xg",
-  "storagePath": "/1883111334116376.apk",
-  "sourcePath": "apps/android/app/build/progress-proof/keling-4.3.2-progress-rc1.apk",
+  "storagePath": "/1883169949397031.apk",
+  "sourcePath": "apps/android/app/build/teachback-proof/keling-4.4.0-teachback-rc1.apk",
   "certificateSha256": "e7b4d86c7a02fb6bb1d21215c393b347d2d67652e5e45dfbe3a3d6c66b7c67a3",
   "signatureScheme": "v2",
-  "githubReleaseTag": "v4.3.2-progress-rc1",
-  "githubAssetUrl": "https://github.com/Hyhyhyyy/KeLing4.0/releases/download/v4.3.2-progress-rc1/keling-4.3.2-progress-rc1.apk"
+  "githubReleaseTag": "v4.4.0-teachback-rc1",
+  "githubAssetUrl": "https://github.com/Hyhyhyyy/KeLing4.0/releases/download/v4.4.0-teachback-rc1/keling-4.4.0-teachback-rc1.apk"
 }

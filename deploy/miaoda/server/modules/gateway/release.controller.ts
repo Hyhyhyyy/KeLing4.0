@@ -3,12 +3,12 @@ import type { Response } from 'express';
 
 // Frozen only after the same APK is uploaded and its SHA-256 is verified on GitHub.
 export const currentAndroidRelease = {
-  versionCode: 34,
-  versionName: '4.3.2-progress-rc1',
+  versionCode: 35,
+  versionName: '4.4.0-teachback-rc1',
   updateUrl: 'https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/download/android',
-  updateLog: '星图与学习星球使用同一形象，重绘后同步；生成过程显示实际阶段与持续动画；优化等待过程，保留原有绘图质量与内容核对。',
-  fileSize: 85236835,
-  sha256: 'e93e055ce99289e308079a84057284a170f6c5db280fee19d1bfba2f3a607549',
+  updateLog: '新增教星芽：学生讲解、星芽追问、检查复述与迁移应用；独立教学档案支持跨端接续与补教；保留原有练习和作答记录。',
+  fileSize: 86081299,
+  sha256: 'fa83b2e16d215c8707d9b6e0177cda0b65ce6b8cf26c52fb6892fb327a41ebc1',
 };
 
 @Controller('api/app')

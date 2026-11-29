@@ -1,0 +1,97 @@
+{
+  "version": "4.4.0-teachback-rc1",
+  "versionCode": 35,
+  "bytes": 86081299,
+  "sha256": "fa83b2e16d215c8707d9b6e0177cda0b65ce6b8cf26c52fb6892fb327a41ebc1",
+  "certificateSha256": "e7b4d86c7a02fb6bb1d21215c393b347d2d67652e5e45dfbe3a3d6c66b7c67a3",
+  "fontSha256": "e822a3f2859a6cc982f04c6ad1eabc18371ce26d6874b710188a30c35dced0f1",
+  "stellarFilesExact": 72,
+  "graphAssets": [
+    {
+      "path": "assets/graph-editor/editor-5Z5EDZT7.js",
+      "sha256": "31fac6b7230d7aaa55b6de18f74fa5e1b3fdee8a31674def476519d35b23c26c"
+    },
+    {
+      "path": "assets/graph-editor/editor-TCEGDHY6.css",
+      "sha256": "21a5704955b38c0d806fca26b45b92b319b779aaf3f1445a8c5f7b0a7f813fcf"
+    },
+    {
+      "path": "assets/graph-editor/index.html",
+      "sha256": "afad07758df4c469d48e0a0bdcdccd7f6decc453488dc2dd82c7d4c82705c6d6"
+    },
+    {
+      "path": "assets/graph-editor/licenses.json",
+      "sha256": "f8bd2bdeca1a91a826783473ddf853a3ad581404810403c544e13f4e7e822a6a"
+    },
+    {
+      "path": "assets/graph-editor/manifest.json",
+      "sha256": "0e4fbc339dc2a71191aaaa0d2b8d76afe7a29db1c9d1c7def98085b6995c39e5"
+    }
+  ],
+  "priorFullSuite": {
+    "tests": 154,
+    "failures": 0,
+    "errors": 0
+  },
+  "finalTeachbackTests": {
+    "tests": 13,
+    "failures": 0,
+    "errors": 0
+  },
+  "lintErrors": 0,
+  "lintWarnings": 40,
+  "aiCalls": 0,
+  "newAvdStarted": true,
+  "nativeUiVerified": true,
+  "supersedesSha256": [
+    "4fd703faaad961ed5b638b74805bc223a98f269b6fc18e9e7cc16d0aeec67111",
+    "412e71240633f95b068e2240457bad12284e651585bceb1eb5b5662d1288aa63"
+  ],
+  "teachingDraftUiVerified": false,
+  "realTeachbackAiVerified": false,
+  "ownedAvd": {
+    "port": 5584,
+    "pid": 38448,
+    "status": "running-awaiting-root-sequential-live-validation"
+  },
+  "nativePreReleaseUi": {
+    "observedAt": "2026-11-29T05:28:03.151557+00:00",
+    "viewportPx": [
+      720,
+      1560
+    ],
+    "density": 320,
+    "widthDp": 360,
+    "before": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      true
+    ],
+    "unsubmitted": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      true
+    ],
+    "afterPracticeTeachLearnPractice": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      true
+    ],
+    "answerSubmitted": false,
+    "modelRequests": 0,
+    "newTeachSessionCreated": false,
+    "draftCheckDeferredUntilBackendRelease": true,
+    "chipLabelsSingleLine": true,
+    "localPendingSelectionRestored": true,
+    "teachingBackendAvailable": false
+  }
+}

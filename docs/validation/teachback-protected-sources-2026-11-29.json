@@ -1,0 +1,46 @@
+{
+  "baselineCommit": "79087077ec5ce9621da5206be20e914b981d4e08",
+  "checkedAt": "2026-11-29T05:27:47.945Z",
+  "files": [
+    {
+      "path": "apps/server/src/learning/planets.ts",
+      "sha256": "e8a841b9850c3c88e2784d60680e757bfe8492966cb61337ef36a36f63d91b55",
+      "currentSha256": "e8a841b9850c3c88e2784d60680e757bfe8492966cb61337ef36a36f63d91b55"
+    },
+    {
+      "path": "apps/server/src/learning/planetEnhancement.ts",
+      "sha256": "87264051011934077e590d20b73eb44e203c96c466c7f1700e639680bd56dc7c",
+      "currentSha256": "87264051011934077e590d20b73eb44e203c96c466c7f1700e639680bd56dc7c"
+    },
+    {
+      "path": "apps/server/src/learning/planetReview.ts",
+      "sha256": "359052837009c2db5508de67737861102278c758d3bd81c82749165839f5dd4b",
+      "currentSha256": "359052837009c2db5508de67737861102278c758d3bd81c82749165839f5dd4b"
+    },
+    {
+      "path": "apps/server/src/learning/planetRoutes.ts",
+      "sha256": "a86a5ec3ebff700f03bcc335bb103c899cebe486ee3dbe550ac25ae0458585e1",
+      "currentSha256": "a86a5ec3ebff700f03bcc335bb103c899cebe486ee3dbe550ac25ae0458585e1"
+    },
+    {
+      "path": "packages/shared/src/planet.ts",
+      "sha256": "b76ade4c5f9f94f8d44f35b7ce86a543e0316c71dc860d18021c8988426d2b00",
+      "currentSha256": "b76ade4c5f9f94f8d44f35b7ce86a543e0316c71dc860d18021c8988426d2b00"
+    },
+    {
+      "path": "apps/web/src/pages/Planets/PlanetPractice.tsx",
+      "sha256": "d6457f4e3c02c2f4a628ff254fb53db425cf742a013346ddfde553b7e556c27b",
+      "currentSha256": "d6457f4e3c02c2f4a628ff254fb53db425cf742a013346ddfde553b7e556c27b"
+    },
+    {
+      "path": "apps/web/src/pages/Planets/practiceAnswers.ts",
+      "sha256": "b0f16a83bdfbf1d739766c1e0f2ecc164c747bfa9dad3c10c0dbc53832e9bd9c",
+      "currentSha256": "b0f16a83bdfbf1d739766c1e0f2ecc164c747bfa9dad3c10c0dbc53832e9bd9c"
+    },
+    {
+      "path": "apps/android/app/src/main/java/com/keling/app/planet/PlanetApi.kt",
+      "sha256": "bd106bae8818207b48bd536f7d6fe6039395810d8bc8c578efe9e416a03cc5ed",
+      "currentSha256": "bd106bae8818207b48bd536f7d6fe6039395810d8bc8c578efe9e416a03cc5ed"
+    }
+  ]
+}

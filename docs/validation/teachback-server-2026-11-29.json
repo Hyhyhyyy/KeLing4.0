@@ -1,0 +1,257 @@
+{
+  "date": "2026-11-29",
+  "scope": "Independent teachback API and model contract; no changes to planet generation, answering, scoring or existing planet schema",
+  "sourceHashes": {
+    "packages/shared/src/teachback.ts": "082b0369de8156929d67f3271f3640796648c73eedf5c585896ee457222ee34f",
+    "packages/shared/src/index.ts": "32a3544ad10d12df89d46c1a2157675d9f03369e29ddb5f3f989c32c92819e4d",
+    "apps/server/src/learning/teachback.ts": "d264471372f0ba53f0dd7ed8bd00a779b84fc6af82c399d73e438c0eb6bcf4e3",
+    "apps/server/src/learning/teachbackModel.ts": "2e3227009f9df07e0a0a02b1bea82bec7bed13d90b0c6cd150081485f6148003",
+    "apps/server/src/learning/teachbackRoutes.ts": "6447575c293d438af7987a28a04b1be4217b5d6e7365de27db40b568ed175b2d",
+    "apps/server/tests/teachback.test.cjs": "546b0816830cadc0ee12928a9ea0c0011de69521dd4cb953641c05a40a817c7b"
+  },
+  "tests": {
+    "serverPassed": 200,
+    "serverFailed": 0,
+    "teachbackCases": 17,
+    "isolatedTemporarySqlite": true,
+    "productionDatabaseUsed": false,
+    "log": ".cache/teachback-server-tests-final.log"
+  },
+  "integration": {
+    "base": "/api/learning/v1/teachback",
+    "storageMode": "LEARNING_PLANET_TEACHBACK",
+    "accountOwnerNamespace": "teachback:user:<id>",
+    "guestTokenStoredAs": "SHA-256 only",
+    "sourceFingerprint": "Selected region lesson/objectives, actual sources and subject/meaning context; excludes questions, answers, artwork and practice progress",
+    "modelBridge": "Existing NativeAiService / keling-study-assistant / textGenerate",
+    "newCapability": false,
+    "mutatesPracticeOrMastery": false
+  },
+  "native": {
+    "syntheticModel": false,
+    "source": "Existing saved real planet, only selected region lesson/objectives/source snapshot",
+    "isolation": "Local JSON only; no production records written",
+    "modelCalls": 3,
+    "attempts": [
+      {
+        "number": 1,
+        "phase": "explain",
+        "startedAt": "2026-11-29T04:50:18.242Z",
+        "result": "accepted-after-empty-placeholder-normalization",
+        "errorType": "Error",
+        "code": "TEACHBACK_INVALID_RESPONSE",
+        "originalResult": "failed",
+        "originalCode": "TEACHBACK_INVALID_RESPONSE",
+        "normalization": "Removed only exact empty review object at non-transfer phase; same raw content and full quote/stage validation rerun offline",
+        "extraModelCalls": 0,
+        "evidenceCount": 1,
+        "rawCharacters": 424
+      },
+      {
+        "number": 2,
+        "phase": "clarify",
+        "startedAt": "2026-11-29T04:55:50.063Z",
+        "result": "accepted",
+        "modelStartedAt": "2026-11-29T04:55:57.346Z",
+        "modelDurationMs": 10740,
+        "durationMs": 10744,
+        "evidenceCount": 1,
+        "questionCharacters": 79,
+        "reflectionCharacters": 228,
+        "reviewPresent": false
+      },
+      {
+        "number": 3,
+        "phase": "transfer",
+        "startedAt": "2026-11-29T05:00:11.265Z",
+        "result": "accepted",
+        "modelStartedAt": "2026-11-29T05:00:17.404Z",
+        "modelDurationMs": 20585,
+        "durationMs": 20589,
+        "evidenceCount": 4,
+        "questionCharacters": 0,
+        "reflectionCharacters": 269,
+        "reviewPresent": true
+      }
+    ],
+    "sourceSubject": "奶龙学",
+    "regionId": "r1",
+    "regionTitle": "奶龙原作IP基础认知",
+    "sourceFingerprint": "3f5a13ea6abfa9bc81e4057940a94c15672e2c85175b638c793af07a212493ce",
+    "sourceReferences": [
+      {
+        "id": "s1",
+        "title": "从“国民萌宠ip”到“抽象顶流”奶龙—奶蛙的赛博进化-千龙网·中国首都网",
+        "url": "https://ent.qianlong.com/2026/1113/8750750.shtml"
+      },
+      {
+        "id": "s3",
+        "title": "从“国民萌宠ip”到“抽象顶流”奶龙—奶蛙的赛博进化|小红书|抖音|粉丝|本质|狂欢_手机新浪网",
+        "url": "https://news.sina.cn/sx/2026-11-17/detail-iniyzswf7636444.d.html"
+      },
+      {
+        "id": "s8",
+        "title": "新浪财经文章",
+        "url": "https://finance.sina.com.cn/roll/2026-11-12/doc-iniynppc3872413.shtml.md"
+      }
+    ],
+    "turns": [
+      {
+        "phase": "explain",
+        "studentText": "我先教你怎么区分：这份材料把奶龙介绍为原作中的卡通角色，网友还会用这个形象制作表情包或玩梗。二次创作里的表现，不能直接说成原作的正式设定。所以看到“奶龙学”，我会先看说话的人是在介绍角色，还是在用这个词开玩笑，不会马上把它当作正式学科。不过，具体怎样判断一条说法来自原作还是网友创作，我现在还没讲清楚。",
+        "usedNotes": true,
+        "acceptedAssistant": {
+          "reflection": "学生讲解了奶龙原作是卡通角色，网友会用其形象做表情包、玩梗，二次创作内容不等于原作正式设定，看到“奶龙学”会先区分是介绍角色还是开玩笑，不将其视为正式学科，同时说明自己还没讲清判断说法来自原作还是网友创作的方法。",
+          "question": "你提到还没讲清判断一条说法来自原作还是网友创作的方法，那你能先讲一个你知道的、用来区分二者的具体判断角度吗？",
+          "focus": "reasoning",
+          "sourceIds": [],
+          "evidence": [
+            {
+              "kind": "student",
+              "id": "3888b381-1385-418a-924b-3a931706351b",
+              "quote": "不过，具体怎样判断一条说法来自原作还是网友创作，我现在还没讲清楚。"
+            }
+          ]
+        },
+        "rawOutputSha256": "0c488e45835ad065685b41e594719199fe1d6c7deb6e25a107ebdc68baa9b2a4",
+        "contract": "Exact quotes and known IDs, one interactive question, stage-specific structure passed"
+      },
+      {
+        "phase": "clarify",
+        "studentText": "我先教你一个判断角度：看说法能追溯到什么具体出处，不能只看转发量或者账号名称。如果能找到原作片段或权利人明确发布的设定，就核对那个出处到底说了什么；如果只看到网友剪辑、表情包或评论，最多先说“这是网友这样演绎”，不能直接升级成原作设定。反过来，我暂时没找到官方依据，也不能据此断言原作里绝对不存在。比如一张把奶龙画成青蛙的图，在没核对原作来源前，我会把它标为二创或待核实的演绎。我这个方法只是教你核对证据的边界，不是说已替所有具体图片鉴定完来源。",
+        "usedNotes": true,
+        "acceptedAssistant": {
+          "reflection": "我听懂了你教的判断角度：要追溯说法的具体出处，不能只看转发量或账号名；能找到原作片段、官方明确发布的设定就核对原文，只有网友剪辑、表情包、评论的话只能算网友演绎，不能当成原作设定；反过来，暂时没找到官方依据也不能断言原作里绝对没有，比如奶龙画成青蛙的图没核对来源前要标成二创或待核实演绎，你还强调这个方法是教我核对证据边界，不是已经给所有图片鉴定完来源。但我还不确定，如果遇到一个账号看起来像官方、但发布的内容是玩梗的情况，该怎么用这个追溯出处的方法判断。",
+          "question": "你可以先检查纠正我这段复述有没有错，再教我如果遇到一个名字带“奶龙官方”字样、但发的是奶蛙恶搞图的账号，该怎么用你说的追溯出处的方法判断内容是不是原作设定吗？",
+          "focus": "reasoning",
+          "sourceIds": [],
+          "evidence": [
+            {
+              "kind": "student",
+              "id": "86f0f4b5-2ed2-47d1-97a4-0089ee22be3f",
+              "quote": "看说法能追溯到什么具体出处，不能只看转发量或者账号名称。如果能找到原作片段或权利人明确发布的设定，就核对那个出处到底说了什么；如果只看到网友剪辑、表情包或评论，最多先说“这是网友这样演绎”，不能直接升级成原作设定。"
+            }
+          ]
+        },
+        "rawOutputSha256": "2f1d4a1fd2588328691259db731a48aa56e17561fc145bbaa5d66d76c32da477",
+        "contract": "Exact quotes and known IDs, one interactive question, stage-specific structure passed"
+      },
+      {
+        "phase": "transfer",
+        "studentText": "你的复述主线是对的，但有一点我要修正：没核对来源时，我不应急着把图片确定标为二创，更稳妥的是先标“来源和性质待核”。对你说的账号，我不会因为名字带“奶龙官方”就信任它；我会核对账号是否确属权利人，并追溯图的原始发布出处与配文。即使账号身份属实，官方发布的一张玩梗图也不自动等于原作设定，仍要看它是在正式说明设定，还是在做互动或转发创作。如果只找到恶搞图和玩笑配文，我只能说明“当前找到的是这次演绎，尚不足以确定原作设定”，不能反过来断言原作绝对没有。我会保留出处，让别人能核对这个判断。不过具体平台上如何可靠核验账号身份，我还需要进一步学习，不能说这部分已经完成了。",
+        "usedNotes": true,
+        "acceptedAssistant": {
+          "reflection": "我听懂了你修正了我之前的复述：没核对来源时不要急着把图片确定标为二创，更稳妥的是先标“来源和性质待核”；针对名字带“奶龙官方”却发奶蛙恶搞图的账号，不能只看账号名就信任，要先核对账号是否确属权利人，再追溯图的原始发布出处和配文；就算账号是真的官方号，发的玩梗图也不自动等于原作设定，还要区分是正式说明设定还是互动/转发创作；如果只找到恶搞图和玩笑配文，只能说当前找到的是这次演绎，不足以确定原作设定，也不能反过来断言原作绝对没有，还要保留出处方便别人核对。但我也注意到你说具体平台上如何可靠核验账号身份还需要进一步学习，这部分还没讲清楚。",
+          "question": "",
+          "focus": "transfer",
+          "sourceIds": [],
+          "evidence": [
+            {
+              "kind": "student",
+              "id": "4da9b11e-9397-40cc-bc61-ad24d78f4e2d",
+              "quote": "没核对来源时，我不应急着把图片确定标为二创，更稳妥的是先标“来源和性质待核”"
+            },
+            {
+              "kind": "student",
+              "id": "4da9b11e-9397-40cc-bc61-ad24d78f4e2d",
+              "quote": "我不会因为名字带“奶龙官方”就信任它；我会核对账号是否确属权利人，并追溯图的原始发布出处与配文"
+            },
+            {
+              "kind": "student",
+              "id": "4da9b11e-9397-40cc-bc61-ad24d78f4e2d",
+              "quote": "即使账号身份属实，官方发布的一张玩梗图也不自动等于原作设定，仍要看它是在正式说明设定，还是在做互动或转发创作"
+            },
+            {
+              "kind": "student",
+              "id": "4da9b11e-9397-40cc-bc61-ad24d78f4e2d",
+              "quote": "具体平台上如何可靠核验账号身份，我还需要进一步学习，不能说这部分已经完成了"
+            }
+          ],
+          "review": {
+            "explained": [
+              {
+                "text": "修正了未核对来源时的内容标注原则，强调不能直接标二创，应先标“来源和性质待核”，体现了证据边界的严谨性",
+                "evidence": [
+                  {
+                    "kind": "student",
+                    "id": "4da9b11e-9397-40cc-bc61-ad24d78f4e2d",
+                    "quote": "没核对来源时，我不应急着把图片确定标为二创，更稳妥的是先标“来源和性质待核”"
+                  }
+                ]
+              },
+              {
+                "text": "讲清了面对疑似官方账号发布玩梗内容时的判断逻辑：不盲从账号名称，先核验账号身份，再追溯内容原始出处，区分官方正式设定和互动玩梗内容",
+                "evidence": [
+                  {
+                    "kind": "student",
+                    "id": "4da9b11e-9397-40cc-bc61-ad24d78f4e2d",
+                    "quote": "我不会因为名字带“奶龙官方”就信任它；我会核对账号是否确属权利人，并追溯图的原始发布出处与配文。即使账号身份属实，官方发布的一张玩梗图也不自动等于原作设定，仍要看它是在正式说明设定，还是在做互动或转发创作"
+                  }
+                ]
+              },
+              {
+                "text": "明确了证据不足时的表述规范：不能断言原作绝对没有相关设定，只能说明当前找到的内容性质，且要保留出处供他人核对",
+                "evidence": [
+                  {
+                    "kind": "student",
+                    "id": "4da9b11e-9397-40cc-bc61-ad24d78f4e2d",
+                    "quote": "如果只找到恶搞图和玩笑配文，我只能说明“当前找到的是这次演绎，尚不足以确定原作设定”，不能反过来断言原作绝对没有。我会保留出处，让别人能核对这个判断"
+                  }
+                ]
+              }
+            ],
+            "needsClarification": [
+              {
+                "text": "具体平台上可靠核验账号官方身份的方法尚未讲清，学生也明确表示这部分还需要进一步学习",
+                "evidence": [
+                  {
+                    "kind": "student",
+                    "id": "4da9b11e-9397-40cc-bc61-ad24d78f4e2d",
+                    "quote": "具体平台上如何可靠核验账号身份，我还需要进一步学习，不能说这部分已经完成了"
+                  }
+                ]
+              }
+            ],
+            "transfer": [
+              {
+                "text": "学生将“追溯出处、区分原作与二创、保留证据边界”的基础方法，迁移到了“疑似官方账号发布玩梗内容”这一具体新情境中，给出了分步骤的判断逻辑，同时明确了自身方法的局限，没有过度断言",
+                "evidence": [
+                  {
+                    "kind": "student",
+                    "id": "4da9b11e-9397-40cc-bc61-ad24d78f4e2d",
+                    "quote": "对你说的账号，我不会因为名字带“奶龙官方”就信任它；我会核对账号是否确属权利人，并追溯图的原始发布出处与配文。即使账号身份属实，官方发布的一张玩梗图也不自动等于原作设定，仍要看它是在正式说明设定，还是在做互动或转发创作"
+                  }
+                ]
+              },
+              {
+                "text": "迁移过程中保持了严谨性，没有因为涉及“官方账号”就放松证据要求，反而细化了判断维度，延续了之前“不凭表面信息定性、保留不确定性”的原则",
+                "evidence": [
+                  {
+                    "kind": "student",
+                    "id": "4da9b11e-9397-40cc-bc61-ad24d78f4e2d",
+                    "quote": "如果只找到恶搞图和玩笑配文，我只能说明“当前找到的是这次演绎，尚不足以确定原作设定”，不能反过来断言原作绝对没有。我会保留出处，让别人能核对这个判断"
+                  }
+                ]
+              }
+            ],
+            "nextStep": "下一次可以先补充学习主流平台（如抖音、B站、微博）核验官方账号身份的具体方法，再用一个新的复杂情境（比如多个非官方账号转发某条“奶龙设定”、且找不到原始出处的情况）练习这套判断方法，进一步巩固证据边界的意识。"
+          }
+        },
+        "rawOutputSha256": "e06ecfb0992ddeb1c788072e95085ed1387df63ab7b2e38c4449255c43fcafe1",
+        "contract": "Exact quotes and known IDs, one interactive question, stage-specific structure passed"
+      }
+    ],
+    "firstCallLimitation": "First response contained an unused fully empty review object and was rejected. The exact preserved raw output was accepted offline after deterministic removal of this empty optional object, with all original strict checks. No repeat model call was made for that input. First-call model-only duration was not instrumented and is not invented.",
+    "manualAssessment": {
+      "studentFirst": true,
+      "learnerRole": "First response was third-person but asked about the actual omitted source-check method. The updated phase-specific prompt produced a first-person learner paraphrase in steps two and three.",
+      "singleFollowUp": "Each interactive result contained one integrated follow-up; step two explicitly requested correction of the AI paraphrase and then teaching a new situation.",
+      "correction": "The learner accepted the student correction from prematurely calling an image secondary creation to marking its source and nature as unverified.",
+      "transfer": "The student applied the method to an apparently official account posting a joke image; the final record reflected this reasoning.",
+      "uncertainty": "The final needsClarification kept the unlearned method of verifying account identity on actual platforms.",
+      "masteryClaims": "No score, reward, mastery certification or automatic practice update. These three steps are a process archive.",
+      "limits": "One subject and one local conversation, not proof of universal pedagogical quality. Source facts and actual learner mastery are not independently certified by output validation."
+    },
+    "liveProductionSession": "Not performed by this driver; cross-client production validation belongs to the separately coordinated Web/Android run."
+  }
+}
