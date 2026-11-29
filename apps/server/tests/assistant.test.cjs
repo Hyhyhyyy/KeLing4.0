@@ -35,8 +35,10 @@ test('embedding adapters reorder indices and reject incomplete, zero or mismatch
 });
 test('shared sessions enforce ownership, idempotency, atomic turns, cancellation and explicit note saves',async()=>{
  const id=randomUUID(), other=randomUUID(); process.env.AI_CUSTOM_BASE_URL='https://test.example/v1'; process.env.AI_CUSTOM_API_KEY='test-only';process.env.AI_CUSTOM_CHAT_MODELS='test-model';
- let release; let calls=0;const retained=[];
- const service=new AssistantService(db,async()=>{calls++;await new Promise(r=>release=r);return {content:'模型建议，不自动执行',usage:{inputTokens:12,outputTokens:6}};},undefined,work=>retained.push(work));
+ let release, modelStarted; let calls=0;const retained=[];
+ let started=new Promise(resolve=>modelStarted=resolve);
+ async function waitForModel(){let timer;try{await Promise.race([started,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Mock model did not start within 10 seconds')),10000);})]);}finally{clearTimeout(timer);}}
+ const service=new AssistantService(db,async()=>{calls++;const pending=new Promise(r=>release=r);modelStarted();await pending;return {content:'模型建议，不自动执行',usage:{inputTokens:12,outputTokens:6}};},undefined,work=>retained.push(work));
  try {
   await db.user.create({data:{id,email:id+'@test.local',passwordHash:'test'}});
   const session=await service.create(id,{providerId:'custom',modelId:'test-model'});
@@ -47,15 +49,14 @@ test('shared sessions enforce ownership, idempotency, atomic turns, cancellation
   assert.equal(retained.length,1);
   await assert.rejects(()=>service.start(id,session.id,{...request,message:'不同内容'}),e=>e.code==='IDEMPOTENCY_CONFLICT');
   await assert.rejects(()=>service.start(id,session.id,{message:'并发',clientRequestId:randomUUID()}),e=>e.code==='BUSY');
-  for(let n=0;n<100&&!release;n++)await new Promise(r=>setTimeout(r,10)); release();
-  let result;for(let n=0;n<100;n++){result=await service.get(id,session.id);if(result.turns[0]?.status==='SUCCEEDED')break;await new Promise(r=>setTimeout(r,10));}
-  await retained[0];assert.equal(result.turns[0].status,'SUCCEEDED');assert.equal(calls,1);assert.equal(result.turns[0].sources.length,0);
+  await waitForModel(); release();
+  await retained[0];const result=await service.get(id,session.id);assert.equal(result.turns[0].status,'SUCCEEDED');assert.equal(calls,1);assert.equal(result.turns[0].sources.length,0);
   assert.equal(await db.note.count({where:{userId:id}}),0);
   const note=await service.saveNote(id,start.id); assert.equal((await service.saveNote(id,start.id)).id,note.id);
   await assert.rejects(()=>service.saveNote(other,start.id),e=>e.status===404);
-  release=null;const second=await service.start(id,session.id,{message:'停止测试',clientRequestId:randomUUID()});
-  for(let n=0;n<100&&!release;n++)await new Promise(r=>setTimeout(r,10));
-  await service.cancel(id,session.id);release();await new Promise(r=>setTimeout(r,50));
+  release=null;started=new Promise(resolve=>modelStarted=resolve);const second=await service.start(id,session.id,{message:'停止测试',clientRequestId:randomUUID()});
+  await waitForModel();
+  await service.cancel(id,session.id);release();await retained[1];
   assert.equal((await db.aiTurn.findUnique({where:{id:second.id}})).status,'CANCELLED');
   assert.equal((await service.list(id))[0].activeRequestId,'');
   await service.remove(id,session.id);assert.equal((await service.list(id)).length,0);assert.equal(await db.note.count({where:{userId:id}}),1);

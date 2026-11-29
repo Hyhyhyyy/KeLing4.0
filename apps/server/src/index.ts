@@ -24,6 +24,7 @@ import { learningRouter } from './learning/routes';
 import { plannerRouter } from './learning/plannerRoutes';
 import { expeditionRouter } from './expedition/routes';
 import { planetRouter } from './learning/planetRoutes';
+import { teachbackRouter } from './learning/teachbackRoutes';
 export { registerLearningPlanetGenerator } from './learning/planets';
 export { registerTopicResearchProvider } from './learning/topicResearch';
 export { registerLearningQuestionGenerator, registerLearningSimilarQuestionsGenerator, registerPlanetArtworkGenerator } from './learning/planetEnhancement';
@@ -54,7 +55,7 @@ app.use(cors({
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Planet-Job-Token', 'X-AI-Job-Token']
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Planet-Job-Token', 'X-AI-Job-Token', 'X-Teachback-Token']
 }));
 app.use(express.json({ limit: '1mb' }));
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, keyGenerator: req => ['/api/auth/login', '/api/auth/register'].includes(req.path) ? clientRateLimitKey(req) : accountRateLimitKey(req), standardHeaders: true, legacyHeaders: false }));
@@ -76,6 +77,7 @@ app.use('/api/checkin', checkinRoutes);
 app.use('/api/agent', agentRouter(prisma));
 app.use('/api/learning/v1', plannerRouter(prisma));
 app.use('/api/learning/v1/planets', planetRouter(prisma));
+app.use('/api/learning/v1/teachback', teachbackRouter(prisma));
 app.use('/api/learning/v1', learningRouter(prisma));
 app.use('/api/expedition/v1', expeditionRouter(prisma));
 app.use('/api/journey', journeyRouter(prisma));
@@ -85,7 +87,7 @@ app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     timestamp: new Date().toISOString(),
-    version: '4.3.2-progress-rc1'
+    version: '4.4.0-teachback-rc1'
   });
 });
 

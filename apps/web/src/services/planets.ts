@@ -141,3 +141,12 @@ export const planetAPI = {
     const output={planet:structuredClone(p),feedback:result.feedback};guestAnswers.set(clientRequestId,{fingerprint,result:structuredClone(output)});return output;
   },
 };
+
+/** Read the existing signed visitor snapshot for an independent teaching session. */
+export async function getGuestPlanetTeachingPreview(id: string): Promise<PlanetGeneration> {
+  if (!getGuestSessionId()) throw new Error('当前不是游客学习空间。');
+  const identity=scope(),planet=await planetAPI.get(id),draftToken=guestDraftTokens.get(id);
+  assertScope(identity);
+  if (!draftToken) throw new Error('本次星球预览已过期，请重新打开学习星球。');
+  return {draft:structuredClone(planet.draft),draftToken};
+}

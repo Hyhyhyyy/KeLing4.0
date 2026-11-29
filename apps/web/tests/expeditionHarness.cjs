@@ -12,6 +12,7 @@ export * from './src/services/focusClock';
 export * from './src/services/aiJobs';
 export * from './src/services/sampleCourse';
 export { planetAPI, subscribePlanetChanges } from './src/services/planets';
+export { teachbackAPI } from './src/services/teachback';
 export { journeyAPI } from './src/services/journey';
 export { validatePlanetDraft, emptyPlanetProgress, answerPlanetQuestion, parsePlanetWorkProgress } from '@keling/shared';
 export * from '@keling/shared/expedition';

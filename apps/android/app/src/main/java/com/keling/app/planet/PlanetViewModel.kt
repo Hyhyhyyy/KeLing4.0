@@ -18,6 +18,7 @@ class PlanetViewModel(val token: String, private val api: PlanetApi = PlanetApi(
     private var job: Job? = null
     private var actionVersion = 0L
     val tutor = PlanetTutorController(api, access, { mutable.value.current?.draft ?: mutable.value.generated?.draft }, viewModelScope)
+    val teachback = com.keling.app.teachback.TeachbackViewModel(com.keling.app.teachback.TeachbackApi(token), viewModelScope)
     private var draftRequestId = UUID.randomUUID().toString()
     private val answerReceipts = mutableMapOf<String, String>()
     private val regenerationReceipts = mutableMapOf<String, String>()
@@ -105,6 +106,6 @@ class PlanetViewModel(val token: String, private val api: PlanetApi = PlanetApi(
         update { it.copy(notice = "已加入学习任务") }
     } }
     fun cancelGeneration() { actionVersion++; job?.cancel(); update { it.copy(busy = false, loading = false, generationKind = null, generationProgress = null) } }
-    fun shutdown() { closed = true; job?.cancel(); tutor.close(); viewModelScope.cancel(); if (guestWorkspace == null) access.close() }
+    fun shutdown() { closed = true; job?.cancel(); tutor.close(); teachback.close(); viewModelScope.cancel(); if (guestWorkspace == null) access.close() }
     override fun onCleared() { shutdown() }
 }
