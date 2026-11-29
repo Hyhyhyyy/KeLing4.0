@@ -11,7 +11,7 @@
 - 完整 `PlanetRecord` 前后 canonical JSON SHA-256 均为 `2c7d171c8000d1d4561282caf10729ce0c60740350d6929f06082ae0e477ef9e`，原题、图谱、形象及练习记录未变。
 - 390 px 无横向溢出，浏览器未报告页面异常；浏览器已关闭。
 
-教学记录：`tb_e72d6d1022e7d2d8d4213483a24e2c72323a08c4`，星球 `3c11a247-6ceb-4fb3-a19b-e87b2d373c80`，区域 `r1`。已交给 Android 继续同一记录的补讲与迁移步骤。本目录仅证明 Web 首轮和输入隔离，不提前宣称跨端三步全部通过。
+教学记录：`tb_e72d6d1022e7d2d8d4213483a24e2c72323a08c4`，星球 `3c11a247-6ceb-4fb3-a19b-e87b2d373c80`，区域 `r1`。已交给 Android 继续同一记录的补讲与迁移步骤。Android 已在同一记录完成补讲和迁移，Web 随后重新登录只读核验；下节区分首轮验证与最终回读。
 
 ## 完整画面
 
@@ -31,3 +31,18 @@
 最初健康检查请求漏了妙搭 CSRF 请求头而得到 403，发生在登录与模型提交前，模型调用为 0；已单独保留 [setup 日志](setup-csrf-failure/evidence.json)。脚本改为先正常打开页面、携带实际 cookie 对应 header 后再校验版本，没有放宽门禁。
 
 [验证脚本](verify-one-explain.cjs) 具有显式授权环境变量及提交标记，不可直接重复运行；若需要补画面，应只读已有教学记录。完整星球和教学响应保存在私有缓存，没有将账号、密码或 token 归档。本目录文件校验见 [SHA-256 清单](manifest.json)。
+
+
+## Android 接续后的 Web 独立回读
+
+Android 在同一教学记录继续提交补讲和迁移，各一次。Web 随后关闭旧浏览器、重新登录并打开教学回看，读到 `version=7 / review / READY`，三次 turn 均为 `SUCCEEDED`；资料查看记录依次是 `[false, true, false]`。这次 Web 回读没有教学写入、练习提交或模型调用。
+
+- 完整教学记录 canonical SHA-256：`f8dbb615153824694891fd45cc470c0faeabc264b47bdb6c392978842f594616`，与 Android 返回一致。
+- 完整星球记录 canonical SHA-256 仍是 `2c7d171c8000d1d4561282caf10729ce0c60740350d6929f06082ae0e477ef9e`。
+- 页面回看包含“这次讲清的部分”“仍需补讲的地方”“换个情境后的解释”，可继续复教，没有以三次提交认定掌握。
+- 逐字检查学生引用均存在于对应 turn；回看的下一步是 AI 给出的练习建议，不是特定官方素材库存在或可访问的证明。
+- 390 px 没有横向溢出，无页面异常，验证浏览器已关闭。
+
+[最终只读结果](review-readback-evidence.json) · [只读复现脚本](verify-review-readback.cjs)
+
+完整画面：[桌面回看视口](review-cross-device-desktop.png)、[桌面完整教学页](review-cross-device-full-desktop.png)、[手机回看视口](review-cross-device-mobile.png)、[手机完整教学页](review-cross-device-full-mobile.png)。所有画面均为实际页面截图，没有裁剪拼接。

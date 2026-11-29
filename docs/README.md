@@ -16,6 +16,7 @@
 | [部署说明](DEPLOYMENT.md) | 当前托管关系、本地与容器部署 |
 | [妙搭适配源](../deploy/miaoda/README.md) | 官方模板的接入与部署副本生成 |
 | [发布指南](RELEASE_GUIDE.md) | 版本、签名、安装包和下载校验 |
+| [应用商店上架准备](APP_STORE_READINESS.md) | 当前 Android 版本差距、华为渠道流程与主体办理事项 |
 | [迁移与恢复](design/DATA_MIGRATION_AND_RECOVERY.md) | 数据升级、备份及失败恢复 |
 
 ## 架构与设计依据

@@ -3,7 +3,7 @@
   "versionCode": 35,
   "date": "2026-11-29",
   "sourceCommit": "7aa4ff841e5f97e8c142e30995e6fc27be65305b",
-  "metadataCommit": "65afb38",
+  "metadataCommit": "65afb38688bcef668a6b41426d1252fce0ea94e2",
   "templateCommit": "5b87248d27fda058d3e418bc75e7f5c0a8e4a5b0",
   "release": {
     "id": "7713469386778381247",
@@ -1318,9 +1318,57 @@
     "result": "passed"
   },
   "productionTeaching": {
-    "status": "Web explain passed; Android continuation and independent Web readback pending",
-    "modelCalls": 1,
-    "planetUnchangedAfterWebExplain": true,
-    "fullPlanetSha256": "2c7d171c8000d1d4561282caf10729ce0c60740350d6929f06082ae0e477ef9e"
+    "status": "passed: Web explain -> Android clarify and transfer -> independent read-only Web review",
+    "modelCalls": 3,
+    "sessionId": "tb_e72d6d1022e7d2d8d4213483a24e2c72323a08c4",
+    "sessionVersion": 7,
+    "phase": "review",
+    "statusValue": "READY",
+    "turns": [
+      {
+        "phase": "explain",
+        "status": "SUCCEEDED",
+        "usedNotes": false
+      },
+      {
+        "phase": "clarify",
+        "status": "SUCCEEDED",
+        "usedNotes": true
+      },
+      {
+        "phase": "transfer",
+        "status": "SUCCEEDED",
+        "usedNotes": false
+      }
+    ],
+    "canonicalSessionSha256": "f8dbb615153824694891fd45cc470c0faeabc264b47bdb6c392978842f594616",
+    "fullPlanetSha256": "2c7d171c8000d1d4561282caf10729ce0c60740350d6929f06082ae0e477ef9e",
+    "planetUnchangedAfterAllTurns": true,
+    "readbackTeachingWrites": 0,
+    "practiceAnswerRequests": 0,
+    "mobileHorizontalOverflow": false,
+    "studentQuotesExact": true,
+    "studentQuoteCount": 11,
+    "webEvidence": "teachback-web-production-2026-11-29/README.md",
+    "androidEvidence": "teachback-android-production-2026-11-29/README.md",
+    "cleanup": "Validation browser closed; temporary clipboard helper uninstalled; only owned AVD 5584 closed.",
+    "limitations": [
+      "Single topic and one three-step session; no claim of general learning effectiveness or mastery.",
+      "The model suggestion of an official asset library was not independently verified.",
+      "usedNotes is the observed interface flag, not proof of unaided mastery."
+    ]
+  },
+  "followupCi": {
+    "head": "fd19d4079002a5de453513fed5c5f45d5cc3592b",
+    "id": 46233912353,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Hyhyhyyy/KeLing4.0/actions/runs/46233912353"
+  },
+  "documentationCorrection": {
+    "reason": "The Web validation README referenced a raw lint log excluded by repository policy.",
+    "failedRun": "https://github.com/Hyhyhyyy/KeLing4.0/actions/runs/46231243633",
+    "resolution": "Keep the raw log local, remove its public link and manifest entry; preserve the lint result summary.",
+    "passingRun": "https://github.com/Hyhyhyyy/KeLing4.0/actions/runs/46233912353"
   }
 }

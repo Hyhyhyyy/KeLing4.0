@@ -1,6 +1,6 @@
 # Android 教星芽：候选包与确定性验证
 
-2026-11-29，候选版本 `4.4.0-teachback-rc1` / `versionCode 35`。本记录涵盖原生代码、协议夹具、状态转换、安装包，以及专用模拟器上的非 AI 界面检查；尚未覆盖该版本的真实教学模型对话与教学草稿输入。本文不把合成响应当作真实 AI 输出，也不把流程结束当作学生已经掌握。
+2026-11-29，构建阶段候选版本 `4.4.0-teachback-rc1` / `versionCode 35`。本记录保留原生代码、协议夹具、状态转换、安装包和发布前非 AI 界面检查的历史范围。后续正式部署上的真实教学与草稿输入已单独完成，见[原生接续记录](teachback-android-production-2026-11-29/README.md)。本文不把合成响应当作真实 AI 输出，也不把流程结束当作学生已经掌握。
 
 ## 实现与边界
 
@@ -55,4 +55,4 @@
 
 四张完整屏幕：[修正后的学习阶段](teachback-android-2026-11-29/03-fixed-learning-phase.png)、[未提交的勾选](teachback-android-2026-11-29/04-pending-answer.png)、[发布前教学入口及真实读取失败](teachback-android-2026-11-29/05-teaching-before-server-release.png)、[往返后的相同勾选](teachback-android-2026-11-29/06-answer-preserved-after-three-phases.png)。
 
-当前专用模拟器按主线程要求保留，等待新版上线后串行接续同一真实教学档案；教学草稿跨阶段保留和真实第 2 / 3 步由后续记录补充。未操作其他模拟器。
+该阶段专用模拟器曾按主线程要求保留，随后已完成新版同一教学档案的真实第 2 / 3 步及草稿保留检查。最终已卸载临时剪贴板辅助并关闭本轮 5584，详见[生产验证与关闭记录](teachback-android-production-2026-11-29/README.md)。未操作其他模拟器。

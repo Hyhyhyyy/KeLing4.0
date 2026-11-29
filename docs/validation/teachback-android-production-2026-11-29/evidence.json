@@ -1,0 +1,92 @@
+{
+  "version": "4.4.0-teachback-rc1",
+  "versionCode": 35,
+  "apkSha256": "fa83b2e16d215c8707d9b6e0177cda0b65ce6b8cf26c52fb6892fb327a41ebc1",
+  "screen": {
+    "widthPx": 720,
+    "heightPx": 1560,
+    "density": 320,
+    "widthDp": 360
+  },
+  "sessionId": "tb_e72d6d1022e7d2d8d4213483a24e2c72323a08c4",
+  "planetId": "3c11a247-6ceb-4fb3-a19b-e87b2d373c80",
+  "regionId": "r1",
+  "sessionVersion": 7,
+  "phase": "review",
+  "status": "READY",
+  "sessionCanonicalSha256": "f8dbb615153824694891fd45cc470c0faeabc264b47bdb6c392978842f594616",
+  "planetCanonicalSha256": "2c7d171c8000d1d4561282caf10729ce0c60740350d6929f06082ae0e477ef9e",
+  "planetDeepEqualToWebBefore": true,
+  "webModelTurns": 1,
+  "androidModelTurns": 2,
+  "androidCreates": 0,
+  "oldPracticeSubmissions": 0,
+  "automaticRetries": 0,
+  "turns": [
+    {
+      "id": "07505c04-9b47-4ed6-9157-bbdd3e129955",
+      "phase": "explain",
+      "status": "SUCCEEDED",
+      "usedNotes": false,
+      "createdAt": "2026-11-29T06:10:34.250Z",
+      "completedAt": "2026-11-29T06:10:39.956Z",
+      "serverIntervalSeconds": 5.706,
+      "studentCharacters": 156
+    },
+    {
+      "id": "506abff4-3a0c-4050-a854-1c6ddfdb9da2",
+      "phase": "clarify",
+      "status": "SUCCEEDED",
+      "usedNotes": true,
+      "createdAt": "2026-11-29T06:29:43.445Z",
+      "completedAt": "2026-11-29T06:29:49.213Z",
+      "serverIntervalSeconds": 5.768,
+      "studentCharacters": 195
+    },
+    {
+      "id": "bf590bf1-d005-41d3-9d3c-3c5470cd716e",
+      "phase": "transfer",
+      "status": "SUCCEEDED",
+      "usedNotes": false,
+      "createdAt": "2026-11-29T06:40:28.448Z",
+      "completedAt": "2026-11-29T06:40:45.195Z",
+      "serverIntervalSeconds": 16.747,
+      "studentCharacters": 222
+    }
+  ],
+  "clarifyDraftRetention": {
+    "characters": 195,
+    "sha256": "edc79506c3274ce91f2db5bdeaf4599404ec75ead9a86d15cbeaf4523a0df8b6",
+    "route": [
+      "teach",
+      "learn",
+      "practice",
+      "teach"
+    ],
+    "exactTextRetained": true,
+    "usedNotesAutomaticallyMarked": true
+  },
+  "reviewHasOutstandingClarification": true,
+  "masteryCertified": false,
+  "helper": {
+    "package": "com.keling.validationclip",
+    "networkPermission": false,
+    "normalClipboardPaste": true,
+    "uninstalled": true,
+    "packageListEmptyAfterUninstall": true
+  },
+  "emulator": {
+    "avd": "keling_journey_20261127",
+    "serial": "emulator-5584",
+    "ownedLauncherPid": 38448,
+    "closed": true,
+    "adbDevicesEmpty": true,
+    "ownedLauncherExited": true,
+    "verifiedAt": "2026-11-29T07:04:00.2723176Z"
+  },
+  "limitations": [
+    "One existing topic and one three-turn round; not all-subject accuracy or learning-outcome proof.",
+    "AI review suggestions are unverified guidance; availability of an official asset library was not established.",
+    "Reteach button was observed; another model round was not triggered."
+  ]
+}

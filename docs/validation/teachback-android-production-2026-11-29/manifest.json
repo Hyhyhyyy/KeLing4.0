@@ -1,0 +1,119 @@
+[
+  {
+    "file": "prod-01-shared-clarify-archive.png",
+    "bytes": 224330,
+    "sha256": "dcf5618a71204d1010da180b1ccc397231c1034acd604a00ff31e82ea6b00337",
+    "fullScreen": [
+      720,
+      1560
+    ]
+  },
+  {
+    "file": "prod-02-web-student-explanation.png",
+    "bytes": 304298,
+    "sha256": "0e9ac20a4c3c33c9230a2c712560a9bf522d4d14d14ecf77a5eaa91b69872f86",
+    "fullScreen": [
+      720,
+      1560
+    ]
+  },
+  {
+    "file": "prod-03-actual-question.png",
+    "bytes": 292181,
+    "sha256": "f6688bbba3e5ea949f83afbb64763fd973f2c4bc6d856f44dc53e8258efc9d2f",
+    "fullScreen": [
+      720,
+      1560
+    ]
+  },
+  {
+    "file": "prod-04-unsubmitted-clarify-draft.png",
+    "bytes": 284887,
+    "sha256": "718d65c93dabdc4ba362ff51a05d228aa8a8daa5cbab60d2809e78a33abb29ce",
+    "fullScreen": [
+      720,
+      1560
+    ]
+  },
+  {
+    "file": "prod-05-draft-retained-notes-marked.png",
+    "bytes": 273882,
+    "sha256": "524744cfa3d25fe35800795ea6f90d9b664806d4b301aacf741c320fc02438f8",
+    "fullScreen": [
+      720,
+      1560
+    ]
+  },
+  {
+    "file": "prod-06-clarify-submitted-once.png",
+    "bytes": 264397,
+    "sha256": "9df788eb81c5e7e4c961e0ff5dc1e3651f49eda43a1884dae525454e79ba3dda",
+    "fullScreen": [
+      720,
+      1560
+    ]
+  },
+  {
+    "file": "prod-07-clarify-observed-result.png",
+    "bytes": 360688,
+    "sha256": "ed9a39d6406b6223d54600a678c74f0bce378ec175e4da7ef3989671285a23ee",
+    "fullScreen": [
+      720,
+      1560
+    ]
+  },
+  {
+    "file": "prod-08-real-transfer-question.png",
+    "bytes": 290274,
+    "sha256": "a22b9caf1afc3cd46e48cb27b40f3847b83a0490fa0f541fdd6fbb3395744072",
+    "fullScreen": [
+      720,
+      1560
+    ]
+  },
+  {
+    "file": "prod-09-transfer-explanation.png",
+    "bytes": 303363,
+    "sha256": "7430c90827f23751bb0efed41480922e8cd188d46bf0e21f612940b80274b073",
+    "fullScreen": [
+      720,
+      1560
+    ]
+  },
+  {
+    "file": "prod-10-transfer-submitted-once.png",
+    "bytes": 286830,
+    "sha256": "2f2cc5ff2df70cd37f21de663d4f5110c4ae1164dbb87fe412e27761bcd31145",
+    "fullScreen": [
+      720,
+      1560
+    ]
+  },
+  {
+    "file": "prod-11-review-actual-observations.png",
+    "bytes": 249302,
+    "sha256": "5fddaa54f6b925125fb06c61a1d9dca21caf53113ca2b43768e6e9d9afdbb7c5",
+    "fullScreen": [
+      720,
+      1560
+    ]
+  },
+  {
+    "file": "prod-12-review-next-step.png",
+    "bytes": 275888,
+    "sha256": "67bde4daeb2fe22a2ca53f4751c22b614e054bbfcae725b0f92b4bfbc0b1e739",
+    "fullScreen": [
+      720,
+      1560
+    ]
+  },
+  {
+    "file": "prod-13-review-and-reteach-entry.png",
+    "bytes": 249013,
+    "sha256": "0054b1e102229361dabfde606a41a352bb6c9ddf15f66f3d4d4523a7187d4a0e",
+    "fullScreen": [
+      720,
+      1560
+    ]
+  }
+]
