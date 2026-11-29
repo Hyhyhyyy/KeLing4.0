@@ -8,7 +8,7 @@ import androidx.compose.ui.unit.dp
 import com.keling.app.network.*
 
 @Composable internal fun GenerationFailureCard(value: GenerationFailure, warning: Boolean = false, generation: Boolean = true) {
-    val safe = if (value.origin == "client") clientGenerationFailure(value.code) else generationFailure(value.code, value.stage)
+    val safe = if (value.origin == "client") clientGenerationFailure(value.code) else generationFailure(value.code, value.stage, value.reasons)
     val heading = when {
         warning && safe.stage in setOf("artwork", "visual_prepare") -> "专属形象暂未生成"
         warning -> "生成提醒"

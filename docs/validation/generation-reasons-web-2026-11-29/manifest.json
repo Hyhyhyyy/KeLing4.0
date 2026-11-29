@@ -1,0 +1,60 @@
+{
+  "mode": "isolated synthetic API; no real model",
+  "webTests": 127,
+  "planetTests": 38,
+  "typeScript": "passed",
+  "targetedESLint": "passed",
+  "diffCheck": "passed",
+  "build": {
+    "main": "index-Bhio2xt0.js",
+    "planets": "Planets-CIAEooS-.js",
+    "css": "Planets-smVE0HQJ.css"
+  },
+  "files": [
+    {
+      "file": "evidence.json",
+      "bytes": 2563,
+      "sha256": "06dbf398adae892cb27f99abeabcbb1501cac9cdcf3284850441fdc14a4ae14b"
+    },
+    {
+      "file": "poll-reasons-mobile.png",
+      "bytes": 62059,
+      "sha256": "0962d0f0ec001d633484fad2a9ac0c9a58411e39df05cb3224182cf983b5a5fb"
+    },
+    {
+      "file": "README.md",
+      "bytes": 2044,
+      "sha256": "e9a6492b2ef6a9b992a5bced0463fc2de3a70e2bbf1d58e8386dd51c5ff793c7"
+    },
+    {
+      "file": "review-reasons-desktop.png",
+      "bytes": 381234,
+      "sha256": "0c81ad2e0d7cb8955f82725dbc3977b78dfc170a66c7417835463c78f3ba86f8"
+    },
+    {
+      "file": "review-reasons-mobile.png",
+      "bytes": 60996,
+      "sha256": "4aa6216f58593f6d226fef499a96d64af96403806cc86ef23b22df1b2b15b09d"
+    },
+    {
+      "file": "verify-reasons.cjs",
+      "bytes": 5851,
+      "sha256": "e22680544eec06017e55761840060f97b6711aafb118e11226fe31dc15af9fd1"
+    },
+    {
+      "file": "visual-warning-mobile.png",
+      "bytes": 62055,
+      "sha256": "2a528586561737e631aebee5dacdcc924df40c799900966f3b0599407620bea3"
+    }
+  ],
+  "privateLogs": [
+    {
+      "file": ".cache/generation-reasons-web-20261129/web-tests.log",
+      "sha256": "597236c3c8071b47d75160ba2849059e07149b70d7e3bc9d3e1c71c31baa7c50"
+    },
+    {
+      "file": ".cache/generation-reasons-web-20261129/build.log",
+      "sha256": "108820751edf48e5ce5ef3c657e17ad357b9454e16821518026a90a278ae5ee9"
+    }
+  ]
+}

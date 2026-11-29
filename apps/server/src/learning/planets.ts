@@ -10,7 +10,7 @@ import { complete } from '../ai/transport';
 import { requireJwtSecret } from '../config/security';
 import { mutateOwnedTask } from '../services/taskMutations';
 import { reviewPlanetContent,planetContentReviewInstructions,PlanetContentReviewer } from './planetReview';
-import { PlanetDiagnosticError } from './planetDiagnostics';
+import { PlanetDiagnosticError,contentReviewError } from './planetDiagnostics';
 import { planetStep } from './planetWork';
 import { preparePlanetVisual,planetVisualContext,PreparedPlanetVisual } from './planetVisual';
 
@@ -67,10 +67,10 @@ async function finishGeneration(raw:unknown,input:GenerationInput,enriched:Enhan
   let review=await reviewPlanetContent(draft,signal,undefined,reviewerOverride);
   if(review.issues.length){
    console.warn('PLANET_CONTENT_REVIEW_REJECTED',{issueCodes:[...new Set(review.issues.map(i=>i.code))],issueCount:review.issues.length,repaired});
-   if(repaired||!repair)throw new AIError('CONTENT_REVIEW_FAILED','生成内容仍有矛盾或依据缺口，未创建星球，请补充资料或重试',422);
+   if(repaired||!repair)throw contentReviewError(review.issues,'生成内容仍有矛盾或依据缺口，未创建星球，请补充资料或重试');
    planetStep('review','running','repairing');draft=validate(await repair(draft,review.feedback));repaired=true;prepare();
    planetStep('review','running','reviewing');review=await reviewPlanetContent(draft,signal,undefined,reviewerOverride);
-   if(review.issues.length)throw new AIError('CONTENT_REVIEW_FAILED','修复后内容仍有矛盾或依据缺口，未创建星球，请补充资料或重试',422);
+   if(review.issues.length)throw contentReviewError(review.issues,'修复后内容仍有矛盾或依据缺口，未创建星球，请补充资料或重试');
   }
   planetStep('review','completed');
   let warning;
@@ -130,6 +130,7 @@ export async function getPlanet(db:PrismaClient,userId:string,id:string){return 
 export const planetRegenerationInput=z.object({kind:z.enum(['question','artwork','similar']),questionId:z.string().min(1).max(100).optional(),instruction:z.string().trim().min(1).max(800),clientRequestId:requestId}).strict().refine(x=>x.kind==='artwork'||!!x.questionId,{message:'请选择练习'});
 export const planetPreviewRegenerationInput=z.object({draft:z.unknown(),draftToken:z.string().min(1).max(3000),kind:z.enum(['question','artwork','similar']),questionId:z.string().min(1).max(100).optional(),instruction:z.string().trim().min(1).max(800),clientRequestId:requestId}).strict();
 function signDraft(draft:PlanetDraft,userId?:string){return {draft,draftToken:jwt.sign({hash:digest(draft),owner:userId||null},requireJwtSecret(),{algorithm:'HS256',audience,issuer:'keling-server',expiresIn:'2h'})};}
+function invalidQuestion(message:string,reason='星球对象格式无效'){return new PlanetDiagnosticError('INVALID_QUESTION',message,422,{stage:'structure',reason});}
 async function appendSimilarQuestions(draft:PlanetDraft,questionId:string,instruction:string,signal:AbortSignal){
  const prepared=await prepareSimilarQuestions(draft,questionId,instruction,signal);
  const fingerprint=(q:{prompt:string;options?:string[]})=>JSON.stringify([normalizePlanetText(q.prompt),(q.options??[]).map(normalizePlanetText)]);
@@ -138,26 +139,27 @@ async function appendSimilarQuestions(draft:PlanetDraft,questionId:string,instru
   if(attempt===0)planetStep('compose','running','drafting');else planetStep('review','running','repairing');
   const raw=await prepared.generate(feedback);
   try{
-   if(!raw||typeof raw!=='object'||!('questions'in raw)||!Array.isArray(raw.questions)||raw.questions.length!==2)throw new AIError('INVALID_QUESTION','相似练习必须恰好包含两道题，已保留原内容',422);
+   if(!raw||typeof raw!=='object'||!('questions'in raw)||!Array.isArray(raw.questions)||raw.questions.length!==2)throw invalidQuestion('相似练习必须恰好包含两道题，已保留原内容','星球内容数量无效');
    const next=structuredClone(draft),region=next.regions.find(r=>r.id===prepared.regionId)!,seen=new Set(draft.regions.flatMap(r=>r.questions.map(fingerprint)));
    const ids:string[]=[];
    for(const item of raw.questions){
-    if(!item||typeof item!=='object'||typeof item.prompt!=='string'||!Array.isArray(item.options)||item.options.some((v:unknown)=>typeof v!=='string')||(item.kind??'single_choice')!==(prepared.question.kind??'single_choice')||seen.has(fingerprint(item)))throw new AIError('INVALID_QUESTION','相似练习须保持题型且不重复完整原题，请换一个情境或实质不同的选项',422);
-    if(['single_choice','multiple_choice'].includes(item.kind??'single_choice')&&(!Array.isArray(item.options)||item.options.length<4))throw new AIError('INVALID_QUESTION','相似选择题至少需要四个选项',422);
-    if(item.kind==='multiple_choice'&&(!Array.isArray(item.answerIndices)||item.answerIndices.length<2))throw new AIError('INVALID_QUESTION','相似多选题至少需要两个正确选项',422);
+    if(!item||typeof item!=='object'||typeof item.prompt!=='string'||!Array.isArray(item.options)||item.options.some((v:unknown)=>typeof v!=='string')||(item.kind??'single_choice')!==(prepared.question.kind??'single_choice'))throw invalidQuestion('相似练习须返回完整题目并保持原题型');
+    if(seen.has(fingerprint(item)))throw invalidQuestion('相似练习不能重复完整原题，请换一个情境或实质不同的选项','题目标识或选项重复');
+    if(['single_choice','multiple_choice'].includes(item.kind??'single_choice')&&(!Array.isArray(item.options)||item.options.length<4))throw invalidQuestion('相似选择题至少需要四个选项','选择题选项不完整，未保存，请重试');
+    if(item.kind==='multiple_choice'&&(!Array.isArray(item.answerIndices)||item.answerIndices.length<2))throw invalidQuestion('相似多选题至少需要两个正确选项','选择题选项不完整，未保存，请重试');
     const id='q_'+randomUUID().replace(/-/g,'');ids.push(id);seen.add(fingerprint(item));
     region.questions.push({...item,id,similarTo:questionId,practiceResearch:prepared.research});
    }
-   let valid:PlanetDraft;try{valid=validatePlanetDraft(next);}catch{throw new AIError('INVALID_QUESTION','相似练习的答案、结构或新来源不完整，已保留原内容',422);}
+   let valid:PlanetDraft;try{valid=validatePlanetDraft(next);}catch(error){throw new PlanetDiagnosticError('INVALID_QUESTION','相似练习的答案、结构或新来源不完整，已保留原内容',422,reportRejectedPlanet(next,error));}
    planetStep('compose','completed');planetStep('review','running','reviewing');
    const issues=[];
    for(const id of ids){const review=await reviewPlanetContent(valid,signal,id);issues.push(...review.issues);}
-   if(issues.length)throw new AIError('CONTENT_REVIEW_FAILED',JSON.stringify({instruction:'保持两道同题型新练习，修复依据与答案问题。',issues}),422);
+   if(issues.length)throw contentReviewError(issues,JSON.stringify({instruction:'保持两道同题型新练习，修复依据与答案问题。',issues}));
    planetStep('review','completed');
    return valid;
   }catch(error){
    if(!(error instanceof AIError)||!['INVALID_QUESTION','CONTENT_REVIEW_FAILED'].includes(error.code))throw error;
-   if(attempt===1)throw new AIError(error.code,'相似练习仍未通过核对，原题与作答已保留，请稍后重试',422);
+   if(attempt===1){const message='相似练习仍未通过核对，原题与作答已保留，请稍后重试';throw error instanceof PlanetDiagnosticError?new PlanetDiagnosticError(error.code,message,422,error.diagnostic):new AIError(error.code,message,422);}
    feedback=error.message;
   }
  }
@@ -167,8 +169,8 @@ async function revisedDraft(draft:PlanetDraft,input:z.infer<typeof planetRegener
  if(input.kind==='similar')return appendSimilarQuestions(draft,input.questionId!,input.instruction,signal);
  const next=structuredClone(draft);
  if(input.kind==='artwork')next.artwork=await generatePlanetArtwork(next,signal,input.instruction,true);
- else {const generated=await generateOneQuestion(next,input.questionId!,input.instruction,signal),raw=generated.question;if(!raw||typeof raw!=='object'||Array.isArray(raw))throw new AIError('INVALID_QUESTION','模型未返回有效的新题目，已保留原题',422);const {similarTo:_s,practiceResearch:_p,...question}=raw as any;let replaced=false;for(const r of next.regions){const i=r.questions.findIndex(q=>q.id===input.questionId);if(i>=0){const previous=r.questions[i],id='q_'+randomUUID().replace(/-/g,'');r.questions[i]={...question,id,...(previous.similarTo?{similarTo:previous.similarTo,practiceResearch:generated.research}:{})};if(!previous.similarTo)next.research=generated.research;for(const q of r.questions)if(q.similarTo===previous.id)q.similarTo=id;replaced=true;}}if(!replaced)throw new AIError('NOT_FOUND','题目不存在',404);}
- let valid:PlanetDraft;try{valid=validatePlanetDraft(next);}catch{throw new AIError('INVALID_QUESTION','新内容的答案或引用未通过校验，已保留原内容',422);}
+ else {const generated=await generateOneQuestion(next,input.questionId!,input.instruction,signal),raw=generated.question;if(!raw||typeof raw!=='object'||Array.isArray(raw))throw invalidQuestion('模型未返回有效的新题目，已保留原题');const {similarTo:_s,practiceResearch:_p,...question}=raw as any;let replaced=false;for(const r of next.regions){const i=r.questions.findIndex(q=>q.id===input.questionId);if(i>=0){const previous=r.questions[i],id='q_'+randomUUID().replace(/-/g,'');r.questions[i]={...question,id,...(previous.similarTo?{similarTo:previous.similarTo,practiceResearch:generated.research}:{})};if(!previous.similarTo)next.research=generated.research;for(const q of r.questions)if(q.similarTo===previous.id)q.similarTo=id;replaced=true;}}if(!replaced)throw new AIError('NOT_FOUND','题目不存在',404);}
+ let valid:PlanetDraft;try{valid=validatePlanetDraft(next);}catch(error){throw new PlanetDiagnosticError('INVALID_QUESTION','新内容的答案或引用未通过校验，已保留原内容',422,reportRejectedPlanet(next,error));}
  if(input.kind==='question'){
   planetStep('compose','completed');planetStep('review','running','reviewing');
   const target=valid.regions.flatMap(r=>r.questions).find(q=>!draft.regions.some(r=>r.questions.some(old=>old.id===q.id)))!;
@@ -178,9 +180,9 @@ async function revisedDraft(draft:PlanetDraft,input:z.infer<typeof planetRegener
    const revised=await generateOneQuestion(valid,target.id,input.instruction+'\n内容审核需修复：'+review.feedback,signal);
    const {similarTo:_s,practiceResearch:_p,...question}=revised.question as any;
    for(const region of valid.regions){const at=region.questions.findIndex(q=>q.id===target.id);if(at>=0)region.questions[at]={...question,id:target.id,...(target.similarTo?{similarTo:target.similarTo,practiceResearch:target.practiceResearch}:{})};}
-   try{valid=validatePlanetDraft(valid);}catch{throw new AIError('INVALID_QUESTION','修复后的题目结构无效，已保留原题',422);}
+   try{valid=validatePlanetDraft(valid);}catch(error){throw new PlanetDiagnosticError('INVALID_QUESTION','修复后的题目结构无效，已保留原题',422,reportRejectedPlanet(valid,error));}
    planetStep('review','running','reviewing');review=await reviewPlanetContent(valid,signal,target.id);
-   if(review.issues.length)throw new AIError('CONTENT_REVIEW_FAILED','新题目仍有矛盾或依据缺口，已保留原题',422);
+   if(review.issues.length)throw contentReviewError(review.issues,'新题目仍有矛盾或依据缺口，已保留原题');
   }
   planetStep('review','completed');
  }

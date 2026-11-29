@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-29",
+  "typecheck": "passed",
+  "tests": {
+    "files": [
+      "teachback.test.cjs",
+      "learningProgress.test.cjs"
+    ],
+    "pass": 32,
+    "fail": 0,
+    "durationMs": 10577.6473,
+    "isolatedDatabase": true,
+    "modelCalls": 0,
+    "log": ".cache/teachback-diagnostics-tests-20261129.log",
+    "logSha256": "716fefb583d0df964d5a384d01ad7b16daf533b5e66a28287583397352f6d2ed"
+  },
+  "files": [
+    {
+      "path": "apps/server/src/learning/teachbackModel.ts",
+      "sha256": "5cc5656fd8448b4a675a8eba29936447b7588167a9a59a44ae9a67851b776736"
+    },
+    {
+      "path": "apps/server/src/learning/teachback.ts",
+      "sha256": "8178a710183be3d0c4e882b19c30afc6c2963f36de3ef75dab89a93fbdcb7302"
+    },
+    {
+      "path": "apps/server/tests/teachback.test.cjs",
+      "sha256": "1b4059ad9a0ad7f90234478fc7063b9e999b3e67ea49200ce76ab5d5ae96c7d3"
+    }
+  ],
+  "thresholdsChanged": false,
+  "promptChanged": false,
+  "retryChanged": false,
+  "rawResponsePersisted": false,
+  "priorProductionFailureRootCause": "unrecoverable from truncated logs; model transport completed"
+}

@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-29",
+  "status": "timer-and-current-graph-readback-complete-awaiting-teaching-result",
+  "apkVersion": "4.5.0-learning-rc1",
+  "versionCode": 36,
+  "courseId": "3f2c3552-bfc0-45d7-aea6-0169be8e1d50",
+  "timer": {
+    "nativeTimerMutations": 0,
+    "pausedRepeatedSame": true,
+    "pausedObserved": "00:02:58",
+    "runningScreenshot": "00:02:09",
+    "serverFinalElapsedMsReportedByRoot": 208471,
+    "stoppedCourseDisplay": "3 分 28 秒",
+    "runningObserved": "00:01:58"
+  },
+  "graph": {
+    "zoomPercent": 71,
+    "edges": 0,
+    "mastered": 0,
+    "allNodesAwaitTeaching": true,
+    "nativeEdits": 0,
+    "nodes": 3
+  },
+  "teaching": {
+    "nativeModelCalls": 0,
+    "validReviewReadback": false,
+    "finalServerAttemptReportedByRoot": "TEACHBACK_INVALID_RESPONSE"
+  },
+  "questionSubmissions": 0,
+  "device": {
+    "serial": "emulator-5584",
+    "height": 1560,
+    "width": 720,
+    "state": "retained-for-authorized-followup"
+  }
+}

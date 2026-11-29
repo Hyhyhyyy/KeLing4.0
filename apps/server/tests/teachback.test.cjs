@@ -203,9 +203,45 @@ test('feedback validates exact quotations, current student coverage, source allo
 
 test('native bridge JSON failure never becomes a synthetic successful teaching response', async () => {
   registerNativeAiBridge({ providerId: 'miaoda', name: '妙搭公共模型', modelId: 'miaoda-chat', publicEnabled: true, complete: async () => ({ content: '不是JSON' }) });
-  try { const p = draft(), snap = teachbackSnapshot(p, 'r1'); await assert.rejects(() => generateTeachback({ session: { subject: '分数', regionId: 'r1', regionTitle: '分数', source: snap.source, turns: [{ id: 't1', status: 'RUNNING', studentText: '解释', phase: 'explain' }] }, context: snap.context, turnId: 't1' }, new AbortController().signal), e => e.code === 'TEACHBACK_INVALID_RESPONSE'); }
+  try { const p = draft(), snap = teachbackSnapshot(p, 'r1'); await assert.rejects(() => generateTeachback({ session: { subject: '分数', regionId: 'r1', regionTitle: '分数', source: snap.source, turns: [{ id: 't1', status: 'RUNNING', studentText: '解释', phase: 'explain' }] }, context: snap.context, turnId: 't1' }, new AbortController().signal), e => e.code === 'TEACHBACK_INVALID_RESPONSE' && e.diagnostic.reason === 'JSON_PARSE' && e.diagnostic.path === '$'); }
   finally { registerNativeAiBridge(undefined); }
 });
+
+test('teaching validation diagnostics distinguish fixed schema, reference and node-evidence failures without carrying model text', () => {
+  const snap=teachbackSnapshot(draft(),'r1'),student='这是实际讲过的内容',secret='PRIVATE_SENTINEL_https://private.invalid/?key=secret';
+  const session={regionId:'r1',source:snap.source,turns:[{id:'t1',phase:'explain',round:1,studentText:student,status:'RUNNING'}]},input={session,context:snap.context,turnId:'t1'},good=feedback(input);
+  const rejected=(value,reason,path,issue)=>assert.throws(()=>validateTeachbackOutput(value,input),error=>{assert.equal(error.code,'TEACHBACK_INVALID_RESPONSE');assert.deepEqual(error.diagnostic,{stage:'teachback',reason,path,...(issue?{issue}:{})});assert.ok(!JSON.stringify(error).includes(secret));assert.ok(!error.message.includes(secret));return true;});
+  rejected({...good,[secret]:secret},'SCHEMA_INVALID','$','unrecognized_keys');
+  rejected({...good,evidence:[{kind:'student',id:'t1',quote:secret}]},'QUOTE_MISMATCH','$.evidence[0].quote');
+  rejected({...good,evidence:[{kind:'student',id:secret,quote:student}]},'EVIDENCE_REFERENCE_INVALID','$.evidence[0].id');
+  rejected({...good,evidence:[{kind:'lesson',id:'r1',quote:session.source.lesson.slice(0,10)}]},'CURRENT_STUDENT_EVIDENCE_MISSING','$.evidence');
+  rejected({...good,sourceIds:[secret]},'SOURCE_REFERENCE_INVALID','$.sourceIds');
+  rejected({...good,question:'为什么？还有呢？'},'MULTIPLE_QUESTIONS','$.question');
+  rejected({...good,evidence:Array(11).fill(good.evidence[0])},'SCHEMA_INVALID','$.evidence','too_big');
+  session.source.node={id:'n1',name:'当前概念',description:'当前节点提供的依据',courseId:'c1',fingerprint:'fixed-synthetic'};
+  session.turns=[{id:'t0',phase:'explain',round:1,studentText:student,status:'SUCCEEDED'},{id:'tc',phase:'clarify',round:1,studentText:student,status:'SUCCEEDED'},{id:'t1',phase:'transfer',round:1,studentText:student,status:'RUNNING'}];
+  const final={...feedback(input),review:{explained:[],needsClarification:[],transfer:[],nextStep:'继续核对边界'},nodeAssessment:{nodeId:'n1',verdict:'demonstrated',reason:'合成充分性夹具',criteria:['concept','reasoning','transfer'].map((kind,index)=>({kind,supported:true,reason:'仅用于验证约束',evidence:[{kind:'student',id:['t0','tc','t1'][index],quote:student},{kind:'node',id:'n1',quote:session.source.node.description}]}))}};
+  assert.deepEqual(validateTeachbackOutput(final,input),final);
+  rejected({...final,nodeAssessment:{...final.nodeAssessment,nodeId:'other'}},'NODE_TARGET_INVALID','$.nodeAssessment.nodeId');
+  rejected({...final,review:{...final.review,needsClarification:[{text:'还有关键疑点',evidence:final.evidence}]}},'ASSESSMENT_CONFLICT','$.review.needsClarification');
+  const missing=structuredClone(final);missing.nodeAssessment.criteria[1].evidence=[{kind:'student',id:'tc',quote:student}];rejected(missing,'CRITERION_GROUNDING_MISSING','$.nodeAssessment.criteria[1].evidence');
+  const wrongPhase=structuredClone(final);wrongPhase.nodeAssessment.criteria[2].evidence[0].id='tc';rejected(wrongPhase,'ROUND_EVIDENCE_MISSING','$.nodeAssessment.criteria[2].evidence');
+});
+
+test('failed teaching stores only safe diagnostic fields internally and returns a fixed understandable reason', () => fixture(async f => {
+  const secret='PRIVATE_MODEL_ONLY_https://private.invalid/?api_key=secret',logs=[],previousWarn=console.warn;
+  const service=new TeachbackService(f.db,async input=>({...feedback(input),evidence:[{kind:'student',id:input.turnId,quote:secret}]}),f.retain);
+  const {session}=await f.create();
+  console.warn=(...args)=>logs.push(args);
+  try{await service.turn(session.id,{clientRequestId:randomUUID(),expectedVersion:1,text:'学生的真实讲解应被正常保留',usedNotes:false},{userId:f.userId});await f.drain();}
+  finally{console.warn=previousWarn;}
+  const result=(await service.get(session.id,{userId:f.userId})).session,turn=result.turns[0],row=await f.db.agentRun.findUnique({where:{id:session.id}}),stored=JSON.parse(row.result);
+  assert.equal(turn.status,'FAILED');assert.equal(result.phase,'explain');assert.equal(turn.studentText,'学生的真实讲解应被正常保留');
+  assert.equal(turn.error.code,'TEACHBACK_INVALID_RESPONSE');assert.ok(turn.error.message.includes('引用与讲解或资料原文不一致'));assert.equal(turn.assistant,undefined);
+  assert.deepEqual(stored.validationFailures[turn.id],{stage:'teachback',reason:'QUOTE_MISMATCH',path:'$.evidence[0].quote'});
+  assert.equal(result.validationFailures,undefined);assert.ok(!JSON.stringify(result).includes(secret));assert.ok(!row.result.includes(secret));
+  assert.equal(logs.length,1);assert.equal(logs[0][0].event,'TEACHBACK_RESPONSE_REJECTED');assert.ok(!JSON.stringify(logs).includes(secret));assert.ok(!JSON.stringify(logs).includes(turn.studentText));
+}));
 
 test('only the exact empty optional review placeholder is normalized before the full strict checks', () => {
   const p = draft(), snap = teachbackSnapshot(p, 'r1'), session = { regionId: 'r1', source: snap.source, turns: [{ id: 't1', phase: 'explain', studentText: '我还没讲清如何判断来源', status: 'RUNNING' }] }, input = { session, context: snap.context, turnId: 't1' }, good = feedback(input);

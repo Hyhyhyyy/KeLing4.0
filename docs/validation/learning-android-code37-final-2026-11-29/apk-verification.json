@@ -1,0 +1,21 @@
+{
+  "version": "4.5.1-learning-rc2",
+  "versionCode": 37,
+  "apk": "C:\\Users\\lenovo\\Documents\\ChatGPT\\KeLing_ICT\\apps\\android\\app\\build\\learning-proof\\rc2-final\\keling-4.5.1-learning-rc2.apk",
+  "bytes": 86064545,
+  "sha256": "3f0777a4ce75855a8a7b4f0276487ea891191dd88bb3aadcd63048f7d7737b37",
+  "certificateSha256": "e7b4d86c7a02fb6bb1d21215c393b347d2d67652e5e45dfbe3a3d6c66b7c67a3",
+  "fontSha256": "e822a3f2859a6cc982f04c6ad1eabc18371ce26d6874b710188a30c35dced0f1",
+  "graph": {
+    "assets/graph-editor/editor-45BADF5U.css": "dc40a22e36ad0f469db053f1047c2645b11f589d9ce4168869094fc4b79eec78",
+    "assets/graph-editor/editor-EIFBOCLQ.js": "fb78605a41be1dfcc1eb641073d8707d0bd7e769442486dd6ec391817b8b44db",
+    "assets/graph-editor/index.html": "e5aeaa07ea04b9981c4c2111cc0e2ce14edc4fc61126180d104682e789792ba5",
+    "assets/graph-editor/licenses.json": "f8bd2bdeca1a91a826783473ddf853a3ad581404810403c544e13f4e7e822a6a",
+    "assets/graph-editor/manifest.json": "2ae1247bcb79189e7c334878f50751fa8d79321d1e4f2fdf4c05405e6a6c12b3"
+  },
+  "stellarFiles": 72,
+  "fixtureAbsent": true,
+  "testBasis": "current-18-targeted-generation-reason-and-ai-job-tests",
+  "tests": 18,
+  "failures": 0
+}

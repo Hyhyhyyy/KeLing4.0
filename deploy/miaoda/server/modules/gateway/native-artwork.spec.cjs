@@ -36,3 +36,11 @@ test('image deadline cancellation remains a timeout instead of claiming the user
  const controller=new AbortController();new NativeArtworkService({load:()=>({call:async()=>{controller.abort(new DOMException('private timer text','TimeoutError'));throw new Error('transport interrupted');}})}).onModuleInit();
  await assert.rejects(()=>generator('topic',controller.signal),e=>e.code==='TIMEOUT'&&e.failure.stage==='artwork');
 });
+test('deployed visual capability declares the mandatory grounded main subject and both image modes preserve it',()=>{
+ const path=require('node:path'),capability=name=>JSON.parse(fs.readFileSync(path.resolve(__dirname,'../../capabilities/'+name+'.json'),'utf8'));
+ const visual=capability('keling-planet-visual-design');
+ const fields=visual.formValue.jsonStructure;assert.ok(fields.some(field=>field.name==='mainSubject'&&field.paramType==='Object'));
+ for(const field of fields)assert.ok(field.paramDescription.length<=500,field.name);
+ assert.match(visual.formValue.prompt,/mainSubject/);assert.match(visual.formValue.prompt,/silhouetteFeature/);assert.match(visual.formValue.prompt,/surfaceFeature/);
+ for(const name of ['keling-planet-artwork','keling-planet-artwork-reference']){const value=capability(name);assert.match(value.formValue.prompt,/主要事物/);assert.match(value.formValue.prompt,/主导整体轮廓、连续地貌/);}
+});

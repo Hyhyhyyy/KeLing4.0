@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-29",
+  "baseCommit": "26a9eb93c3e2832d981e6a150fe3609781ad0e76",
+  "scope": "broader grounded topic search, dominant main-subject visual planning, concrete safe failure reasons",
+  "modelsCalled": 0,
+  "published": false,
+  "server": {
+    "passed": 234,
+    "failed": 0,
+    "durationMs": 40051.4546,
+    "log": ".cache/topic-scope-server-tests-20261129.log",
+    "isolatedSQLite": true
+  },
+  "nativeArtwork": {
+    "passed": 8,
+    "failed": 0,
+    "durationMs": 1651.3219,
+    "log": ".cache/topic-scope-native-tests-20261129.log"
+  },
+  "search": {
+    "initialQueries": 2,
+    "fallbackQueries": 1,
+    "maxQueries": 3,
+    "firstBudgetMs": 40000,
+    "fallbackBudgetMs": 20000,
+    "totalBudgetMs": 60000,
+    "maxSources": 10,
+    "singleCandidateMinimumCharacters": 600
+  },
+  "publicReasons": {
+    "enumCount": 23,
+    "maxPerFailure": 3,
+    "topLevelCodes": 37
+  },
+  "nativeParametersUnchanged": [
+    "modelID",
+    "modelParams",
+    "ratio",
+    "watermark"
+  ],
+  "pendingRealChecks": [
+    "sports variants and dated rules with fresh sources",
+    "musical theatre context and source identity",
+    "automatic internet-culture sense preservation",
+    "rendered main-subject dominance, not merely valid planner JSON"
+  ],
+  "hashes": {
+    "packages/shared/src/generationFailure.ts": "91b5e2587058fa5c927c5e2aecdaca22adfd9ead2f2cc15a255f2ec85a2a66f5",
+    "apps/server/src/learning/generationErrors.ts": "a628781d4d2a64534b5a25accc512a6801b9588ae0140296089aace833bd7967",
+    "apps/server/src/learning/planetDiagnostics.ts": "68ad0a5b4dea9c455b2223d75d15a5b4ffecd9e19dc1d21006fe43ea58cb9c82",
+    "apps/server/src/learning/planetEnhancement.ts": "8f23660fb6b5911f53b766ed929cebc6d004ff40f359d546fc7d8fd5d28bf6af",
+    "apps/server/src/learning/planetVisual.ts": "e1b5ec2e140a136d744563058c0bf41b165387705d7ea27ec58508534af0748a",
+    "apps/server/src/learning/planets.ts": "86bd2c232ae56313407c2578c28b43efbb7b28610738e32a218c4bcb76b91c9e",
+    "apps/server/src/learning/topicResearch.ts": "ac36fc6fa749aba9c6900b7d864a85e523b55986eca7ae680656745c20846325",
+    "apps/server/tests/generationErrors.test.cjs": "f394f43a71a846976b93494b01de32fe77ed4c35a617f8973703423bba9b27e6",
+    "apps/server/tests/planetVisual.test.cjs": "ef1c7eb12fbc091b255fa896fd80f564d8b0ff61ad125b232b09f9d7c7c41c79",
+    "apps/server/tests/planets.test.cjs": "2c2f815ab6177e76a95f377c5748ba6ed9bd6be549f2534628c0820d45e9b34b",
+    "apps/server/tests/topicResearch.test.cjs": "33e70b17b3ce966d2a3e9e4d8e55b488fa45395d5318d16bcce773d5b83e7438",
+    "deploy/miaoda/server/modules/gateway/native-artwork.spec.cjs": "294b15b35d3fd97e0cc5f74d6982545730dc5be10ee3af69b165c1fd099bc32f",
+    "deploy/miaoda/server/capabilities/keling-learning-planet.json": "3476e532d003eb3792e35d036c953bc26c3ed319b49e1bbbaadf6317b87d16c5",
+    "deploy/miaoda/server/capabilities/keling-learning-question.json": "4ac12888c5ddf3be9b973b5ef1bbc33ca1ac57d264013bfc265862642012f928",
+    "deploy/miaoda/server/capabilities/keling-learning-similar-questions.json": "3de3514ace9ed9b764acbb91fab3dc482f7061361f6f7a6dba7cd6c743f40350",
+    "deploy/miaoda/server/capabilities/keling-planet-artwork.json": "70ac360ca6a7d734d805f8c58f36ee92454e2a83a361641e6c0d34524815cbea",
+    "deploy/miaoda/server/capabilities/keling-planet-artwork-reference.json": "b4654ce413d8a4dd0d5c865fb90e6145256373b855d141a9094da44b55b4b41d",
+    "deploy/miaoda/server/capabilities/keling-planet-visual-design.json": "f669b9c2cf453fca9fea4cf3a47e0b05ed6b1427330fb8ae239527e7e63ea9c5",
+    "docs/design/TOPIC_PLANETS.md": "572a28ee83bb7db058dc008e13ff2ea9d949a9f223de7b0ed9770233a246f30e"
+  }
+}

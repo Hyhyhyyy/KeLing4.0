@@ -41,3 +41,20 @@ test('optional image failure carries a warning; required redraw exposes the same
   registerPlanetArtworkGenerator(undefined);assert.equal((await generatePlanetArtwork({},signal)).warning.code,'NOT_CONFIGURED');
  }finally{registerPlanetArtworkGenerator(undefined);}
 });
+test('safe review and structural reasons survive public errors and repeated job serialization without source text',()=>{
+ const {contentReviewError,PlanetDiagnosticError}=require('../src/learning/planetDiagnostics');
+ const content=contentReviewError([{code:'UNIT_MISMATCH',reason:secret},{code:'SOURCE_SUPPORT_MISSING',evidence:[{quote:secret}]},{code:secret}],secret);
+ let safe=publicGenerationError(content);assert.deepEqual(safe.failure.reasons,['UNIT_MISMATCH','SOURCE_SUPPORT_MISSING']);assert.match(safe.message,/单位不一致/);assert.ok(!JSON.stringify(safe).includes(secret));
+ safe=publicGenerationError(JSON.parse(JSON.stringify({code:safe.code,failure:safe.failure})));assert.deepEqual(safe.failure.reasons,['UNIT_MISMATCH','SOURCE_SUPPORT_MISSING']);
+ for(const [diagnostic,code,reason]of [[{stage:'structure',reason:'图谱层级关系不能循环'},'INVALID_PLANET','GRAPH_INVALID'],[{stage:'structure',reason:'题目标识或选项重复'},'INVALID_PLANET','QUESTION_DUPLICATED'],[{stage:'content-review',reason:'invalid_result',problems:[{code:'non_verbatim_quote',path:['issues',0,'evidence']}]},'CONTENT_REVIEW_INVALID','REVIEW_QUOTE_MISMATCH']]){
+  const failure=publicGenerationError(new PlanetDiagnosticError(code,secret,422,diagnostic)).failure;assert.deepEqual(failure.reasons,[reason]);assert.ok(!JSON.stringify(failure).includes(secret));
+ }
+ assert.equal(publicGenerationError(new PlanetDiagnosticError('INVALID_PLANET',secret,422,{stage:'structure',reason:secret})).failure.reasons,undefined);
+});
+test('reason allowlist rejects injection, cross-code mismatches and duplicates in errors and image warnings',()=>{
+ const raw={failure:{code:'CONTENT_REVIEW_FAILED',stage:'review',reasons:['UNIT_MISMATCH','UNIT_MISMATCH','SOURCE_SUPPORT_MISSING','ORDER_NOT_UNIQUE','UNCERTAINTY_DROPPED','GRAPH_INVALID',secret,'__proto__'],message:secret}};
+ const safe=readGenerationFailure(raw);assert.deepEqual(safe.reasons,['UNIT_MISMATCH','SOURCE_SUPPORT_MISSING','ORDER_NOT_UNIQUE']);assert.ok(!generationFailureText(safe).includes(secret));
+ assert.equal(readGenerationFailure({failure:{code:'TIMEOUT',reasons:['UNIT_MISMATCH']}}).reasons,undefined);
+ const warning={code:'VISUAL_DESIGN_INVALID',stage:'visual_prepare',reasons:['VISUAL_SUBJECT_UNGROUNDED'],message:secret};assert.match(generationFailureText(readGenerationWarnings({warnings:[warning]})[0]),/主要事物的形象依据/);
+ assert.equal(readGenerationFailure({diagnostic:{reason:'UNIT_MISMATCH'},code:'CONTENT_REVIEW_FAILED'}).reasons,undefined);
+});

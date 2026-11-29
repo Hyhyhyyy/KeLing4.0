@@ -26,9 +26,11 @@ const scope = () => getGuestSessionId() || `account:${localStorage.getItem('toke
 function assertScope(expected: string) { if (scope() !== expected) throw new Error('学习空间已切换，请重新打开星球。'); }
 const clientTimeoutError=()=>new Error('本次等待已超时，请稍后查看结果。');
 function failureError(payload:unknown):Error {
-  const legacy=payload&&typeof payload==='object'&&'code' in payload?payload.code:undefined;
-  if(legacy==='UNAUTHORIZED')return new Error('登录已失效，请重新登录。');
-  const failure=readGenerationFailure(legacy==='INSUFFICIENT_RESEARCH'?{code:'RESEARCH_INSUFFICIENT'}:payload);
+  const object=payload&&typeof payload==='object'?payload as Record<string,unknown>:{};
+  const detail=object.failure&&typeof object.failure==='object'?object.failure as Record<string,unknown>:undefined;
+  const structured=typeof detail?.code==='string';
+  if(!structured&&object.code==='UNAUTHORIZED')return new Error('登录已失效，请重新登录。');
+  const failure=readGenerationFailure(!structured&&object.code==='INSUFFICIENT_RESEARCH'?{...object,code:'RESEARCH_INSUFFICIENT'}:payload);
   return Object.assign(new Error(generationFailureText(failure)),{code:failure.code,failure});
 }
 export function planetError(error: unknown): string { return error instanceof Error ? error.message : '操作未完成，请重试。'; }

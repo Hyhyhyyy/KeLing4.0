@@ -1,0 +1,51 @@
+{
+  "checks": {
+    "typescript": true,
+    "targetedEslint": true,
+    "webBuild": true,
+    "diffCheck": true,
+    "realModelCalls": 0
+  },
+  "main": "index-39SMaxXd.js",
+  "privateBuildLog": {
+    "path": ".cache/home-hero-20261129/build.log",
+    "sha256": "35ef086e5182e1795cf26ad18bf9e23f4845636c337e42206c43a08d7b778082"
+  },
+  "files": [
+    {
+      "file": "evidence.json",
+      "bytes": 1871,
+      "sha256": "e3fcf6a28a537ca3da9e826566768367db7bc8a46661582f3053d3289a7628ae"
+    },
+    {
+      "file": "home-desktop.png",
+      "bytes": 919185,
+      "sha256": "5cbf5c6adbb23665612f822b879b5f0746c32c2e6d5d813acaccd33a24a6c017"
+    },
+    {
+      "file": "home-long-name-mobile.png",
+      "bytes": 238184,
+      "sha256": "63c5aafd0880a14be15c3760d3790268f76f34146f2c0f84a2d240ed051576dd"
+    },
+    {
+      "file": "home-mobile.png",
+      "bytes": 236430,
+      "sha256": "240805e64cc2a61c00dcf634ccd7f5475284aaede16697bab92be22aa046b5d8"
+    },
+    {
+      "file": "home-tablet.png",
+      "bytes": 411507,
+      "sha256": "892f52badd4e8feeb3b34a354ee7cfa0774de320ce24d0f9e2047461f04f35d1"
+    },
+    {
+      "file": "README.md",
+      "bytes": 1360,
+      "sha256": "fc78ce79c674eecd26f3aaddfb355ef2bbe9f027dac9536eddd5c7fc9fe2fa84"
+    },
+    {
+      "file": "verify-home.cjs",
+      "bytes": 4307,
+      "sha256": "25dd69b8bf834ee39c3be624931caf00e2d75223fb3d0a61d38df3c4566f8c4f"
+    }
+  ]
+}

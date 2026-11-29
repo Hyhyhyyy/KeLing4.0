@@ -300,6 +300,59 @@ test('generation HTTP failures use safe structured reason and stage, never raw p
  assert.equal((await h.planetAPI.list()).length,0);
 });
 
+test('specific source, review, format, image and network reasons survive both HTTP and job failure responses',async()=>{
+ const h=harness();h.guest(false);h.context.setTimeout=(fn,ms)=>setTimeout(fn,ms===1500?1:ms);
+ const cases=[
+  ['RESEARCH_INSUFFICIENT','research',/资料检索：.*检索资料不足/],
+  ['RESEARCH_UNAVAILABLE','research',/资料检索：.*资料服务未能完成本次检索/],
+  ['CONTENT_REVIEW_FAILED','review',/内容核对：.*答案、解释或依据仍未通过核对/],
+  ['CONTENT_REVIEW_INVALID','review',/内容核对：.*审核结果的格式或证据引用未通过检查/],
+  ['INVALID_RESPONSE','compose',/内容生成：.*模型没有返回可用的完整结果/],
+  ['VISUAL_DESIGN_INVALID','visual_prepare',/形象资料与设计：.*形象设计或引用不完整/],
+  ['VISUAL_RESEARCH_UNAVAILABLE','visual_prepare',/形象资料与设计：.*可用形象资料/],
+  ['TIMEOUT','artwork',/形象绘制：.*等待服务响应超时/],
+  ['NETWORK','research',/资料检索：.*未能连接到模型服务/],
+ ];
+ for(const mode of ['http','job'])for(const [code,stage,expected] of cases){
+  const failure={code:'MODEL_FAILED',error:'SECRET_PROVIDER_DETAIL',failure:{code,stage,message:'SECRET_RAW_MESSAGE',suggestion:'SECRET_RAW_SUGGESTION'},diagnostic:{reason:'SECRET_DIAGNOSTIC'}};
+  h.setFetch(async url=>mode==='http'?response(failure,502):url.endsWith('/generate')?response({jobId:'specific-reason',status:'RUNNING'},202):response({...failure,jobId:'specific-reason',status:'FAILED'}));
+  await assert.rejects(()=>h.planetAPI.generate({subject:'待验证主题'}),error=>{
+   assert.equal(error.code,code,mode);assert.equal(error.failure.stage,stage,mode);assert.match(error.message,expected,mode);assert.doesNotMatch(error.message,/SECRET|服务未返回可确认的具体原因/);return true;
+  });
+ }
+ assert.equal(h.getGuestWorkspace().courses.length,0);
+});
+
+test('safe detailed reasons remain visible and retained across HTTP, job and regeneration failures',async()=>{
+ const h=harness();h.account();h.context.setTimeout=(fn,ms)=>setTimeout(fn,ms===1500?1:ms);
+ const cases=[
+  ['CONTENT_REVIEW_FAILED','review','ANSWER_EXPLANATION_CONFLICT',/参考答案与解析或可核对的依据不一致/],
+  ['INVALID_PLANET','compose','GRAPH_INVALID',/知识图谱的节点或关系无效/],
+  ['CONTENT_REVIEW_INVALID','review','REVIEW_QUOTE_MISMATCH',/审核引用未能逐字对应到实际材料/],
+  ['VISUAL_DESIGN_INVALID','visual_prepare','VISUAL_SUBJECT_UNGROUNDED',/主要事物的形象依据未能对应到实际检索资料/],
+ ];
+ for(const mode of ['http','job','regeneration'])for(const [code,stage,reason,expected] of cases){
+  const payload={code:'MODEL_FAILED',error:'SECRET_RAW_ERROR',failure:{code,stage,reasons:[reason,'SECRET_UNKNOWN_REASON','UNIT_MISMATCH'],message:'SECRET_RAW_MESSAGE'}};
+  // UNIT_MISMATCH is valid only for content review; unrelated codes must discard it.
+  const retained=code==='CONTENT_REVIEW_FAILED'?[reason,'UNIT_MISMATCH']:[reason];
+  h.setFetch(async url=>mode==='http'?response(payload,422):url.includes('/generation-jobs/')?response({...payload,jobId:'detailed',status:'FAILED'}):response({jobId:'detailed',status:'RUNNING'},202));
+  const call=mode==='regeneration'?()=>h.planetAPI.regenerate('saved','artwork','合成检查','detailed-request'):()=>h.planetAPI.generate({subject:'合成检查'});
+  await assert.rejects(call,error=>{assert.equal(error.code,code);assert.deepEqual(Array.from(error.failure.reasons),retained);assert.match(error.message,expected);assert.doesNotMatch(error.message,/SECRET/);return true;});
+ }
+});
+
+test('structured detailed failure takes precedence over legacy top-level aliases',async()=>{
+ const h=harness();h.account();
+ for(const legacy of ['INSUFFICIENT_RESEARCH','UNAUTHORIZED']){
+  h.setFetch(async()=>response({code:legacy,failure:{code:'CONTENT_REVIEW_FAILED',stage:'review',reasons:['ORDER_BASIS_MISSING','ORDER_BASIS_MISSING','ORDER_NOT_UNIQUE','UNIT_MISMATCH','SOURCE_SUPPORT_MISSING','SECRET']},error:'SECRET'},422));
+  await assert.rejects(()=>h.planetAPI.generate({subject:'合成检查'}),error=>{
+   assert.equal(error.code,'CONTENT_REVIEW_FAILED');assert.deepEqual(Array.from(error.failure.reasons),['ORDER_BASIS_MISSING','ORDER_NOT_UNIQUE','UNIT_MISMATCH']);assert.match(error.message,/排序题缺少.*排序依据存在并列.*单位不一致/);assert.doesNotMatch(error.message,/检索资料不足|登录已失效|SECRET|部分内容缺少/);return true;
+  });
+ }
+ h.setFetch(async()=>response({code:'INSUFFICIENT_RESEARCH',failure:{stage:'research'},error:'SECRET'},422));
+ await assert.rejects(()=>h.planetAPI.generate({subject:'合成检查'}),/资料检索：.*检索资料不足/);
+});
+
 test('poll failures distinguish review format from content errors and preserve the last genuine progress',async()=>{
  const h=harness();h.guest(false);h.context.setTimeout=(fn,ms)=>setTimeout(fn,ms===1500?1:ms);const updates=[];
  h.setFetch(async url=>url.endsWith('/generate')?response({jobId:'failure-format',status:'RUNNING',progress:workProgress(1)},202):response({jobId:'failure-format',status:'FAILED',code:'CONTENT_REVIEW_INVALID',failure:{code:'CONTENT_REVIEW_INVALID',stage:'review'},progress:{...workProgress(2),steps:[{id:'compose',state:'completed'},{id:'review',state:'failed'}]}}));
@@ -324,6 +377,20 @@ test('successful generation with an artwork warning remains confirmable without 
  const result=await h.planetAPI.generate({subject:'天文学'});assert.equal(result.warnings[0].code,'TIMEOUT');assert.match(result.warnings[0].message,/超时/);assert.doesNotMatch(JSON.stringify(result),/SECRET/);assert.equal(JSON.stringify(result.draft),JSON.stringify(h.validatePlanetDraft(generated.draft)));
  const record=await h.planetAPI.confirm(result,'warning-confirm');assert.equal(record.warnings,undefined);assert.equal(record.draft.warnings,undefined);const repeated=await h.planetAPI.confirm({...result,warnings:[]},'warning-confirm');assert.equal(repeated.id,record.id);
  h.account();let sent;h.setFetch(async(_url,options)=>{sent=JSON.parse(options.body);return response({planet:record});});await h.planetAPI.confirm(result,'account-confirm');assert.equal(sent.warnings,undefined);assert.equal(sent.draftToken,generated.draftToken);
+});
+
+test('detailed image warnings survive initial and preview state while remaining outside signed draft and confirm input',async()=>{
+ const h=harness();h.account();const generated=fixture();generated.draft=h.validatePlanetDraft(generated.draft);const original=JSON.stringify(generated.draft);
+ const warning={code:'VISUAL_DESIGN_INVALID',stage:'visual_prepare',reasons:['VISUAL_SUBJECT_MISSING','SECRET_UNKNOWN','GRAPH_INVALID'],message:'SECRET_RAW_MESSAGE'};
+ h.setFetch(async()=>response({...generated,warnings:[warning]}));
+ const initial=await h.planetAPI.generate({subject:'合成检查'});
+ assert.deepEqual(Array.from(initial.warnings[0].reasons),['VISUAL_SUBJECT_MISSING']);assert.match(initial.warnings[0].message,/没有明确关键词对应的主要事物/);assert.doesNotMatch(JSON.stringify(initial),/SECRET|GRAPH_INVALID/);
+ let sent;
+ h.setFetch(async(_url,options)=>{sent=JSON.parse(options.body);return response({...generated,warnings:[warning]});});
+ const adjusted=await h.planetAPI.regeneratePreview(initial,'artwork','合成检查','preview-warning');
+ assert.deepEqual(Array.from(adjusted.warnings[0].reasons),['VISUAL_SUBJECT_MISSING']);assert.equal(sent.warnings,undefined);assert.equal(JSON.stringify(adjusted.draft),original);
+ h.setFetch(async(_url,options)=>{sent=JSON.parse(options.body);return response({planet:{id:generated.draft.id,draft:generated.draft}});});
+ await h.planetAPI.confirm(adjusted,'confirm-warning');assert.equal(sent.warnings,undefined);assert.equal(sent.draft.reasons,undefined);assert.equal(sent.draftToken,generated.draftToken);assert.equal(JSON.stringify(sent.draft),original);
 });
 
 

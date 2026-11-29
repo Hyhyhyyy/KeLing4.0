@@ -1,0 +1,81 @@
+{
+  "mode": "Local actual homepage with isolated synthetic account data; no model requests",
+  "checks": [
+    {
+      "label": "home-desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "text": "你好，探索者",
+      "sameLine": true,
+      "height": 45.359375,
+      "lineHeight": 45.36,
+      "textClipped": false,
+      "overflow": false,
+      "caption": false,
+      "removedText": false,
+      "cover": "cover",
+      "fillWidth": true,
+      "fillHeight": true
+    },
+    {
+      "label": "home-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "text": "你好，探索者",
+      "sameLine": true,
+      "height": 33.59375,
+      "lineHeight": 33.6,
+      "textClipped": false,
+      "overflow": false,
+      "caption": false,
+      "removedText": false,
+      "cover": "cover",
+      "fillWidth": true,
+      "fillHeight": true
+    },
+    {
+      "label": "home-tablet",
+      "viewport": {
+        "width": 800,
+        "height": 900
+      },
+      "text": "你好，探索者",
+      "sameLine": true,
+      "height": 33.59375,
+      "lineHeight": 33.6,
+      "textClipped": false,
+      "overflow": false,
+      "caption": false,
+      "removedText": false,
+      "cover": "cover",
+      "fillWidth": true,
+      "fillHeight": true
+    },
+    {
+      "label": "home-long-name-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "text": "你好，这是一位希望探索所有知识星球的探索者",
+      "sameLine": true,
+      "height": 33.59375,
+      "lineHeight": 33.6,
+      "textClipped": true,
+      "overflow": false,
+      "caption": false,
+      "removedText": false,
+      "cover": "cover",
+      "fillWidth": true,
+      "fillHeight": true
+    }
+  ],
+  "writes": [],
+  "pageErrors": [],
+  "external": [],
+  "success": true
+}

@@ -90,7 +90,7 @@ app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     timestamp: new Date().toISOString(),
-    version: '4.5.0-learning-rc1'
+    version: '4.5.1-learning-rc2'
   });
 });
 

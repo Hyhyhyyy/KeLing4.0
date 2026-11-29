@@ -6,6 +6,42 @@ import { completeNativeAi } from '../ai/native';
 export type TeachbackContext = { level: string; goal: string; intent?: string; meaning?: PlanetMeaningAnalysis };
 export type TeachbackModelInput = { session: TeachbackSession; context: TeachbackContext; turnId: string };
 export type TeachbackGenerator = (input: TeachbackModelInput, signal: AbortSignal) => Promise<unknown>;
+const validationMessages = {
+  JSON_PARSE: '星芽的回应不是完整的结构化内容',
+  SCHEMA_INVALID: '星芽的回应格式或字段范围未通过检查',
+  TURN_MISSING: '本次教学轮次未能对应',
+  EVIDENCE_REFERENCE_INVALID: '星芽引用的讲解或资料未能对应到本次记录',
+  QUOTE_MISMATCH: '星芽的引用与讲解或资料原文不一致',
+  CURRENT_STUDENT_EVIDENCE_MISSING: '星芽没有引用你本次讲解的实际内容',
+  SOURCE_REFERENCE_INVALID: '星芽的资料编号未通过核对',
+  PHASE_SHAPE_INVALID: '星芽的回应不符合当前教学步骤',
+  MULTIPLE_QUESTIONS: '星芽在本步提出了多个问题，未符合一次一问的要求',
+  NODE_TARGET_INVALID: '星芽的审核没有准确对应当前知识点',
+  CRITERIA_INVALID: '星芽的概念、理由和迁移观察不完整或重复',
+  ASSESSMENT_CONFLICT: '星芽的通过结论与仍待补讲的观察相矛盾',
+  ROUND_EVIDENCE_MISSING: '星芽的通过结论缺少本轮讲解、补讲或迁移依据',
+  CRITERION_GROUNDING_MISSING: '星芽的通过结论缺少学生讲解与资料的对应依据',
+} as const;
+type ValidationReason = keyof typeof validationMessages;
+export type TeachbackValidationDiagnostic = { stage:'teachback'; reason:ValidationReason; path:string; issue?:string };
+const diagnosticFields = new Set(['reflection','question','focus','sourceIds','evidence','nodeAssessment','nodeId','verdict','reason','criteria','kind','supported','review','explained','needsClarification','transfer','nextStep','text','id','quote']);
+const diagnosticIssueCodes = new Set(['invalid_type','too_big','too_small','invalid_format','not_multiple_of','unrecognized_keys','invalid_union','invalid_key','invalid_element','invalid_value','custom']);
+function safeDiagnosticPath(path:readonly PropertyKey[]):string{
+  let result='$';
+  for(const part of path.slice(0,12)){
+    if(typeof part==='number'&&Number.isSafeInteger(part)&&part>=0&&part<=1000)result+=`[${part}]`;
+    else if(typeof part==='string'&&diagnosticFields.has(part))result+='.'+part;
+    else return result;
+  }
+  return result;
+}
+export class TeachbackValidationError extends AIError {
+  readonly diagnostic:TeachbackValidationDiagnostic;
+  constructor(reason:ValidationReason,path:readonly PropertyKey[]=[],issue?:string){
+    super('TEACHBACK_INVALID_RESPONSE',validationMessages[reason]+'；你的讲解已保留，可重新发送。',422);
+    this.diagnostic={stage:'teachback',reason,path:safeDiagnosticPath(path),...(issue&&diagnosticIssueCodes.has(issue)?{issue}:{})};
+  }
+}
 const evidenceSchema = z.object({ kind: z.enum(['student', 'lesson', 'source','node']), id: z.string().min(1).max(100), quote: z.string().trim().min(1).max(600) }).strict();
 const observationSchema = z.object({ text: z.string().trim().min(1).max(600), evidence: z.array(evidenceSchema).min(1).max(5) }).strict();
 const outputSchema = z.object({
@@ -19,9 +55,9 @@ const outputSchema = z.object({
 }).strict();
 
 export function validateTeachbackOutput(raw: unknown, input: TeachbackModelInput): TeachbackAssistant {
-  const invalid = () => new AIError('TEACHBACK_INVALID_RESPONSE', '星芽的回应或引用未通过核对，你的讲解已保留，请重试', 422);
+  const invalid = (reason:ValidationReason,path:readonly PropertyKey[]=[],issue?:string) => new TeachbackValidationError(reason,path,issue);
   const session = input.session, turn = session.turns.find(value => value.id === input.turnId);
-  if (!turn) throw invalid();
+  if (!turn) throw invalid('TURN_MISSING');
   // Some text models serialize an unused optional object. Remove only this exact empty
   // placeholder; meaningful premature reviews, extra keys and malformed reviews still fail.
   if (turn.phase !== 'transfer' && raw && typeof raw === 'object' && !Array.isArray(raw)) {
@@ -34,39 +70,44 @@ export function validateTeachbackOutput(raw: unknown, input: TeachbackModelInput
     }
   }
   const parsed = outputSchema.safeParse(raw);
-  if (!parsed.success) throw invalid();
+  if (!parsed.success) { const issue=parsed.error.issues[0]; throw invalid('SCHEMA_INVALID',issue?.path,issue?.code); }
   const output = parsed.data;
   const students = new Map(session.turns.filter(value => value.status === 'SUCCEEDED' || value.id === turn.id).map(value => [value.id, value.studentText]));
   const sources = new Map(session.source.sources.map(value => [value.id, value.snippet]));
-  const validEvidence = (item: TeachbackEvidence) => {
+  const evidenceText = (item: TeachbackEvidence) => {
     const text = item.kind === 'student' ? students.get(item.id) : item.kind === 'lesson' && item.id === session.regionId ? session.source.lesson : item.kind === 'source' ? sources.get(item.id) : item.kind==='node'&&item.id===session.source.node?.id?session.source.node.name+'\n'+session.source.node.description:undefined;
-    return typeof text === 'string' && text.includes(item.quote);
+    return text;
   };
-  const allEvidence = [...output.evidence,...(output.nodeAssessment?.criteria.flatMap(item=>item.evidence)||[]), ...Object.values(output.review || {}).flatMap(value => Array.isArray(value) ? value.flatMap(item => item.evidence) : [])];
-  if (allEvidence.some(item => !validEvidence(item)) || !output.evidence.some(item => item.kind === 'student' && item.id === turn.id)) throw invalid();
-  if (new Set(output.sourceIds).size !== output.sourceIds.length || output.sourceIds.some(id => !sources.has(id)) || allEvidence.some(item => item.kind === 'source' && !output.sourceIds.includes(item.id))) throw invalid();
+  const allEvidence:{item:TeachbackEvidence;path:PropertyKey[]}[] = output.evidence.map((item,index)=>({item,path:['evidence',index]}));
+  output.nodeAssessment?.criteria.forEach((criterion,index)=>criterion.evidence.forEach((item,evidenceIndex)=>allEvidence.push({item,path:['nodeAssessment','criteria',index,'evidence',evidenceIndex]})));
+  for(const key of ['explained','needsClarification','transfer'] as const)output.review?.[key].forEach((observation,index)=>observation.evidence.forEach((item,evidenceIndex)=>allEvidence.push({item,path:['review',key,index,'evidence',evidenceIndex]})));
+  for(const {item,path} of allEvidence){const original=evidenceText(item);if(typeof original!=='string')throw invalid('EVIDENCE_REFERENCE_INVALID',[...path,'id']);if(!original.includes(item.quote))throw invalid('QUOTE_MISMATCH',[...path,'quote']);}
+  if(!output.evidence.some(item=>item.kind==='student'&&item.id===turn.id))throw invalid('CURRENT_STUDENT_EVIDENCE_MISSING',['evidence']);
+  if(new Set(output.sourceIds).size!==output.sourceIds.length||output.sourceIds.some(id=>!sources.has(id)))throw invalid('SOURCE_REFERENCE_INVALID',['sourceIds']);
+  for(const {item,path}of allEvidence)if(item.kind==='source'&&!output.sourceIds.includes(item.id))throw invalid('SOURCE_REFERENCE_INVALID',[...path,'id']);
   // Exactly one question is allowed at an interactive stage; review is an archive, not another test.
-  if (turn.phase === 'transfer') { if (!output.review || output.question) throw invalid(); }
-  else if (output.review || !output.question || ((output.reflection + output.question).match(/[?？]/g) || []).length > 1) throw invalid();
+  if(turn.phase==='transfer'){if(!output.review)throw invalid('PHASE_SHAPE_INVALID',['review']);if(output.question)throw invalid('PHASE_SHAPE_INVALID',['question']);}
+  else{if(output.review)throw invalid('PHASE_SHAPE_INVALID',['review']);if(!output.question)throw invalid('PHASE_SHAPE_INVALID',['question']);if(((output.reflection+output.question).match(/[?？]/g)||[]).length>1)throw invalid('MULTIPLE_QUESTIONS',['question']);}
   if(session.source.node){
-    if(turn.phase!=='transfer'){if(output.nodeAssessment)throw invalid();}
+    if(turn.phase!=='transfer'){if(output.nodeAssessment)throw invalid('PHASE_SHAPE_INVALID',['nodeAssessment']);}
     else{
-      const assessment=output.nodeAssessment;if(!assessment||assessment.nodeId!==session.source.node.id||new Set(assessment.criteria.map(value=>value.kind)).size!==3)throw invalid();
+      const assessment=output.nodeAssessment;if(!assessment||assessment.nodeId!==session.source.node.id)throw invalid('NODE_TARGET_INVALID',['nodeAssessment','nodeId']);if(new Set(assessment.criteria.map(value=>value.kind)).size!==3)throw invalid('CRITERIA_INVALID',['nodeAssessment','criteria']);
       if(assessment.verdict==='demonstrated'){
-        if(output.review!.needsClarification.length||assessment.criteria.some(value=>!value.supported))throw invalid();
+        if(output.review!.needsClarification.length)throw invalid('ASSESSMENT_CONFLICT',['review','needsClarification']);
+        const unsupported=assessment.criteria.findIndex(value=>!value.supported);if(unsupported>=0)throw invalid('ASSESSMENT_CONFLICT',['nodeAssessment','criteria',unsupported,'supported']);
         const roundTurns=session.turns.filter(value=>value.round===turn.round&&(value.status==='SUCCEEDED'||value.id===turn.id));
-        if(['explain','clarify','transfer'].some(phase=>!roundTurns.some(value=>value.phase===phase)))throw invalid();
+        if(['explain','clarify','transfer'].some(phase=>!roundTurns.some(value=>value.phase===phase)))throw invalid('ROUND_EVIDENCE_MISSING',['nodeAssessment','criteria']);
         const phases=new Set<string>();
-        for(const criterion of assessment.criteria){
+        for(const [index,criterion] of assessment.criteria.entries()){
           const students=criterion.evidence.filter(value=>value.kind==='student').map(value=>roundTurns.find(student=>student.id===value.id)).filter(Boolean);
-          if(!students.length||!criterion.evidence.some(value=>value.kind!=='student'))throw invalid();
-          if(criterion.kind==='reasoning'&&!students.some(value=>value.phase==='clarify')||criterion.kind==='transfer'&&!students.some(value=>value.id===turn.id))throw invalid();
+          if(!students.length||!criterion.evidence.some(value=>value.kind!=='student'))throw invalid('CRITERION_GROUNDING_MISSING',['nodeAssessment','criteria',index,'evidence']);
+          if(criterion.kind==='reasoning'&&!students.some(value=>value.phase==='clarify')||criterion.kind==='transfer'&&!students.some(value=>value.id===turn.id))throw invalid('ROUND_EVIDENCE_MISSING',['nodeAssessment','criteria',index,'evidence']);
           students.forEach(value=>phases.add(value.phase));
         }
-        if(['explain','clarify','transfer'].some(phase=>!phases.has(phase)))throw invalid();
+        if(['explain','clarify','transfer'].some(phase=>!phases.has(phase)))throw invalid('ROUND_EVIDENCE_MISSING',['nodeAssessment','criteria']);
       }
     }
-  }else if(output.nodeAssessment)throw invalid();
+  }else if(output.nodeAssessment)throw invalid('NODE_TARGET_INVALID',['nodeAssessment']);
   return output;
 }
 
@@ -97,5 +138,5 @@ export function teachbackMessages(input: TeachbackModelInput) {
 export const generateTeachback: TeachbackGenerator = async (input, signal) => {
   const result = await completeNativeAi('miaoda-chat', teachbackMessages(input), 4000, signal);
   try { return JSON.parse(result.content); }
-  catch { throw new AIError('TEACHBACK_INVALID_RESPONSE', '星芽未返回完整的教学回应，你的讲解已保留，请重试', 422); }
+  catch { throw new TeachbackValidationError('JSON_PARSE'); }
 };

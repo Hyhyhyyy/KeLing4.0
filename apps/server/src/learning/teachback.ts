@@ -12,7 +12,7 @@ import { retainBackground, RetainBackground } from '../services/background';
 import { getPlanet } from './planets';
 import { currentLearningNode,nodeFingerprint,recordNodeMastery } from './nodeMastery';
 import type { LearningNodeContent } from '@keling/shared';
-import { generateTeachback, TeachbackContext, TeachbackGenerator, validateTeachbackOutput } from './teachbackModel';
+import { generateTeachback, TeachbackContext, TeachbackGenerator, validateTeachbackOutput, TeachbackValidationError, TeachbackValidationDiagnostic } from './teachbackModel';
 
 const MODE = 'LEARNING_PLANET_TEACHBACK';
 const REQUEST_MS = 150_000;
@@ -26,7 +26,7 @@ export const teachbackStartInput = z.object({ planetId:identifier.optional(),cou
 export const teachbackTurnInput = z.object({ clientRequestId: requestId, expectedVersion: z.number().int().min(1), text: z.string().trim().min(1).max(TEACHBACK_MAX_TEXT), usedNotes: z.boolean() }).strict();
 export const teachbackActionInput = z.object({ clientRequestId: requestId, expectedVersion: z.number().int().min(1) }).strict();
 export type TeachbackAccess = { userId?: string; token?: string };
-type Stored = { schema: 1; session: TeachbackSession; context: TeachbackContext; origin: 'saved' | 'preview' | 'course'; startHash: string; requestHashes: Record<string, string>; actions: Record<string, string> };
+type Stored = { schema: 1; session: TeachbackSession; context: TeachbackContext; origin: 'saved' | 'preview' | 'course'; startHash: string; requestHashes: Record<string, string>; actions: Record<string, string>; validationFailures?:Record<string,TeachbackValidationDiagnostic> };
 type Row = { id: string; result: string; status: string; expiresAt: Date; userId: string };
 const controllers = new Map<string, AbortController>();
 const sessionOwner = (userId: string) => 'teachback:user:' + userId;
@@ -233,7 +233,11 @@ export class TeachbackService {
       const known = ['TIMEOUT', 'CANCELLED', 'TEACHBACK_INVALID_RESPONSE', 'TEACHBACK_STALE_SOURCE', 'NOT_CONFIGURED', 'NATIVE_MODEL_FAILED'];
       const code = error instanceof AIError && known.includes(error.code) ? error.code : 'TEACHBACK_MODEL_FAILED';
       active.status = code === 'CANCELLED' ? 'CANCELLED' : 'FAILED';
-      active.error = { code, message: code === 'TEACHBACK_STALE_SOURCE' ? '讲义已改变，旧档案可回看，请建立新档案' : '星芽这次未能完成回应，原讲解已保留，可重新发送' };
+      if(error instanceof TeachbackValidationError){
+        (next.validationFailures??={})[turnId]=error.diagnostic;
+        console.warn({event:'TEACHBACK_RESPONSE_REJECTED',sessionId:next.session.id,turnId,...error.diagnostic});
+      }
+      active.error = { code, message: error instanceof TeachbackValidationError ? error.message : code === 'TEACHBACK_STALE_SOURCE' ? '讲义已改变，旧档案可回看，请建立新档案' : '星芽这次未能完成回应，原讲解已保留，可重新发送' };
       active.completedAt = new Date().toISOString(); next.session.status = 'READY'; this.bump(next); await this.cas(row, next);
     } finally { if (timer) clearTimeout(timer); controllers.delete(turnId); }
   }

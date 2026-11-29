@@ -47,6 +47,13 @@ test('failed generation jobs retain confirmed review timeout, stage and safe tex
  assert.equal(failed.status,'FAILED');assert.equal(failed.code,'TIMEOUT');assert.equal(failed.failure.stage,'review');assert.ok(!JSON.stringify(failed).includes('private-upstream-credential'));
  const stored=await db.agentRun.findUnique({where:{id:job.jobId}});assert.ok(!stored.error.includes('private-upstream-credential'));
 }));
+test('persisted failed jobs retain concrete review reasons without quoted private content',async()=>fixture(async({db,owner})=>{
+ const {contentReviewError}=require('../src/learning/planetDiagnostics');
+ const {startPlanetWorkJob}=require('../src/learning/planetJobs');let work;
+ const job=await startPlanetWorkJob(db,async()=>{throw contentReviewError([{code:'UNIT_MISMATCH',reason:'private synthetic response text',evidence:[]}],'private synthetic response text');},owner,p=>{work=p;});await work;
+ const failed=await getPlanetGenerationJob(db,job.jobId,owner);
+ assert.equal(failed.status,'FAILED');assert.deepEqual(failed.failure.reasons,['UNIT_MISMATCH']);assert.match(failed.error,/单位不一致/);assert.ok(!JSON.stringify(failed).includes('private synthetic response text'));
+}));
 test('planet generator accepts different subjects and preserves source model provenance',async()=>{for(const subject of ['英语语法','世界历史','大学物理']){let got;const result=await generatePlanet({subject},undefined,undefined,syntheticCompletion(content(),data=>{got=data;}),env);assert.equal(got.subject,subject);assert.equal(result.draft.subject,subject);assert.equal(result.draft.generatedBy.model,'test-chat');assert.equal(result.draft.reviewStatus,'UNREVIEWED');assert.ok(result.draftToken);}});
 test('no configured model fails before any generation and never returns sample planet',async()=>{let called=false;await assert.rejects(()=>generatePlanet({subject:'化学'},undefined,undefined,async()=>{called=true;return{};},{}),e=>e.code==='NOT_CONFIGURED'&&e.status===503);assert.equal(called,false);assert.deepEqual(planetCatalog(undefined,{}),{providers:[]});});
 test('malformed, cyclic, duplicate and invalid-answer generated content is rejected',async()=>{for(const mutate of[b=>b.regions[0].prerequisiteIds=['r3'],b=>b.regions[1].questions[0].id='q1',b=>b.regions[0].questions[0].answerIndex=9,b=>b.regions[0].questions[0].options=['同','同'],b=>b.regions[0].id='constructor']){const b=content();mutate(b);await assert.rejects(()=>generated(undefined,b),e=>e.code==='INVALID_PLANET');}await assert.rejects(()=>generatePlanet({subject:'生物'},undefined,undefined,async()=>({content:'{"regions":[',usage:{}}),env),e=>e.code==='INVALID_PLANET');});
@@ -81,7 +88,7 @@ test('native generation returns immediately, persists terminal state and protect
  await db.agentRun.deleteMany({where:{id:{in:[job.jobId,guest.jobId]}}});
 }));
 
-const visualDesign=()=>({kind:'concept',identity:'合成测试星球',features:[{trait:'圆形',sourceIds:['s1']},{trait:'青色',sourceIds:['s2']}],silhouette:'完整球体',surface:'测试纹理',details:'测试边界',palette:['青色'],referenceSourceIds:['s1']});
+const visualDesign=()=>({kind:'concept',identity:'合成测试星球',mainSubject:{name:'合成结构',mapping:'analogy',rationale:'合成样本用于合同验证',evidence:[{sourceId:'s1',quote:'合成来源'},{sourceId:'s2',quote:'合成来源'}],silhouetteFeature:0,surfaceFeature:1},features:[{trait:'圆形',sourceIds:['s1']},{trait:'青色',sourceIds:['s2']}],silhouette:'完整球体',surface:'测试纹理',details:'测试边界',palette:['青色'],referenceSourceIds:['s1']});
 test('visual preparation overlaps review, but rendering waits for passing review and persisted milestones remain truthful',async()=>fixture(async({db,owner,other})=>{
  let releaseReview,releaseDesign,releaseRender,background,renders=0;
  registerLearningPlanetGenerator(async()=>content());

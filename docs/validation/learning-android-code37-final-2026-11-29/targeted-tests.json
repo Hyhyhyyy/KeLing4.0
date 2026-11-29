@@ -1,0 +1,42 @@
+{
+  "scope": "targeted-current-run",
+  "suites": [
+    {
+      "name": "com.keling.app.network.AiJobsTest",
+      "seconds": 8.232,
+      "errors": 0,
+      "failures": 0,
+      "tests": 3
+    },
+    {
+      "name": "com.keling.app.planet.GenerationFailureReasonsTest",
+      "seconds": 1.74,
+      "errors": 0,
+      "failures": 0,
+      "tests": 5
+    },
+    {
+      "name": "com.keling.app.planet.GenerationFeedbackTest",
+      "seconds": 0.215,
+      "errors": 0,
+      "failures": 0,
+      "tests": 10
+    }
+  ],
+  "tests": 18,
+  "failures": 0,
+  "newTests": 5,
+  "existingTestsRerun": 13,
+  "sharedReasonEnums": 23,
+  "allowedCodeReasonCases": 31,
+  "previousFullSuite": {
+    "code": 36,
+    "version": "4.5.0-learning-rc1",
+    "rerunThisPass": false,
+    "tests": 178
+  },
+  "log": {
+    "sha256": "c61fad96acdd170d01f73f69c2da2b35b623d596c98a395cd640a55c87844383",
+    "path": ".cache/learning-20261129/reasons-tests.log"
+  }
+}

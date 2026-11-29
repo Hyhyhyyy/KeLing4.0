@@ -3,8 +3,34 @@ package com.keling.app.network
 import kotlinx.serialization.json.*
 
 /** Fixed public explanations mirrored from shared/generationFailure.ts; remote prose is never displayed. */
-data class GenerationFailure(val code: String, val category: String, val message: String, val suggestion: String, val retryable: Boolean, val stage: String? = null, val origin: String = "server")
+data class GenerationFailure(val code: String, val category: String, val message: String, val suggestion: String, val retryable: Boolean, val stage: String? = null, val origin: String = "server", val reasons: List<String> = emptyList())
 private data class FailureDefinition(val category: String, val message: String, val suggestion: String, val retryable: Boolean)
+private data class FailureReasonDefinition(val codes: Set<String>, val message: String)
+private val failureReasonDefinitions = mapOf(
+    "ANSWER_EXPLANATION_CONFLICT" to FailureReasonDefinition(setOf("CONTENT_REVIEW_FAILED"), "参考答案与解析或可核对的依据不一致。"),
+    "ORDER_BASIS_MISSING" to FailureReasonDefinition(setOf("CONTENT_REVIEW_FAILED"), "排序题缺少可核对的先后关系或共同尺度。"),
+    "ORDER_NOT_UNIQUE" to FailureReasonDefinition(setOf("CONTENT_REVIEW_FAILED"), "排序依据存在并列，不能得到唯一顺序。"),
+    "LESSON_SUPPORT_MISSING" to FailureReasonDefinition(setOf("CONTENT_REVIEW_FAILED"), "题面或本区讲解没有给足作答所需条件。"),
+    "SOURCE_SUPPORT_MISSING" to FailureReasonDefinition(setOf("CONTENT_REVIEW_FAILED"), "部分内容缺少检索资料的支持。"),
+    "UNCERTAINTY_DROPPED" to FailureReasonDefinition(setOf("CONTENT_REVIEW_FAILED"), "内容把资料中尚不确定的说法写成了确定事实。"),
+    "UNIT_MISMATCH" to FailureReasonDefinition(setOf("CONTENT_REVIEW_FAILED"), "题目、答案或比较依据的单位不一致。"),
+    "STRUCTURE_FIELDS_INVALID" to FailureReasonDefinition(setOf("INVALID_PLANET", "INVALID_QUESTION"), "生成结果中有字段缺失、类型或长度不符合约定。"),
+    "PLANET_CONTENT_INCOMPLETE" to FailureReasonDefinition(setOf("INVALID_PLANET", "INVALID_QUESTION"), "生成结果未完整满足所选题量、题型组合、图谱或引用要求。"),
+    "QUESTION_OPTIONS_INVALID" to FailureReasonDefinition(setOf("INVALID_PLANET", "INVALID_QUESTION"), "题目选项不完整，或答案索引无效。"),
+    "QUESTION_DUPLICATED" to FailureReasonDefinition(setOf("INVALID_PLANET", "INVALID_QUESTION"), "生成的题目标识、选项或参考答案存在不允许的重复。"),
+    "REFERENCE_INVALID" to FailureReasonDefinition(setOf("INVALID_PLANET", "INVALID_QUESTION"), "生成内容的引用未对应到本次有效资料。"),
+    "PREREQUISITE_INVALID" to FailureReasonDefinition(setOf("INVALID_PLANET", "INVALID_QUESTION"), "区域先修关系或补充练习的关联不符合要求。"),
+    "GRAPH_INVALID" to FailureReasonDefinition(setOf("INVALID_PLANET", "INVALID_QUESTION"), "知识图谱的节点或关系无效，或层级存在循环。"),
+    "CONTENT_TOO_LARGE" to FailureReasonDefinition(setOf("INVALID_PLANET", "INVALID_QUESTION"), "生成内容超过了本次星球的容量限制。"),
+    "REVIEW_QUOTE_MISMATCH" to FailureReasonDefinition(setOf("CONTENT_REVIEW_INVALID"), "审核引用未能逐字对应到实际材料。"),
+    "REVIEW_COVERAGE_INCOMPLETE" to FailureReasonDefinition(setOf("CONTENT_REVIEW_INVALID"), "审核未完整覆盖应检查的题目、区域或知识点。"),
+    "REVIEW_ORDER_EVIDENCE_INVALID" to FailureReasonDefinition(setOf("CONTENT_REVIEW_INVALID"), "审核提供的排序依据、比较值或单位无法核对。"),
+    "REVIEW_FORMAT_INVALID" to FailureReasonDefinition(setOf("CONTENT_REVIEW_INVALID"), "审核结果的字段或引用目标不符合约定，无法确认通过。"),
+    "VISUAL_SUBJECT_MISSING" to FailureReasonDefinition(setOf("VISUAL_DESIGN_INVALID"), "形象规划没有明确关键词对应的主要事物。"),
+    "VISUAL_SUBJECT_UNGROUNDED" to FailureReasonDefinition(setOf("VISUAL_DESIGN_INVALID"), "主要事物的形象依据未能对应到实际检索资料。"),
+    "VISUAL_FEATURE_MAPPING_INVALID" to FailureReasonDefinition(setOf("VISUAL_DESIGN_INVALID"), "形象规划未把有依据的主体特征用于星球轮廓和地貌。"),
+    "VISUAL_PLAN_INVALID" to FailureReasonDefinition(setOf("VISUAL_DESIGN_INVALID"), "形象规划的特征、配色或来源字段不完整。")
+)
 private val failureDefinitions = mapOf(
     "TIMEOUT" to FailureDefinition("timeout", "这一步等待服务响应超时。", "请稍后重试；减少主题范围也可能缩短等待。", true),
     "RATE_LIMITED" to FailureDefinition("rate_limit", "当前请求过于频繁。", "请等正在进行的任务结束，稍后再试。", true),
@@ -45,21 +71,24 @@ private val failureDefinitions = mapOf(
     "PLANET_ERROR" to FailureDefinition("unknown", "星球操作未完成，具体原因尚不能确定。", "请刷新后重试。", true)
 )
 val generationStageLabels = mapOf("research" to "资料检索", "compose" to "内容生成", "review" to "内容核对", "visual_prepare" to "形象资料与设计", "artwork" to "形象绘制", "finalize" to "结果整理")
-fun generationFailure(code: String?, stage: String? = null): GenerationFailure {
+fun generationFailure(code: String?, stage: String? = null, reasons: List<String> = emptyList()): GenerationFailure {
     val key = code?.takeIf { it in failureDefinitions } ?: "MODEL_FAILED"
     val definition = failureDefinitions.getValue(key)
-    return GenerationFailure(key, definition.category, definition.message, definition.suggestion, definition.retryable, stage?.takeIf { it in generationStageLabels })
+    val safeReasons = reasons.asSequence().filter { key in failureReasonDefinitions[it]?.codes.orEmpty() }.distinct().take(3).toList()
+    val message = if (safeReasons.isEmpty()) definition.message else safeReasons.joinToString("") { failureReasonDefinitions.getValue(it).message }
+    return GenerationFailure(key, definition.category, message, definition.suggestion, definition.retryable, stage?.takeIf { it in generationStageLabels }, reasons = safeReasons)
 }
 private fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
 fun readGenerationFailure(value: JsonObject, fallbackStage: String? = null, fallbackCode: String? = null): GenerationFailure {
     val detail = value["failure"] as? JsonObject
-    return generationFailure(detail?.string("code") ?: value.string("code") ?: fallbackCode, detail?.string("stage") ?: fallbackStage)
+    val reasons = (detail?.get("reasons") as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.takeIf { value -> value.isString }?.contentOrNull }
+    return generationFailure(detail?.string("code") ?: value.string("code") ?: fallbackCode, detail?.string("stage") ?: fallbackStage, reasons)
 }
 fun readGenerationWarnings(value: JsonObject): List<GenerationFailure> = (value["warnings"] as? JsonArray).orEmpty().take(3).map { item ->
     readGenerationFailure(buildJsonObject { put("failure", item) })
 }
 fun generationFailureText(value: GenerationFailure): String {
-    val safe = if (value.origin == "client") clientGenerationFailure(value.code) else generationFailure(value.code, value.stage)
+    val safe = if (value.origin == "client") clientGenerationFailure(value.code) else generationFailure(value.code, value.stage, value.reasons)
     return (safe.stage?.let { generationStageLabels.getValue(it) + "：" } ?: "") + safe.message + safe.suggestion
 }
 fun clientGenerationFailure(code: String): GenerationFailure = if (code == "CLIENT_TIMEOUT")

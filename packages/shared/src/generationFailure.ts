@@ -7,7 +7,35 @@ export type GenerationFailure = {
   message: string;
   suggestion: string;
   retryable: boolean;
+  reasons?: GenerationFailureReason[];
 };
+/** Fixed public causes only; codes prevent a reason from being attached to an unrelated failure. */
+export const generationReasonDefinitions = {
+  ANSWER_EXPLANATION_CONFLICT: { codes: ['CONTENT_REVIEW_FAILED'], message: '参考答案与解析或可核对的依据不一致。' },
+  ORDER_BASIS_MISSING: { codes: ['CONTENT_REVIEW_FAILED'], message: '排序题缺少可核对的先后关系或共同尺度。' },
+  ORDER_NOT_UNIQUE: { codes: ['CONTENT_REVIEW_FAILED'], message: '排序依据存在并列，不能得到唯一顺序。' },
+  LESSON_SUPPORT_MISSING: { codes: ['CONTENT_REVIEW_FAILED'], message: '题面或本区讲解没有给足作答所需条件。' },
+  SOURCE_SUPPORT_MISSING: { codes: ['CONTENT_REVIEW_FAILED'], message: '部分内容缺少检索资料的支持。' },
+  UNCERTAINTY_DROPPED: { codes: ['CONTENT_REVIEW_FAILED'], message: '内容把资料中尚不确定的说法写成了确定事实。' },
+  UNIT_MISMATCH: { codes: ['CONTENT_REVIEW_FAILED'], message: '题目、答案或比较依据的单位不一致。' },
+  STRUCTURE_FIELDS_INVALID: { codes: ['INVALID_PLANET', 'INVALID_QUESTION'], message: '生成结果中有字段缺失、类型或长度不符合约定。' },
+  PLANET_CONTENT_INCOMPLETE: { codes: ['INVALID_PLANET', 'INVALID_QUESTION'], message: '生成结果未完整满足所选题量、题型组合、图谱或引用要求。' },
+  QUESTION_OPTIONS_INVALID: { codes: ['INVALID_PLANET', 'INVALID_QUESTION'], message: '题目选项不完整，或答案索引无效。' },
+  QUESTION_DUPLICATED: { codes: ['INVALID_PLANET', 'INVALID_QUESTION'], message: '生成的题目标识、选项或参考答案存在不允许的重复。' },
+  REFERENCE_INVALID: { codes: ['INVALID_PLANET', 'INVALID_QUESTION'], message: '生成内容的引用未对应到本次有效资料。' },
+  PREREQUISITE_INVALID: { codes: ['INVALID_PLANET', 'INVALID_QUESTION'], message: '区域先修关系或补充练习的关联不符合要求。' },
+  GRAPH_INVALID: { codes: ['INVALID_PLANET', 'INVALID_QUESTION'], message: '知识图谱的节点或关系无效，或层级存在循环。' },
+  CONTENT_TOO_LARGE: { codes: ['INVALID_PLANET', 'INVALID_QUESTION'], message: '生成内容超过了本次星球的容量限制。' },
+  REVIEW_QUOTE_MISMATCH: { codes: ['CONTENT_REVIEW_INVALID'], message: '审核引用未能逐字对应到实际材料。' },
+  REVIEW_COVERAGE_INCOMPLETE: { codes: ['CONTENT_REVIEW_INVALID'], message: '审核未完整覆盖应检查的题目、区域或知识点。' },
+  REVIEW_ORDER_EVIDENCE_INVALID: { codes: ['CONTENT_REVIEW_INVALID'], message: '审核提供的排序依据、比较值或单位无法核对。' },
+  REVIEW_FORMAT_INVALID: { codes: ['CONTENT_REVIEW_INVALID'], message: '审核结果的字段或引用目标不符合约定，无法确认通过。' },
+  VISUAL_SUBJECT_MISSING: { codes: ['VISUAL_DESIGN_INVALID'], message: '形象规划没有明确关键词对应的主要事物。' },
+  VISUAL_SUBJECT_UNGROUNDED: { codes: ['VISUAL_DESIGN_INVALID'], message: '主要事物的形象依据未能对应到实际检索资料。' },
+  VISUAL_FEATURE_MAPPING_INVALID: { codes: ['VISUAL_DESIGN_INVALID'], message: '形象规划未把有依据的主体特征用于星球轮廓和地貌。' },
+  VISUAL_PLAN_INVALID: { codes: ['VISUAL_DESIGN_INVALID'], message: '形象规划的特征、配色或来源字段不完整。' },
+} as const;
+export type GenerationFailureReason = keyof typeof generationReasonDefinitions;
 type Definition = [GenerationFailure['category'], string, string, boolean];
 const definitions: Record<string, Definition> = {
   TIMEOUT: ['timeout', '这一步等待服务响应超时。', '请稍后重试；减少主题范围也可能缩短等待。', true],
@@ -49,20 +77,21 @@ const definitions: Record<string, Definition> = {
   PLANET_ERROR: ['unknown', '星球操作未完成，具体原因尚不能确定。', '请刷新后重试。', true],
 };
 export const generationStageLabels: Record<PlanetWorkStepId, string> = { research: '资料检索', compose: '内容生成', review: '内容核对', visual_prepare: '形象资料与设计', artwork: '形象绘制', finalize: '结果整理' };
-export function generationFailure(code: unknown, stage?: unknown): GenerationFailure {
+export function generationFailure(code: unknown, stage?: unknown, reasons?: unknown): GenerationFailure {
   const key = typeof code === 'string' && Object.prototype.hasOwnProperty.call(definitions, code) ? code : 'MODEL_FAILED';
   const [category, message, suggestion, retryable] = definitions[key];
   const safeStage = typeof stage === 'string' && Object.prototype.hasOwnProperty.call(generationStageLabels, stage) ? stage as PlanetWorkStepId : undefined;
-  return { code: key, category, ...(safeStage ? { stage: safeStage } : {}), message, suggestion, retryable };
+  const safeReasons = Array.isArray(reasons) ? [...new Set(reasons.filter((reason): reason is GenerationFailureReason => typeof reason === 'string' && Object.prototype.hasOwnProperty.call(generationReasonDefinitions, reason) && (generationReasonDefinitions[reason as GenerationFailureReason].codes as readonly string[]).includes(key)))].slice(0, 3) : [];
+  return { code: key, category, ...(safeStage ? { stage: safeStage } : {}), message: safeReasons.length ? safeReasons.map(reason => generationReasonDefinitions[reason].message).join('') : message, suggestion, retryable, ...(safeReasons.length ? { reasons: safeReasons } : {}) };
 }
 /** Reconstruct from allowlisted codes; never trust a remote error/message/diagnostic string. */
 export function readGenerationFailure(value: unknown, fallbackStage?: PlanetWorkStepId): GenerationFailure {
   const object = value && typeof value === 'object' ? value as Record<string, unknown> : {};
   const detail = object.failure && typeof object.failure === 'object' ? object.failure as Record<string, unknown> : undefined;
-  return generationFailure(detail?.code ?? object.code, detail?.stage ?? fallbackStage);
+  return generationFailure(detail?.code ?? object.code, detail?.stage ?? fallbackStage, detail?.reasons);
 }
 export function generationFailureText(value: GenerationFailure): string {
-  const safe = generationFailure(value.code, value.stage);
+  const safe = generationFailure(value.code, value.stage, value.reasons);
   return (safe.stage ? generationStageLabels[safe.stage] + '：' : '') + safe.message + safe.suggestion;
 }
 export function readGenerationWarnings(value: unknown): GenerationFailure[] {

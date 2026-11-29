@@ -1,0 +1,93 @@
+{
+  "mode": "Local application with isolated synthetic API responses; no real model calls",
+  "base": "http://127.0.0.1:5188",
+  "apiCalls": [
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/catalog"
+    },
+    {
+      "method": "POST",
+      "path": "/api/learning/v1/planets/generate"
+    },
+    {
+      "method": "POST",
+      "path": "/api/learning/v1/planets/generate"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-jobs/synthetic-review"
+    },
+    {
+      "method": "POST",
+      "path": "/api/learning/v1/planets/generate"
+    }
+  ],
+  "externalRequests": [],
+  "pageErrors": [],
+  "captures": [
+    {
+      "name": "review-reasons-desktop",
+      "text": "内容核对：参考答案与解析或可核对的依据不一致。题目、答案或比较依据的单位不一致。请补充学习范围或材料后重试。",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "rect": {
+        "x": 52,
+        "y": 84,
+        "width": 1336,
+        "height": 63.59375
+      }
+    },
+    {
+      "name": "review-reasons-mobile",
+      "text": "内容核对：参考答案与解析或可核对的依据不一致。题目、答案或比较依据的单位不一致。请补充学习范围或材料后重试。",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "rect": {
+        "x": 16,
+        "y": 169.4375,
+        "width": 358,
+        "height": 122.78125
+      }
+    },
+    {
+      "name": "poll-reasons-mobile",
+      "text": "内容核对：审核引用未能逐字对应到实际材料。审核未完整覆盖应检查的题目、区域或知识点。请稍后重试；当前内容未获审核通过。",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "rect": {
+        "x": 16,
+        "y": 161.765625,
+        "width": 358,
+        "height": 122.78125
+      }
+    },
+    {
+      "name": "visual-warning-mobile",
+      "text": "形象资料与设计：主要事物的形象依据未能对应到实际检索资料。形象规划未把有依据的主体特征用于星球轮廓和地貌。请补充主题的外形要求后重试。",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "rect": {
+        "x": 35,
+        "y": 161.546875,
+        "width": 320,
+        "height": 144.375
+      }
+    }
+  ],
+  "inputsRetained": true,
+  "artworkWarningConfirmable": true,
+  "success": true
+}
