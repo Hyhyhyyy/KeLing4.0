@@ -32,5 +32,8 @@
     "height": 1560,
     "width": 720,
     "state": "retained-for-authorized-followup"
-  }
+  },
+  "finalReadback": "docs/validation/learning-android-production-2026-11-30.md",
+  "currentDeviceState": "closed",
+  "evidenceScope": "Historical phase; see finalReadback for final outcome"
 }

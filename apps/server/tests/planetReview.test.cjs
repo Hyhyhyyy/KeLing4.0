@@ -49,8 +49,8 @@ test('missing or duplicate coverage and omitted ordering proofs are rejected',as
   await assert.rejects(()=>reviewPlanetContent(draft(),signal()),e=>e.code==='CONTENT_REVIEW_INVALID');
  }
 });
-test('fabricated source ids, absent quotes, and invented numeric values do not count as evidence',async()=>{
- for(const alter of [r=>{r.orderingChecks[0].items[0].evidence[0].id='invented';},r=>{r.orderingChecks[0].items[0].evidence[0].quote='原文没有这句话';},r=>{r.orderingChecks[0].items[0].value=1900;},r=>{r.orderingChecks[0].items[0].evidence[0]={kind:'question',id:'q6',quote};}]){
+test('fabricated source ids, absent quotes, and circular evidence still fail strict review',async()=>{
+ for(const alter of [r=>{r.orderingChecks[0].items[0].evidence[0].id='invented';},r=>{r.orderingChecks[0].items[0].evidence[0].quote='原文没有这句话';},r=>{r.orderingChecks[0].items[0].evidence[0]={kind:'question',id:'q6',quote};}]){
   const response=review();alter(response);registerPlanetContentReviewer(async()=>response);
   await assert.rejects(()=>reviewPlanetContent(draft(),signal()),e=>e.code==='CONTENT_REVIEW_INVALID');
  }
@@ -96,7 +96,8 @@ test('review payload drops visual metadata while preserving complete evidence an
  const d=draft();d.artwork={url:'https://example.org/private-art.png',prompt:'large visual prompt'};const original=structuredClone(d);
  registerPlanetContentReviewer(async value=>{
   for(const key of ['id','artwork','generatedBy','reviewStatus','planetStyleIndex'])assert.equal(key in value,false);
-  for(const key of ['subject','level','goal','title','story','research','regions','knowledgeGraph'])assert.deepEqual(value[key],d[key]);
+  for(const key of ['subject','level','goal','title','story','research','knowledgeGraph'])assert.deepEqual(value[key],d[key]);
+  const expected=structuredClone(d.regions);for(const r of expected)for(const q of r.questions)if(!['single_choice','true_false'].includes(q.kind??'single_choice'))delete q.answerIndex;assert.deepEqual(value.regions,expected);
   return review(value);
  });
  await reviewPlanetContent(d,signal());assert.deepEqual(d,original);
@@ -146,9 +147,27 @@ test('an unverifiable sorting proof may downgrade to unsupported but cannot beco
  let calls=0;registerPlanetContentReviewer(async()=>{calls++;const result=review(draft(),'q6');if(calls===1)result.orderingChecks[0].items[0].evidence[0].quote='材料没有的引用';else result.orderingChecks[0]={questionId:'q6',basis:'unsupported',direction:'ascending',unit:'',items:[]};return result;});
  const result=await reviewPlanetContent(draft(),signal(),'q6');assert.equal(calls,2);assert.equal(result.issues[0].code,'ORDER_BASIS_MISSING');
 });
-test('a mistaken comparison value may be corrected only against literal source evidence',async()=>{
+test('a comparison value absent from literal source evidence becomes a failing content finding, not approval',async()=>{
  const d=draft();d.regions[0].questions[0].answerIndices=[1,0,2,3];let calls=0;registerPlanetContentReviewer(async()=>{calls++;const result=review(d,'q6');if(calls===1)result.orderingChecks[0].items[0].value=1900;return result;});
- assert.deepEqual(await reviewPlanetContent(d,signal(),'q6'),{issues:[],feedback:''});assert.equal(calls,2);
+ const result=await reviewPlanetContent(d,signal(),'q6');assert.equal(result.issues.length,1);assert.equal(result.issues[0].code,'ORDER_BASIS_MISSING');assert.equal(calls,1);assert.match(result.feedback,/不能.*推造/);
+});
+test('missing comparison values never skip later quote verification',async()=>{
+ const response=review(draft(),'q6');response.orderingChecks[0].items[0].value=1900;response.orderingChecks[0].items[3].evidence[0].quote='不存在的最后一条引用';registerPlanetContentReviewer(async()=>response);
+ await assert.rejects(()=>reviewPlanetContent(draft(),signal(),'q6'),e=>e.code==='CONTENT_REVIEW_INVALID'&&e.diagnostic.problems[0].code==='non_verbatim_quote');
+});
+test('same-year wording cannot manufacture a numeric proof or a unique order',async()=>{
+ const d=draft();d.research.sources[0].snippet='2022年首演。2023年获奖，同年重演21场。2023年采访。';const response=review(d,'q6');response.orderingChecks[0].items=[{optionIndex:0,value:2022,evidence:[{kind:'source',id:'s1',quote:'2022年首演'}]},{optionIndex:1,value:2023,evidence:[{kind:'source',id:'s1',quote:'2023年获奖'}]},{optionIndex:2,value:2023,evidence:[{kind:'source',id:'s1',quote:'同年重演21场'}]},{optionIndex:3,value:2023,evidence:[{kind:'source',id:'s1',quote:'2023年采访'}]}];
+ registerPlanetContentReviewer(async()=>response);assert.ok((await reviewPlanetContent(d,signal(),'q6')).issues.some(i=>i.code==='ORDER_BASIS_MISSING'));
+ response.orderingChecks[0].items[2].evidence[0].quote='2023年获奖，同年重演21场';assert.ok((await reviewPlanetContent(d,signal(),'q6')).issues.some(i=>i.code==='ORDER_NOT_UNIQUE'));
+});
+test('review projection keeps real scoring fields for all six kinds and omits only non-scoring answerIndex',async()=>{
+ const d=draft(),base=d.regions[1].questions[0];const kinds=['single_choice','multiple_choice','true_false','fill_blank','ordering','short_answer'];d.regions[1].questions=kinds.map((kind,i)=>({...base,id:'kind'+i,kind,answerIndex:1,answerIndices:[1,0],acceptedAnswers:['答案'],referenceAnswer:'核对原理',rubric:['条件','迁移']}));const original=structuredClone(d);
+ registerPlanetContentReviewer(async(value)=>{for(const q of value.regions[1].questions){assert.equal('answerIndex' in q,['single_choice','true_false'].includes(q.kind));const source=original.regions[1].questions.find(x=>x.id===q.id);for(const field of ['answerIndices','acceptedAnswers','referenceAnswer','rubric','prompt','options','explanation'])assert.deepEqual(q[field],source[field]);}return review(value);});await reviewPlanetContent(d,signal());assert.deepEqual(d,original);
+});
+test('event-specific exceptions remain in reviewer input and lesson/graph overgeneralization remains a failing issue',async()=>{
+ const d=draft();d.research.sources[0].snippet+='A赛事一般限制兼任；B赛事特别条款允许教练兼参赛者。人数大于一人时才指定代表。';d.regions[1].lesson='所有赛事都禁止兼任。';d.knowledgeGraph.nodes[0].summary='每队必须指定代表。';
+ registerPlanetContentReviewer(async(value)=>{assert.equal(value.research.sources[0].snippet,d.research.sources[0].snippet);assert.equal(value.regions[1].lesson,d.regions[1].lesson);assert.equal(value.knowledgeGraph.nodes[0].summary,d.knowledgeGraph.nodes[0].summary);const out=review(value);out.issues.push({targetType:'lesson',targetId:'r2',code:'SOURCE_SUPPORT_MISSING',reason:'合成赛事个例不能推广',evidence:[{kind:'source',id:'s1',quote:'B赛事特别条款允许教练兼参赛者'}]},{targetType:'graphNode',targetId:'n1',code:'UNCERTAINTY_DROPPED',reason:'摘要丢失人数条件',evidence:[{kind:'source',id:'s1',quote:'人数大于一人时才指定代表'}]});return out;});
+ const result=await reviewPlanetContent(d,signal());assert.ok(result.issues.some(i=>i.targetType==='lesson'&&i.code==='SOURCE_SUPPORT_MISSING'));assert.ok(result.issues.some(i=>i.targetType==='graphNode'&&i.code==='UNCERTAINTY_DROPPED'));
 });
 test('format retry shares one 120-second deadline even when the second callback never settles',async t=>{
  const deadline=new AbortController();let deadlines=0,calls=0,firstSignal;

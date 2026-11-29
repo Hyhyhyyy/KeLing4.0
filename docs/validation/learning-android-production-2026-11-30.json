@@ -1,0 +1,161 @@
+{
+  "date": "2026-11-30",
+  "status": "completed-readonly-avd-closed",
+  "apiReadAt": "2026-11-29T16:08:06.393Z",
+  "release": {
+    "source": "aeafc",
+    "id": "7713618343131220987"
+  },
+  "apk": {
+    "version": "4.5.1-learning-rc2",
+    "code": 37,
+    "sha256": "3f0777a4ce75855a8a7b4f0276487ea891191dd88bb3aadcd63048f7d7737b37"
+  },
+  "courseId": "3f2c3552-bfc0-45d7-aea6-0169be8e1d50",
+  "course": {
+    "totalStudyMs": 208471,
+    "totalStudyMinutes": 3,
+    "masteryLevel": 0.3333333333333333
+  },
+  "mastery": {
+    "mastered": 1,
+    "total": 3,
+    "ratio": 0.3333333333333333,
+    "nodes": [
+      {
+        "id": "4bfa5427-94fb-47e6-8b54-3c7ee2260b15",
+        "name": "二分查找的搜索不变量",
+        "status": "mastered",
+        "evidence": {
+          "sessionId": "tb_73b6e789075fac57a8f7f7f27b36085491a84a60",
+          "round": 1,
+          "turnId": "e912ad18-2a91-493a-be05-78ff52808485",
+          "reviewedAt": "2026-11-29T15:44:51.329Z"
+        }
+      },
+      {
+        "id": "5168d18e-e419-4736-8af9-5242a69e1b58",
+        "name": "有序性与适用条件",
+        "status": "unmastered"
+      },
+      {
+        "id": "c146da9a-069e-4d67-b414-44d2fd7bcc3c",
+        "name": "循环终止与空区间",
+        "status": "unmastered"
+      }
+    ]
+  },
+  "sessions": [
+    {
+      "name": "positive",
+      "id": "tb_73b6e789075fac57a8f7f7f27b36085491a84a60",
+      "version": 9,
+      "phase": "review",
+      "status": "READY",
+      "nodeId": "4bfa5427-94fb-47e6-8b54-3c7ee2260b15",
+      "updatedAt": "2026-11-29T15:44:49.678Z",
+      "turns": 4,
+      "lastVerdict": "demonstrated",
+      "canonicalSha256": "0ce2aef6cbf468342e5fb0785b9d7580fdc07b0c6b5ed783dc0dafa6973ef42a"
+    },
+    {
+      "name": "negative",
+      "id": "tb_5465382b5b2113a2a275e543efd47f6a78f282fc",
+      "version": 7,
+      "phase": "review",
+      "status": "READY",
+      "nodeId": "5168d18e-e419-4736-8af9-5242a69e1b58",
+      "updatedAt": "2026-11-29T14:53:56.317Z",
+      "turns": 3,
+      "lastVerdict": "insufficient_evidence",
+      "canonicalSha256": "2c3dec942fe1acc115706196b6daaaae6eed4ba824ba89d54623463af70e6bf3"
+    }
+  ],
+  "timer": {
+    "status": null,
+    "elapsedMs": null
+  },
+  "nativeActions": {
+    "modelCalls": 0,
+    "timerMutations": 0,
+    "teachingSubmissions": 0,
+    "questionSubmissions": 0,
+    "graphMutations": 0
+  },
+  "webIndependentHashMatch": true,
+  "webEvidence": "docs/validation/node-teaching-web-production-2026-11-29",
+  "images": [
+    {
+      "name": "production37-course-one-of-three.png",
+      "bytes": 240393,
+      "width": 720,
+      "height": 1560,
+      "sha256": "fa50307c8d5e77f5fdd9d4bcf972e18089ceab6a85ec60356b68a2d92333b035"
+    },
+    {
+      "name": "production37-graph-one-of-three.png",
+      "bytes": 208896,
+      "width": 720,
+      "height": 1560,
+      "sha256": "6d8b254024e521449d39e87a29f7bc21f61543dbe4ad7b4b840569f609803691"
+    },
+    {
+      "name": "production37-negative-assessment.png",
+      "bytes": 286222,
+      "width": 720,
+      "height": 1560,
+      "sha256": "955a71d02181e61579568a6c5b5487cc502d3e6e78aa2d97afab91c1bc2ae4df"
+    },
+    {
+      "name": "production37-negative-criteria.png",
+      "bytes": 229271,
+      "width": 720,
+      "height": 1560,
+      "sha256": "23b139a8adef4e3e6ae15f271dcdf4bde1c4d995c15955a8b32f7398a3012c37"
+    },
+    {
+      "name": "production37-negative-review.png",
+      "bytes": 257514,
+      "width": 720,
+      "height": 1560,
+      "sha256": "3ce84ea635f786096171e56aa886b84b9dda2ff5aa04d3ceba98ae7626ea4dec"
+    },
+    {
+      "name": "production37-positive-assessment.png",
+      "bytes": 320026,
+      "width": 720,
+      "height": 1560,
+      "sha256": "f54964b05950143569c6d03d475cf586f992254682ce0791d16976e6ca8d664d"
+    },
+    {
+      "name": "production37-positive-caveat.png",
+      "bytes": 249600,
+      "width": 720,
+      "height": 1560,
+      "sha256": "eaa0790974f817bb06266a3e658c5fea9e64d0c25ee85bc889e523f1cfbc5188"
+    },
+    {
+      "name": "production37-positive-review.png",
+      "bytes": 269413,
+      "width": 720,
+      "height": 1560,
+      "sha256": "1fe2d94ef8da3ba193ca75bba37073f8c09d7ea24f4fe0328debeb5876e32a75"
+    },
+    {
+      "name": "production37-positive-transfer-criterion.png",
+      "bytes": 232885,
+      "width": 720,
+      "height": 1560,
+      "sha256": "eede9d5611eb44d38191b0393f293d6be772e15ac811843b4d8cbb3465b84534"
+    }
+  ],
+  "device": {
+    "serial": "emulator-5584",
+    "avd": "keling_journey_20261127",
+    "closed": true,
+    "checkedAtUtc": "2026-11-29T16:12:44.5413150Z",
+    "method": "adb -s emulator-5584 emu kill",
+    "otherDevicesModified": false
+  },
+  "scope": "Existing production record readback; subsequent backend revisions require their own evidence"
+}

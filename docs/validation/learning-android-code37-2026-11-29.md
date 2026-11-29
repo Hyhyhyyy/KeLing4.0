@@ -2,6 +2,8 @@
 
 此文记录的是未发布的历史候选 `90bd80d4…`。用户随后追加具体失败原因，本候选保留追溯，已由 [rc2-final 最终包](learning-android-code37-final-2026-11-29.md) 替代；两个文件使用同一未发布版本号，发布应使用最终包的路径与哈希。
 
+最终包的生产只读回看现已完成、专用 AVD5584 已关闭，见 [最终生产验收](learning-android-production-2026-11-30.md)。
+
 4.5.1-learning-rc2 / versionCode 37 仅跟随主线程更新发布版本，Android 业务逻辑和共享图谱没有新增改动。此前 [code 36 的 178 项测试与本机验证](learning-android-2026-11-29.md)、[code 36 生产计时与图谱回读](learning-android-production-2026-11-29.md) 保留原范围，不改写为 code 37 证据。
 
 本次 `assembleDebug lintDebug --max-workers=2 --no-daemon` 成功，用时 3 分 25 秒，48 个任务中 19 个执行、29 个无需重跑。没有重复运行无业务变化的 178 项测试；包验证 JSON 中的测试数明确取自既有 code 36 业务测试结果。完整构建日志仅保留在忽略目录 `.cache/learning-20261129/code37-build.log`，3032 字节，SHA256 为 `58c31326d47f598b1712520ff8527d7acbdfbfe16720d913fbe17d91681102b2`；按仓库规则不归档日志文件。

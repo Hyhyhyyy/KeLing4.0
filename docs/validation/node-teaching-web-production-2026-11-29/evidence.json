@@ -1,0 +1,302 @@
+{
+  "mode": "Production read-only UI; no response mocking; only normal login writes",
+  "capture": "review",
+  "startedAt": "2026-11-29T15:53:04.074Z",
+  "courseId": "3f2c3552-bfc0-45d7-aea6-0169be8e1d50",
+  "expectedVersion": "4.5.1-learning-rc2",
+  "writes": [],
+  "pageErrors": [],
+  "screens": [
+    {
+      "file": "saved-stats-refreshed-desktop.png",
+      "fullPage": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      }
+    },
+    {
+      "file": "saved-stats-refreshed-mobile.png",
+      "fullPage": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "starmap-course-desktop.png",
+      "fullPage": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      }
+    },
+    {
+      "file": "starmap-course-mobile.png",
+      "fullPage": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "current-graph-desktop.png",
+      "fullPage": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      }
+    },
+    {
+      "file": "current-graph-mobile.png",
+      "fullPage": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "passed-node-review-desktop.png",
+      "fullPage": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      }
+    },
+    {
+      "file": "passed-node-review-full-desktop.png",
+      "fullPage": true,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      }
+    },
+    {
+      "file": "passed-node-review-mobile.png",
+      "fullPage": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "passed-node-review-full-mobile.png",
+      "fullPage": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "not-passed-node-review-desktop.png",
+      "fullPage": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      }
+    },
+    {
+      "file": "not-passed-node-review-full-desktop.png",
+      "fullPage": true,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      }
+    },
+    {
+      "file": "not-passed-node-review-mobile.png",
+      "fullPage": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "not-passed-node-review-full-mobile.png",
+      "fullPage": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    }
+  ],
+  "version": "4.5.1-learning-rc2",
+  "mastery": {
+    "mastered": 1,
+    "total": 3,
+    "ratio": 0.3333333333333333,
+    "nodes": [
+      {
+        "id": "4bfa5427-94fb-47e6-8b54-3c7ee2260b15",
+        "name": "二分查找的搜索不变量",
+        "status": "mastered",
+        "fingerprint": "0604ec4f6e676687cc186888ce1936152c5a712b5c42b35e7c7484a9a2fbe792",
+        "evidence": {
+          "sessionId": "tb_73b6e789075fac57a8f7f7f27b36085491a84a60",
+          "round": 1,
+          "turnId": "e912ad18-2a91-493a-be05-78ff52808485",
+          "reviewedAt": "2026-11-29T15:44:51.329Z"
+        }
+      },
+      {
+        "id": "5168d18e-e419-4736-8af9-5242a69e1b58",
+        "name": "有序性与适用条件",
+        "status": "unmastered",
+        "fingerprint": "d98aacefa5d77ca5655004ba58e96e368bf38f7a0217ab28bd28439896e74759"
+      },
+      {
+        "id": "c146da9a-069e-4d67-b414-44d2fd7bcc3c",
+        "name": "循环终止与空区间",
+        "status": "unmastered",
+        "fingerprint": "5243af066973374baec163f26fe23db5addab4641ac1244b5aa2ca6e5c4f86fc"
+      }
+    ]
+  },
+  "courseTime": {
+    "totalStudyMs": 208471,
+    "totalStudyMinutes": 3,
+    "studySessionCount": 1
+  },
+  "refreshedCourseStable": true,
+  "starmapReadback": {
+    "mastered": 1,
+    "total": 3,
+    "timeLabel": "3分钟"
+  },
+  "passed": {
+    "id": "tb_73b6e789075fac57a8f7f7f27b36085491a84a60",
+    "nodeId": "4bfa5427-94fb-47e6-8b54-3c7ee2260b15",
+    "version": 9,
+    "sourceStatus": "CURRENT",
+    "assessment": {
+      "nodeId": "4bfa5427-94fb-47e6-8b54-3c7ee2260b15",
+      "verdict": "demonstrated",
+      "reason": "学生清晰讲解了二分查找搜索不变量的核心概念，解释了区间调整时不变量保持成立的推理逻辑，并通过两个具体数组查找的例子完成了迁移应用，所有关键内容均有明确讲解和验证，无关键待澄清点。",
+      "criteria": [
+        {
+          "kind": "concept",
+          "supported": true,
+          "reason": "学生明确讲解了二分查找搜索不变量的核心定义，以及算法的基本规则和适用前提，概念表述清晰准确。",
+          "evidence": [
+            {
+              "kind": "student",
+              "id": "260660d2-cd10-4d46-a58b-49335619f401",
+              "quote": "我的关键保证是：如果目标存在，它一直留在闭区间[left,right]中。"
+            },
+            {
+              "kind": "student",
+              "id": "260660d2-cd10-4d46-a58b-49335619f401",
+              "quote": "数组无序时这个排除理由不成立。有重复值时，这套算法可以找到任意一个目标位置，但不能保证它是第一个或最后一个。"
+            },
+            {
+              "kind": "node",
+              "id": "4bfa5427-94fb-47e6-8b54-3c7ee2260b15",
+              "quote": "保持不变量：若目标存在，它始终在闭区间[left, right]内。"
+            }
+          ]
+        },
+        {
+          "kind": "reasoning",
+          "supported": true,
+          "reason": "学生结合数组升序的性质，详细解释了每次调整区间时，被排除的部分一定不含目标、保留的区间一定包含所有可能目标的推理过程，也说明了排除mid的必要性，逻辑完整。",
+          "evidence": [
+            {
+              "kind": "student",
+              "id": "f2160e49-9344-46da-9e0a-14a20baae95f",
+              "quote": "当a[mid]<目标时，对任意i处于[left,mid]，由升序性有a[i]<=a[mid]<目标，所以这一整段没有答案。原先若目标存在只可能在[left,right]；去掉已经证明没有答案的[left,mid]，剩下[mid+1,right]仍包含所有可能答案。"
+            },
+            {
+              "kind": "student",
+              "id": "f2160e49-9344-46da-9e0a-14a20baae95f",
+              "quote": "这里必须包含mid一起排除：如果写left=mid，在只剩两个元素时mid可能还等于left，区间就不缩小。"
+            },
+            {
+              "kind": "node",
+              "id": "4bfa5427-94fb-47e6-8b54-3c7ee2260b15",
+              "quote": "每次舍弃的区间都不可能包含目标，且剩余区间严格缩小。"
+            }
+          ]
+        },
+        {
+          "kind": "transfer",
+          "supported": true,
+          "reason": "学生将不变量的思路应用到具体的数组查找例子中，一步步验证了每一步区间调整都符合不变量的要求，还补充了未命中的例子展示完整边界变化过程，迁移应用清晰。",
+          "evidence": [
+            {
+              "kind": "student",
+              "id": "e912ad18-2a91-493a-be05-78ff52808485",
+              "quote": "为了教你看到边界变化，我再在同一数组找8：初始[0,4]、mid=2，7<8，因a[0..2]都<=7，排除[0,2]，留下[3,4]；此时mid=3、a[3]=9>8，a[3..4]都>=9，排除[3,4]，right变为2，形成[3,2]空区间，所以8不存在。"
+            },
+            {
+              "kind": "student",
+              "id": "e912ad18-2a91-493a-be05-78ff52808485",
+              "quote": "每一步都是先证明被排除部分不含8，再更新边界，不是靠猜。"
+            },
+            {
+              "kind": "node",
+              "id": "4bfa5427-94fb-47e6-8b54-3c7ee2260b15",
+              "quote": "left>right表示区间为空，目标不存在。"
+            }
+          ]
+        }
+      ]
+    },
+    "sessionHash": "0ce2aef6cbf468342e5fb0785b9d7580fdc07b0c6b5ed783dc0dafa6973ef42a"
+  },
+  "not-passed": {
+    "id": "tb_5465382b5b2113a2a275e543efd47f6a78f282fc",
+    "nodeId": "5168d18e-e419-4736-8af9-5242a69e1b58",
+    "version": 7,
+    "sourceStatus": "CURRENT",
+    "assessment": {
+      "nodeId": "5168d18e-e419-4736-8af9-5242a69e1b58",
+      "verdict": "insufficient_evidence",
+      "reason": "学生全程未清晰讲清二分查找依赖有序性的核心概念、排除半区的推理逻辑，也无法完成新情境下的迁移判断，所有核心知识点均缺乏有效讲解支撑，无法判定掌握情况。",
+      "criteria": [
+        {
+          "kind": "concept",
+          "supported": false,
+          "reason": "学生未准确说明二分查找的适用条件是数据有序或条件具有单调性，最初误以为不需要有序，后续也未讲清有序性的核心概念定义。",
+          "evidence": [
+            {
+              "kind": "student",
+              "id": "07f149d3-36cd-4922-9d7e-e3f47585a3ef",
+              "quote": "我觉得二分查找不用管数组是不是有序，只要随便看中间那一项就行，剩下的答案可以猜。"
+            }
+          ]
+        },
+        {
+          "kind": "reasoning",
+          "supported": false,
+          "reason": "学生无法解释为什么有序数组能通过中间值排除半区，也说不清楚无序数组无法保证不漏答案的理由，推理逻辑完全未建立。",
+          "evidence": [
+            {
+              "kind": "student",
+              "id": "31666a88-8bab-4206-8753-556cc0997232",
+              "quote": "这个理由我目前说不清楚。我原来觉得中间一个数字比较大，就能代表左边所有数字也大；但无序数组里确实不一定。怎样保证不漏掉答案，我还不会解释。"
+            }
+          ]
+        },
+        {
+          "kind": "transfer",
+          "supported": false,
+          "reason": "学生明确表示新情境下不会判断，没有可靠的排除理由，也举不出正确步骤，完全无法完成迁移应用。",
+          "evidence": [
+            {
+              "kind": "student",
+              "id": "932ef640-36ca-4689-bc27-2e3378038236",
+              "quote": "这个新情境我还不会判断。我没有可靠的排除理由，也不知道如果数据无序要先怎么处理，暂时无法举出正确的步骤。"
+            }
+          ]
+        }
+      ]
+    },
+    "sessionHash": "2c3dec942fe1acc115706196b6daaaae6eed4ba824ba89d54623463af70e6bf3"
+  },
+  "nodesHashBefore": "94a3c3ef53bcc721cd8899849be9df443aa228272984222a8e966f14bad21df3",
+  "nodesHashAfter": "94a3c3ef53bcc721cd8899849be9df443aa228272984222a8e966f14bad21df3",
+  "masteryHashBefore": "40523c489bc15a27d018265d5a03f49588b7b2dbed1de014e4ca29c27b352884",
+  "masteryHashAfter": "40523c489bc15a27d018265d5a03f49588b7b2dbed1de014e4ca29c27b352884",
+  "success": true,
+  "finishedAt": "2026-11-29T15:54:24.749Z"
+}

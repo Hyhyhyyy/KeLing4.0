@@ -1,0 +1,103 @@
+{
+  "mode": "Actual production read-only UI",
+  "version": "4.5.1-learning-rc2",
+  "release": "7713618343131220987",
+  "source": "5830de98b6c324cddd522a94e846c66e7d912caf",
+  "screenshots": 14,
+  "modelRequests": 0,
+  "writesExcludingLogin": 0,
+  "totalStudyMs": 208471,
+  "mastered": 1,
+  "totalNodes": 3,
+  "limitations": [
+    "Positive full-page capture showed course refresh warning; HTTP status not captured",
+    "Node teach button wrapped vertically in this deployed version"
+  ],
+  "files": [
+    {
+      "file": "current-graph-desktop.png",
+      "bytes": 142522,
+      "sha256": "8d481ee1b96c2e3610679d3bfd5f6b51e4fe867ce2ca8e58ac2ab9b1eae2dc8a"
+    },
+    {
+      "file": "current-graph-mobile.png",
+      "bytes": 91585,
+      "sha256": "6d544fc75c4c74d94e37f15fbbe725016b62e217eb9e640271c6e32e07add308"
+    },
+    {
+      "file": "evidence.json",
+      "bytes": 10969,
+      "sha256": "7a56f4c95ce9037dfd95cd2b7640bec1c829151790366a36bcfca58f2077cefc"
+    },
+    {
+      "file": "not-passed-node-review-desktop.png",
+      "bytes": 148397,
+      "sha256": "2bd5e7bb639c18ec31df2fb2b7ea1e13ce4ff04ef6a30162e5f2c9c38fb55a76"
+    },
+    {
+      "file": "not-passed-node-review-full-desktop.png",
+      "bytes": 1069234,
+      "sha256": "5ef8cbe15fe74332bd6cc287c499aa8823737b460c11f4abbfa9ae620f8eff14"
+    },
+    {
+      "file": "not-passed-node-review-full-mobile.png",
+      "bytes": 767490,
+      "sha256": "479b87d4923d36c6c33cf9edb352feae031e8949421abb02f31ce2bebf47f9d2"
+    },
+    {
+      "file": "not-passed-node-review-mobile.png",
+      "bytes": 91173,
+      "sha256": "bfb7928a7bedfeb3ee7d1133b7e9fd84b39afb2faeec640e037ddd8a6236ee5b"
+    },
+    {
+      "file": "passed-node-review-desktop.png",
+      "bytes": 163734,
+      "sha256": "eff82ceaa4bc45a5c6ca0a2d2d3d6e44301b6603bfda2acbd31cc60b6f8c75d7"
+    },
+    {
+      "file": "passed-node-review-full-desktop.png",
+      "bytes": 1382996,
+      "sha256": "52c045f5db0f5bca5b3268be1811d871448a925821797df2b85ffe800ad83df2"
+    },
+    {
+      "file": "passed-node-review-full-mobile.png",
+      "bytes": 1072801,
+      "sha256": "0c6689e9b4a755aa88f77532f71842354efa843f1c18470a43bbff5fffbeac8e"
+    },
+    {
+      "file": "passed-node-review-mobile.png",
+      "bytes": 94728,
+      "sha256": "7eb74b0e21936433c394b196ab9e5092f26c4d5e5f3bb66e73046566d634ed4a"
+    },
+    {
+      "file": "production-readonly.cjs",
+      "bytes": 13279,
+      "sha256": "d04e5484bcb3a4e330a8a246d89de87fae2deb064cdedcbf28028005b702cd60"
+    },
+    {
+      "file": "README.md",
+      "bytes": 3736,
+      "sha256": "b29ecd8c5f359203c402986cf6183242510dbe03d523cc76c25974dab82619d0"
+    },
+    {
+      "file": "saved-stats-refreshed-desktop.png",
+      "bytes": 100630,
+      "sha256": "4edef18eacc73f65765b4788c691e295169d8d54e8ed04ef5a641c5fd85d6d2b"
+    },
+    {
+      "file": "saved-stats-refreshed-mobile.png",
+      "bytes": 58052,
+      "sha256": "a8cd56b384e7da0b8b21ed77f1d8191f6893b994ddaef580ea8afc80217be8e5"
+    },
+    {
+      "file": "starmap-course-desktop.png",
+      "bytes": 417240,
+      "sha256": "7c08959b052d61378f94155f84bcd554add12c2ec5cdb196d6366df10747dd48"
+    },
+    {
+      "file": "starmap-course-mobile.png",
+      "bytes": 89214,
+      "sha256": "2bfe2f052f7d96369996bfae2dadb2dc482c3c5604c76b2b0d777e4dc5a15f52"
+    }
+  ]
+}

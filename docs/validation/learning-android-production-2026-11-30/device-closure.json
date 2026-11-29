@@ -1,0 +1,8 @@
+{
+  "serial": "emulator-5584",
+  "avd": "keling_journey_20261127",
+  "closed": true,
+  "checkedAtUtc": "2026-11-29T16:12:44.5413150Z",
+  "method": "adb -s emulator-5584 emu kill",
+  "otherDevicesModified": false
+}

@@ -187,6 +187,16 @@ test('stored regeneration is owned, idempotent, clears only replaced answer and 
 }));
 
 function addSyntheticIssue(review,questionId){review.issues.push({targetType:'question',targetId:questionId,code:'SOURCE_SUPPORT_MISSING',reason:'合成审查发现该断言缺少依据，仅用于验证修复流程。',evidence:[]});return review;}
+test('unverifiable chronology reaches the existing single content repair and never retries into unchecked success',async()=>{
+ for(const repairSucceeds of [true,false]){
+  let generations=0,reviews=0;
+  registerLearningPlanetGenerator(async input=>{generations++;if(generations===2)assert.match(input.validationFeedback,/ORDER_BASIS_MISSING/);const d=content(),r=d.regions[1],q=r.questions[1];r.lesson+='2022年首演。2023年获奖，同年重演21场。';if(generations===2&&repairSucceeds){Object.assign(q,question(q.id,'true_false'));q.prompt='材料中的首演年份是2022年。';}else{q.prompt='将事件按发生时间排成唯一顺序';q.options=['首演','获奖','重演'];q.answerIndices=[0,1,2];}return d;});
+  registerPlanetContentReviewer(async d=>{reviews++;const out=syntheticReview(d);const check=out.orderingChecks[0];if(check){Object.assign(check,{basis:'chronology',unit:'year',items:[{optionIndex:0,value:2022,evidence:[{kind:'lesson',id:'r2',quote:'2022年首演'}]},{optionIndex:1,value:2023,evidence:[{kind:'lesson',id:'r2',quote:'2023年获奖'}]},{optionIndex:2,value:2023,evidence:[{kind:'lesson',id:'r2',quote:'同年重演21场'}]}]});}return out;});
+  if(repairSucceeds){const out=await generateNativePlanet({subject:'合成同年资料',generateArtwork:false},undefined,new AbortController().signal);assert.ok(out.draftToken);assert.equal(out.draft.regions[1].questions[1].kind,'true_false');}
+  else await assert.rejects(()=>generateNativePlanet({subject:'合成同年资料',generateArtwork:false},undefined,new AbortController().signal),e=>e.code==='CONTENT_REVIEW_FAILED'&&e.diagnostic.issueCodes.includes('ORDER_BASIS_MISSING'));
+  assert.equal(generations,2);assert.equal(reviews,2);
+ }
+});
 const similarPair=(kind='single_choice')=>({questions:[question('similar-model-a',kind),question('similar-model-b',kind)]});
 test('similar search retrieves fresh evidence and appends exactly two independently sourced same-kind questions',async()=>fixture(async({db,owner,other})=>{
  const original=await generated(owner);let searches=0,calls=0;const queries=[];

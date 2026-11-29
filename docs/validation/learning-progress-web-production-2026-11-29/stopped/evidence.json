@@ -1,0 +1,55 @@
+{
+  "mode": "Production read-only UI; no response mocking; only normal login writes",
+  "capture": "stopped",
+  "startedAt": "2026-11-29T14:54:09.645Z",
+  "courseId": "3f2c3552-bfc0-45d7-aea6-0169be8e1d50",
+  "expectedVersion": "4.5.0-learning-rc1",
+  "writes": [],
+  "pageErrors": [],
+  "screens": [
+    {
+      "file": "course-time-desktop.png",
+      "fullPage": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      }
+    },
+    {
+      "file": "course-time-mobile.png",
+      "fullPage": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "saved-time-mobile.png",
+      "fullPage": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "saved-time-desktop.png",
+      "fullPage": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      }
+    }
+  ],
+  "version": "4.5.0-learning-rc1",
+  "timer": null,
+  "courseTime": {
+    "totalStudyMs": 208471,
+    "totalStudyMinutes": 3
+  },
+  "nodesHashBefore": "ed33bfb002d0df7e55a8b6b599805c0261b598038bcd2098b54ef632626df610",
+  "nodesHashAfter": "ed33bfb002d0df7e55a8b6b599805c0261b598038bcd2098b54ef632626df610",
+  "masteryHashBefore": "f36b43116d27d8876a49ca3b7c72dea7b72d5e29538c1ed7ea6f8b9e22c9d43a",
+  "masteryHashAfter": "f36b43116d27d8876a49ca3b7c72dea7b72d5e29538c1ed7ea6f8b9e22c9d43a",
+  "success": true,
+  "finishedAt": "2026-11-29T14:54:41.974Z"
+}

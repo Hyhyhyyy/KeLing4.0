@@ -1,0 +1,92 @@
+{
+  "mode": "Actual published application; normal guest entry; no API response mocks",
+  "base": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg",
+  "expectedVersion": "4.5.1-learning-rc2",
+  "startedAt": "2026-11-29T15:44:49.985Z",
+  "checks": [
+    {
+      "name": "home-desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "text": "你好，游客探索者",
+      "sameLine": true,
+      "height": 45.359375,
+      "lineHeight": 45.36,
+      "textClipped": false,
+      "overflow": false,
+      "caption": false,
+      "removedText": false,
+      "cover": "cover",
+      "fillWidth": true,
+      "fillHeight": true,
+      "badge": {
+        "text": "游客模式",
+        "right": 12,
+        "bottom": 12,
+        "width": 70,
+        "height": 28
+      },
+      "guestBanner": false,
+      "guestHeaderText": false
+    },
+    {
+      "name": "home-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "text": "你好，游客探索者",
+      "sameLine": true,
+      "height": 33.59375,
+      "lineHeight": 33.6,
+      "textClipped": false,
+      "overflow": false,
+      "caption": false,
+      "removedText": false,
+      "cover": "cover",
+      "fillWidth": true,
+      "fillHeight": true,
+      "badge": {
+        "text": "游客模式",
+        "right": 12,
+        "bottom": 12,
+        "width": 70,
+        "height": 28
+      },
+      "guestBanner": false,
+      "guestHeaderText": false
+    }
+  ],
+  "blockedWrites": [],
+  "pageErrors": [],
+  "scripts": [
+    "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/assets/index-KQwnl6tU.js",
+    "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/assets/Login-BCk-sbix.js",
+    "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/assets/ModuleTitle-DNTImRgM.js",
+    "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/assets/StellarScene-BXMkMHBn.js",
+    "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/assets/Auth-zByvo_Dt.js",
+    "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/assets/createLucideIcon-DIlM2sre.js",
+    "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/assets/proxy-B7bGpJ8Q.js",
+    "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/assets/Planets-h0odSf0A.js",
+    "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/assets/learningProgress-IRLTGx9R.js",
+    "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/assets/StudyTimerPanel-BJ6WXhUH.js",
+    "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/assets/planets-BlmWLGtx.js",
+    "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/assets/PlanetTeaching-CHRIVPwC.js",
+    "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/assets/useCoursePlanets-B-N3f_pg.js",
+    "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/assets/planetCatalog-CMBjhmo6.js",
+    "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/assets/ModelAccessPanel-CHO_KQGz.js",
+    "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/assets/assistant-JvA3UdBc.js",
+    "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/assets/StellarSettings-CB13OA06.js",
+    "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/assets/StellarHome-J0iG0gfe.js",
+    "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/assets/journey-MLPRRmkV.js",
+    "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/assets/CourseArtwork-cwYpBrKV.js"
+  ],
+  "health": {
+    "status": 200,
+    "version": "4.5.1-learning-rc2"
+  },
+  "success": true,
+  "finishedAt": "2026-11-29T15:45:03.369Z"
+}

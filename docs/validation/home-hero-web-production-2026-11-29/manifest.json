@@ -1,0 +1,38 @@
+{
+  "mode": "Actual production guest UI; no mocks",
+  "version": "4.5.1-learning-rc2",
+  "release": "7713618343131220987",
+  "template": "aeafc0a4786a6926721d3c334f7a80c0faa4879f",
+  "source": "5830de98b6c324cddd522a94e846c66e7d912caf",
+  "mainAsset": "index-KQwnl6tU.js",
+  "screenshots": 2,
+  "modelRequests": 0,
+  "accountWrites": 0,
+  "files": [
+    {
+      "file": "evidence.json",
+      "bytes": 3550,
+      "sha256": "48107cf407ab6b3c44189a9c1502902ce6ac1375af2a2e0234c08283e76ce320"
+    },
+    {
+      "file": "home-desktop.png",
+      "bytes": 851496,
+      "sha256": "57c2e1ec1284c91cbeb57029c92c39b7b6806394f4f5a5608626ff8863878b5d"
+    },
+    {
+      "file": "home-mobile.png",
+      "bytes": 242509,
+      "sha256": "90149584d6e4262dcd857ad7b5080a74d4d8c76742c379cd7082d9c3eaf646d1"
+    },
+    {
+      "file": "README.md",
+      "bytes": 1553,
+      "sha256": "ad7b5de8362c7ae4e7775c3199d89ccd81408f4c48bae362aac2acaaf42f7e31"
+    },
+    {
+      "file": "verify-public-home.cjs",
+      "bytes": 5964,
+      "sha256": "03fde59194e88d49b9fa129d11d44fb37a72d8d5087e5dd7f2f12b84cd5cbd0c"
+    }
+  ]
+}

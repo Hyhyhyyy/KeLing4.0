@@ -22,3 +22,11 @@ test('maximum-sized visual design keeps mandatory composition constraints within
  const d=design();d.mainSubject.name='名'.repeat(100);d.silhouette='形'.repeat(400);d.surface='地'.repeat(600);d.details='细'.repeat(400);d.features=Array.from({length:6},()=>({trait:'特'.repeat(180),sourceIds:['s2']}));d.palette=Array.from({length:6},()=> '色'.repeat(40));
  const prompt=composePlanetVisualPrompt(validatePlanetVisualDesign(d,evidence),'调'.repeat(1200));assert.ok(prompt.length<=3000,prompt.length);assert.match(prompt,/最终构图约束/);assert.match(prompt,/绝不能用写名字/);
 });
+
+test('flat physical subjects retain their own proportions rather than inheriting character sphere instructions',()=>{
+ const d=design();d.kind='concept';d.mainSubject.name='合成扁平器物';d.silhouette='薄边缘与浅凹盘面组成扁平圆盘';d.surface='沿盘面展开连续地貌';
+ const prompt=composePlanetVisualPrompt(d);
+ assert.match(prompt,/薄边缘与浅凹盘面组成扁平圆盘/);assert.match(prompt,/不强制圆球形/);assert.match(prompt,/真实可辨轮廓与比例优先于球形/);assert.doesNotMatch(prompt,/一个近球形的主体|圆球形角色星球/);
+ d.silhouette='形'.repeat(400);d.surface='地'.repeat(600);d.details='细'.repeat(400);d.features=Array.from({length:6},()=>({trait:'特'.repeat(180),sourceIds:['s2']}));
+ assert.ok(composePlanetVisualPrompt(d,'调'.repeat(800)).length<=3000);
+});

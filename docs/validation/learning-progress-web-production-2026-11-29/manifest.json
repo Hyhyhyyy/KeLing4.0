@@ -1,0 +1,68 @@
+{
+  "mode": "Actual production read-only UI",
+  "version": "4.5.0-learning-rc1",
+  "release": "7713603831221947418",
+  "courseId": "3f2c3552-bfc0-45d7-aea6-0169be8e1d50",
+  "screenshots": 6,
+  "modelRequests": 0,
+  "dataWritesExcludingNormalLogin": 0,
+  "finalElapsedMs": 208471,
+  "finalWholeMinutes": 3,
+  "mastery": {
+    "mastered": 0,
+    "total": 3,
+    "validReviewReadback": false
+  },
+  "files": [
+    {
+      "file": "production-readonly.cjs",
+      "bytes": 11174,
+      "sha256": "d352ff4a9fea2e6c616680f368b42a09efea6386d4686ee409ef1e710b7c5560"
+    },
+    {
+      "file": "README.md",
+      "bytes": 2864,
+      "sha256": "8f632bc81c151275de47614f5c976d7fa50cffa421b65909bd956144f45e98af"
+    },
+    {
+      "file": "running/course-time-desktop.png",
+      "bytes": 448790,
+      "sha256": "525dbeda57e7da7459780e90915af5e470ab4445d9f3cc62cb3b4ac9d348d40c"
+    },
+    {
+      "file": "running/course-time-mobile.png",
+      "bytes": 189072,
+      "sha256": "ee751d4b2685d5ae25dfcc9a36a8507224e52f9af3147cc2f7ce9b833f0a4b67"
+    },
+    {
+      "file": "running/evidence.json",
+      "bytes": 1324,
+      "sha256": "b668655a97b8298f7a17b86818445234846605a70d6fd238e709b53fc3dc8b46"
+    },
+    {
+      "file": "stopped/course-time-desktop.png",
+      "bytes": 443848,
+      "sha256": "134d3147bbac32e94c551b54acb0de120ad358e253e8ae53115ccb60133db3a2"
+    },
+    {
+      "file": "stopped/course-time-mobile.png",
+      "bytes": 189249,
+      "sha256": "2b4d763ff83d01d76a2a4973cd517ac5ce9695667eee1e80836712fa5b89fa18"
+    },
+    {
+      "file": "stopped/evidence.json",
+      "bytes": 1460,
+      "sha256": "080a4648c9b64b7561eace44d0cc99cf313ea18c6f95278fddbee20ecf3d908a"
+    },
+    {
+      "file": "stopped/saved-time-desktop.png",
+      "bytes": 99665,
+      "sha256": "211585d9dd9858452db4ad0f264fdbc453636da56d44f71871e7a6acc05b767e"
+    },
+    {
+      "file": "stopped/saved-time-mobile.png",
+      "bytes": 56841,
+      "sha256": "b1f89a9d0c47672c6ad7b8e006bd1d4d52af570e5743b4445470c3a4ad199b93"
+    }
+  ]
+}

@@ -293,6 +293,8 @@
 
 .course-detail-container .node-item {
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
   justify-content: space-between;
   align-items: center;
   padding: 16px;
@@ -309,7 +311,8 @@
 }
 
 .course-detail-container .node-info {
-  flex: 1;
+  flex: 1 1 200px;
+  min-width: 0;
 }
 
 .course-detail-container .node-info h4 {
@@ -328,7 +331,10 @@
 }
 
 .course-detail-container .node-mastery {
-  display: flex;
+  display: grid;
+  grid-template-columns: 40px auto auto;
+  flex: none;
+  max-width: 100%;
   align-items: center;
   gap: 8px;
 }
@@ -336,6 +342,8 @@
 .course-detail-container .mini-bar {
   height: 4px;
   width: 40px;
+  max-width: 40px;
+  flex-shrink: 0;
   border-radius: 2px;
 }
 
@@ -343,6 +351,12 @@
   font-size: 12px;
   color: var(--color-earth-brown-light);
   min-width: 36px;
+  white-space: nowrap;
+}
+
+.course-detail-container .node-mastery button {
+  flex: none;
+  white-space: nowrap;
 }
 
 /* 编辑对话框 */

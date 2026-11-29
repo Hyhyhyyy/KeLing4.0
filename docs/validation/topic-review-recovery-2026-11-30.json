@@ -1,0 +1,101 @@
+{
+  "date": "2026-11-30",
+  "music": {
+    "jobId": "2b17be90-2912-46ea-96ec-3a1d7e4afd7c",
+    "status": "FAILED",
+    "code": "CONTENT_REVIEW_INVALID",
+    "diagnostic": {
+      "stage": "content-review",
+      "reason": "invalid_result",
+      "problems": [
+        {
+          "path": [
+            "orderingChecks",
+            0,
+            "items",
+            2,
+            "value"
+          ],
+          "code": "value_absent_from_quote"
+        }
+      ],
+      "attempt": 2,
+      "phase": "format-repair"
+    },
+    "progressWindow": {
+      "started": "2026-11-29T15:43:54.551Z",
+      "finished": "2026-11-29T15:45:16.609Z"
+    },
+    "firstReview": {
+      "pluginDurationMs": 18921,
+      "jsonSyntaxInvalid": true,
+      "deterministicJsonRepairSucceeded": false,
+      "orderingQuestionId": "q12",
+      "comparisonValues": [
+        2022,
+        2023,
+        2023,
+        2023
+      ],
+      "missingValueEvidence": {
+        "optionIndex": 2,
+        "value": 2023,
+        "quotedNumericTokens": [
+          21
+        ],
+        "containsComparisonValue": false
+      },
+      "unvalidatedIssueCodes": [
+        "ANSWER_EXPLANATION_CONFLICT",
+        "ORDER_NOT_UNIQUE"
+      ],
+      "nonScoringPlaceholderMisreported": true
+    },
+    "finalReview": {
+      "pluginDurationMs": 14006,
+      "reportedSerializedLength": 3592,
+      "availablePrefixLength": 1033,
+      "exactOrderingQuoteAvailable": false
+    },
+    "databaseReadOnly": true,
+    "modelCalls": 0
+  },
+  "flyingDisc": {
+    "generated": true,
+    "manuallyAccepted": false,
+    "kinds": 5,
+    "nodes": 14,
+    "sources": 10,
+    "issues": [
+      "scoring-zone-direction",
+      "event-scope-overgeneralization",
+      "lost-conditions",
+      "unsupported-superlative",
+      "absence-not-negation",
+      "fill-answer-variants",
+      "self-review-count-ambiguity",
+      "generic-ball-not-disc-body"
+    ],
+    "questions": 12
+  },
+  "validation": {
+    "review": 27,
+    "server": 240,
+    "native": 19,
+    "failed": 0,
+    "modelCalls": 0,
+    "productionWrites": 0,
+    "finalNativeDurationMs": 454.6229,
+    "serverBeforeFinalPromptOnlyAdditions": true
+  },
+  "hashes": {
+    "apps/server/src/learning/planetReview.ts": "299cb9b0adca0b28fd22069849be5b9203024ce81cc7d73023a3ae92030e914b",
+    "apps/server/tests/planetReview.test.cjs": "d2e80bcc2c41c0d00001ae5d8440963efcb6729ca58896d3a73b3caea2a0f0ea",
+    "apps/server/tests/planets.test.cjs": "769d8634a520807ee4071b241b2c8e08cc9ecac922de7b412a3402eed72e9623",
+    "deploy/miaoda/server/capabilities/keling-planet-content-review.json": "8ca400db507bed1d198d18cf527bb87ece2ea7f0917770ecf1efd0f650f04e34",
+    "apps/server/src/learning/planetEnhancement.ts": "e146c1bf0cc8ade656f9a0b6c369554ae3065bc50481f6563b2facfdf495692e",
+    "deploy/miaoda/server/capabilities/keling-learning-planet.json": "a412d574702d5de279e32a8220f2868111e2549ae8ef5673f36d9018c8aca047",
+    "deploy/miaoda/server/capabilities/keling-learning-question.json": "bf45d61e2e59540fab8242dd3a6afde6dfc7d2756b0d03bae2293f985aac6414",
+    "deploy/miaoda/server/capabilities/keling-learning-similar-questions.json": "34a1015ea7b41473e197f65cb2b35dd4734bad2b58184db6d41a10b09d6352e2"
+  }
+}
