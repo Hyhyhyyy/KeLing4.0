@@ -34,7 +34,7 @@ const modules: { id: string; title: string; kind: TitleKind; route: string; acti
   {
     id: 'assistant', title: '问翾 · 带着资料提问', kind: 'ai', route: '/ai', action: '打开问翾',
     steps: [
-      '默认使用瀛寰公共模型。也可从课程的「问翾」、已保存航记的「问翾」或任务的「问翾」进入。',
+      '点击右侧翾光球，再选「问翾」。当前页面可用的课程、航记和任务资料也在光球菜单中选择。',
       '核对将要附带的资料与问题，按需要刷新或移除资料；使用临时问答时也可编辑摘录，再点「发送」。',
       '阅读回答并核查来源；有用的内容点「保存航记」或「加入航记」，再到航记页整理。',
       '要追问导入原文，在课程详情的「课程资料」中勾选资料，展开「资料 AI 问答」，先预览引用片段，同意发送后再提问。',
@@ -75,7 +75,7 @@ const modules: { id: string; title: string; kind: TitleKind; route: string; acti
     steps: [
       '归港点「资料与航记」，再点「新航记」，填写标题与正文后点「保存」。',
       '已有文件可用「导入 MD / TXT」，上限 200 KB；导入到编辑区后仍需点「保存」。',
-      '修改已保存航记后，先保存再点「问翾」。临时草稿或保存失败时，可先点「导出草稿」保留 Markdown 文件。',
+      '修改已保存航记后，先保存，再从右侧翾光球选择这篇航记。临时草稿或保存失败时，可先点「导出草稿」保留 Markdown 文件。',
     ],
     result: '航记列表可搜索标题和正文。游客航记只留在本次试用中，重要内容请及时导出。',
   },
@@ -153,7 +153,7 @@ export default function Guide() {
         <p className="guide-intro">展开需要的模块，按步骤操作。</p>
         <div className="guide-module-grid">{modules.map(module => <details className="guide-module" key={module.id} id={`guide-module-${module.id}`}>
           <summary><ModuleTitle kind={module.kind} as="h3">{module.title}</ModuleTitle></summary>
-          <div className="guide-module-body"><ol>{module.steps.map(step => <li key={step}><StoryText text={step} highlights={GUIDE_ACTIONS}/></li>)}</ol><p className="guide-result"><StoryText text={module.result} highlights={GUIDE_ACTIONS}/></p><Link to={module.route}>{module.action}<NavigationArrow/></Link></div>
+          <div className="guide-module-body"><ol>{module.steps.map(step => <li key={step}><StoryText text={step} highlights={GUIDE_ACTIONS}/></li>)}</ol><p className="guide-result"><StoryText text={module.result} highlights={GUIDE_ACTIONS}/></p>{module.id==='assistant'?<p>从右侧翾光球打开问翾。</p>:<Link to={module.route}>{module.action}<NavigationArrow/></Link>}</div>
         </details>)}</div>
       </section>
 
@@ -169,9 +169,10 @@ export default function Guide() {
           <li><strong>获取并选择聊天模型。</strong>点「获取模型」，再选模型；服务商未提供目录时，可填写已开通的模型 ID。</li>
           <li><strong>发一个简短问题。</strong>核对发送范围与可能产生的费用，点「发送」；真正收到回答后，再继续带资料提问。</li></ol>
         <p><StoryText text='星球生成、学习会话、资料辅导与学习计划默认使用公共模型。自己的 API Key 只保存在当前内存，离开配置面板、刷新或退出后可能需要重新填写。回答需自行核查；想保留时请点「保存航记」。' highlights={GUIDE_ACTIONS}/></p>
-        <div className="guide-actions"><Link className="guide-primary" to="/ai?mode=personal">打开临时问答<NavigationArrow/></Link><a href="#guide-module-planning">查看计划说明<NavigationArrow direction="up"/></a></div>
+        <div className="guide-actions"><a href="#guide-module-planning">查看计划说明<NavigationArrow direction="up"/></a></div>
       </section>
 
+      <section className="guide-section" aria-label="翾的随行入口"><SectionTitle kind="ai">右侧翾光球</SectionTitle><p>读完或跳过启航故事后，点击右侧光球即可「问翾」或玩「星际跑酷」；课程、已保存航记和任务的可用资料，也从光球菜单选择。打开面板不会离开当前页面，正在生成的内容会继续处理。</p><p>跑酷中点击跑道，或按空格、↑ 跳过地刺；低空陨石可贴地通过。可以暂停、继续，结束后再跑一局；收起面板或切到后台会暂停。每越过 5 个障碍获得 1 钻石（结晶），每局最多 3、每日最多 10，结束后确认入账；游客奖励只保留在本次试用中。</p></section>
       <section id="guide-questions" className="guide-section guide-faq" aria-labelledby="guide-questions-title" tabIndex={-1}>
         <SectionTitle kind="settings" id="guide-questions-title">卡住时，看这里</SectionTitle>
         {questions.map(item => <details key={item.question}><summary>{item.question}</summary><p>{item.answer}</p></details>)}

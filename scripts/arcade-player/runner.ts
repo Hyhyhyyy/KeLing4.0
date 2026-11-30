@@ -1,0 +1,17 @@
+import {ARCADE_RULES,createArcadeState,stepArcade,type ArcadeState,type ArcadeInput} from '../../packages/shared/src/arcade';
+declare global {interface Window {XuanNative?:{ready():void;finish(payload:string):void};XuanRunner:{start(config:{seed:number;maxTicks?:number}):void;pause():void};}}
+const canvas=document.querySelector<HTMLCanvasElement>('#track')!,ctx=canvas.getContext('2d')!,status=document.querySelector<HTMLElement>('#status')!,pauseButton=document.querySelector<HTMLButtonElement>('#pause')!;
+let state:ArcadeState|undefined,paused=true,queued=false,inputs:ArcadeInput[]=[],last=0,accumulator=0,reported=false;
+const sprites=Object.fromEntries(['xuan_orb','runner_meteor','runner_spikes'].map(name=>{const im=new Image();im.src=`../stellar/${name}.webp`;return[name,im];}));
+function pause(){paused=true;queued=false;accumulator=0;pauseButton.textContent='继续';if(state&&!state.over)status.textContent=`已暂停 · 越过 ${state.score} 个障碍`;}
+window.XuanRunner={start(config){state=createArcadeState('runner',config.seed);inputs=[];paused=false;reported=false;queued=false;last=0;accumulator=0;pauseButton.textContent='暂停';status.textContent='点击跑道跳跃';},pause};
+pauseButton.addEventListener('click',()=>{if(!state||state.over)return;if(paused){paused=false;last=0;accumulator=0;pauseButton.textContent='暂停';}else pause();});
+function jump(){if(state&&!state.over&&!paused&&state.runner.y===ARCADE_RULES.ground-ARCADE_RULES.birdSize)queued=true;}
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();jump();});
+canvas.addEventListener('keydown',e=>{if([' ','ArrowUp'].includes(e.key)){e.preventDefault();if(!e.repeat)jump();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});window.addEventListener('blur',pause);
+function sprite(name:string,x:number,y:number,w:number,h:number){const im=sprites[name];if(im.complete&&im.naturalWidth)ctx.drawImage(im,x,y,w,h);}
+function draw(){ctx.fillStyle='#0b2435';ctx.fillRect(0,0,480,360);ctx.fillStyle='#92cfc6';for(let i=0;i<35;i++){const x=(i*97+17-(state?.tick||0)*0.08)%480;ctx.fillRect((x+480)%480,(i*61)%255,1.5,1.5);}ctx.strokeStyle='#385d70';ctx.beginPath();ctx.ellipse(390,80,88,25,-.3,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#213e51';ctx.beginPath();ctx.arc(390,80,35,0,Math.PI*2);ctx.fill();ctx.fillStyle='#40776f';ctx.fillRect(0,300,480,3);ctx.fillStyle='#173f47';for(let x=-40;x<520;x+=40)ctx.fillRect(x-((state?.tick||0)*2%40),318,20,2);
+ if(state){for(const o of state.runner.obstacles)sprite(`runner_${o.type}`,o.x,o.y,o.width,o.height);sprite('xuan_orb',112,state.runner.y-8,48,48);ctx.fillStyle='#ffe0a0';ctx.font='bold 18px sans-serif';ctx.fillText(`越过 ${state.score}`,16,28);if(paused&&!state.over){ctx.fillStyle='#081c35b0';ctx.fillRect(0,0,480,360);ctx.fillStyle='#fff1d3';ctx.textAlign='center';ctx.fillText('已暂停 · 点击“继续”',240,170);ctx.textAlign='start';}}}
+function frame(now:number){if(!last)last=now;const dt=now-last;last=now;if(dt>300&&!paused)pause();if(state&&!paused&&!state.over){accumulator+=Math.min(dt,100);while(accumulator>=1000/60&&!state.over){const actions=queued?['jump']:[];if(queued){inputs.push({tick:state.tick,action:'jump'});queued=false;}stepArcade(state,actions);accumulator-=1000/60;}status.textContent=state.over?`本局越过 ${state.score} 个障碍 · 正在结算`:`越过 ${state.score} 个障碍`;if(state.over&&!reported){reported=true;pauseButton.textContent='本局结束';window.XuanNative?.finish(JSON.stringify({ticks:state.tick,inputs,score:state.score}));}}draw();requestAnimationFrame(frame);}
+requestAnimationFrame(frame);window.XuanNative?.ready();

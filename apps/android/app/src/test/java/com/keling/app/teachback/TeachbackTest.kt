@@ -119,6 +119,8 @@ class TeachbackTest {
         var value = session()
         var submitted = mutableListOf<TeachbackTurnInput>()
         var sendFailure: Exception? = null
+        var sendWait: CompletableDeferred<Unit>? = null
+        var getFailures = 0
         var getWait: CompletableDeferred<Unit>? = null
         var failTurn = false
         var stayRunning = false
@@ -126,6 +128,7 @@ class TeachbackTest {
         override suspend fun list(planetId: String, regionId: String) = listOf(value)
         override suspend fun start(planet: PlanetRecord, regionId: String, requestId: String) = value
         override suspend fun get(id: String): TeachbackSession {
+            if (getFailures > 0) { getFailures--; throw java.io.IOException("temporary disconnect") }
             getWait?.await()
             if (value.status == "RUNNING" && !stayRunning) {
                 val last = value.turns.last()
@@ -134,6 +137,7 @@ class TeachbackTest {
             return value
         }
         override suspend fun send(id: String, input: TeachbackTurnInput): TeachbackSession {
+            sendWait?.await()
             submitted += input; sendFailure?.let { throw it }
             value = value.copy(version = value.version + 1, status = "RUNNING", turns = value.turns + TeachbackTurn("turn${submitted.size}", input.clientRequestId, value.round, value.phase, input.text, input.usedNotes, "RUNNING", createdAt = stamp))
             return value
@@ -202,6 +206,26 @@ class TeachbackTest {
             vm.cancel(); awaitIdle(vm)
             assertTrue(api.cancelled); assertEquals("explain", vm.state.value.current!!.phase)
             assertEquals("CANCELLED", vm.state.value.current!!.turns.single().status); assertEquals("取消也保留这段话", vm.state.value.draft.text)
+        } finally { vm.close() }
+    }
+
+    @Test fun stalledSubmissionHasDeadlineAndKeepsDraft() = runBlocking {
+        val api = FakeService().apply { sendWait = CompletableDeferred() }
+        val vm = TeachbackViewModel(api, this, 1, 100)
+        try {
+            vm.open(planet(), "region"); awaitIdle(vm); vm.edit("不能丢失的讲解"); vm.send(); awaitIdle(vm)
+            assertNotNull(vm.state.value.error); assertEquals("不能丢失的讲解", vm.state.value.draft.text)
+            assertFalse(vm.state.value.busy); assertFalse(api.cancelled)
+        } finally { vm.close() }
+    }
+
+    @Test fun transientPollingDisconnectRecoversWithoutResubmitting() = runBlocking {
+        val api = FakeService().apply { getFailures = 2 }
+        val vm = TeachbackViewModel(api, this, 1)
+        try {
+            vm.open(planet(), "region"); awaitIdle(vm); vm.edit("每份相等"); vm.send(); awaitIdle(vm)
+            assertNull(vm.state.value.error); assertEquals("SUCCEEDED", vm.state.value.current!!.turns.single().status)
+            assertEquals(1, api.submitted.size)
         } finally { vm.close() }
     }
 

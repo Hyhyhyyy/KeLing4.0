@@ -32,6 +32,7 @@ export default function StoryDialog() {
   }, [location.pathname]);
   useEffect(() => {
     if (open && !dialog.current?.open) {
+      window.dispatchEvent(new Event('keling-story-open'));
       opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       dialog.current?.showModal();
     } else if (!open && dialog.current?.open) {
@@ -45,7 +46,7 @@ export default function StoryDialog() {
     const timer = window.setInterval(() => setCount(n => Math.min(n + 1, current.paragraph.length)), 44);
     return () => { clearTimeout(reset); clearInterval(timer); };
   }, [scene, open, reduced, current.paragraph]);
-  function close() { setOpen(false); sessionStorage.setItem(SEEN_KEY, '1'); }
+  function close() { setOpen(false); sessionStorage.setItem(SEEN_KEY, '1'); window.dispatchEvent(new Event('keling-story-closed')); }
   function changeScene(next: number) { setCount(0); setScene(next); dialog.current?.scrollTo({ top: 0 }); }
   function proceed() {
     if (!finished) { setCount(current.paragraph.length); return; }

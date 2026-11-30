@@ -37,7 +37,7 @@ export interface Writer { deviceId: string; epoch: number; token: string }
 export type Action = { type: 'SUBMIT'; answer: Answer } | { type: 'HINT' } | { type: 'ACK_FEEDBACK'; nextStep: string; saveCompanion?: boolean } | { type: 'NEXT' | 'PAUSE' | 'RESUME' | 'CANCEL' };
 export interface Command { opId: string; expectedRevision: number; writer: Writer; action: Action }
 export interface RewardCandidate { stableKey: string; kind: 'CYCLE' | 'INDEPENDENT' | 'REVIEW' | 'SELF_REPORT'; exp: number; crystals: number; reason: string; sourceId: string }
-export interface RewardGrant extends Omit<RewardCandidate, 'kind'> { kind: RewardCandidate['kind'] | 'PURCHASE'; id: string; ruleVersion: string; createdAt: string }
+export interface RewardGrant extends Omit<RewardCandidate, 'kind'> { kind: RewardCandidate['kind'] | 'PURCHASE' | 'ARCADE'; id: string; ruleVersion: string; createdAt: string }
 export interface Decoration { id: string; name: string; price: number; description: string }
 export interface WorldState { slot: { id: 'base-1'; decorationId: string | null }; ownedDecorationIds: string[] }
 export interface AccountView { revision: number; level: number; exp: number; crystals: number; legacy: { level: number; exp: number; crystals: number; energy: number; capturedAt: string }; world: WorldState; quota: { day: string; cycleCount: number; crystalsGranted: number; selfReportCount?: number } }

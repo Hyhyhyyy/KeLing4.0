@@ -3,12 +3,12 @@ import type { Response } from 'express';
 
 // Frozen after uploading the reviewed APK; full download SHA-256 is checked during deployment.
 export const currentAndroidRelease = {
-  versionCode: 44,
-  versionName: '4.7.2-story-rc1',
+  versionCode: 45,
+  versionName: '4.8.0-arcade-rc1',
   updateUrl: 'https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/download/android',
-  updateLog: '伙伴更名翾，首次介绍标注 xuān。读音与典故融入单段故事，使用指南随时重温；星槎换上木筏渡天河的新图标。',
-  fileSize: 88581469,
-  sha256: '570e2ff07b619b572e593acc7002c54c3fff26d3f62807d8ee9f9540e44269bd',
+  updateLog: '新增翾悬浮球、随行问答与点击跳跃的星际跑酷，结晶奖励同步账户。修复教学请求与断网恢复，恢复原故事框外观。',
+  fileSize: 89604029,
+  sha256: 'edfc8e50c2da614eed26464ac377c278530df2ab2248b3697d5b6ddcbe51d2ab',
 };
 
 @Controller('api/app')

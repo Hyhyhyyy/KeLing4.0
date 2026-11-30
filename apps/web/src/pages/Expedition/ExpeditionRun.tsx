@@ -1,12 +1,11 @@
 import { NavigationArrow, FlowSequence } from '../../components/NavigationArrow';
 import { ModuleTitle, SectionTitle } from '../../components/ModuleTitle';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { CHAPTER, sessionTiming } from '@keling/shared/expedition';
 import type { Action, Attempt } from '@keling/shared/expedition';
 import { actOnExpedition, claimExpedition, expeditionError, refreshExpeditionRun } from '../../services/expedition';
 import { readExpeditionLocal, saveExpeditionDraft } from '../../services/expeditionStorage';
-import { beginAssistantLaunch } from '../../services/assistantLaunch';
 import { useExpeditionWorkspace } from './useExpeditionWorkspace';
 import TreeWorkbench, { TreeDiagram } from './TreeWorkbench';
 import type { AnswerDraft } from './treeOperations';
@@ -29,11 +28,11 @@ function AttemptReplay({ attempt }: { attempt: Attempt }) {
   </details>;
 }
 export default function ExpeditionRun() {
-  const { id } = useParams<{ id: string }>(), navigate = useNavigate(), workspace = useExpeditionWorkspace();
+  const { id } = useParams<{ id: string }>(), workspace = useExpeditionWorkspace();
   const { scope, local, snapshot, busy, perform, setNotice, setError } = workspace;
   const saved = id ? snapshot?.runs[id] : undefined, run = saved?.run;
   const exercise = CHAPTER.exercises.find(item => item.id === run?.exerciseIds[run.exerciseIndex]);
-  const [draft, setDraft] = useState<WorkingDraft | null>(null), [sourceAgreed, setSourceAgreed] = useState(false);
+  const [draft, setDraft] = useState<WorkingDraft | null>(null);
   useEffect(() => { if (scope && id) void refreshExpeditionRun(scope, id).catch(error => setError(expeditionError(error))); }, [scope, id, setError]);
   const runId = run?.id, exerciseId = exercise?.id;
   useEffect(() => {
@@ -43,7 +42,6 @@ export default function ExpeditionRun() {
       if (!active) return;
       const kept = stored.drafts[runId]?.value as WorkingDraft | undefined;
       setDraft(kept?.exerciseId === exerciseId ? kept : { exerciseId, answer: { order: [] }, operations: [], nextStep: '', saveCompanion: false });
-      setSourceAgreed(false);
     }).catch(error => { if (active) setError(expeditionError(error)); });
     return () => { active = false; };
   }, [scope, runId, exerciseId, setError]);
@@ -77,12 +75,7 @@ export default function ExpeditionRun() {
     {local?.drafts[run.id] && local.drafts[run.id].baseRevision !== run.revision && <p className="exp-notice">记录已更新，请核对本机草稿后再提交。</p>}
     <p className="exp-audit-note">{exercise.review.humanStatus === 'APPROVED' ? '已人工审核' : '待人工审核'}</p>
     <div className="exp-learning-columns"><aside className="exp-panel exp-source-panel"><SectionTitle kind="voyage">本题来源</SectionTitle><p>{CHAPTER.materialTitle} · 版本 {CHAPTER.version} · 第 {exercise.sourceParagraph + 1} 段</p><blockquote>{paragraph}</blockquote><details><summary>引用位置</summary><ul>{run.sources.map(source => <li key={source.spanId}>{source.materialVersionId} · 字符 {source.startUtf16}–{source.endUtf16}</li>)}</ul></details><SectionTitle kind="ai" as="h3" id="exp-run-ai-help" tabIndex={-1}>规则提示</SectionTitle>{run.hintsUsed ? <ol>{exercise.hints.slice(0, Math.min(run.hintsUsed, exercise.hints.length)).map(hint => <li key={hint}>{hint}</li>)}</ol> : <p>提示后不计独立证据。</p>}<button disabled={busy || !own || Boolean(closed) || hasQueued || Boolean(run.nextStep) || run.status === 'PAUSED'} onClick={() => action({ type: 'HINT' })}>查看提示</button>
-      <label className="exp-check"><input type="checkbox" checked={sourceAgreed} onChange={event => setSourceAgreed(event.target.checked)}/>将本题和上述资料带入 AI 对话</label><button disabled={!sourceAgreed || busy || !scope || !own || Boolean(closed) || hasQueued || Boolean(run.nextStep) || run.status === 'PAUSED'} onClick={() => void perform(async () => {
-        if (!scope) return; const result = await actOnExpedition(scope, run.id, { type: 'HINT' });
-        if (result.queued) { setNotice('提示请求待同步。'); return; }
-        const key = beginAssistantLaunch(scope.id, { kind: 'course', id: run.courseId }, `请给一个最小必要提示，不要把我的解释当作已验证。题目：${exercise.prompt}\n我选择附带的原创材料（版本${CHAPTER.version}）：${paragraph}\n我的当前解释：${draft.answer.explanation || '尚未填写'}\n学习记录：${run.id}`);
-        navigate('/ai', { state: { assistantContextEntry: key } });
-      })}>问翾</button><Link to="/settings">配置 AI 模型</Link>
+
     </aside><section className="exp-panel"><SectionTitle kind="voyage">{closed ? '本轮已结束' : '作答'}</SectionTitle>{run.status === 'PAUSED' && <p className="exp-notice">已暂停 · 草稿已保留</p>}
       <TreeWorkbench key={exercise.id} exercise={exercise} value={draft} onChange={next => save({ ...draft, ...next })} disabled={busy || !own || Boolean(closed) || Boolean(run.nextStep) || hasQueued || run.status === 'PAUSED'}/>
       {!closed && <div className="exp-choice-row"><button className="exp-primary" disabled={busy || !own || hasQueued || Boolean(run.nextStep) || run.status === 'PAUSED'} onClick={() => action({ type: 'SUBMIT', answer: { ...draft.answer, ...(draft.operations.length > 1 ? { steps: draft.operations } : {}) } })}>提交作答</button><button disabled={busy || !own || hasQueued} onClick={() => action({ type: run.status === 'PAUSED' ? 'RESUME' : 'PAUSE' })}>{run.status === 'PAUSED' ? '恢复探索练习' : '暂停'}</button><button disabled={busy || !own || hasQueued} onClick={() => { if (confirm('结束本轮？作答和草稿保留，未完成部分不结算。')) action({ type: 'CANCEL' }); }}>结束本轮</button></div>}

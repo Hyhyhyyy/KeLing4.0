@@ -60,7 +60,7 @@ class TeachbackViewModel(private val api: TeachbackService, parentScope: Corouti
         val version = ++epoch
         update { it.copy(busy = true, error = null) }
         operation = scope.launch {
-            try { block(version) }
+            try { withTimeout(waitMillis) { block(version) } }
             catch (_: TimeoutCancellationException) { if (epoch == version) update { it.copy(error = "等待已暂停，讲解仍保留。刷新可继续查看结果。") } }
             catch (e: CancellationException) { throw e }
             catch (e: Exception) {
@@ -299,8 +299,16 @@ class TeachbackViewModel(private val api: TeachbackService, parentScope: Corouti
     }
     private suspend fun awaitReady(initial: TeachbackSession, version: Long) = withTimeout(waitMillis) {
         var current = initial
+        var failures = 0
         while (current.status == "RUNNING" && version == epoch) {
-            delay(pollMillis); current = api.get(current.id); accept(current, version)
+            delay(pollMillis)
+            try {
+                current = api.get(current.id); failures = 0; accept(current, version)
+            } catch (cancel: CancellationException) { throw cancel }
+            catch (error: Exception) {
+                val retryable = error is java.io.IOException || (error is ApiException && (error.statusCode >= 500 || error.statusCode in setOf(408, 429)))
+                if (!retryable || ++failures >= 3) throw error
+            }
         }
     }
     fun pause() { epoch++; operation?.cancel(); update { it.copy(busy = false) } }

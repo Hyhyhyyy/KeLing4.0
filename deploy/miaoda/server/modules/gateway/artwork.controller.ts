@@ -22,6 +22,21 @@ export class ArtworkController {
     await this.redirectArtwork(res, '/1883297758887968.webp', 'd9b2f2037b31d8af55ba8de629e300ff33f81ecdd3ef14fc70008ec60f150a48');
   }
 
+  @Get('xuan_orb.webp')
+  async xuan_orb(@Res() res: Response): Promise<void> {
+    await this.redirectArtwork(res, '/1883300757148695.webp', '11013dfa2f82e6b079b6d0b45049cc0acad06be47fb0bf90624c7c1f07bf4d26');
+  }
+
+  @Get('runner_meteor.webp')
+  async runner_meteor(@Res() res: Response): Promise<void> {
+    await this.redirectArtwork(res, '/1883300767615011.webp', '66be338a219ec4f95886e468e9b611d36f8cea021bb41da7a63cff089377df69');
+  }
+
+  @Get('runner_spikes.webp')
+  async runner_spikes(@Res() res: Response): Promise<void> {
+    await this.redirectArtwork(res, '/1883300767616003.webp', '7da527884332cb232dc6530ec45af5052b8a3c19512d150137cb632fb963b8b2');
+  }
+
   @Get('title_logo.webp')
   async titleLogo(@Res() res: Response): Promise<void> {
     await this.redirectArtwork(res, '/1883290622934040.webp', '2413f85cfb4a8f66c5045a84ef61a36cd4042930079badb025e751e4f8667a35');

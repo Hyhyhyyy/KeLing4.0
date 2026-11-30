@@ -8,3 +8,4 @@ export * from './generationFailure';
 export * from './learningProgress';
 export * from './story';
 export * from './lore';
+export * from './arcade';

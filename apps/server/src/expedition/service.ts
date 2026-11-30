@@ -20,7 +20,7 @@ export async function transaction<T>(db: PrismaClient, operation: (tx: Tx) => Pr
 }
 async function ownCourse(tx: Tx, userId: string, courseId: string) { const course = await tx.course.findFirst({ where: { id: courseId, userId } }); if (!course) fail('NOT_FOUND', '课程不存在', 404); if (course.isArchived) fail('COURSE_ARCHIVED', '课程已归档，请先恢复课程'); return course; }
 function accountView(row: any, user: any): AccountView { return { revision: row.revision, level: user.level, exp: user.exp, crystals: user.crystals, legacy: parse(row.legacySnapshot), world: parse(row.world), quota: { day: row.quotaDay, cycleCount: row.cycleCount, crystalsGranted: row.crystalsGranted, selfReportCount: row.selfReportCount } }; }
-async function lockAccount(tx: Tx, userId: string, now: Date) {
+export async function lockAccount(tx: Tx, userId: string, now: Date) {
   // Shared lock order with materials, planning and legacy CRUD: user, then account.
   const locked = await tx.$executeRaw`UPDATE "users" SET "id" = "id" WHERE "id" = ${userId}`;
   if (!locked) fail('NOT_FOUND', '账户不存在', 404);
@@ -29,7 +29,7 @@ async function lockAccount(tx: Tx, userId: string, now: Date) {
   if (!row.legacySnapshot) row = await tx.expeditionAccount.update({ where: { userId }, data: { legacySnapshot: JSON.stringify({ level: user.level, exp: user.exp, crystals: user.crystals, energy: user.energy, capturedAt: now.toISOString() }) } });
   return accountView(row, user);
 }
-async function saveAccount(tx: Tx, userId: string, account: AccountView) {
+export async function saveAccount(tx: Tx, userId: string, account: AccountView) {
   await tx.user.update({ where: { id: userId }, data: { level: account.level, exp: account.exp, crystals: account.crystals } });
   await tx.expeditionAccount.update({ where: { userId }, data: { revision: account.revision, world: JSON.stringify(account.world), quotaDay: account.quota.day, cycleCount: account.quota.cycleCount, crystalsGranted: account.quota.crystalsGranted, selfReportCount: account.quota.selfReportCount ?? 0 } });
 }

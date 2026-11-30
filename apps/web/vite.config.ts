@@ -37,13 +37,6 @@ export default defineConfig({
         categories: ['education', 'productivity'],
         shortcuts: [
           {
-            name: '问翾',
-            short_name: '翾',
-            description: '向翾提问，核对资料与回答。',
-            url: publicBase + 'ai',
-            icons: [{ src: 'stellar/app_icon.png?v=yinghuan-20261130', sizes: '1254x1254' }]
-          },
-          {
             name: '星图',
             short_name: '星图',
             description: '查看课程与知识星球，整理知识联系。',

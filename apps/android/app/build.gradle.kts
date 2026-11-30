@@ -30,8 +30,16 @@ val prepareGraphEditor by tasks.registering(Exec::class) {
     inputs.file(rootProject.file("../../package-lock.json"))
     outputs.dir(file("src/main/assets/graph-editor"))
 }
+val prepareArcadePlayer by tasks.registering(Exec::class) {
+    workingDir(rootProject.file("../.."))
+    commandLine("node", "scripts/build-arcade-player.cjs")
+    inputs.dir(rootProject.file("../../scripts/arcade-player"))
+    inputs.file(rootProject.file("../../scripts/build-arcade-player.cjs"))
+    inputs.file(rootProject.file("../../packages/shared/src/arcade.ts"))
+    outputs.dir(file("src/main/assets/arcade"))
+}
 val preparePackagedAssets by tasks.registering(Sync::class) {
-    dependsOn(prepareGraphEditor)
+    dependsOn(prepareGraphEditor, prepareArcadePlayer)
     from("src/main/assets") { exclude("stellar/**") }
     from(rootProject.file("../../assets/stellar")) {
         include("*.webp", "app_icon.png", "manifest.json", "subject-planets.json")
@@ -91,9 +99,9 @@ android {
         targetSdk = 34
 
         // 版本号，每次更新应用要+1
-        versionCode = 44
+        versionCode = 45
         // 版本名称，用户看到的版本
-        versionName = "4.7.2-story-rc1"
+        versionName = "4.8.0-arcade-rc1"
         buildConfigField("String", "API_BASE_URL", "\"${apiBaseUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
 
         // 启用矢量图支持，这样图标可以缩放不失真

@@ -25,9 +25,9 @@ async function request(path:string,body?:unknown,signal?:AbortSignal,sessionId?:
   try{
     const response=await fetch(base+path,{method:body===undefined?'GET':'POST',credentials:hostingCredentials,redirect:'error',cache:'no-store',headers:{...hostingHeaders(),'Content-Type':'application/json',...(accountToken?{Authorization:`Bearer ${accountToken}`} :{}),...(sessionToken?{'X-Teachback-Token':sessionToken}:{})},signal:signal?AbortSignal.any([signal,AbortSignal.timeout(90000)]):AbortSignal.timeout(90000),...(body===undefined?{}:{body:JSON.stringify(body)})});
     const data=await response.json().catch(()=>null);checkScope(scope);
-    if(!response.ok)throw Object.assign(new Error((path.includes('/attachments')&&data?.code==='TIMEOUT'?'附件读取超时，文件与讲述已保留，请重新读取结果。':undefined)||messages[data?.code]||teachbackAttachmentErrorMessages[data?.code]||(path.includes('/attachments')?'附件请求未完成，文件与讲述已保留。':'教学请求未完成，你的讲述已保留。')),{code:typeof data?.code==='string'?data.code:'REQUEST_FAILED'});
+    if(!response.ok)throw Object.assign(new Error((path.includes('/attachments')&&data?.code==='TIMEOUT'?'附件读取超时，文件与讲述已保留，请重新读取结果。':undefined)||messages[data?.code]||teachbackAttachmentErrorMessages[data?.code]||(path.includes('/attachments')?'附件请求未完成，文件与讲述已保留。':'教学请求未完成，你的讲述已保留。')),{code:typeof data?.code==='string'?data.code:'REQUEST_FAILED',retryable:response.status>=500||response.status===429});
     return data;
-  }catch(error){checkScope(scope);if(signal?.aborted)throw new Error('已停止等待，你的讲述已保留。');if(error&&typeof error==='object'&&'name' in error&&error.name==='TimeoutError')throw new Error('本次等待已超时，可稍后重新读取结果；你的讲述已保留。');if(error instanceof Error&&error.name==='Error')throw error;throw new Error('网络连接中断，你的讲述已保留。');}
+  }catch(error){checkScope(scope);if(signal?.aborted)throw new Error('已停止等待，你的讲述已保留。');if(error&&typeof error==='object'&&'name' in error&&error.name==='TimeoutError')throw new Error('本次等待已超时，可稍后重新读取结果；你的讲述已保留。');if(error instanceof Error&&error.name==='Error')throw error;throw Object.assign(new Error('网络连接中断，你的讲述已保留。'),{retryable:true});}
 }
 export async function guestTeachingIsCurrent(session:TeachbackSession):Promise<boolean>{
   if(!getGuestSessionId()||!session.source.node)return true;
@@ -82,7 +82,7 @@ export const teachbackAPI={
   async startNode(courseId:string,node:LearningNodeContent,clientRequestId:string,planetId?:string,regionId?:string,signal?:AbortSignal):Promise<TeachbackSession>{
     const scope=identity(),guest=!!getGuestSessionId();
     if(guest&&!planetId)throw new Error('请先生成学习星球，或登录后保存课程。');
-    const context=guest?{preview:await getGuestPlanetTeachingPreview(planetId!),node}:{nodeId:node.id};checkScope(scope);
+    const context=guest?{preview:await getGuestPlanetTeachingPreview(planetId!),node:{id:node.id,name:node.name,description:node.description,parentIds:node.parentIds}}:{nodeId:node.id};checkScope(scope);
     return remember(await request('/sessions',{...context,courseId,...(regionId?{regionId}:{}),clientRequestId},signal));
   },
   async list(planetId:string,regionId:string,signal?:AbortSignal):Promise<TeachbackSession[]>{
@@ -98,9 +98,16 @@ export const teachbackAPI={
   },
   async get(id:string,signal?:AbortSignal):Promise<TeachbackSession>{return remember(await request('/sessions/'+encodeURIComponent(id),undefined,signal,id));},
   async waitForReady(session:TeachbackSession,signal:AbortSignal,onUpdate:(session:TeachbackSession)=>void):Promise<TeachbackSession>{
-    const scope=identity(),deadline=AbortSignal.timeout(600000),active=AbortSignal.any([signal,deadline]);let current=session;onUpdate(current);
-    while(current.status==='RUNNING'){await wait(active);checkScope(scope);current=await this.get(session.id,active);onUpdate(current);}
-    return current;
+    const scope=identity(),deadline=AbortSignal.timeout(210000),active=AbortSignal.any([signal,deadline]);let current=session;onUpdate(current);
+    let failures=0;
+    try{
+      while(current.status==='RUNNING'){
+        await wait(active);checkScope(scope);
+        try{current=await this.get(session.id,active);failures=0;onUpdate(current);}
+        catch(error){if(active.aborted||!(error as {retryable?:boolean}).retryable||++failures>=3)throw error;}
+      }
+      return current;
+    }catch(error){if(deadline.aborted&&!signal.aborted)throw new Error('等待回应已超时，讲述已保留。请点击“继续读取回应”查看结果。');throw error;}
   },
   async turn(session:TeachbackSession,input:TeachbackTurnInput,signal:AbortSignal,onUpdate:(session:TeachbackSession)=>void):Promise<TeachbackSession>{
     await requireCurrentGuestNode(session);

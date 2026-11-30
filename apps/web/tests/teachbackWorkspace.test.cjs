@@ -79,3 +79,27 @@ test('attachment failures show fixed format and selection reasons and local poll
  const h=harness();h.account();for(const [code,message] of [['TEACHBACK_ATTACHMENT_SELECTION_INVALID','附件版本或片段'],['PDF_PARSE_FAILED','是否加密或损坏'],['TEACHBACK_ATTACHMENT_LIMIT','30 份附件']]){h.setFetch(async()=>response({code,error:'private adapter text must not render'},400));await assert.rejects(()=>h.teachbackAPI.uploadAttachment(session(),{clientRequestId:'invalid',name:'材料.pdf',format:'PDF',base64:'AA=='}),error=>error.message.includes(message)&&!error.message.includes('private'));}
  const budgets=[];h.context.AbortSignal={any:AbortSignal.any.bind(AbortSignal),timeout(ms){budgets.push(ms);return AbortSignal.timeout(ms===150000?10:ms);}};h.context.setTimeout=(fn,ms)=>setTimeout(fn,ms===1500?1:ms);const parsing={id:'parsing',sessionId:session().id,status:'PARSING'};let posts=0;h.setFetch(async(_url,options)=>{if(options.method==='POST')posts++;return response({attachment:parsing});});await assert.rejects(()=>h.teachbackAPI.waitForAttachment(session().id,parsing,new AbortController().signal,()=>{}),/等待已超时.*重新读取/);assert.ok(budgets.includes(150000));assert.equal(posts,0);
 });
+
+test('guest node teaching projects graph metadata out of the strict node input',async()=>{
+ const h=harness();h.guest(false);const planet=await h.planetAPI.confirm(signedDraft(),'confirm-node-projection');let payload;
+ h.setFetch(async(url,options)=>{payload=JSON.parse(options.body);return response({session:session(),sessionToken:'opaque'});});
+ const node={id:'node-one',name:'分数',description:'平均分',parentIds:[],courseId:planet.courseId,status:'unmastered',positionX:12,positionY:30,masteryLevel:0,fingerprint:'local'};
+ await h.teachbackAPI.startNode(planet.courseId,node,'start-node',planet.id,'r0');
+ assert.deepEqual(payload.node,{id:'node-one',name:'分数',description:'平均分',parentIds:[]});
+ assert.equal(payload.preview.draftToken,'signed-teaching-fixture');
+});
+
+test('polling recovers a transient network failure without resubmitting the teaching turn',async()=>{
+ const h=harness();h.account();h.context.setTimeout=(fn,ms)=>setTimeout(fn,ms===1500?1:ms);let gets=0,posts=0;
+ const running={...session(),status:'RUNNING',turns:[turn()]};
+ h.setFetch(async(url,options)=>{if(options.method==='POST'){posts++;return response({session:running});}if(++gets===1)throw new TypeError('fetch failed');return response({session:{...running,status:'READY',turns:[{...turn(),status:'SUCCEEDED',assistant:reply}]}});});
+ const result=await h.teachbackAPI.turn(session(),{clientRequestId:'turn-request',expectedVersion:1,text:'讲述',usedNotes:false},new AbortController().signal,()=>{});
+ assert.equal(result.turns[0].status,'SUCCEEDED');assert.equal(posts,1);assert.equal(gets,2);
+});
+
+test('persistent polling outage stops after three attempts and preserves the running turn',async()=>{
+ const h=harness();h.account();h.context.setTimeout=(fn,ms)=>setTimeout(fn,ms===1500?1:ms);let gets=0;
+ h.setFetch(async()=>{gets++;return response({code:'UPSTREAM_UNAVAILABLE'},503);});
+ await assert.rejects(()=>h.teachbackAPI.waitForReady({...session(),status:'RUNNING',turns:[turn()]},new AbortController().signal,()=>{}),/讲述已保留/);
+ assert.equal(gets,3);
+});

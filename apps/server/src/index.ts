@@ -37,6 +37,7 @@ export { registerTeachbackFileParser, publicTeachbackAttachmentError } from './l
 export type { NativeAiBridge, NativeAiRequest, NativeAiMessage, NativeAiResult } from './ai/native';
 import { aiJobRouter } from './ai/jobs';
 import { journeyRouter } from './routes/journey';
+import { arcadeRouter } from './routes/arcade';
 
 requireJwtSecret();
 
@@ -85,13 +86,14 @@ app.use('/api/learning/v1', learningProgressRouter(prisma));
 app.use('/api/learning/v1', learningRouter(prisma));
 app.use('/api/expedition/v1', expeditionRouter(prisma));
 app.use('/api/journey', journeyRouter(prisma));
+app.use('/api/arcade', arcadeRouter(prisma));
 
 // 健康检查
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     timestamp: new Date().toISOString(),
-    version: '4.7.2-story-rc1'
+    version: '4.8.0-arcade-rc1'
   });
 });
 

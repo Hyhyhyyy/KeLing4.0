@@ -631,6 +631,15 @@ fun MainAppContent(authViewModel: AuthViewModel, viewModel: AppViewModel, onRetr
         }
     }
 
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
+        assistantAccount?.let { session ->
+            key(session.token) {
+                val priorJourney = planetVm?.state?.collectAsStateWithLifecycle()?.value?.planets?.isNotEmpty() == true || planetVm?.prologueSeen == true
+                com.keling.app.journey.XuanOrb(session.userId, session.token, Modifier.padding(end = 8.dp), hasPriorJourney = priorJourney)
+            }
+        }
+    }
+
     // 签到弹窗
     if (viewModel.showCheckInDialog.value) {
         CheckInDialog(

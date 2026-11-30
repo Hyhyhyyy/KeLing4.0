@@ -47,6 +47,19 @@ class GuestWorkspace internal constructor(private val suppliedClient: HttpClient
     private fun id() = UUID.randomUUID().toString()
     fun ensureOpen() { if (closed) throw ApiException(410, "本次试用已结束") }
     private var profileRecord = WorkspaceProfile(accountId, "游客探索者")
+    private val arcadeReceipts = mutableSetOf<String>()
+    private var arcadeGranted = 0
+    private var arcadeDay = ""
+    fun grantArcadeReward(runId: String, score: Int): Int {
+        ensureOpen()
+        if (!arcadeReceipts.add(runId)) return 0
+        val day = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")).toString()
+        if (day != arcadeDay) { arcadeDay = day; arcadeGranted = 0 }
+        val reward = (score.coerceAtLeast(0) / 5).coerceAtMost(3).coerceAtMost((10 - arcadeGranted).coerceAtLeast(0))
+        arcadeGranted += reward
+        profileRecord = profileRecord.copy(crystals = profileRecord.crystals + reward)
+        return reward
+    }
     var profile: WorkspaceProfile
         get() { val ms = timedProjection().sumOf { it.elapsedMs }; return profileRecord.copy(totalStudyMinutes = (ms / 60000).toInt(), totalStudyMs = ms) }
         private set(value) { profileRecord = value }

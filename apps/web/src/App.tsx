@@ -2,6 +2,7 @@ import { TitleMascot } from './components/ModuleTitle';
 import { ModuleExplanation } from './components/ModuleExplanation';
 import { ExplorerAvatar } from './components/JourneyArt';
 import StoryDialog from './components/StoryDialog';
+import XuanCompanion from './components/XuanCompanion';
 import { NavigationArrow } from './components/NavigationArrow';
 import AppUpdateNotice from './components/AppUpdateNotice';
 import React, { lazy, Suspense, useEffect } from 'react';
@@ -22,7 +23,7 @@ const ExpeditionMine = lazy(() => import('./pages/Expedition/ExpeditionPages').t
 const ExpeditionEvidence = lazy(() => import('./pages/Expedition/ExpeditionPages').then(module => ({ default: module.ExpeditionEvidence })));
 const ExpeditionSync = lazy(() => import('./pages/Expedition/ExpeditionPages').then(module => ({ default: module.ExpeditionSync })));
 const ExpeditionRun = lazy(() => import('./pages/Expedition/ExpeditionRun'));
-const AIAssistant = lazy(() => import('./pages/AI/StellarAssistant'));
+function LegacyAssistantEntry(){const navigate=useNavigate();useEffect(()=>{navigate('/workspace',{replace:true});setTimeout(()=>window.dispatchEvent(new Event('yinghuan-open-companion')),0);},[navigate]);return null;}
 const Greenhouse = lazy(() => import('./pages/Greenhouse/Greenhouse'));
 const CourseDetail = lazy(() => import('./pages/Greenhouse/CourseDetail'));
 const Tasks = lazy(() => import('./pages/Tasks/Tasks'));
@@ -129,7 +130,7 @@ const TopNav: React.FC = () => {
 
       <div className="nav-user">
         {!isGuest && <Link className="nav-trial-link" to="/trial">游客试用</Link>}
-        <div className="exp-nav-tools">{location.pathname.startsWith('/voyage/runs/') ? <a href="#exp-run-ai-help">本题问翾</a> : <Link to="/ai">问翾</Link>}<Link to="/settings">配置 AI</Link><Link to="/voyage/sync">同步</Link></div>
+        <div className="exp-nav-tools"><Link to="/settings">配置 AI</Link><Link to="/voyage/sync">同步</Link></div>
         <div className="user-stats">
           <span className="stat">Lv. {user?.level || 1}</span>
           <span className="stat crystals">
@@ -242,7 +243,7 @@ function App() {
             element={
               <ProtectedRoute>
                 <MainLayout>
-                  <AIAssistant />
+                  <LegacyAssistantEntry />
                 </MainLayout>
               </ProtectedRoute>
             }
@@ -343,6 +344,7 @@ function App() {
         </Routes>
         </Suspense>
       <StoryDialog/>
+      <XuanCompanion/>
       </Router>
     </AppErrorBoundary>
   );

@@ -14,9 +14,8 @@ export default function StellarSettings() {
   async function check() { setChecking(true); try { const { data } = await api.get('/app/version', { params: { versionCode: 44, versionName: '4.7.2-story-rc1' } }); setVersion(data.needUpdate ? `Android 新版本：${data.latestVersion.versionName}` : `已发布 Android：${data.latestVersion.versionName}`); } catch { setVersion('查询失败，请重试。'); } finally { setChecking(false); } }
   return <div className="stellar-settings"><header><div><ModuleTitle kind="settings">设置</ModuleTitle></div></header>
     <StellarSceneBanner scene="settings" title="舱中整备" compact/>
-    <ModelAccessPanel variant="configuration" title="API Key 与模型配置" scopeKey={`account:${user?.id || 'signed-out'}`}><Link to="/ai?mode=personal">临时问答 <NavigationArrow direction="right"/></Link></ModelAccessPanel>
+    <ModelAccessPanel variant="configuration" title="API Key 与模型配置" scopeKey={`account:${user?.id || 'signed-out'}`}></ModelAccessPanel>
     <section><SectionTitle kind="settings">常用入口</SectionTitle><Link to="/guide">使用指南 <NavigationArrow/></Link><Link to="/profile">个人资料与头像 <NavigationArrow direction="right"/></Link><Link to="/visual-library">星际视觉图鉴 <NavigationArrow direction="right"/></Link><Link to="/achievements">成就 <NavigationArrow direction="right"/></Link><button onClick={() => { logout(); navigate(isGuest ? '/explore' : '/login'); }}>{isGuest ? '退出试用并清空' : '退出账号'}</button></section>
-    <section><SectionTitle kind="settings">问翾</SectionTitle><Link to="/ai">开始对话 <NavigationArrow direction="right"/></Link></section>
     <section><SectionTitle kind="settings">瀛寰 Web · 4.7.2-story-rc1</SectionTitle><button disabled={checking} onClick={() => void check()}>{checking ? '正在查询…' : '查看 Android 版本'}</button>{version && <p role="status">{version}</p>}<a href={ANDROID_DOWNLOAD_URL}>Android 版 <NavigationArrow direction="right"/></a><a href="https://github.com/Hyhyhyyy/KeLing4.0/releases" target="_blank" rel="noreferrer">GitHub 下载页 <NavigationArrow direction="right"/></a><a href="https://github.com/Hyhyhyyy/KeLing4.0/issues" target="_blank" rel="noreferrer">问题反馈 <NavigationArrow direction="right"/></a></section>
   </div>;
 }

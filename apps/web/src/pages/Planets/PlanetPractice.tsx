@@ -7,7 +7,6 @@ import type { PlanetResponse } from '../../services/planets';
 import { moveOrder, questionKind, questionLabels, questionResponse } from './practiceAnswers';
 import { PlanetRegenerate } from './PlanetRegenerate';
 import { PlanetSimilar } from './PlanetSimilar';
-import { PlanetHint } from './PlanetHint';
 import { PlanetQuestionMaterials } from './PlanetQuestionMaterials';
 
 export type PracticeRecord={question:PlanetQuestion;response:PlanetResponse;feedback:PlanetFeedback};
@@ -43,7 +42,7 @@ export function PlanetPractice(props:Props) {
       {kind==='short_answer'&&<label className="planet-text-answer"><span>用自己的话回答</span><textarea value={answerText} maxLength={2000} rows={5} onChange={e=>{setAnswerText(e.target.value);clearFeedback();}} placeholder="写下你的解释、例子或判断依据"/></label>}
       {kind==='ordering'&&<ol className="planet-ordering">{order.map((index,position)=><li key={index}><span className="planet-order-number">{position+1}</span><span className="planet-order-text">{q.options[index]}</span><div className="planet-order-actions"><button type="button" disabled={busy||position===0} aria-label={`上移：${q.options[index]}`} onClick={()=>{setOrder(v=>moveOrder(v,position,-1));clearFeedback();}}><NavigationArrow direction="up"/></button><button type="button" disabled={busy||position===order.length-1} aria-label={`下移：${q.options[index]}`} onClick={()=>{setOrder(v=>moveOrder(v,position,1));clearFeedback();}}><NavigationArrow direction="down"/></button></div></li>)}</ol>}
     </fieldset>
-    <PlanetHint draft={planet.draft} region={region} question={q}/>
+
     <button className="planet-primary" disabled={!response||busy} onClick={()=>void submit()}>{kind==='short_answer'?'提交并查看参考答案':'提交作答'} <NavigationArrow/></button>
     {feedback&&<div role="status" className="planet-feedback"><h3>{kind==='short_answer'?(reviewed?'已保存你的自核':'对照参考答案，自主核对'):feedback.correct?'与参考答案一致':'再看看这条线索'}</h3>
       {kind==='short_answer'&&feedback.referenceAnswer&&<p className="planet-reference-answer">{feedback.referenceAnswer}</p>}

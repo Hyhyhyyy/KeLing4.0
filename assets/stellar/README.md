@@ -1,6 +1,8 @@
 # 游戏美术资源
 
-此目录是 Web 与 Android 共用运行素材的唯一版本控制来源：70 张 WebP，以及供浏览器和 Android 启动图标使用的 `app_icon.png`。`manifest.json` 集中记录当前文件、原始 PNG 来源摘要及既有编码记录；提示词与创作来源保留在本目录。
+此目录是 Web 与 Android 共用运行素材的唯一版本控制来源：73 张 WebP，以及供浏览器和 Android 启动图标使用的 `app_icon.png`。`manifest.json` 集中记录当前文件、原始 PNG 来源摘要及既有编码记录；提示词与创作来源保留在本目录。
+
+2026-12-01 新增球状翾 `xuan_orb.webp`、陨石 `runner_meteor.webp`、尖刺 `runner_spikes.webp`，用于随行入口和两端跑酷。透明原稿与无损运行图均保留，完整提示词见 [跑酷美术创作记录](arcade-art-provenance.json)。首次引导复用已绘制的 `navigation_arrow.webp`。
 
 星槎独立图标 `xingcha_icon.webp` 取木筏渡天河的意象，供两端星槎导航与标题共用；原图集其余格保留。原稿为 `sources/xingcha_icon.png`，完整提示词、引用素材和编码校验见 [创作记录](xingcha-icon-provenance.json)。
 

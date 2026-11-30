@@ -18,14 +18,14 @@ import { isGuestSession } from '../../services/guestSession';
 
 const scenarios = [['CONCEPT_EXPLAIN', '概念讲解'], ['QUICK_PLAN', '学习规划'], ['WEAKNESS_DIAGNOSE', '薄弱诊断'], ['PRACTICE_SESSION', '逐题练习'], ['REVIEW_SESSION', '复习回顾'], ['CASUAL_CHAT', '自由问答']];
 const initial: SessionInput = { title: '新的学习对话', providerId: '', modelId: '', scenario: 'CONCEPT_EXPLAIN', includeContext: false, retrievalMode: 'keyword', embeddingProviderId: '', embeddingModelId: '' };
-export default function StellarAssistant() {
+export default function StellarAssistant({embedded=false,embeddedEntry}:{embedded?:boolean;embeddedEntry?:string}={}) {
   const accountId = useAppStore(s => s.user?.id);
   const location = useLocation();
-  const entryKey: unknown = location.state?.assistantContextEntry;
+  const entryKey: unknown = embedded ? embeddedEntry : location.state?.assistantContextEntry;
   const launch = readAssistantLaunch(entryKey, accountId);
   // A fresh workspace also prevents an old account's in-flight replies from
   // being rendered in a new account or a newly opened resource conversation.
-  return <AssistantModes key={`${accountId || 'signed-out'}:${location.key}`} accountId={accountId} launch={launch} entryRequested={Boolean(entryKey)} personal={new URLSearchParams(location.search).get('mode') === 'personal'} />;
+  return <AssistantModes key={`${accountId || 'signed-out'}:${embedded ? `companion:${embeddedEntry||''}` : location.key}`} accountId={accountId} launch={launch} entryRequested={Boolean(entryKey)} personal={!embedded && new URLSearchParams(location.search).get('mode') === 'personal'} />;
 }
 
 function AssistantModes({ personal, ...workspace }: { accountId?: string; launch: AssistantLaunch | null; entryRequested: boolean; personal: boolean }) {

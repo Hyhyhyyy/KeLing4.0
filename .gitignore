@@ -93,3 +93,4 @@ releases/*.docx
 # Shared graph editor bundles are built from packages/graph-editor.
 apps/web/public/graph-editor/
 apps/android/app/src/main/assets/graph-editor/
+apps/android/app/src/main/assets/arcade/

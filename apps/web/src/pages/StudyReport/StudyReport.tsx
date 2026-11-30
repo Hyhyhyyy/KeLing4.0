@@ -2,7 +2,7 @@ import { NavigationArrow } from '../../components/NavigationArrow';
 import { ModuleTitle, SectionTitle } from '../../components/ModuleTitle';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, CheckCircle, Flame, Sparkles, Target, Lightbulb} from 'lucide-react';
+import { BookOpen, CheckCircle, Flame, Target, Lightbulb} from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
 import { authAPI, courseAPI, taskAPI } from '../../services/api';
 import type { Course, Task, User } from '../../types';
@@ -144,7 +144,7 @@ const StudyReport: React.FC = () => {
 
         </section>
         <section className="quick-actions-card"><h3>继续学习</h3><div className="report-action-buttons">
-          <button className="report-action-button" onClick={() => navigate('/ai')}><Sparkles size={20}/><span>问翾</span><NavigationArrow direction="right"/></button>
+          
           <button className="report-action-button" onClick={() => navigate('/tasks')}><CheckCircle size={20}/><span>查看任务</span><NavigationArrow direction="right"/></button>
         </div></section>
       </>}

@@ -3,8 +3,8 @@ import { FileService } from '@lark-apaas/fullstack-nestjs-core';
 import type { Response } from 'express';
 
 const APK_BUCKET: string = 'bucket_aadk4xawzf4xg';
-const APK_PATH: string = '/1883297997033544.apk';
-const APK_SHA256: string = '570e2ff07b619b572e593acc7002c54c3fff26d3f62807d8ee9f9540e44269bd';
+const APK_PATH: string = '/1883301647305764.apk';
+const APK_SHA256: string = 'edfc8e50c2da614eed26464ac377c278530df2ab2248b3697d5b6ddcbe51d2ab';
 
 @Controller('download')
 export class DownloadController {

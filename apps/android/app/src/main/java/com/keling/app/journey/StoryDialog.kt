@@ -3,7 +3,7 @@ package com.keling.app.journey
 import android.content.Context
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
-import androidx.compose.foundation.background
+import com.keling.app.ui.components.StellarArrow
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,7 +30,7 @@ import kotlinx.coroutines.delay
 
 private val StoryGold = Color(0xFFF1CC7A)
 private val StoryMint = Color(0xFF9FE8D4)
-private val StoryInk = Color(0xFFFFF2E2)
+private val StoryInk = Color(0xFFFFF2D5)
 
 internal fun highlightedStoryText(value: String, highlights: List<String>, color: Color): AnnotatedString = buildAnnotatedString {
     append(value)
@@ -46,6 +46,7 @@ internal fun highlightedStoryText(value: String, highlights: List<String>, color
 @Composable
 fun StoryDialog(onClose: () -> Unit) {
     val context = LocalContext.current
+    val finishStory = { XuanIntroduction.storyClosed = true; context.getSharedPreferences("xuan-introduction", 0).edit().putBoolean("story-closed", true).apply(); onClose() }
     val catalog = remember(context) {
         runCatching { context.assets.open("story/scenes.json").bufferedReader().use { parseStoryCatalog(it.readText()) } }.getOrNull()
     }
@@ -66,14 +67,14 @@ fun StoryDialog(onClose: () -> Unit) {
         if (reduceMotion) count = length
         else while (count < length) { delay(32); count++ }
     }
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxWidth(.96f).fillMaxHeight(.94f), color = Color(0xFF102D43), shape = RoundedCornerShape(18.dp)) {
+    Dialog(onDismissRequest = finishStory, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxWidth(.94f).aspectRatio(1122f / 1402f), color = Color(0xFF102D43), shape = RoundedCornerShape(18.dp)) {
             Box {
-                StellarArt("story_cockpit_mobile", null, Modifier.fillMaxSize(), ContentScale.Crop)
-                Column(Modifier.fillMaxSize().background(Color(0xBF08212D)).padding(18.dp)) {
+                StellarArt("story_cockpit_mobile", null, Modifier.fillMaxSize(), ContentScale.FillBounds)
+                Column(Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 24.dp)) {
                     if (scene == null) {
                         Text("暂时无法读取故事介绍，请先继续使用应用。", color = StoryInk, modifier = Modifier.weight(1f))
-                        Button(onClick = onClose) { Text("继续使用") }
+                        Button(onClick = finishStory) { Text("继续使用") }
                     } else {
                         Column(Modifier.weight(1f).verticalScroll(scroll).padding(vertical = 12.dp)) {
                             Text(
@@ -85,11 +86,12 @@ fun StoryDialog(onClose: () -> Unit) {
                         if (count < scene.paragraph.length) TextButton(onClick = { count = scene.paragraph.length }, modifier = Modifier.fillMaxWidth()) { Text("显示全文", color = StoryMint) }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             if (index > 0) OutlinedButton(onClick = { index-- }, modifier = Modifier.weight(1f)) { Text("上一页", color = StoryInk) }
-                            Button(onClick = { if (index < scenes.lastIndex) index++ else onClose() }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = StoryGold, contentColor = Color(0xFF183B47))) {
-                                Text(if (index < scenes.lastIndex) "下一页" else "开始探索")
+                            Button(onClick = { if (index < scenes.lastIndex) index++ else finishStory() }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = StoryGold, contentColor = Color(0xFF183B47))) {
+                                Text(if (index < scenes.lastIndex) "继续航行" else "开始探索")
+                                StellarArrow(Modifier.size(28.dp))
                             }
                         }
-                        TextButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text("跳过介绍", color = StoryInk) }
+                        TextButton(onClick = finishStory, modifier = Modifier.fillMaxWidth()) { Text("跳过介绍", color = StoryInk) }
                     }
                 }
             }
