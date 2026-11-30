@@ -1,0 +1,75 @@
+{
+  "mode": "Isolated local Web UI + synthetic API state; 0 real models",
+  "writes": [
+    {
+      "path": "/api/learning/v1/study-timer/start",
+      "body": {
+        "courseId": "course-fractions",
+        "clientRequestId": "20b1c449-838b-4f4c-af96-eb11419f08cc"
+      }
+    },
+    {
+      "path": "/api/learning/v1/study-timer/timer-fixture/actions",
+      "body": {
+        "action": "pause",
+        "expectedVersion": 1,
+        "clientRequestId": "a7b65303-9cb1-49fe-9acd-b6605ee2007a"
+      }
+    },
+    {
+      "path": "/api/learning/v1/study-timer/timer-fixture/actions",
+      "body": {
+        "action": "resume",
+        "expectedVersion": 2,
+        "clientRequestId": "33e14dec-4106-419e-a977-760d35f7bf36"
+      }
+    },
+    {
+      "path": "/api/learning/v1/study-timer/timer-fixture/actions",
+      "body": {
+        "action": "stop",
+        "expectedVersion": 3,
+        "clientRequestId": "7e4c1810-8777-4bec-a669-f579d2c29f6f"
+      }
+    },
+    {
+      "path": "/api/learning/v1/teachback/sessions",
+      "body": {
+        "nodeId": "node-equal",
+        "courseId": "course-fractions",
+        "regionId": "r0",
+        "clientRequestId": "6447abf7-8c0c-42f5-9633-6b5bc85f459f"
+      }
+    },
+    {
+      "path": "/api/learning/v1/teachback/sessions/teaching-node-fixture/turns",
+      "body": {
+        "clientRequestId": "74666dff-4892-441e-afe4-cc807304c555",
+        "expectedVersion": 1,
+        "text": "同一块蛋糕，二分之一和四分之二一样大。",
+        "usedNotes": false
+      }
+    }
+  ],
+  "pageErrors": [],
+  "external": [],
+  "screens": [
+    "recorder-idle-desktop",
+    "recorder-learning-desktop",
+    "recorder-learning-mobile",
+    "recorder-paused-mobile",
+    "recorder-saved-mobile",
+    "learning-navigation-mobile",
+    "learning-navigation-desktop",
+    "practice-mascot-desktop",
+    "practice-mascot-mobile",
+    "teaching-mascot-mobile",
+    "teaching-mascot-desktop",
+    "teaching-reading-mobile",
+    "tasks-empty-mobile",
+    "tasks-empty-desktop",
+    "teaching-reduced-motion-desktop"
+  ],
+  "practiceInputPreserved": true,
+  "success": true
+}

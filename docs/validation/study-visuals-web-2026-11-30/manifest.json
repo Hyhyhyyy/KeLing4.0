@@ -1,0 +1,83 @@
+{
+  "createdAt": "2026-11-30T02:56:25.095121+00:00",
+  "mode": "Local Vite UI / explicitly synthetic API; no production mutations or real models",
+  "viewports": [
+    [
+      1440,
+      1000
+    ],
+    [
+      390,
+      844
+    ]
+  ],
+  "screenshots": 19,
+  "personallyReviewedAllScreenshots": true,
+  "tests": {
+    "passed": 63,
+    "failed": 0,
+    "suites": [
+      "planetWorkspace",
+      "teachbackWorkspace",
+      "journeyWorkspace"
+    ]
+  },
+  "build": "passed",
+  "lint": {
+    "errors": 0,
+    "warnings": 26,
+    "newWarnings": 0
+  },
+  "source": {
+    "apps/web/src/components/CourseGraphView.tsx": "26245c5d633873e7f828ec8d4277f9bb86c1dcbef0ef90a94a54c5848d5bc31c",
+    "apps/web/src/components/ModuleTitle.css": "78e5523302824e3add8b66411fb21c1502654d0763d0e4bb5e50171f5e2f7b58",
+    "apps/web/src/components/PlanetCourseEntry.tsx": "812f5e3235ac57d0b5c38d223b358fcc4db153a372587640441cb7235c029b4a",
+    "apps/web/src/components/StudyTimerPanel.css": "50d55222ffbfc460b13aed6c28f001e7ff4ce76ca8195da5e8283ed045b66d4b",
+    "apps/web/src/components/StudyTimerPanel.tsx": "842ca776126a71ccf161e30137902004baf572c7146a1edfb8fe46c2db4f30c4",
+    "apps/web/src/pages/Expedition/ExpeditionPages.tsx": "a9d41aa8909d39174efa94e250e8cff49b95cec0a443f33e0e7e0c9fe4330f67",
+    "apps/web/src/pages/Expedition/SchedulePanel.tsx": "c4fb506dd3aeb3797c65267e51a9a2d59850f99dfc3b6bd03860463c30604435",
+    "apps/web/src/pages/Greenhouse/CourseDetail.tsx": "672f8ea8f7b948bea635fbf0c01672caf93484b1126898eeffcc93e77eb5a20e",
+    "apps/web/src/pages/Guide/Guide.tsx": "5c9218d964c456702409924fd40ef4321da188b6ba07e7da120d6ea5cd69c940",
+    "apps/web/src/pages/Planets/PlanetLearningPath.tsx": "2724972a9660e10cfac62b6c7f62008738ebf4c7692a278819e6080da07f9739",
+    "apps/web/src/pages/Planets/PlanetPractice.tsx": "9892b3dd2fc495ac42a8cbef1c2183a03b1d3fda761020aac5a983d34e05d284",
+    "apps/web/src/pages/Planets/PlanetTeaching.css": "1b237f97ef637168734431f7adf95c8105e7c76fbc19b269432291394ad296b5",
+    "apps/web/src/pages/Planets/PlanetTeaching.tsx": "af578efd616a04916610255f93975da4a24d193405048c435e45fba7510f980c",
+    "apps/web/src/pages/Planets/Planets.tsx": "1960772eabeba247b7a78c41eddb7baeff47205322418537cba7b0fcf73e2fd7",
+    "apps/web/src/pages/Tasks/Tasks.css": "5286b1352e7522222d14ddacba9ac237d6b01f02fb6db7855fe979aac5189f1d",
+    "apps/web/src/pages/Tasks/Tasks.tsx": "b627daf263521273388f54b70f53a21bbb7f18859276548f6443cf3c6298da26"
+  },
+  "privateLogs": {
+    ".cache\\study-visuals-web-20261130\\build.log": "d0cb54d6e5d574f2a922b1238229e3d68c6e23415996f562322255010c37ce72",
+    ".cache\\study-visuals-web-20261130\\lint.log": "16bc94f2d6a7e383c47e28b8e74f539e9aeb847281d684d72f87b0535618ca98",
+    ".cache\\study-visuals-web-20261130\\tests.log": "fc6e804f186efcc8051481b8fd26fca61c62e3615a57c30851563d096c38a76b"
+  },
+  "art": {
+    "asset": "apps/web/public/stellar/title_mascots.webp",
+    "sha256": "cb7465ec80df7de393563fe1dc7933fd2867acda31cd8152eb609493b327fd78"
+  },
+  "files": {
+    "course-empty-nodes-desktop.png": "55f0a6ebeb4b3f99d13d27621b16c56f7d053d6f72a4cf110059ba71f025f730",
+    "course-empty-nodes-mobile.png": "3aa0ca1ba55f3ef2f3465e4da592e260bdff5b8f3acdc852c6493fc8bc37f6db",
+    "evidence.json": "675186e647b2fc9e4b0ce3d58e8930fa79b35445b18d37ea13ec284b6f2c14d4",
+    "learning-navigation-desktop.png": "b3a0c99fe92150aeb6455ba2f94026c38f36d34a3efacf300a223fc5c872add7",
+    "learning-navigation-mobile.png": "e4caf6da7ac54bb921bc087d4317931c19e4d4549c94b8767685a8149890113d",
+    "practice-mascot-desktop.png": "53e7eedbc3881bbeb81a15cf9fe53a36488c624b822edca6fec90ff4f9b271ed",
+    "practice-mascot-mobile.png": "6c06efa671434897101d2324a966c9a50c3f30ed1684d9be12dff2a99b3aed4b",
+    "recorder-idle-desktop.png": "3a9b14ecfcc6d2d34e740d0ecbcc42a7ec145c645132fbdd6481d205ff6a9dc9",
+    "recorder-learning-desktop.png": "fcb60f3f6a859b7ff8fb7f70330acf2d486aa6f3466d9a507668d38e7ef01425",
+    "recorder-learning-mobile.png": "a3a7049293eaf8bdd48f890428a84ba4b721ec67e55d332b313b34cbe3604e49",
+    "recorder-paused-mobile.png": "4fdae23f12186fbfa7deae69fa11dd42e16fd7bfa3ad48cf749b8fac552902d9",
+    "recorder-saved-mobile.png": "24e763acf3efc2e81d4926dec4ba9ec772e60f7815280be2b9b47cd5075a1d4b",
+    "supplement-evidence.json": "008aa30259713c9a1ce4ca4fabc522aec3865e668dac893299837eb33173b310",
+    "task-active-desktop.png": "db3289861fad1ea88bb5fefa86c25ca5afdcd4386c693e446fdb514a21a218e5",
+    "task-active-mobile.png": "3bb395d5e7fc7ed8fdbc4a7ef53ffb08601e2f1a1d67734f68ced29b953535e4",
+    "tasks-empty-desktop.png": "dc87b76b1d09f0dfe0d1ee15638dcf7802b61df128fd20e87503f4030687da9d",
+    "tasks-empty-mobile.png": "dcdc4734235fc23edf39319fbb14e0f391ae6b07d4beb7eff8f751e3e0a98ca4",
+    "teaching-mascot-desktop.png": "7ca446b4dfe6df74dd913307842bcce6874f7e0aa6e0d118ff693cfa6b2df94c",
+    "teaching-mascot-mobile.png": "8c18a6e8616fa27c9e32b655961a992ddeb13ace4c0e2e415b324b849a200d7d",
+    "teaching-reading-mobile.png": "439556e1b3de05abe7ae85cbd06a1da32d52f31eb9d5263e717e571ef5127777",
+    "teaching-reduced-motion-desktop.png": "520a92a9bdb91234302af71cd2554a71827324bc573a73fed53a348c51d71a5b",
+    "verify-supplement.cjs": "d87c004e09d7fae075f5276303d2fb8d48f50772ca6bde9e2ebbb6b746053711",
+    "verify-ui.cjs": "9a7a8ce2539720e49179c24f715c40f48602cc9b6619b40739b839031b25bb11"
+  }
+}

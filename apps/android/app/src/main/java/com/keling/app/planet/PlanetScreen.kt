@@ -20,7 +20,7 @@ import com.keling.app.teachback.TeachbackPanel
 import com.keling.app.teachback.TeachbackNodePanel
 import com.keling.app.learning.*
 
-private enum class PlanetPhase(val label: String) { LEARN("学习"), PRACTICE("探索练习"), TEACH("教星芽") }
+private enum class PlanetPhase(val label: String, val mascot: Int) { LEARN("学习导航", 1), PRACTICE("探索练习", 4), TEACH("教星芽", 1) }
 
 @Composable fun PlanetScreen(vm: PlanetViewModel, guest: Boolean, learning: LearningViewModel, onNavigate: (String) -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -79,8 +79,8 @@ private enum class PlanetPhase(val label: String) { LEARN("学习"), PRACTICE("�
                     val planet = state.current!!
                     item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         PlanetPhase.entries.forEachIndexed { index, item ->
-                            if (index > 0) StellarArrow(Modifier.size(22.dp))
-                            FilterChip(selected = phase == item, onClick = { if (item == PlanetPhase.LEARN && (vm.teachback.state.value.context == "${planet.id}:$regionId" || vm.teachback.state.value.context.startsWith("${planet.courseId}:node:"))) vm.teachback.markNotesViewed(); phase = item }, label = { Text(item.label) }, enabled = !state.busy, modifier = Modifier.weight(when (item) { PlanetPhase.LEARN -> .8f; PlanetPhase.PRACTICE -> 1.2f; PlanetPhase.TEACH -> 1f }))
+                            if (index > 0) StellarArrow(Modifier.size(20.dp))
+                            StellarLearningTab(item.label, item.mascot, phase == item, !state.busy, Modifier.weight(1f)) { if (item == PlanetPhase.LEARN && (vm.teachback.state.value.context == "${planet.id}:$regionId" || vm.teachback.state.value.context.startsWith("${planet.courseId}:node:"))) vm.teachback.markNotesViewed(); phase = item }
                         }
                     } }
                     item { StudyTimerPanel(learning, planet.courseId) }
@@ -94,7 +94,7 @@ private enum class PlanetPhase(val label: String) { LEARN("学习"), PRACTICE("�
                         OutlinedButton(onClick = { onNavigate("planet_materials:${planet.courseId}") }, modifier = Modifier.weight(1f)) { Text("资料问答") }
                     } }
                     } else if (phase == PlanetPhase.PRACTICE) item { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("探索练习", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                        StellarHeading("探索练习", mascot = 4, compact = true, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                         TextButton(onClick = { if (vm.teachback.state.value.context == "${planet.id}:$regionId" || vm.teachback.state.value.context.startsWith("${planet.courseId}:node:")) vm.teachback.markNotesViewed(); phase = PlanetPhase.LEARN }) { Text("回看学习") }
                     } }
                     item { StellarSelect("探索区域", regionId.orEmpty(), planet.draft.regions.map { it.id to it.title }, !state.busy) { regionId = it; reflection = ""; phase = PlanetPhase.LEARN } }
@@ -104,7 +104,7 @@ private enum class PlanetPhase(val label: String) { LEARN("学习"), PRACTICE("�
                         if (!unlocked && phase != PlanetPhase.TEACH) item { Text("先完成：${region.prerequisiteIds.filterNot { it in planet.progress.completedRegionIds }.mapNotNull { id -> planet.draft.regions.find { it.id == id }?.title }.joinToString("、")}", color = MaterialTheme.colorScheme.secondary) }
                         if (phase == PlanetPhase.LEARN) {
                         item { Card { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            StellarSectionTitle(region.title, motif = 3)
+                            StellarHeading(region.title, mascot = 1, compact = true, style = MaterialTheme.typography.titleMedium)
                             Text(region.description)
                             region.objectives.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
                             Text(region.lesson, style = MaterialTheme.typography.bodyLarge)
@@ -120,7 +120,7 @@ private enum class PlanetPhase(val label: String) { LEARN("学习"), PRACTICE("�
                         }
                         item { StellarActionButton("开始本区练习", { phase = PlanetPhase.PRACTICE }, Modifier.fillMaxWidth(), !state.busy && unlocked) }
                         item { OutlinedCard(onClick = { phase = PlanetPhase.TEACH }, enabled = !state.busy) { Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            StellarArt("mascot_mentor", null, Modifier.size(58.dp))
+                            StellarSprite("title_mascots", 1, null, Modifier.size(58.dp))
                             Column(Modifier.weight(1f).padding(horizontal = 10.dp)) { Text("换我教星芽", style = MaterialTheme.typography.titleLarge); Text("把所学讲清楚，带星芽探索新情境", style = MaterialTheme.typography.bodyMedium) }
                             StellarArrow(Modifier.size(32.dp))
                         } } }
@@ -133,7 +133,7 @@ private enum class PlanetPhase(val label: String) { LEARN("学习"), PRACTICE("�
                             }
                         }
                         item { Card { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            StellarSectionTitle("航行日志", motif = 4)
+                            StellarHeading("航行日志", mascot = 4, compact = true, style = MaterialTheme.typography.titleMedium)
                             OutlinedTextField(reflection, { reflection = it.take(4000) }, label = { Text("这次发现了什么，下次想弄懂什么？") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
                             Button(onClick = { vm.saveJournal(region, reflection) }, enabled = !state.busy && reflection.isNotBlank()) { Text("保存发现") }
                             OutlinedButton(onClick = { vm.schedule(region) }, enabled = !state.busy) { Text("安排下一次探索") }

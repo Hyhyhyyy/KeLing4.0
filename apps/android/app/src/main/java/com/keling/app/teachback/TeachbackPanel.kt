@@ -37,7 +37,7 @@ import com.keling.app.ui.components.*
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                StellarSectionTitle("这次，换你教星芽", motif = 2)
+                StellarHeading("这次，换你教星芽", mascot = 1, compact = true, style = MaterialTheme.typography.titleLarge)
                 Text("你是老师，星芽是学员。讲清原因，回应疑问，再换一个情境试着解释。", style = MaterialTheme.typography.bodyLarge)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("讲解", Modifier.weight(1f)); StellarArrow(Modifier.size(26.dp)); Text("补讲", Modifier.weight(1f)); StellarArrow(Modifier.size(26.dp)); Text("迁移", Modifier.weight(1f))
@@ -81,14 +81,14 @@ import com.keling.app.ui.components.*
                     turn.assistant?.let { assistant ->
                         HorizontalDivider()
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            StellarArt("mascot_mentor", null, Modifier.size(54.dp))
+                            StellarSprite("title_mascots", 1, null, Modifier.size(54.dp))
                             Text("星芽 · 学员", Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleMedium)
                         }
                         if (assistant.reflection.isNotBlank()) { Text("星芽的复述", style = MaterialTheme.typography.labelLarge); Text(assistant.reflection) }
                         if (assistant.question.isNotBlank()) { Text("星芽想问", style = MaterialTheme.typography.labelLarge); Text(assistant.question, style = MaterialTheme.typography.bodyLarge) }
                         TeachbackEvidencePanel(assistant.evidence, session, vm::viewEvidence)
                         assistant.review?.let { review ->
-                            HorizontalDivider(); Text("这一轮的教学回看", style = MaterialTheme.typography.titleLarge)
+                            HorizontalDivider(); StellarHeading("这一轮的教学回看", mascot = 4, compact = true, style = MaterialTheme.typography.titleLarge)
                             TeachbackObservations("讲解中已有的依据", review.explained, session, vm::viewEvidence)
                             TeachbackObservations("还需要补讲", review.needsClarification, session, vm::viewEvidence)
                             TeachbackObservations("新情境中的解释", review.transfer, session, vm::viewEvidence)
@@ -107,7 +107,10 @@ import com.keling.app.ui.components.*
                 } }
             } }
             if (session.status == "RUNNING") {
-                Text("星芽正在理解你的讲解…", color = MaterialTheme.colorScheme.primary)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    StellarSprite("title_mascots", 1, null, Modifier.size(56.dp))
+                    Text("星芽正在理解你的讲解…", Modifier.weight(1f), color = MaterialTheme.colorScheme.primary)
+                }
                 OutlinedButton(onClick = vm::cancel) { Text("取消本次等待") }
             } else if (teachbackCanSend(session)) {
                 Card { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

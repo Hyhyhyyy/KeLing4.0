@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { PlanetQuestion, PlanetRecord, PlanetFeedback } from '@keling/shared';
 import { NavigationArrow } from '../../components/NavigationArrow';
-import { SectionTitle } from '../../components/ModuleTitle';
+import { ModuleTitle } from '../../components/ModuleTitle';
 import { planetAPI, planetError } from '../../services/planets';
 import type { PlanetResponse } from '../../services/planets';
 import { moveOrder, questionKind, questionLabels, questionResponse } from './practiceAnswers';
@@ -34,7 +34,7 @@ export function PlanetPractice(props:Props) {
     catch(e){setError(planetError(e));}finally{setBusy(false);}
   }
   return <section className="planet-panel planet-practice">
-    <SectionTitle kind="voyage">探索练习 {questionIndex+1} / {region.questions.length}</SectionTitle>
+    <ModuleTitle as="h2" kind="notes" className="learning-section-title">探索练习 {questionIndex+1} / {region.questions.length}</ModuleTitle>
     <nav className="planet-question-nav" aria-label="本区练习">{region.questions.map((item,i)=>{const answer=planet.progress.answers[item.id];return <button type="button" key={item.id} disabled={busy} aria-current={i===questionIndex?'step':undefined} aria-label={`第${i+1}题${answer?.correct||answer?.reviewed?'，已探索':''}`} onClick={()=>onQuestion(i)}>{i+1}{answer?.correct||answer?.reviewed?<span className="planet-question-done" aria-hidden="true"/>:null}</button>;})}</nav>
     <span className="planet-question-kind">{questionLabels[kind]}{q.similarTo?' · 相似碎片':''}</span>
     <fieldset className="planet-question" disabled={busy}><legend>{q.prompt}</legend><PlanetQuestionMaterials question={q} draft={planet.draft}/>

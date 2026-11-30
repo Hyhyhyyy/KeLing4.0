@@ -1,12 +1,11 @@
 import { SelectFrame } from '../../components/NavigationArrow';
-import { ModuleTitle, SectionTitle } from '../../components/ModuleTitle';
+import { ModuleTitle, SectionTitle, TitleMascot } from '../../components/ModuleTitle';
 import { StellarSceneBanner } from '../../components/StellarScene';
 import { StellarSprite } from '../../components/StellarArt';
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Plus, X, Clock, Zap, Gem, Play, Check,
-  Target
+  Plus, X, Clock, Zap, Gem, Play, Check
 } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
 import type { TaskType, TaskStatus } from '../../types';
@@ -187,7 +186,7 @@ const Tasks: React.FC = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
             >
-              <Target size={48} />
+              <TitleMascot kind="voyage"/>
               <p>暂无任务</p>
               <button className="btn btn-primary" aria-label="创建任务" disabled={busy||timer.busy} onClick={() => setShowCreateDialog(true)}>
                 创建任务
@@ -249,8 +248,8 @@ const Tasks: React.FC = () => {
                           disabled={busy||timer.busy}
                           className="action-btn start"
                           onClick={() => handleStartTask(task.id)}
-                          title={task.status === 'IN_PROGRESS' ? '继续计时' : '开始任务'}
-                          aria-label={`${task.status === 'IN_PROGRESS' ? '继续计时' : '开始任务'}：${task.title}`}
+                          title={activeTimer === task.id && timer.session?.status === 'PAUSED' ? '继续记录' : '开启星舰记录仪'}
+                          aria-label={`${activeTimer === task.id && timer.session?.status === 'PAUSED' ? '继续记录' : '开启星舰记录仪'}：${task.title}`}
                         >
                           <Play size={16} />
                         </button>
@@ -280,7 +279,7 @@ const Tasks: React.FC = () => {
 
                   {/* 计时器 */}
                   {activeTimer === task.id && (
-                    <div className="task-timer">
+                    <div className="task-timer"><TitleMascot kind="tasks"/>
                       <span>{Math.floor(timer.elapsedMs/60000)} 分 {Math.floor(timer.elapsedMs/1000)%60} 秒</span>
                     </div>
                   )}

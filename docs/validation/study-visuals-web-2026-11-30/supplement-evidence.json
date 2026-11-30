@@ -1,0 +1,15 @@
+{
+  "mode": "Isolated local Web UI + synthetic API state; 0 real models",
+  "writes": [],
+  "pageErrors": [],
+  "external": [],
+  "screens": [
+    "task-active-desktop",
+    "task-active-mobile",
+    "course-empty-nodes-mobile",
+    "course-empty-nodes-desktop"
+  ],
+  "taskPausedLabel": true,
+  "taskStartLabel": true,
+  "success": true
+}

@@ -509,3 +509,5 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.task-timer>.title-mascot{width:44px;height:44px;flex-basis:44px}.task-timer{display:flex;align-items:center;gap:8px}.tasks-container .empty-state>.title-mascot{width:112px;height:112px;flex-basis:112px}

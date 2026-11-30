@@ -3,12 +3,12 @@ import type { Response } from 'express';
 
 // Frozen only after the same APK is uploaded and its SHA-256 is verified on GitHub.
 export const currentAndroidRelease = {
-  versionCode: 40,
-  versionName: '4.6.2-recovery-rc1',
+  versionCode: 41,
+  versionName: '4.6.3-visual-rc1',
   updateUrl: 'https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/download/android',
-  updateLog: '生成受阻时可澄清主题、补充真实来源锚点并重新搜索；内容仅定向修复后严格复核，待探索星球可记录至中控并接回航线。支持题面链接和简图、逐轮教学附件，保留原作答、计时和节点掌握规则。',
-  fileSize: 86289814,
-  sha256: 'c3dfd726d50c2f730cba4d10b0468173d83109767797238a718a07960eda1a61',
+  updateLog: '学习导航、探索练习、教星芽与学习状态配上对应星芽；开启星舰记录仪记录学习时长。星球图像每次生成一张后直接展示，不再自动核验或重绘，不满意可追加要求重绘。',
+  fileSize: 85589731,
+  sha256: 'c0f4befa752986063a8aeffcfcbd85c574636c6e3a2dd459d028d9a21da0a0fd',
 };
 
 @Controller('api/app')

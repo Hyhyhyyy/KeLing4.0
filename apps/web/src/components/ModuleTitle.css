@@ -43,11 +43,14 @@
 .scene-banner-copy .title-mascot { flex-basis: 60px; width: 60px; height: 60px; }
 .report-overview .section-title-art { justify-content: center; }
 .report-overview .title-glyph { color: #a6ded1; }
+.module-title.learning-section-title { gap: 12px; margin: 0 0 18px; }
+.learning-section-title .title-mascot { flex-basis: 68px; width: 68px; height: 68px; }
 @media (max-width: 760px) {
   .module-title { gap: 10px; }
   .title-mascot,
   .scene-banner-copy .title-mascot { flex-basis: 56px; width: 56px; height: 56px; }
   .title-glyph { flex-basis: 22px; width: 22px; height: 22px; }
+  .learning-section-title .title-mascot { flex-basis: 54px; width: 54px; height: 54px; }
   .stellar-heading:has(.module-title) > .stellar-link { margin-left: 66px; }
   .greenhouse-page .page-header,
   .knowledge-graph-container .graph-header { flex-wrap: wrap; }

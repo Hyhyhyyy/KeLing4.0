@@ -3,7 +3,7 @@ import { PlanetTeaching } from '../Planets/PlanetTeaching';
 import { useCourseMastery } from '../../services/useLearningProgress';
 import { learningChanged,studyDurationLabel } from '../../services/learningProgress';
 import { NavigationArrow } from '../../components/NavigationArrow';
-import { ModuleTitle, SectionTitle } from '../../components/ModuleTitle';
+import { ModuleTitle, SectionTitle, TitleMascot } from '../../components/ModuleTitle';
 import { StellarSceneBanner } from '../../components/StellarScene';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
@@ -330,7 +330,7 @@ const CourseDetail: React.FC = () => {
 
         {nodes.length === 0 ? (
           <div className="empty-nodes" onClick={handleCreateKnowledgeNode}>
-            <BookOpen size={32} />
+            <TitleMascot kind="notes"/>
             <p>暂无知识点</p>
           </div>
         ) : (

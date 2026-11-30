@@ -92,7 +92,7 @@ import java.time.ZoneId
      items(p.achievements,key={it.id}){a->Card{Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=Alignment.CenterVertically){JourneyArt("journey_furniture",a.index,null,Modifier.size(76.dp));Column(Modifier.weight(1f).padding(start=10.dp)){Text(a.name,style=MaterialTheme.typography.titleMedium);Text(a.description,fontSize=13.sp);LinearProgressIndicator(progress=a.progress.toFloat()/a.target,modifier=Modifier.fillMaxWidth().padding(vertical=6.dp));Text(if(a.unlocked)"已解锁 · 头像框 / 称号 / 家具" else "${a.progress} / ${a.target}",fontSize=12.sp)}}}}
     }
     item{JourneyDailyCard(token)}
-    item{Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(onClick={onNavigate("tasks")},modifier=Modifier.weight(1f)){Text("轨道计时器")};OutlinedButton(onClick={onNavigate("report")},modifier=Modifier.weight(1f)){Text("学习轨迹")}}}
+    item{Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(onClick={onNavigate("tasks")},modifier=Modifier.weight(1f)){Text("星舰记录仪")};OutlinedButton(onClick={onNavigate("report")},modifier=Modifier.weight(1f)){Text("学习轨迹")}}}
    }
   }
  } }

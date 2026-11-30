@@ -2870,11 +2870,11 @@ fun TaskDetailScreen(
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(
-                            text = "计时器",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = EarthBrownLight
-                        )
+                        StellarHeading("星舰记录仪", mascot = 5, compact = true, style = MaterialTheme.typography.titleMedium, color = EarthBrownLight)
+                        if (isRunning) {
+                            com.keling.app.ui.components.StellarSprite("title_mascots", 1, null, Modifier.size(56.dp))
+                            Text("学习中", color = MossGreen)
+                        }
 
                         Spacer(modifier = Modifier.height(Spacing.md))
 
@@ -2895,11 +2895,12 @@ fun TaskDetailScreen(
                         Spacer(modifier = Modifier.height(Spacing.md))
 
                         // 控制按钮
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             KeLingButton(
-                                text = "开始",
+                                text = "开启星舰记录仪",
                                 onClick = {
                                     isRunning = true
                                     viewModel.startTask(task.id)
@@ -2909,8 +2910,9 @@ fun TaskDetailScreen(
                                 size = ButtonSize.Small
                             )
 
+                            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                             KeLingButton(
-                                text = "暂停",
+                                text = "暂停记录",
                                 onClick = { isRunning = false },
                                 color = StellarOrange,
                                 style = ButtonStyle.Secondary,
@@ -2919,7 +2921,7 @@ fun TaskDetailScreen(
                             )
 
                             KeLingButton(
-                                text = "结束",
+                                text = "结束并保存",
                                 onClick = {
                                     isRunning = false
                                     if (!taskCompleted) {
@@ -2930,6 +2932,7 @@ fun TaskDetailScreen(
                                 enabled = !taskCompleted,
                                 size = ButtonSize.Small
                             )
+                            }
                         }
                     }
                 }

@@ -1,17 +1,17 @@
 {
   "appId": "app_17h4dw5jwdg",
   "route": "/download/android",
-  "versionName": "4.6.2-recovery-rc1",
-  "versionCode": 40,
-  "fileName": "KeLing-ICT-4.6.2-recovery-rc1-debug.apk",
-  "bytes": 86289814,
-  "sha256": "c3dfd726d50c2f730cba4d10b0468173d83109767797238a718a07960eda1a61",
+  "versionName": "4.6.3-visual-rc1",
+  "versionCode": 41,
+  "fileName": "KeLing-ICT-4.6.3-visual-rc1-debug.apk",
+  "bytes": 85589731,
+  "sha256": "c0f4befa752986063a8aeffcfcbd85c574636c6e3a2dd459d028d9a21da0a0fd",
   "contentType": "application/vnd.android.package-archive",
   "storageBucket": "bucket_aadk4xawzf4xg",
-  "storagePath": "/1883245547398288.apk",
-  "sourcePath": "apps/android/app/build/recovery-proof/rc1-final/keling-4.6.2-recovery-rc1.apk",
+  "storagePath": "/1883250358253587.apk",
+  "sourcePath": "apps/android/app/build/visual-proof/rc1-final/keling-4.6.3-visual-rc1.apk",
   "certificateSha256": "e7b4d86c7a02fb6bb1d21215c393b347d2d67652e5e45dfbe3a3d6c66b7c67a3",
   "signatureScheme": "v2",
-  "githubReleaseTag": "v4.6.2-recovery-rc1",
-  "githubAssetUrl": "https://github.com/Hyhyhyyy/KeLing4.0/releases/download/v4.6.2-recovery-rc1/keling-4.6.2-recovery-rc1.apk"
+  "githubReleaseTag": "v4.6.3-visual-rc1",
+  "githubAssetUrl": "https://github.com/Hyhyhyyy/KeLing4.0/releases/download/v4.6.3-visual-rc1/keling-4.6.3-visual-rc1.apk"
 }

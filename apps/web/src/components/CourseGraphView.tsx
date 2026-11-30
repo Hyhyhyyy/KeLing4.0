@@ -5,7 +5,7 @@ import type { KnowledgeNode } from '../types';
 import { knowledgeAPI } from '../services/api';
 import { getCourseMastery,projectGraphMastery } from '../services/learningProgress';
 import { appPath } from '../services/appPath';
-import { SectionTitle } from './ModuleTitle';
+import { ModuleTitle } from './ModuleTitle';
 type Graph={nodes:KnowledgeNode[];layoutSaved:boolean;savedNodeIds:string[];mastery:CourseMastery};
 /** Saved planets always read the editable course graph and current teaching evidence. */
 export function CourseGraphView({courseId,active=true}:{courseId:string;active?:boolean}){
@@ -26,5 +26,5 @@ function CourseGraphInner({courseId,active,onRetry}:{courseId:string;active:bool
  useEffect(()=>{if(ready&&graph)frame.current?.contentWindow?.postMessage({protocol:1,type:'keling-graph:init',sessionId,courseId,readOnly:true,masteryMode:'teachback',nodes:graph.nodes,layoutSaved:graph.layoutSaved,savedNodeIds:graph.savedNodeIds,preserveLayout:true},window.location.origin);},[ready,graph,sessionId,courseId]);
  useEffect(()=>{if(rendered||!active)return;const timeout=setTimeout(()=>setError('星图加载超时，请重新载入。'),15000);return()=>clearTimeout(timeout);},[rendered,sessionId,active]);
  const node=graph?.nodes.find(item=>item.id===selected);
- return <section className="planet-panel planet-graph-preview"><SectionTitle kind="courses">我的知识星图</SectionTitle><div className="node-mastery-summary"><strong>已点亮 {graph?.mastery.mastered??'—'} / {graph?.mastery.total??'—'} 个知识点</strong><Link to={`/knowledge-graph/${encodeURIComponent(courseId)}`}>编辑星图</Link></div>{error?<p role="alert" className="planet-error">{error}<button onClick={onRetry}>重新载入</button></p>:!rendered&&<p role="status">正在读取当前星图…</p>}<iframe key={sessionId} ref={frame} src={appPath('/graph-editor/index.html')} title="当前课程知识星图" referrerPolicy="no-referrer"/>{node&&<article className="planet-graph-selected"><h3>{node.name} · {node.masteryLevel===1?'已点亮':'待教星芽'}</h3><p>{node.description}</p><Link to={`/greenhouse/${encodeURIComponent(courseId)}?teachNode=${encodeURIComponent(node.id)}`}>教星芽这一点</Link></article>}</section>;
+ return <section className="planet-panel planet-graph-preview"><ModuleTitle as="h2" kind="courses" className="learning-section-title">我的知识星图</ModuleTitle><div className="node-mastery-summary"><strong>已点亮 {graph?.mastery.mastered??'—'} / {graph?.mastery.total??'—'} 个知识点</strong><Link to={`/knowledge-graph/${encodeURIComponent(courseId)}`}>编辑星图</Link></div>{error?<p role="alert" className="planet-error">{error}<button onClick={onRetry}>重新载入</button></p>:!rendered&&<p role="status">正在读取当前星图…</p>}<iframe key={sessionId} ref={frame} src={appPath('/graph-editor/index.html')} title="当前课程知识星图" referrerPolicy="no-referrer"/>{node&&<article className="planet-graph-selected"><h3>{node.name} · {node.masteryLevel===1?'已点亮':'待教星芽'}</h3><p>{node.description}</p><Link to={`/greenhouse/${encodeURIComponent(courseId)}?teachNode=${encodeURIComponent(node.id)}`}>教星芽这一点</Link></article>}</section>;
 }

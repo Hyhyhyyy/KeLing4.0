@@ -7,7 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.keling.app.graph.*
-import com.keling.app.ui.components.StellarSectionTitle
+import com.keling.app.ui.components.StellarHeading
+import com.keling.app.ui.components.StellarEmptyState
 
 /** Saved planets display the editable course document, never their old generation snapshot. */
 @Composable fun CourseGraphPreview(vm: LearningViewModel, courseId: String, onTeach: (String) -> Unit, onEdit: () -> Unit) {
@@ -26,10 +27,10 @@ import com.keling.app.ui.components.StellarSectionTitle
         catch (_: Exception) { error = "当前知识星图暂未读取，请重试" }
     }
     Card { Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        StellarSectionTitle("知识星图", motif = 3)
+        StellarHeading("知识星图", mascot = 3, compact = true, style = MaterialTheme.typography.titleMedium)
         if (document == null && error == null) LinearProgressIndicator(Modifier.fillMaxWidth())
         document?.let { current ->
-            if (current.nodes.isEmpty()) Text("还没有知识点，编辑星图即可添加")
+            if (current.nodes.isEmpty()) StellarEmptyState("还没有知识点，编辑星图即可添加", mascot = 3)
             else {
                 if (!ready && error == null) LinearProgressIndicator(Modifier.fillMaxWidth())
                 key(courseId, reload) {
