@@ -69,7 +69,7 @@ fun planetSimilarButtonLabel(question: PlanetQuestion, questions: List<PlanetQue
         Text((if (question.similarTo.isNullOrBlank()) "" else "相似碎片 · ") + planetQuestionLabel(question.kind), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
         Text(question.prompt, style = MaterialTheme.typography.titleMedium)
         PlanetQuestionMediaPanel(question, research)
-        TextButton(onClick = onTutor) { Text("问星芽") }
+        TextButton(onClick = onTutor) { Text("问重明") }
         when (question.kind) {
             "single_choice", "true_false", "multiple_choice" -> question.options.forEachIndexed { index, option ->
                 val checked = if (question.kind == "multiple_choice") index in multiple else selected == index
@@ -93,7 +93,7 @@ fun planetSimilarButtonLabel(question: PlanetQuestion, questions: List<PlanetQue
                     }
                 }
             }
-            else -> Text("请更新课灵后使用此题型")
+            else -> Text("请更新瀛寰后使用此题型")
         }
         Button(onClick = { onAnswer(response()) }, enabled = enabled && canSubmit) { Text(if (answer == null) "提交探索" else "重新尝试") }
         if (answer != null) {

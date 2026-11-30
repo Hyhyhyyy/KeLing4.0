@@ -335,7 +335,7 @@ test('safe detailed reasons remain visible and retained across HTTP, job and reg
  const h=harness();h.account();h.context.setTimeout=(fn,ms)=>setTimeout(fn,ms===1500?1:ms);
  const cases=[
   ['CONTENT_REVIEW_FAILED','review','ANSWER_EXPLANATION_CONFLICT',/参考答案与解析或可核对的依据不一致/],
-  ['INVALID_PLANET','compose','GRAPH_INVALID',/知识图谱的节点或关系无效/],
+  ['INVALID_PLANET','compose','GRAPH_INVALID',/知识星图的节点或关系无效/],
   ['CONTENT_REVIEW_INVALID','review','REVIEW_QUOTE_MISMATCH',/审核引用未能逐字对应到实际材料/],
   ['VISUAL_DESIGN_INVALID','visual_prepare','VISUAL_SUBJECT_UNGROUNDED',/主要事物的形象依据未能对应到实际检索资料/],
  ];
@@ -468,7 +468,7 @@ test('saved reports remain distinct from planets and use only safe stored reason
 });
 
 test('recovery routes preserve confirmed causes and keep local connection state distinct from provider failure',async()=>{
- const h=harness();assert.equal(h.recoveryRoute(h.planetFailure({code:'CLIENT_TIMEOUT'})).title,'遇见星际乱流');assert.equal(h.recoveryRoute(h.planetFailure({code:'RESEARCH_INSUFFICIENT'})).title,'抵达黑洞边界');assert.equal(h.recoveryRoute(h.planetFailure({code:'CONTENT_REVIEW_INVALID'})).title,'穿过乱星磁暴');assert.equal(h.recoveryRoute(h.planetFailure({code:'INVALID_PLANET'})).title,'抵达黑洞边界');
+ const h=harness();assert.equal(h.recoveryRoute(h.planetFailure({code:'CLIENT_TIMEOUT'})).title,'检索暂未完成');assert.equal(h.recoveryRoute(h.planetFailure({code:'RESEARCH_INSUFFICIENT'})).title,'暂未生成可用内容');assert.equal(h.recoveryRoute(h.planetFailure({code:'CONTENT_REVIEW_INVALID'})).title,'资料需要进一步核对');assert.equal(h.recoveryRoute(h.planetFailure({code:'INVALID_PLANET'})).title,'暂未生成可用内容');
  assert.equal(h.recoveryRoute(h.planetFailure({code:'NOT_CONFIGURED'})).target,'model');assert.equal(h.recoveryRoute(h.planetFailure({code:'AUTH_REQUIRED'})).target,'login');assert.equal(h.recoveryRoute(h.planetFailure({code:'VALIDATION'})).target,'input');
  h.guest(false);h.setFetch(async()=>{throw new Error('secret provider dump');});await assert.rejects(()=>h.planetAPI.generate({subject:'飞盘'}),error=>{assert.equal(error.failure.code,'CLIENT_NETWORK');assert.doesNotMatch(error.message,/secret|模型服务/);return true;});
 });

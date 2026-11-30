@@ -146,8 +146,8 @@ fun PastoralHomeScreen(
             // ===== 我的星球花园 =====
             item {
                 GlassmorphismSectionTitle(
-                    title = "我的星球花园",
-                    subtitle = "培育你的知识星球",
+                    title = "本地星图",
+                    subtitle = "从一个主题出发，留下自己的发现。",
                     icon = "🌍",
                     actionText = if (courses.isNotEmpty()) "全部" else null,
                     onAction = { onNavigate("greenhouse") }
@@ -168,7 +168,7 @@ fun PastoralHomeScreen(
             // ===== 今日任务简报 =====
             item {
                 GlassmorphismSectionTitle(
-                    title = "今日培育计划",
+                    title = "今日任务",
                     subtitle = "完成任务收获成长",
                     icon = "📋",
                     actionText = if (tasks.isNotEmpty()) "全部" else null,
@@ -642,7 +642,7 @@ private fun EnhancedSpiritCard(
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
-                        text = if (pendingTasks > 0) "$pendingTasks 个星球等待培育"
+                        text = if (pendingTasks > 0) "还有 $pendingTasks 项任务待完成"
                         else "点击与精灵对话",
                         style = MaterialTheme.typography.bodySmall,
                         color = EarthBrown.copy(alpha = 0.6f)
@@ -841,7 +841,7 @@ private fun EnhancedEmptyGardenCard(onClick: () -> Unit) {
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "花园还是空的",
+                text = "本地星图还没有星球",
                 style = MaterialTheme.typography.titleMedium,
                 color = EarthBrown,
                 fontWeight = FontWeight.Bold,
@@ -998,8 +998,8 @@ private fun EnhancedQuickAccessSection(onNavigate: (String) -> Unit) {
         ) {
             EnhancedQuickAccessCard(
                 icon = "🌱",
-                title = "温室",
-                subtitle = "星球培育",
+                title = "星图",
+                subtitle = "探索星球",
                 color = MintGreen,
                 modifier = Modifier.weight(1f),
                 onClick = { onNavigate("greenhouse") }
@@ -1008,7 +1008,7 @@ private fun EnhancedQuickAccessSection(onNavigate: (String) -> Unit) {
             EnhancedQuickAccessCard(
                 icon = "📋",
                 title = "任务",
-                subtitle = "培育计划",
+                subtitle = "学习计划",
                 color = WarmSunOrange,
                 modifier = Modifier.weight(1f),
                 onClick = { onNavigate("tasks") }
@@ -1023,7 +1023,7 @@ private fun EnhancedQuickAccessSection(onNavigate: (String) -> Unit) {
         ) {
             EnhancedQuickAccessCard(
                 icon = "👤",
-                title = "我的",
+                title = "行迹",
                 subtitle = "个人中心",
                 color = SkyBlue,
                 modifier = Modifier.weight(1f),
@@ -1032,7 +1032,7 @@ private fun EnhancedQuickAccessSection(onNavigate: (String) -> Unit) {
 
             EnhancedQuickAccessCard(
                 icon = "📝",
-                title = "笔记",
+                title = "航记",
                 subtitle = "知识记录",
                 color = LavenderPurple,
                 modifier = Modifier.weight(1f),
@@ -1169,7 +1169,7 @@ private fun EnhancedEmptyTaskCard(onClick: () -> Unit) {
             Spacer(modifier = Modifier.height(14.dp))
 
             Text(
-                text = "今日暂无培育计划",
+                text = "今天还没有学习任务",
                 style = MaterialTheme.typography.bodyMedium,
                 color = EarthBrown,
                 fontWeight = FontWeight.Bold
@@ -1582,7 +1582,7 @@ private fun GlassmorphismSpiritCard(
                         Spacer(modifier = Modifier.height(4.dp))
 
                         Text(
-                            text = if (pendingTasks > 0) "$pendingTasks 个星球等待培育"
+                            text = if (pendingTasks > 0) "还有 $pendingTasks 项任务待完成"
                             else "点击与精灵对话",
                             style = MaterialTheme.typography.bodySmall,
                             color = EarthBrown.copy(alpha = 0.6f)
@@ -1737,7 +1737,7 @@ private fun GlassmorphismEmptyGardenCard(onClick: () -> Unit) {
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "花园还是空的",
+                    text = "本地星图还没有星球",
                     style = MaterialTheme.typography.titleMedium,
                     color = EarthBrown,
                     fontWeight = FontWeight.Bold,
@@ -1898,8 +1898,8 @@ private fun GlassmorphismQuickAccessSection(onNavigate: (String) -> Unit) {
             ) {
                 GlassmorphismQuickAccessCard(
                     iconRes = R.drawable.ic_greenhouse,
-                    title = "温室",
-                    subtitle = "星球培育",
+                    title = "星图",
+                    subtitle = "探索星球",
                     color = MintGreen,
                     modifier = Modifier.weight(1f),
                     onClick = { onNavigate("greenhouse") }
@@ -1908,7 +1908,7 @@ private fun GlassmorphismQuickAccessSection(onNavigate: (String) -> Unit) {
                 GlassmorphismQuickAccessCard(
                     iconRes = R.drawable.ic_tasks,
                     title = "任务",
-                    subtitle = "培育计划",
+                    subtitle = "学习计划",
                     color = WarmSunOrange,
                     modifier = Modifier.weight(1f),
                     onClick = { onNavigate("tasks") }
@@ -1916,7 +1916,7 @@ private fun GlassmorphismQuickAccessSection(onNavigate: (String) -> Unit) {
 
                 GlassmorphismQuickAccessCard(
                     iconRes = R.drawable.ic_profile,
-                    title = "我的",
+                    title = "行迹",
                     subtitle = "个人中心",
                     color = SkyBlue,
                     modifier = Modifier.weight(1f),
@@ -1925,7 +1925,7 @@ private fun GlassmorphismQuickAccessSection(onNavigate: (String) -> Unit) {
 
                 GlassmorphismQuickAccessCard(
                     iconRes = R.drawable.ic_notes,
-                    title = "笔记",
+                    title = "航记",
                     subtitle = "知识记录",
                     color = LavenderPurple,
                     modifier = Modifier.weight(1f),
@@ -2058,7 +2058,7 @@ private fun GlassmorphismEmptyTaskCard(onClick: () -> Unit) {
                 Spacer(modifier = Modifier.height(14.dp))
 
                 Text(
-                    text = "今日暂无培育计划",
+                    text = "今天还没有学习任务",
                     style = MaterialTheme.typography.bodyMedium,
                     color = EarthBrown,
                     fontWeight = FontWeight.Bold

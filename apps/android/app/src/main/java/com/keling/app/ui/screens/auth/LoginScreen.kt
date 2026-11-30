@@ -121,13 +121,13 @@ fun LoginScreen(
         ) {
             Spacer(modifier = Modifier.height(16.dp))
 
-            StellarArt("scene_login", "欢迎返回课灵星际学习站", Modifier.fillMaxWidth().aspectRatio(3f).clip(RoundedCornerShape(24.dp)), androidx.compose.ui.layout.ContentScale.Crop)
+            StellarArt("scene_login", "瀛寰登录页：星槎座舱与伙伴重明", Modifier.fillMaxWidth().aspectRatio(3f).clip(RoundedCornerShape(24.dp)), androidx.compose.ui.layout.ContentScale.Crop)
 
             Spacer(modifier = Modifier.height(20.dp))
 
             // 标题
             StellarHeading(
-                text = "课灵", mascot = 0,
+                text = "瀛寰", mascot = 0,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Bold,
                 color = EarthBrown
@@ -136,7 +136,7 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Button(onClick = onStartTrial, modifier = Modifier.fillMaxWidth()) { Text("游客试用") }
-            Text("游客记录退出即清空", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 8.dp))
+            Text("游客记录仅保留在本次试用中，退出后清空。", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 8.dp))
             UsageGuideButton(Modifier.fillMaxWidth())
             Spacer(Modifier.height(12.dp))
 
@@ -152,7 +152,7 @@ fun LoginScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "欢迎回来",
+                        text = "欢迎归来",
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
                         color = EarthBrown

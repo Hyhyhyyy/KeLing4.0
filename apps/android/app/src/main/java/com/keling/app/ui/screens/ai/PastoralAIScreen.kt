@@ -175,7 +175,7 @@ fun PastoralAIScreen(
             PastoralAIHeader(onBack = onBack, isLoading = isLoading)
 
             OutlinedButton(onClick = onOpenCloudAgent, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                Text("智能编排")
+                Text("探索计划")
             }
 
             HorizontalDivider(color = EarthBrown.copy(alpha = 0.08f))
@@ -234,7 +234,7 @@ fun PastoralAIScreen(
                 PastoralKnowledgeCard(
                     courseName = viewModel.courses.value.firstOrNull { it.id == courseId }?.name
                         ?: viewModel.knowledgeNodes.value.firstOrNull { it.courseId == courseId }?.courseId
-                        ?: "知识图谱",
+                        ?: "知识星图",
                     nodes = kgPreviewNodes,
                     onOpenGraph = {
                         viewModel.openKnowledgeGraph(courseId)
@@ -563,7 +563,7 @@ private fun PastoralKnowledgeCard(
             )
             Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = "✿ 知识图谱已更新（${courseName}）",
+                text = "✿ 知识星图已更新（${courseName}）",
                 style = MaterialTheme.typography.bodyMedium,
                 color = EarthBrown,
                 fontWeight = FontWeight.Bold

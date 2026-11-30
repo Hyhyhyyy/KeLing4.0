@@ -16,7 +16,7 @@ fun planetTutorPayload(draft: PlanetDraft, region: PlanetRegion, question: Plane
     require(message.trim().length in 1..1200) { "请填写问题（不超过1200字）" }
     require(providerId.isNotBlank() && model.isNotBlank()) { "请选择可用模型" }
     val context = buildString {
-        append("你是星芽，请围绕这道练习给予循序渐进的提示，先帮助理解概念和思路，不直接揭示答案。区分事实和推测，资料不足时说明，不编造来源。\n")
+        append("你是重明，请围绕这道练习给予循序渐进的提示，先帮助理解概念和思路，不直接揭示答案。区分事实和推测，资料不足时说明，不编造来源。\n")
         append("主题：").append(draft.subject.take(80)).append("\n学习区域：").append(region.title.take(120))
         append("\n题型：").append(planetQuestionLabel(question.kind)).append("\n题干：").append(question.prompt.take(1800))
         if (question.options.isNotEmpty()) append("\n选项：\n").append(question.options.take(8).mapIndexed { index, option -> "${index + 1}. ${option.take(300)}" }.joinToString("\n"))
@@ -71,7 +71,7 @@ class PlanetTutorController(private val api: PlanetApi, private val access: Mode
         jobs[id] = scope.launch {
             try {
                 val current = requireNotNull(draft()) { "请先打开星球" }
-                val region = current.regions.singleOrNull { r -> r.questions.any { it.id == id } } ?: throw IllegalArgumentException("题目已变化，请重新打开问星芽")
+                val region = current.regions.singleOrNull { r -> r.questions.any { it.id == id } } ?: throw IllegalArgumentException("题目已变化，请重新打开问重明")
                 val question = region.questions.single { it.id == id }
                 val config = access.state.value
                 val credentials = if (ownModel) {
@@ -80,14 +80,14 @@ class PlanetTutorController(private val api: PlanetApi, private val access: Mode
                 } else null
                 if (!ownModel) require(mutable.value.providers.any { it.id == providerId && model in it.chatModels }) { "请选择可用的公共模型" }
                 val result = api.tutor(current, region, question, pending.input, pending.turns, if (ownModel) config.providerId else providerId, if (ownModel) config.model else model, credentials)
-                require(draft()?.regions?.any { r -> r.questions.any { it.id == id } } == true) { "题目已变化，请重新打开问星芽" }
+                require(draft()?.regions?.any { r -> r.questions.any { it.id == id } } == true) { "题目已变化，请重新打开问重明" }
                 if (requests[id] == requestId) updateConversation(id) { it.copy(input = if (it.input == pending.input) "" else it.input, turns = it.turns + PlanetTutorTurn(pending.input, result.answer, result.model)) }
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) { if (requests[id] == requestId) updateConversation(id) { it.copy(error = when {
                 e is IllegalArgumentException -> e.message ?: "请检查问题和模型设置"
                 e is ApiException && e.statusCode == 429 -> "请求频繁，请稍后再试"
                 e is ApiException && e.statusCode in listOf(401, 403) -> "登录或模型权限未通过，请检查配置"
-                else -> "星芽暂未回应，问题已保留，请重试"
+                else -> "重明暂未回应，问题已保留，请重试"
             }) } }
             finally { if (requests[id] == requestId) { updateConversation(id) { it.copy(busy = false) }; jobs.remove(id); requests.remove(id) } }
         }

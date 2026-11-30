@@ -155,7 +155,7 @@ class PlanetViewModel(val token: String, private val api: PlanetApi = PlanetApi(
     fun saveJournal(region: PlanetRegion, reflection: String) { val current = mutable.value.current ?: return; action {
         require(reflection.isNotBlank()) { "写下这次的发现" }
         WorkspaceApi().saveNote(token, null, WorkspaceNoteInput("${current.draft.subject} · ${region.title}", "本次发现\n${reflection.trim()}\n\n学习目标\n${region.objectives.joinToString("\n")}\n\nAI 生成内容待核对"))
-        update { it.copy(notice = "已写入航行日志") }
+        update { it.copy(notice = "已写入航记") }
     } }
     fun schedule(region: PlanetRegion) { val current = mutable.value.current ?: return; action {
         WorkspaceApi().createTask(token, WorkspaceTaskInput("探索：${region.title}", region.description, current.courseId, region.estimatedMinutes))

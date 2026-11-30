@@ -172,3 +172,6 @@
 @media(max-width:700px){.auth-container{flex-direction:column;gap:20px;padding:20px}.auth-arrival{width:100%;max-width:420px}.auth-arrival figcaption{padding:14px 0 0}.auth-arrival h1{font-size:22px;margin:0 0 6px}.auth-arrival p{font-size:13px;margin:0}.auth-arrival a{margin-top:8px;font-size:13px}.auth-card{max-width:420px;padding:28px}.auth-logo{margin-bottom:22px}.auth-stellar-logo{height:78px}}
 .auth-trial-entry { display: grid; gap: 10px; margin-top: 20px; text-align: center; }
 .auth-trial-entry small { font-size: 13px; line-height: 1.6; color: #46615b; }
+
+/* Keep arrival headings readable against the dark space backdrop. */
+.auth-container .auth-arrival .module-title,.auth-container .auth-arrival .title-copy{color:#fff6df!important;-webkit-text-fill-color:#fff6df}

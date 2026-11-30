@@ -470,10 +470,10 @@ private fun TaskTypeSelector(
     onTypeSelected: (TaskType) -> Unit
 ) {
     val types = listOf(
-        TaskType.DAILY_CARE to "🌱" to "日常培育",
+        TaskType.DAILY_CARE to "🌱" to "日常任务",
         TaskType.DEEP_EXPLORATION to "🔬" to "深度探索",
         TaskType.REVIEW_RITUAL to "🔄" to "复习仪式",
-        TaskType.BOUNTY to "🎯" to "赏金任务"
+        TaskType.BOUNTY to "🎯" to "任务"
     )
 
     LazyRow(

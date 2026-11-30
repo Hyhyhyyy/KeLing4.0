@@ -43,8 +43,8 @@ function buildReport(user: User, courses: Course[], tasks: Task[], now: Date): S
   const pendingTasks = tasks.filter(task => task.status === 'PENDING' || task.status === 'IN_PROGRESS').length;
   const courseRecords = courses.filter(course => course.masteryLevel > 0 && course.masteryLevel <= 1)
     .slice(0, 6).map(course => `「${course.name}」已点亮 ${course.masteredNodeCount??0}/${course.knowledgeNodeCount??0} 个知识点。`);
-  if (!courseRecords.length) courseRecords.push('尚未点亮知识点，可从教星芽开始。');
-  const checks = ['点亮比例按当前知识图谱计算'];
+  if (!courseRecords.length) courseRecords.push('尚未点亮知识点，可从教重明开始。');
+  const checks = ['点亮比例按当前知识星图计算'];
   if (missingTaskMinutes) checks.push(`近 7 天有 ${missingTaskMinutes} 项任务未填时长`);
   if (pendingTasks) checks.push(`当前有 ${pendingTasks} 项待办`);
   if (!completed.length) checks.push('近 7 天暂无完成记录');
@@ -81,7 +81,7 @@ const StudyReport: React.FC = () => {
         // An unavailable endpoint is not an empty record set.
         const [profile, courseList, taskList] = await Promise.all([authAPI.getMe(), courseAPI.getAll(), taskAPI.getAll()]);
         if (!alive) return;
-        if (profile.data.user.id !== accountId) throw new Error('账户已切换，请重新载入报告。');
+        if (profile.data.user.id !== accountId) throw new Error('账号已切换，请重新载入报告。');
         setReport(buildReport(profile.data.user as User, courseList.data.courses as Course[], taskList.data.tasks as Task[], new Date()));
         setError('');
       } catch {
@@ -101,7 +101,7 @@ const StudyReport: React.FC = () => {
   return <div className="report-container">
     <header className="page-header">
       <button className="back-btn" onClick={() => navigate(-1)}><NavigationArrow direction="left"/> 返回</button>
-      <div className="header-title"><ModuleTitle kind="report">学习轨迹报告</ModuleTitle></div>
+      <div className="header-title"><ModuleTitle kind="report">探索回顾</ModuleTitle></div>
       <button className="report-refresh" onClick={refresh} disabled={isLoading}><NavigationArrow direction="right"/>{isLoading ? '读取中' : '刷新记录'}</button>
     </header>
     <StellarSceneBanner scene="report" title="学习记录"/>
@@ -144,7 +144,7 @@ const StudyReport: React.FC = () => {
 
         </section>
         <section className="quick-actions-card"><h3>继续学习</h3><div className="report-action-buttons">
-          <button className="report-action-button" onClick={() => navigate('/ai')}><Sparkles size={20}/><span>问 AI</span><NavigationArrow direction="right"/></button>
+          <button className="report-action-button" onClick={() => navigate('/ai')}><Sparkles size={20}/><span>问重明</span><NavigationArrow direction="right"/></button>
           <button className="report-action-button" onClick={() => navigate('/tasks')}><CheckCircle size={20}/><span>查看任务</span><NavigationArrow direction="right"/></button>
         </div></section>
       </>}

@@ -38,7 +38,7 @@ function writeWallet(data: GuestExpedition) {
   const user = getGuestWorkspace().user;
   user.level = data.account.level; user.exp = data.account.exp; user.crystals = data.account.crystals;
 }
-function requireRun(data: GuestExpedition, id: string) { return data.runs[id] || guestDataError(404, '远征不存在'); }
+function requireRun(data: GuestExpedition, id: string) { return data.runs[id] || guestDataError(404, '探索练习不存在'); }
 function revision(actual: number, expected: number) { if (actual !== expected) guestDataError(409, '版本已变化，请保留草稿并核对当前记录'); }
 function once(data: GuestExpedition, opId: string, content: unknown, run: () => unknown) {
   if (typeof opId !== 'string' || !opId || opId.length > 160) return guestDataError(400, '操作编号无效');
@@ -122,7 +122,7 @@ export async function guestExpeditionRequest<T>(method: 'GET' | 'POST', path: st
         }
       } else {
         revision(run.revision, input.expectedRevision);
-        if (['SETTLED', 'CANCELLED', 'CONTENT_STALE'].includes(run.status)) return guestDataError(409, '本次远征已结束或内容失效');
+        if (['SETTLED', 'CANCELLED', 'CONTENT_STALE'].includes(run.status)) return guestDataError(409, '本次探索练习已结束或内容失效');
         if (input.intent === 'release') {
           verify(); run.writerDeviceId = null; run.leaseExpiresAt = null; run.leaseEpoch++; run.revision++; delete data.writers[id];
           result = { run, serverTime: now() };
@@ -140,14 +140,14 @@ export async function guestExpeditionRequest<T>(method: 'GET' | 'POST', path: st
       const input = body as { opId: string; expectedRevision: number; decorationId: string; action: 'BUY' | 'EQUIP' };
       result = once(data, input.opId, { path, ...input }, () => {
         revision(data.account.revision, input.expectedRevision); const changed = applyDecoration(data.account, input.action, input.decorationId);
-        const grant: LedgerGrant | null = changed.cost ? { id: crypto.randomUUID(), stableKey: 'purchase:' + input.decorationId, kind: 'PURCHASE', exp: 0, crystals: -changed.cost, reason: '确定性基地装饰购买', sourceId: input.decorationId, ruleVersion: RULES.version, createdAt: now() } : null;
+        const grant: LedgerGrant | null = changed.cost ? { id: crypto.randomUUID(), stableKey: 'purchase:' + input.decorationId, kind: 'PURCHASE', exp: 0, crystals: -changed.cost, reason: '确定性舱居空间装饰购买', sourceId: input.decorationId, ruleVersion: RULES.version, createdAt: now() } : null;
         data.account = changed.account; if (grant) data.grants.push(grant); writeWallet(data); return { account: data.account, grant, replayed: false };
       });
     } else if (method === 'POST' && /^\/progress\/[^/]+\/memory$/.test(path)) {
       const input = body as { opId: string; expectedRevision: number; memoryId: string; action: 'UPDATE' | 'DELETE'; text?: string };
       result = once(data, input.opId, { path, ...input }, () => {
         const progress = Object.values(data.progress).find(item => item.id === decodeURIComponent(path.split('/')[2])); if (!progress) return guestDataError(404, '学习档案不存在');
-        revision(progress.revision, input.expectedRevision); const memory = progress.state.companionMemories.find(item => item.id === input.memoryId && !item.deletedAt); if (!memory) return guestDataError(404, '星芽档案不存在');
+        revision(progress.revision, input.expectedRevision); const memory = progress.state.companionMemories.find(item => item.id === input.memoryId && !item.deletedAt); if (!memory) return guestDataError(404, '重明档案不存在');
         if (input.action === 'DELETE') { memory.deletedAt = now(); memory.text = ''; memory.sources = []; }
         else if (input.action === 'UPDATE' && input.text && input.text.trim().length >= 2 && input.text.length <= 4000) { memory.text = input.text.trim(); memory.confirmedAt = now(); }
         else return guestDataError(400, '档案修改内容无效');
@@ -169,7 +169,7 @@ export async function guestExpeditionRequest<T>(method: 'GET' | 'POST', path: st
         const course = legacy.courses.find(item => item.id === input.courseId); if (course) { course.totalStudyMinutes += input.durationMinutes; course.lastStudiedAt = timestamp; course.studySessionCount++; course.updatedAt = timestamp; }
         return { account: data.account, record, rewardGrants: settled.grants, alreadyRecorded: false, replayed: false };
       });
-    } else return guestDataError(404, '本次游客未找到该远征操作');
+    } else return guestDataError(404, '本次游客未找到该探索练习操作');
     if (getGuestSessionId() !== session) return guestDataError(401, '本次游客空间已结束');
     const response = clone(result) as { run?: RunView; runs?: RunView[] };
     if (response.run) response.run = { ...response.run, timing: sessionTiming(response.run, now()) };
@@ -193,8 +193,8 @@ export function guestExpeditionContext(courseId: string): { id: string; kind: st
   }
   for (const run of Object.values(data.runs).filter(run => run.courseId === courseId).sort((a,b) => b.startedAt.localeCompare(a.startedAt)).slice(0,3)) {
     const last = run.attempts.at(-1);
-    sources.push({ id: run.id, kind: 'evidence', title: '最近远征 · ' + (CHAPTER.objectives.find(objective => objective.key === run.objectiveKey)?.title || '二叉树'),
-      text: `远征状态：${run.status}\n模式：${run.mode}\n已用提示：${run.hintsUsed}\n` + (last ? `最近反馈：${last.feedback.kind}\n首次作答：${last.firstSubmission ? '是' : '否'}\n${last.feedback.message}\n` : '尚无作答。\n') + `下一步自述：${run.nextStep || '尚未确认'}\n这些是过程记录，不是 AI 可更改的评价。`,
+    sources.push({ id: run.id, kind: 'evidence', title: '最近探索练习 · ' + (CHAPTER.objectives.find(objective => objective.key === run.objectiveKey)?.title || '二叉树'),
+      text: `探索练习状态：${run.status}\n模式：${run.mode}\n已用提示：${run.hintsUsed}\n` + (last ? `最近反馈：${last.feedback.kind}\n首次作答：${last.firstSubmission ? '是' : '否'}\n${last.feedback.message}\n` : '尚无作答。\n') + `下一步自述：${run.nextStep || '尚未确认'}\n这些是过程记录，不是 AI 可更改的评价。`,
       updatedAt: `revision:${run.revision}`, truncated: false });
   }
   return clone(sources);

@@ -38,7 +38,7 @@ private val recoveryMint = Color(0xFF9BE2CD)
             }
             if (state.recordedReport?.status == "recorded") Text(PLANET_REPORT_RECORDED, color = recoveryMint)
             else TextButton(onClick = onReport, enabled = enabled, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.textButtonColors(contentColor = recoveryCream)) {
-                Text(if (state.reportBusy) "正在记录…" else "记录至中控，稍后探索")
+                Text(if (state.reportBusy) "正在保存记录…" else "保存待探索记录")
             }
             state.reportError?.let { Text(it, color = recoveryCream) }
         }

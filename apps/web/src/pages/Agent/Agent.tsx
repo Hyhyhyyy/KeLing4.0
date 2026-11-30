@@ -59,7 +59,7 @@ export default function Agent(){
  const addSource=(e:React.FormEvent)=>{e.preventDefault();void perform(async()=>{await api.post(`/knowledge/${courseId}/nodes`,{name:sourceTitle.trim(),description:sourceText.trim()});setSourceTitle('');setSourceText('');setNotice('资料已保存。');});};
  const selected=courses.find(c=>c.id===courseId);
  return <div className="agent-page">
-  <header className="agent-hero"><div><ModuleTitle kind="voyage">智能编排</ModuleTitle></div><span className={`agent-badge ${configured?'ready':''}`}>{configured===null?'正在连接':configured?`${provider} 已配置`:'规划服务未配置'}</span></header>
+  <header className="agent-hero"><div><ModuleTitle kind="voyage">航程计划</ModuleTitle></div><span className={`agent-badge ${configured?'ready':''}`}>{configured===null?'正在连接':configured?`${provider} 已配置`:'规划服务未配置'}</span></header>
   {configured===false&&<p role="status" className="agent-notice">{'公共规划模型暂未就绪，请重试。'}</p>}
   {guest&&<details className="agent-panel"><summary>使用自己的 API Key</summary><ModelAccessPanel variant="configuration" title="规划模型"/><p>规划时发送课程资料与任务记录至模型服务商，可能计费。</p></details>}
   {error&&<div role="alert" className="agent-error">{error} <button type="button" onClick={refresh}>重试</button></div>}

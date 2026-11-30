@@ -34,8 +34,8 @@ export async function resolveContext(db: PrismaClient, userId: string, raw: unkn
     title = note.title;
     const part = excerpt(note.content, 6000);
     sources.push({ id: note.id, kind: 'note', title, ...part, updatedAt: note.updatedAt.toISOString() });
-    if (part.truncated) warnings.push('笔记较长，本次仅附带前 6000 字符；未显示的后续内容不会发送。');
-    if (!note.content.trim()) warnings.push('这篇笔记没有正文，本次仅包含标题。');
+    if (part.truncated) warnings.push('航记较长，本次仅附带前 6000 字符；未显示的后续内容不会发送。');
+    if (!note.content.trim()) warnings.push('这篇航记没有正文，本次仅包含标题。');
   } else if (ref.kind === 'task') {
     const task = await db.task.findFirst({ where: { id: ref.id, userId }, select: { id: true, title: true, description: true, type: true, status: true, estimatedMinutes: true, updatedAt: true } });
     if (!task) throw missing();
@@ -53,7 +53,7 @@ export async function resolveContext(db: PrismaClient, userId: string, raw: unkn
       select: { id: true, name: true, description: true, updatedAt: true },
       orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }], take: 7,
     });
-    sources.push({ id: course.id, kind: 'course', title, text: `当前选择的课程：${title}。以下仅包含这门课程的知识点、选取的资料摘录和学习记录，不包含其他课程或独立笔记。学习记录不能当作成绩或已掌握知识的证明。`, updatedAt: course.updatedAt.toISOString(), truncated: false });
+    sources.push({ id: course.id, kind: 'course', title, text: `当前选择的课程：${title}。以下仅包含这门课程的知识点、选取的资料摘录和学习记录，不包含其他课程或独立航记。学习记录不能当作成绩或已掌握知识的证明。`, updatedAt: course.updatedAt.toISOString(), truncated: false });
     for (const node of nodes.slice(0, 6)) sources.push({ id: node.id, kind: 'knowledge', title: node.name, ...excerpt(node.description, 1000), updatedAt: node.updatedAt.toISOString() });
     if (nodes.length > 6) warnings.push('本次仅附带该课程最近更新的 6 个知识点，不代表完整课程。');
     if (sources.some(source => source.truncated)) warnings.push('较长知识点仅附带前 1000 字符；具体内容以预览为准。');
@@ -77,7 +77,7 @@ export async function resolveContext(db: PrismaClient, userId: string, raw: unkn
       const labels: Record<string, string> = { UNEXPLORED: '待探索', ATTEMPTED: '已尝试', INDEPENDENT: '有独立证据', DELAYED: '有延迟证据' };
       const summary = (state.objectives || []).slice(0, 3).map((o: any) => `${CHAPTER.objectives.find(x => x.key === o.objectiveKey)?.title || o.objectiveKey}：${labels[o.state] || '未知状态'}${o.review ? `；建议回访 ${o.review.dueAt}` : ''}`).join('\n');
       const memories = (state.companionMemories || []).filter((m: any) => !m.deletedAt).slice(-2).map((m: any) => '用户确认的自述解释（非已审核事实）：' + String(m.text).slice(0, 600)).join('\n');
-      sources.push({ id: progress.id, kind: 'evidence', title: '本课程学习证据与星芽档案', text: summary + (memories ? '\n\n' + memories : '') + '\n\n不能根据游戏经验、结晶或单次练习预测成绩；待审核内容不能称为严格验证。', updatedAt: progress.updatedAt.toISOString(), truncated: (state.companionMemories || []).length > 2 });
+      sources.push({ id: progress.id, kind: 'evidence', title: '本课程学习证据与重明档案', text: summary + (memories ? '\n\n' + memories : '') + '\n\n不能根据游戏经验、结晶或单次练习预测成绩；待审核内容不能称为严格验证。', updatedAt: progress.updatedAt.toISOString(), truncated: (state.companionMemories || []).length > 2 });
     }
     for (const row of runs) {
       const run = JSON.parse(row.state), attempt = run.attempts?.at(-1);

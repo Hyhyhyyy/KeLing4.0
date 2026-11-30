@@ -16,7 +16,7 @@ import kotlinx.coroutines.CancellationException
     var loading by remember { mutableStateOf(true) }; var snapshot by remember { mutableStateOf<LegacyDataPreview?>(null) }; var error by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(accountId) { try { snapshot = inspectLegacyData(context, accountId) } catch (e: CancellationException) { throw e } catch (_: Exception) { error = "旧资料读取失败" } finally { loading = false } }
     Card { Column(Modifier.fillMaxWidth().padding(16.dp)) {
-        Text("历史资料", style = MaterialTheme.typography.titleLarge)
+        Text("历史资料（只读预览）", style = MaterialTheme.typography.titleLarge)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when {
                 loading -> Text("正在读取…")
@@ -24,7 +24,7 @@ import kotlinx.coroutines.CancellationException
                 snapshot == null -> Text("未找到旧存档")
                 else -> snapshot?.let { old ->
                     Text(when (old.ownership) { "MATCH" -> "当前账号存档"; "OTHER" -> "其他账号存档 · 只读"; else -> "归属不明 · 只读" })
-                    Text("课程 ${old.courses?.toString() ?: "未知"} · 笔记 ${old.notes?.toString() ?: "未知"} · 任务 ${old.tasks?.toString() ?: "未知"}")
+                    Text("课程 ${old.courses?.toString() ?: "未知"} · 航记 ${old.notes?.toString() ?: "未知"} · 任务 ${old.tasks?.toString() ?: "未知"}")
                     Text("本机存档：等级 ${old.level ?: "未读到"}，结晶 ${old.crystals ?: "未读到"}，能量 ${old.energy ?: "未读到"}")
                 }
             }

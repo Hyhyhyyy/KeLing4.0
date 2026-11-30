@@ -19,9 +19,9 @@ export default function StoryDialog(){
  function proceed(){if(!finished){setCount(current.text.length);return;}if(scene<3)setScene(scene+1);else{close();navigate('/start');}}
  function cycleFocus(event:import('react').KeyboardEvent<HTMLDialogElement>){if(event.key!=='Tab')return;const buttons=dialog.current?.querySelectorAll<HTMLButtonElement>('button:not([disabled])');if(!buttons?.length)return;const first=buttons[0],last=buttons[buttons.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}
  return <dialog ref={dialog} className="story-dialog" aria-labelledby="story-title" onKeyDown={cycleFocus} onCancel={close} onClose={()=>setOpen(false)} style={{'--story-desktop':`url(${appPath('/stellar/story_cockpit.webp')})`,'--story-mobile':`url(${appPath('/stellar/story_cockpit_mobile.webp')})`} as import('react').CSSProperties}>
-  <div className="story-console"><span className="story-coordinate">课灵启航 · {String(scene+1).padStart(2,'0')} / 04</span><h1 id="story-title">{current.title}</h1>
+  <div className="story-console"><span className="story-coordinate">瀛寰 · 启航故事 · {String(scene+1).padStart(2,'0')} / 04</span><h1 id="story-title">{current.title}</h1>
   <div className="story-text" aria-hidden="true">{current.text.slice(0,count)}<span className={`story-cursor ${finished?'is-finished':''}`}>▌</span></div><p className="story-sr" aria-live="polite">{current.text}</p>
-  <div className="story-controls">{scene>0&&<button onClick={()=>setScene(scene-1)}>上一幕</button>}<button className="story-primary" onClick={proceed}>{!finished?'显示全文':scene===3?'选择第一颗星球':'继续'}<NavigationArrow/></button><button onClick={close}>跳过故事</button></div>
+  <div className="story-controls">{scene>0&&<button onClick={()=>setScene(scene-1)}>上一页</button>}<button className="story-primary" onClick={proceed}>{!finished?'显示全文':scene===3?'开始探索':'下一页'}<NavigationArrow/></button><button onClick={close}>跳过介绍</button></div>
   <button className="story-guide" onClick={()=>{close();navigate('/guide');}}>查看使用指南<NavigationArrow/></button></div>
  </dialog>;
 }

@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.keling.app.ui.components.StellarArt
 import kotlinx.coroutines.delay
 
-private val explorationHints = listOf("好奇心，是探索的第一束光。", "把问题装进行囊，沿着线索出发。", "每一次追问，都在拓宽知识星图。", "星芽陪你寻找下一条航线。")
+private val explorationHints = listOf("好奇让我们出发，证据让我们辨清方向。", "带着问题出发，也为新的发现留出位置。", "每一次追问，都可能让原有的认识更清楚。", "重明与你同行，方向仍由你来决定。")
 
 @Composable fun PlanetWorkPanel(kind: String, progress: PlanetWorkProgress?, active: Boolean, onCancel: () -> Unit) {
     val moving = active

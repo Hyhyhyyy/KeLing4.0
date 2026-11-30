@@ -81,7 +81,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
     return ()=>{active=false;window.removeEventListener('focus',refresh);};
   },[loadUser,startGuest]);
   if(authError)return <div className="loading-screen" role="alert"><p>{authError}</p><button className="btn btn-primary" onClick={()=>void loadUser()}>重试连接</button><button className="btn" onClick={logout}>退出登录</button><Link className="btn btn-secondary" to="/trial">游客试用 <NavigationArrow direction="right"/></Link></div>;
-  if(!checked||(isLoading&&!isAuthenticated))return <div className="loading-screen" role="status"><div className="loading-spinner"/><p>正在连接账户…</p><Link className="btn btn-secondary" to="/trial">游客试用 <NavigationArrow direction="right"/></Link></div>;
+  if(!checked||(isLoading&&!isAuthenticated))return <div className="loading-screen" role="status"><div className="loading-spinner"/><p>正在连接账号…</p><Link className="btn btn-secondary" to="/trial">游客试用 <NavigationArrow direction="right"/></Link></div>;
   if(!isAuthenticated&&!isGuest)return <Navigate to="/login" replace/>;
   return <>{children}</>;
 };
@@ -93,11 +93,11 @@ const TopNav: React.FC = () => {
   const { user, isGuest } = useAppStore();
 
   const navItems = [
-    { path: '/', icon: 0, label: '首页' },
-    { path: '/voyage', icon: 2, label: '远航' },
+    { path: '/', icon: 0, label: '归港' },
+    { path: '/voyage', icon: 2, label: '星槎' },
     { path: '/greenhouse', icon: 4, label: '星图' },
-    { path: '/base', icon: 5, label: '基地' },
-    { path: '/me', icon: 7, label: '我的' },
+    { path: '/base', icon: 5, label: '舱居' },
+    { path: '/me', icon: 7, label: '行迹' },
   ];
   const activeGroup = location.pathname === '/base' || location.pathname.startsWith('/visual-library') ? '/base'
     : ['/greenhouse', '/knowledge-graph', '/notes'].some(path => location.pathname.startsWith(path)) ? '/greenhouse'
@@ -107,8 +107,8 @@ const TopNav: React.FC = () => {
 
   return (
     <header className="top-nav">
-      <button className="nav-brand" aria-label="返回首页" onClick={() => navigate('/')}>
-        <img src={appPath("/stellar/title_logo.webp")} alt="课灵 KeLing" className="stellar-brand-logo" />
+      <button className="nav-brand" aria-label="返回归港" onClick={() => navigate('/')}>
+        <img src={appPath("/stellar/title_logo.webp")} alt="瀛寰 YINGHUAN" className="stellar-brand-logo" />
       </button>
 
       <nav className="nav-links" aria-label="主导航">
@@ -127,7 +127,7 @@ const TopNav: React.FC = () => {
 
       <div className="nav-user">
         {!isGuest && <Link className="nav-trial-link" to="/trial">游客试用</Link>}
-        <div className="exp-nav-tools">{location.pathname.startsWith('/voyage/runs/') ? <a href="#exp-run-ai-help">本题问星芽</a> : <Link to="/ai">问星芽</Link>}<Link to="/settings">配置 AI</Link><Link to="/voyage/sync">同步</Link></div>
+        <div className="exp-nav-tools">{location.pathname.startsWith('/voyage/runs/') ? <a href="#exp-run-ai-help">本题问重明</a> : <Link to="/ai">问重明</Link>}<Link to="/settings">配置 AI</Link><Link to="/voyage/sync">同步</Link></div>
         <div className="user-stats">
           <span className="stat">Lv. {user?.level || 1}</span>
           <span className="stat crystals">
@@ -139,7 +139,7 @@ const TopNav: React.FC = () => {
           <button aria-label="设置" className="nav-settings-btn" onClick={() => navigate('/settings')}>
             <StellarSprite atlas="modules" index={7} size={26} />
           </button>
-          <button className="user-avatar" aria-label="我的资料" onClick={() => navigate('/profile')}>
+          <button className="user-avatar" aria-label="个人资料" onClick={() => navigate('/profile')}>
             <ExplorerAvatar url={user?.avatarUrl} size={42}/>
           </button>
         </div>

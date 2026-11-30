@@ -39,7 +39,7 @@ fun normalizeEndpoint(value: String): String {
     require(uri.scheme.equals("https", true) && !uri.host.isNullOrBlank() &&
         uri.rawUserInfo == null && uri.rawQuery == null && uri.rawFragment == null &&
         (uri.port == -1 || uri.port in 1..65535) && (path.isEmpty() || Regex("/app/app_[a-z0-9]+").matches(path))) {
-        "请填写 HTTPS 服务地址，例如 https://你的课灵域名/api"
+        "请填写 HTTPS 服务地址，例如 https://你的服务域名/api"
     }
     return "https://${uri.rawAuthority.lowercase(Locale.ROOT)}$path/api"
 }
@@ -49,7 +49,7 @@ suspend fun checkAccountService(client: HttpClient, address: String) {
     val base = normalizeEndpoint(address)
     val health = Json.parseToJsonElement(client.get("$base/health").bodyAsText()).jsonObject
     check(health["status"]?.jsonPrimitive?.content == "ok" && health["version"] != null) {
-        "该地址未返回课灵服务信息，请核对地址"
+        "该地址未返回瀛寰服务信息，请核对地址"
     }
     val ready = Json.parseToJsonElement(client.get("$base/ready").bodyAsText()).jsonObject
     check(ready["status"]?.jsonPrimitive?.content == "ready") { "账号数据库暂不可用，请稍后重试" }

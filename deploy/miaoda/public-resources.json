@@ -142,6 +142,30 @@
       "provenancePath": "assets/stellar/journey-art-provenance.json",
       "delivery": "signed-redirect",
       "provenanceSha256": "9b0f74484b8e30787c2cd1803ebdfd51073b73bd1cdeb5b8a08c2cb113d59392"
+    },
+    {
+      "route": "/stellar/title_logo.webp",
+      "storageBucket": "bucket_aadk4xawzf4xg",
+      "storagePath": "/1883290622934040.webp",
+      "sha256": "2413f85cfb4a8f66c5045a84ef61a36cd4042930079badb025e751e4f8667a35",
+      "bytes": 827872,
+      "sourcePath": "assets/stellar/title_logo.webp",
+      "provenancePath": "assets/stellar/yinghuan-brand-provenance.json",
+      "contentType": "image/webp",
+      "delivery": "signed-redirect",
+      "provenanceSha256": "c29780ab5037390af63ac35e5595c27bf52080606fe88fbf2d03c54b76f41975"
+    },
+    {
+      "route": "/stellar/app_icon.png",
+      "storageBucket": "bucket_aadk4xawzf4xg",
+      "storagePath": "/1883290619426888.png",
+      "sha256": "f73cce2e9f251190deab31e6dfc74637426114e9119d1cbf98e1310961ceaa82",
+      "bytes": 994515,
+      "sourcePath": "assets/stellar/app_icon.png",
+      "provenancePath": "assets/stellar/yinghuan-brand-provenance.json",
+      "contentType": "image/png",
+      "delivery": "signed-redirect",
+      "provenanceSha256": "c29780ab5037390af63ac35e5595c27bf52080606fe88fbf2d03c54b76f41975"
     }
   ]
 }

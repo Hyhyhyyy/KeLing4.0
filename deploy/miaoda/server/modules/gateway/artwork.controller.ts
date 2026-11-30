@@ -17,6 +17,16 @@ export class ArtworkController {
 
   constructor(@Inject(FileService) private readonly files: FileService) {}
 
+  @Get('title_logo.webp')
+  async titleLogo(@Res() res: Response): Promise<void> {
+    await this.redirectArtwork(res, '/1883290622934040.webp', '2413f85cfb4a8f66c5045a84ef61a36cd4042930079badb025e751e4f8667a35');
+  }
+
+  @Get('app_icon.png')
+  async appIcon(@Res() res: Response): Promise<void> {
+    await this.redirectArtwork(res, '/1883290619426888.png', 'f73cce2e9f251190deab31e6dfc74637426114e9119d1cbf98e1310961ceaa82');
+  }
+
   @Get('title_mascots.webp')
   async titleMascots(@Res() res: Response): Promise<void> {
     await this.redirectArtwork(res, ART_PATH, ART_SHA256);

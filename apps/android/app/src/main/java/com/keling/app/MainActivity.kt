@@ -232,7 +232,7 @@ fun LoadingScreen() {
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "课灵",
+                text = "瀛寰",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = EarthBrown
@@ -354,7 +354,7 @@ fun MainAppContent(authViewModel: AuthViewModel, viewModel: AppViewModel, onRetr
         AlertDialog(
             onDismissRequest = { showExitDialog = false },
             title = { Text("退出应用") },
-            text = { Text("确定要退出课灵吗？") },
+            text = { Text("确定要退出瀛寰吗？") },
             confirmButton = {
                 TextButton(onClick = {
                     showExitDialog = false
@@ -650,11 +650,11 @@ private fun KeLingBottomNavigation(
     onNavigate: (String) -> Unit
 ) {
     val items = listOf(
-        BottomNavItem("home", "远航", "🚀"),
+        BottomNavItem("home", "星槎", "🚀"),
         BottomNavItem("star_map", "星图", "🪐"),
-        BottomNavItem("base", "基地", "🛰️"),
-        BottomNavItem("profile", "我的", "👤"),
-        BottomNavItem("account_profile", "资料", "🪪"),
+        BottomNavItem("base", "舱居", "🛰️"),
+        BottomNavItem("profile", "行迹", "👤"),
+        BottomNavItem("account_profile", "账号", "🪪"),
         BottomNavItem("settings", "设置", "⚙"),
         BottomNavItem("dashboard", "总览", "🌌")
     )
@@ -667,7 +667,7 @@ private fun KeLingBottomNavigation(
     Surface(modifier = Modifier.fillMaxWidth(), color = Color(0xFFFFFCF4), shadowElevation = 6.dp) {
         Column(Modifier.navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("学习甲板 · 左右滑动切换", Modifier.weight(1f), color = Color(0xFF52675F), fontSize = 12.sp)
+                Text("星槎甲板 · 左右滑动切换", Modifier.weight(1f), color = Color(0xFF52675F), fontSize = 12.sp)
                 if (showGuestLabel) GuestModeLabel(Modifier.padding(start = 8.dp))
             }
             LazyRow(state = scrollState, modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -784,7 +784,7 @@ fun HomeScreen(
             // ===== 我的知识星球 =====
             item {
                 SectionTitle(
-                    title = "我的知识星球",
+                    title = "我的星球",
                     actionText = if (courses.isNotEmpty()) "查看全部" else null,
                     onAction = { onNavigate("greenhouse") }
                 )
@@ -813,7 +813,7 @@ fun HomeScreen(
             // ===== 今日培育计划 =====
             item {
                 SectionTitle(
-                    title = "今日培育计划",
+                    title = "今日任务",
                     actionText = if (tasks.isNotEmpty()) "查看全部" else null,
                     onAction = { onNavigate("tasks") }
                 )
@@ -993,7 +993,7 @@ private fun AIEngineCard(
             // 文字信息
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "恒星引擎在线",
+                    text = "重明与你同行",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = EarthBrown
@@ -1120,25 +1120,25 @@ private fun QuickEntryGrid(onNavigate: (String) -> Unit) {
     ) {
         QuickEntryButton(
             icon = "🌱",
-            label = "培育温室",
+            label = "星图",
             color = MossGreen,
             onClick = { onNavigate("greenhouse") }
         )
         QuickEntryButton(
             icon = "📜",
-            label = "赏金任务",
+            label = "任务",
             color = StellarOrange,
             onClick = { onNavigate("tasks") }
         )
         QuickEntryButton(
             icon = "🏛️",
-            label = "智慧圣殿",
+            label = "知识资料（待开放）",
             color = MistRose,
             onClick = { onNavigate("temple") }
         )
         QuickEntryButton(
             icon = "🌌",
-            label = "协作星云",
+            label = "协作空间（待开放）",
             color = DuskGold,
             onClick = { onNavigate("nebula") }
         )
@@ -1166,7 +1166,7 @@ private fun EmptyTaskCard(onClick: () -> Unit) {
             Text("🎯", fontSize = 32.sp)
             Spacer(modifier = Modifier.height(Spacing.sm))
             Text(
-                text = "今日暂无培育计划",
+                text = "今天还没有学习任务",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
                 color = EarthBrown
@@ -1947,7 +1947,7 @@ fun GreenhouseScreen(
             // 顶部导航
             item {
                 KeLingTopBar(
-                    title = "培育温室",
+                    title = "星图",
                     onBack = onBack,
                     action = {
                         TextButton(onClick = {
@@ -2255,7 +2255,7 @@ fun GreenhouseCourseScreen(
                 Text("未找到星球详情。", color = EarthBrown)
                 Spacer(modifier = Modifier.height(Spacing.sm))
                 KeLingButton(
-                    text = "返回温室",
+                    text = "返回本地星图",
                     onClick = onBack,
                     color = MossGreen,
                     size = ButtonSize.Small
@@ -2291,10 +2291,10 @@ fun GreenhouseCourseScreen(
                     Text("暂不展示", color = EarthBrownLight)
                 }
             },
-            title = { Text("生成知识图谱？", color = EarthBrown, fontWeight = FontWeight.Bold) },
+            title = { Text("生成知识星图？", color = EarthBrown, fontWeight = FontWeight.Bold) },
             text = {
                 Text(
-                    text = "暂无知识图谱",
+                    text = "暂无知识星图",
                     color = EarthBrownLight
                 )
             }
@@ -2315,7 +2315,7 @@ fun GreenhouseCourseScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
             item {
-                KeLingTopBar(title = "培育温室", onBack = onBack)
+                KeLingTopBar(title = "星图", onBack = onBack)
             }
 
             // 星球成长概览
@@ -2399,7 +2399,7 @@ fun GreenhouseCourseScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "知识图谱",
+                                    text = "知识星图",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = EarthBrown
@@ -2469,7 +2469,7 @@ fun GreenhouseCourseScreen(
 
                             Spacer(modifier = Modifier.height(Spacing.md))
                             KeLingButton(
-                                text = if (nodeCount > 0) "查看完整知识图谱" else "去和恒星引擎添加知识点",
+                                text = if (nodeCount > 0) "查看完整知识星图" else "请重明协助整理知识点",
                                 onClick = {
                                     if (nodeCount > 0) {
                                         viewModel.navigateTo("knowledge_graph")
@@ -2489,20 +2489,20 @@ fun GreenhouseCourseScreen(
                     ) {
                         Column {
                             Text(
-                                text = "还没有形成知识图谱",
+                                text = "还没有形成知识星图",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = EarthBrown
                             )
                             Spacer(modifier = Modifier.height(Spacing.xs))
                             Text(
-                                text = "未形成知识图谱？让恒星引擎来帮忙~",
+                                text = "还没有知识星图？可以请重明协助整理，再由你核对。",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = EarthBrownLight
                             )
                             Spacer(modifier = Modifier.height(Spacing.md))
                             KeLingButton(
-                                text = "去和恒星引擎生成图谱",
+                                text = "请重明协助整理知识星图",
                                 onClick = { showGraphChoiceDialog = true },
                                 color = StellarOrange,
                                 size = ButtonSize.Small
@@ -2580,7 +2580,7 @@ fun TasksScreen(
             // 顶部导航
             item {
                 KeLingTopBar(
-                    title = "赏金任务",
+                    title = "任务",
                     onBack = onBack
                 )
             }
@@ -2870,7 +2870,7 @@ fun TaskDetailScreen(
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        StellarHeading("星舰记录仪", mascot = 5, compact = true, style = MaterialTheme.typography.titleMedium, color = EarthBrownLight)
+                        StellarHeading("航程记录仪", mascot = 5, compact = true, style = MaterialTheme.typography.titleMedium, color = EarthBrownLight)
                         if (isRunning) {
                             com.keling.app.ui.components.StellarSprite("title_mascots", 1, null, Modifier.size(56.dp))
                             Text("学习中", color = MossGreen)
@@ -2900,7 +2900,7 @@ fun TaskDetailScreen(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             KeLingButton(
-                                text = "开启星舰记录仪",
+                                text = "开启航程记录仪",
                                 onClick = {
                                     isRunning = true
                                     viewModel.startTask(task.id)
@@ -2975,7 +2975,7 @@ fun TaskDetailScreen(
                                     color = EarthBrown
                                 )
                                 Text(
-                                    text = "问问恒星引擎吧",
+                                    text = "问问重明",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = EarthBrownLight
                                 )
@@ -3125,7 +3125,7 @@ private fun FinishConfirmDialog(
 @Composable
 fun TempleScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-        KeLingTopBar(title = "智慧圣殿", onBack = onBack)
+        KeLingTopBar(title = "知识资料（待开放）", onBack = onBack)
         Text("尚未开放", style = MaterialTheme.typography.bodyMedium, color = EarthBrownLight)
     }
 }
@@ -3136,7 +3136,7 @@ fun TempleScreen(onBack: () -> Unit) {
 @Composable
 fun NebulaScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-        KeLingTopBar(title = "协作星云", onBack = onBack)
+        KeLingTopBar(title = "协作空间（待开放）", onBack = onBack)
         Text("尚未开放", style = MaterialTheme.typography.bodyMedium, color = EarthBrownLight)
     }
 }
@@ -3266,7 +3266,7 @@ fun ScheduleEditScreen(
 
                 if (courses.isEmpty()) {
                     Text(
-                        text = "请先在培育温室创建课程",
+                        text = "请先在本地星图创建课程",
                         style = MaterialTheme.typography.bodySmall,
                         color = EarthBrownLight,
                         modifier = Modifier.padding(top = Spacing.xs)
@@ -3575,7 +3575,7 @@ fun KnowledgeGraphScreen(
             }
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = course?.name ?: "知识图谱",
+                text = course?.name ?: "知识星图",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Black,
                 color = EarthBrown
@@ -3912,7 +3912,7 @@ fun AIScreen(
             // 标题和状态
             Column {
                 Text(
-                    text = "恒星引擎",
+                    text = "重明 · AI 伙伴",
                     style = MaterialTheme.typography.headlineMedium,
                     color = EarthBrown
                 )
@@ -4029,13 +4029,13 @@ fun AIScreen(
                 shape = MaterialTheme.shapes.large
             ) {
                 val courseName = viewModel.courses.value.firstOrNull { it.id == kgPreviewCourseId }?.name
-                    ?: "知识图谱"
+                    ?: "知识星图"
 
                 val limited = kgPreviewNodes.take(8)
 
                 Column(modifier = Modifier.padding(12.dp)) {
                     Text(
-                        text = "知识图谱已更新（${courseName}）",
+                        text = "知识星图已更新（${courseName}）",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Black,
                         color = EarthBrown

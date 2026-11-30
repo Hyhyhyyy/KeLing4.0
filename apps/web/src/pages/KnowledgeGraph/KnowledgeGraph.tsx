@@ -40,7 +40,7 @@ export default function KnowledgeGraph() {
   if(savingRef.current)return;savingRef.current=true;setLayoutSaving(true);setError('');const scope=sessionId;
   try{
    const current=new Map(nodeRef.current.map(node=>[node.id,node]));
-   if(positions.length!==current.size||new Set(positions.map(p=>p.id)).size!==positions.length||positions.some(p=>!current.has(p.id)||!Number.isFinite(p.positionX)||!Number.isFinite(p.positionY)||p.positionX<0||p.positionX>1||p.positionY<0||p.positionY>1))throw new Error('布局数据已变化，请重新读取图谱。');
+   if(positions.length!==current.size||new Set(positions.map(p=>p.id)).size!==positions.length||positions.some(p=>!current.has(p.id)||!Number.isFinite(p.positionX)||!Number.isFinite(p.positionY)||p.positionX<0||p.positionX>1||p.positionY<0||p.positionY>1))throw new Error('布局数据已变化，请重新读取知识星图。');
    const {data}=await knowledgeAPI.saveLayout(courseId,positions.map(p=>({...p,expectedUpdatedAt:current.get(p.id)!.updatedAt})));
    if(identity.current!==scope)return;const updated=new Map<string,KnowledgeNode>(data.nodes.map((node:KnowledgeNode)=>[node.id,node]));setNodes(old=>old.map(node=>updated.get(node.id)||node));
    if(data.layoutSaved!==true){send('saveError',{message:'课程知识点已变化，请核对新节点后保存布局。'});await loadNodes(true);setNotice('新增或变更的知识点已载入，请核对布局。');return;}
@@ -49,10 +49,10 @@ export default function KnowledgeGraph() {
  },[sessionId,courseId,send,isGuest,loadNodes]);
  useEffect(()=>{const receive=(event:MessageEvent)=>{if(event.origin!==window.location.origin||event.source!==iframeRef.current?.contentWindow)return;const data=event.data;if(!data||data.protocol!==1||typeof data.type!=='string')return;if(data.type==='keling-graph:ready'){setReady(true);return;}if(data.sessionId!==sessionId||data.courseId!==courseId)return;
   if(['keling-graph:readyState','keling-graph:layoutChanged','keling-graph:saveState'].includes(data.type)){setDirty(data.dirty===true);if(data.dirty)setNotice('');}
-  if(data.type==='keling-graph:teachRequested'&&typeof data.nodeId==='string'&&(!dirty||confirm('布局尚未保存，先去教星芽吗？')))navigate(`/greenhouse/${courseId}?teachNode=${encodeURIComponent(data.nodeId)}`);
+  if(data.type==='keling-graph:teachRequested'&&typeof data.nodeId==='string'&&(!dirty||confirm('布局尚未保存，先去教重明吗？')))navigate(`/greenhouse/${courseId}?teachNode=${encodeURIComponent(data.nodeId)}`);
   if(data.type==='keling-graph:editRequested'&&typeof data.nodeId==='string')edit(data.nodeId);
   if(data.type==='keling-graph:saveRequested'&&Array.isArray(data.positions))void saveLayout(data.positions);
-  if(data.type==='keling-graph:error')setError(typeof data.message==='string'?data.message:'图谱加载失败');
+  if(data.type==='keling-graph:error')setError(typeof data.message==='string'?data.message:'知识星图加载失败');
  };window.addEventListener('message',receive);return()=>window.removeEventListener('message',receive);},[courseId,sessionId,edit,saveLayout,navigate,dirty]);
  useEffect(()=>{if(!dirty)return;const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
  const reload=()=>{if(!dirty||confirm('重新读取会放弃未保存的布局，继续吗？'))void loadNodes(false);};
@@ -63,10 +63,10 @@ export default function KnowledgeGraph() {
  }
  async function handleDeleteNode(){if(saving||!editingNode||!confirm('确定要删除这个知识点吗？'))return;setSaving(true);const scope=sessionId;try{await knowledgeAPI.deleteNode(editingNode.id);learningChanged();if(identity.current===scope&&await loadNodes(true)){setShowEditDialog(false);setEditingNode(null);}}catch(e){if(identity.current===scope)setError(assistantError(e));}finally{if(identity.current===scope)setSaving(false);}}
  return <div className="knowledge-graph-container">
-  <header className="graph-header"><button className="back-btn" onClick={()=>{if(!dirty||confirm('布局尚未保存，离开图谱吗？'))navigate(-1);}}><NavigationArrow direction="left"/>返回</button><div className="header-info"><ModuleTitle kind="courses">{course?.name||'知识图谱'}</ModuleTitle></div><div className="graph-header-actions"><button className="btn btn-secondary" disabled={layoutSaving||saving} onClick={reload}>重新读取</button><button className="btn btn-primary" disabled={layoutSaving||saving||isLoading} onClick={()=>{setEditingNode(null);setDraft(blankDraft());setShowEditDialog(true);setError('');}}><Plus size={18}/>添加知识点</button></div></header>
+  <header className="graph-header"><button className="back-btn" onClick={()=>{if(!dirty||confirm('布局尚未保存，离开知识星图吗？'))navigate(-1);}}><NavigationArrow direction="left"/>返回</button><div className="header-info"><ModuleTitle kind="courses">{course?.name||'知识星图'}</ModuleTitle></div><div className="graph-header-actions"><button className="btn btn-secondary" disabled={layoutSaving||saving} onClick={reload}>重新读取</button><button className="btn btn-primary" disabled={layoutSaving||saving||isLoading} onClick={()=>{setEditingNode(null);setDraft(blankDraft());setShowEditDialog(true);setError('');}}><Plus size={18}/>添加知识点</button></div></header>
   {error&&<p role="alert" className="graph-notice graph-error">{error}</p>}{notice&&<p role="status" className="graph-notice">{notice}</p>}
   {isLoading&&<p role="status" className="graph-loading">正在读取知识点…</p>}
-  <iframe key={sessionId} ref={iframeRef} className="shared-graph-editor" title="课灵知识关系编辑器" src={appPath('/graph-editor/index.html')} referrerPolicy="no-referrer"/>
+  <iframe key={sessionId} ref={iframeRef} className="shared-graph-editor" title="瀛寰知识星图编辑器" src={appPath('/graph-editor/index.html')} referrerPolicy="no-referrer"/>
       {/* 编辑对话框 */}
       {showEditDialog && (
         <div className="dialog-overlay" onClick={() => { if (!saving) setShowEditDialog(false); }}>

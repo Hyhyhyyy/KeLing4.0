@@ -17,11 +17,11 @@ import './Tasks.css';
 import '../../components/Journey.css';
 
 const TASK_TYPES: { value: TaskType; label: string; icon: number; color: string }[] = [
-  { value: 'DAILY_CARE', label: '日常照料', icon: 4, color: '#85CDA9' },
-  { value: 'DEEP_EXPLORATION', label: '深度探索', icon: 0, color: '#E8A87C' },
-  { value: 'REVIEW_RITUAL', label: '复习仪式', icon: 3, color: '#8CAFA3' },
-  { value: 'BOUNTY', label: '悬赏任务', icon: 8, color: '#D6B878' },
-  { value: 'RESCUE', label: '紧急救援', icon: 7, color: '#D78D7A' },
+  { value: 'DAILY_CARE', label: '日常任务', icon: 4, color: '#85CDA9' },
+  { value: 'DEEP_EXPLORATION', label: '深入学习', icon: 0, color: '#E8A87C' },
+  { value: 'REVIEW_RITUAL', label: '复习任务', icon: 3, color: '#8CAFA3' },
+  { value: 'BOUNTY', label: '挑战任务', icon: 8, color: '#D6B878' },
+  { value: 'RESCUE', label: '紧急任务', icon: 7, color: '#D78D7A' },
 ];
 
 const TASK_STATUS_CONFIG: Record<TaskStatus, { label: string; color: string }> = {
@@ -133,7 +133,7 @@ const Tasks: React.FC = () => {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
       >
-        <ModuleTitle kind="tasks">学习任务 · 轨道专注</ModuleTitle>
+        <ModuleTitle kind="tasks">任务 · 安排与计时</ModuleTitle>
 
       </motion.div>
 
@@ -242,14 +242,14 @@ const Tasks: React.FC = () => {
 
                     {/* 操作按钮 */}
                     <div className="task-actions">
-                      <AskAssistantButton source={{ kind: 'task', id: task.id }} prompt="请根据这项任务，帮我拆解可以执行的学习步骤，解释可能的难点，并给出开始第一步的方法。" disabled={busy||timer.busy} label={`带着任务“${task.title}”问 AI`}>问 AI</AskAssistantButton>
+                      <AskAssistantButton source={{ kind: 'task', id: task.id }} prompt="请根据这项任务，帮我拆解可以执行的学习步骤，解释可能的难点，并给出开始第一步的方法。" disabled={busy||timer.busy} label={`带着任务“${task.title}”问重明`}>问重明</AskAssistantButton>
                       {(task.status === 'PENDING' || (task.status === 'IN_PROGRESS' && (activeTimer !== task.id || !running))) && (
                         <button
                           disabled={busy||timer.busy}
                           className="action-btn start"
                           onClick={() => handleStartTask(task.id)}
-                          title={activeTimer === task.id && timer.session?.status === 'PAUSED' ? '继续记录' : '开启星舰记录仪'}
-                          aria-label={`${activeTimer === task.id && timer.session?.status === 'PAUSED' ? '继续记录' : '开启星舰记录仪'}：${task.title}`}
+                          title={activeTimer === task.id && timer.session?.status === 'PAUSED' ? '继续记录' : '开启航程记录仪'}
+                          aria-label={`${activeTimer === task.id && timer.session?.status === 'PAUSED' ? '继续记录' : '开启航程记录仪'}：${task.title}`}
                         >
                           <Play size={16} />
                         </button>
@@ -318,7 +318,7 @@ const Tasks: React.FC = () => {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="dialog-header">
-                <SectionTitle kind="tasks">创建培育任务</SectionTitle>
+                <SectionTitle kind="tasks">创建任务</SectionTitle>
                 <button className="close-btn" aria-label="关闭创建任务" disabled={busy||timer.busy} onClick={() => { if (!busy) setShowCreateDialog(false); }}>
                   <X size={20} />
                 </button>

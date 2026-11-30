@@ -47,7 +47,7 @@ fun PastoralSettingsScreen(
                     Button(onClick = { showKeyPanel = true }, modifier = Modifier.fillMaxWidth()) { Text("配置模型") }
                 } }
                 item { SettingsCard("账户与记录") {
-                    OutlinedButton(onClick = onNavigateToProfile, modifier = Modifier.fillMaxWidth()) { Text("个人资料") }
+                    OutlinedButton(onClick = onNavigateToProfile, modifier = Modifier.fillMaxWidth()) { Text("账号资料") }
                     OutlinedButton(onClick = onNavigateToAchievements, modifier = Modifier.fillMaxWidth()) { Text("学习成就") }
                     TextButton(onClick = { confirmExit = !confirmExit }) { Text(if (guest != null) "退出试用并清空" else "退出登录") }
                     if (confirmExit) {
@@ -57,7 +57,7 @@ fun PastoralSettingsScreen(
                     }
                 } }
                 item { SettingsCard("帮助与版本") {
-                    Text("课灵 ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleMedium)
+                    Text("瀛寰 ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleMedium)
                     OutlinedButton(onClick = {
                         checking = true; updateStatus = null; latest = null
                         scope.launch {
@@ -77,9 +77,11 @@ fun PastoralSettingsScreen(
                     }
                     UsageGuideButton(Modifier.fillMaxWidth())
                     OutlinedButton(onClick = { uri.openUri("https://github.com/Hyhyhyyy/KeLing4.0/issues") }, modifier = Modifier.fillMaxWidth()) { Text("意见反馈") }
-                    TextButton(onClick = { showAbout = !showAbout }) { Text(if (showAbout) "收起" else "关于课灵") }
+                    TextButton(onClick = { showAbout = !showAbout }) { Text(if (showAbout) "收起" else "关于瀛寰") }
                     if (showAbout) {
-                        Text("课灵 · AI 学习与知识管理", style = MaterialTheme.typography.titleMedium)
+                        Text("瀛寰 · 与重明同行", style = MaterialTheme.typography.titleMedium)
+                        Text("瀛寰是世界，星槎是探索载具与随行之家，重明是与你同行的 AI 伙伴。用星图整理课程与资料，用航记留下想法，在行迹回看记录，回舱居照料生活。")
+                        Text("《博物志》卷十：‘天河与海通。’《拾遗记》卷一记重明鸟，亦记人们‘或刻木，或铸金，为此鸟之状’。本应用据此创作星际载具与机械伙伴，并非古籍原貌复原。完整原句、来源及改编说明见使用指南。", style = MaterialTheme.typography.bodySmall)
                         OutlinedButton(onClick = { uri.openUri(PUBLIC_WEB_URL) }, modifier = Modifier.fillMaxWidth()) { Text("访问网页版") }
                     }
                 } }

@@ -21,11 +21,11 @@ import kotlinx.coroutines.delay
             Row(verticalAlignment = Alignment.CenterVertically) {
                 StellarSprite("title_mascots", 5, null, Modifier.size(64.dp))
                 Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                    Text("星舰记录仪", style = MaterialTheme.typography.titleLarge)
+                    Text("航程记录仪", style = MaterialTheme.typography.titleLarge)
                     if (active) Text(timer!!.courseName, style = MaterialTheme.typography.titleMedium)
                 }
             }
-            Text("开启后记录学习时长，线下自学也可使用", style = MaterialTheme.typography.bodySmall)
+            Text("开启后记录本次学习时长，线下自学也可使用；时长不等于知识掌握。", style = MaterialTheme.typography.bodySmall)
             if (active) {
                 val timer = requireNotNull(timer)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -41,7 +41,7 @@ import kotlinx.coroutines.delay
                 }
                 if (courseId != null && timer.courseId != courseId) Text("请先保存当前学习，再开始其他课程", style = MaterialTheme.typography.bodySmall)
             } else {
-                StellarActionButton("开启星舰记录仪", { courseId?.let { vm.start(it, taskId) } }, Modifier.fillMaxWidth(), !state.busy && state.loaded && courseId != null)
+                StellarActionButton("开启航程记录仪", { courseId?.let { vm.start(it, taskId) } }, Modifier.fillMaxWidth(), !state.busy && state.loaded && courseId != null)
                 if (courseId == null) Text("先选择一门课程", style = MaterialTheme.typography.bodySmall)
             }
             state.notice?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
@@ -59,7 +59,7 @@ import kotlinx.coroutines.delay
         else {
             Text("已点亮 ${value.mastered} / ${value.total} 个知识点", style = MaterialTheme.typography.titleMedium)
             LinearProgressIndicator(progress = { value.ratio.toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
-            Text("教星芽通过的当前知识点", style = MaterialTheme.typography.bodySmall)
+            Text("教重明通过的当前知识点", style = MaterialTheme.typography.bodySmall)
         }
     }
 }

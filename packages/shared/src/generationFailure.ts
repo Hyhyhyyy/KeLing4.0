@@ -24,7 +24,7 @@ export const generationReasonDefinitions = {
   QUESTION_DUPLICATED: { codes: ['INVALID_PLANET', 'INVALID_QUESTION'], message: '生成的题目标识、选项或参考答案存在不允许的重复。' },
   REFERENCE_INVALID: { codes: ['INVALID_PLANET', 'INVALID_QUESTION'], message: '生成内容的引用未对应到本次有效资料。' },
   PREREQUISITE_INVALID: { codes: ['INVALID_PLANET', 'INVALID_QUESTION'], message: '区域先修关系或补充练习的关联不符合要求。' },
-  GRAPH_INVALID: { codes: ['INVALID_PLANET', 'INVALID_QUESTION'], message: '知识图谱的节点或关系无效，或层级存在循环。' },
+  GRAPH_INVALID: { codes: ['INVALID_PLANET', 'INVALID_QUESTION'], message: '知识星图的节点或关系无效，或层级存在循环。' },
   CONTENT_TOO_LARGE: { codes: ['INVALID_PLANET', 'INVALID_QUESTION'], message: '生成内容超过了本次星球的容量限制。' },
   REVIEW_QUOTE_MISMATCH: { codes: ['CONTENT_REVIEW_INVALID'], message: '审核引用未能逐字对应到实际材料。' },
   REVIEW_COVERAGE_INCOMPLETE: { codes: ['CONTENT_REVIEW_INVALID'], message: '审核未完整覆盖应检查的题目、区域或知识点。' },
@@ -38,7 +38,7 @@ export const generationReasonDefinitions = {
 export type GenerationFailureReason = keyof typeof generationReasonDefinitions;
 type Definition = [GenerationFailure['category'], string, string, boolean];
 const definitions: Record<string, Definition> = {
-  CLIENT_NETWORK: ['network', '本机暂时未能连接到星际中控，后台任务状态尚不能确认。', '恢复连接后可重新搜索。', true],
+  CLIENT_NETWORK: ['network', '本机暂时未能连接到服务，后台任务状态尚不能确认。', '恢复连接后可重新搜索。', true],
   CLIENT_TIMEOUT: ['timeout', '本次等待已结束，尚不能确认后台任务是否完成。', '可稍后重新读取或重新搜索。', true],
   TIMEOUT: ['timeout', '这一步等待服务响应超时。', '请稍后重试；减少主题范围也可能缩短等待。', true],
   RATE_LIMITED: ['rate_limit', '当前请求过于频繁。', '请等正在进行的任务结束，稍后再试。', true],

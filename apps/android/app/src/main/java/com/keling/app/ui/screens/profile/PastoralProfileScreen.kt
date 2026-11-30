@@ -487,7 +487,7 @@ private fun StatisticsSection(
                 StatCard(
                     icon = "📝",
                     value = "${statistics.totalNotes}",
-                    label = "学习笔记",
+                    label = "航记",
                     modifier = Modifier.weight(1f)
                 )
             }

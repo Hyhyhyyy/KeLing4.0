@@ -49,7 +49,7 @@ async function ensureProgress(tx: Tx, userId: string, courseId: string) {
 }
 async function seedSources(tx: Tx, userId: string, courseId: string): Promise<SourceRef[]> {
   const materialId = `seed:binary-tree:${courseId}`, content = CHAPTER.materialParagraphs.join('\n\n');
-  const version = await tx.materialVersion.upsert({ where: { userId_materialId_version: { userId, materialId, version: 1 } }, create: { userId, courseId, materialId, version: 1, title: CHAPTER.materialTitle, format: 'SEED', content, contentHash: digest(content), parserVersion: 'seed-1', sourceName: '课灵原创材料；算法参考来源见章节说明' }, update: {} });
+  const version = await tx.materialVersion.upsert({ where: { userId_materialId_version: { userId, materialId, version: 1 } }, create: { userId, courseId, materialId, version: 1, title: CHAPTER.materialTitle, format: 'SEED', content, contentHash: digest(content), parserVersion: 'seed-1', sourceName: '瀛寰原创材料；算法参考来源见章节说明' }, update: {} });
   if (version.deletedAt) fail('CONTENT_STALE', '首章材料已移除，请恢复或重新确认材料');
   let start = 0; const result: SourceRef[] = [];
   for (let i = 0; i < CHAPTER.materialParagraphs.length; i++) {
@@ -148,11 +148,11 @@ export async function leaseRun(db: PrismaClient, userId: string, runId: string, 
 }
 export async function rewards(db: PrismaClient, userId: string, now = new Date()) { return transaction(db, async tx => ({ account: await lockAccount(tx, userId, now), grants: await tx.rewardGrant.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: 300 }) })); }
 export async function baseCommand(db: PrismaClient, userId: string, input: { opId: string; expectedRevision: number; decorationId: string; action: 'BUY' | 'EQUIP' }, now = new Date()) {
-  versionInput(input.expectedRevision); if (!['BUY', 'EQUIP'].includes(input.action)) fail('VALIDATION', '基地操作无效', 400);
+  versionInput(input.expectedRevision); if (!['BUY', 'EQUIP'].includes(input.action)) fail('VALIDATION', '舱居操作无效', 400);
   return transaction(db, async tx => { const account = await lockAccount(tx, userId, now), op = await previousOperation(tx, userId, input.opId, 'BASE', userId, input); if (op.previous) return { ...op.previous, replayed: true };
-    if (account.revision !== input.expectedRevision) fail('VERSION_CONFLICT', '基地余额或装饰已变化，请刷新');
+    if (account.revision !== input.expectedRevision) fail('VERSION_CONFLICT', '舱居余额或装饰已变化，请刷新');
     const result = applyDecoration(account, input.action, input.decorationId); let grant = null;
-    if (result.cost) grant = await tx.rewardGrant.create({ data: { userId, stableKey: 'purchase:' + input.decorationId, kind: 'PURCHASE', exp: 0, crystals: -result.cost, ruleVersion: RULES.version, reason: '确定性基地装饰购买', sourceId: input.decorationId } });
+    if (result.cost) grant = await tx.rewardGrant.create({ data: { userId, stableKey: 'purchase:' + input.decorationId, kind: 'PURCHASE', exp: 0, crystals: -result.cost, ruleVersion: RULES.version, reason: '确定性舱居装饰购买', sourceId: input.decorationId } });
     await saveAccount(tx, userId, result.account); const receipt = { account: result.account, grant, replayed: false }; await record(tx, userId, input.opId, 'BASE', userId, input, op.hash, receipt); return receipt; });
 }
 export async function courseEvidence(db: PrismaClient, userId: string, courseId: string) {

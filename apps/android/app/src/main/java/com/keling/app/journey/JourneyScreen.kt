@@ -39,14 +39,14 @@ import java.time.ZoneId
  var error by remember(token){mutableStateOf<String?>(null)}
  var notice by remember(token){mutableStateOf<String?>(null)}
  var slot by remember{mutableIntStateOf(0)}
- var section by remember(initialTab){mutableStateOf(if(initialTab=="base")"家园" else if(initialTab=="achievements")"成就" else "形象")}
+ var section by remember(initialTab){mutableStateOf(if(initialTab=="base")"舱居" else if(initialTab=="achievements")"成就" else "形象")}
  fun refresh(){scope.launch{busy=true;error=null;try{catalog=api.catalog();profile=api.profile();avatarUrl=WorkspaceApi().profile(token).user.avatarUrl}catch(e:CancellationException){throw e}catch(e:Exception){error=e.message?:"读取失败，请重试"}finally{busy=false}}}
  fun save(next:JourneyState,avatarChanged:Boolean=false){if(busy)return;scope.launch{busy=true;error=null;notice=null;try{profile=api.save(next,avatarChanged);if(avatarChanged)avatarUrl="journey:${next.avatarId}";notice=if(token.startsWith("guest-memory:"))"已暂存" else "已保存"}catch(e:CancellationException){throw e}catch(e:Exception){error=e.message?:"保存失败，请重新读取"}finally{busy=false}}}
  LaunchedEffect(token){refresh()}
  StellarTheme { Surface(Modifier.fillMaxSize()) {
   LazyColumn(Modifier.fillMaxSize().padding(horizontal=16.dp),verticalArrangement=Arrangement.spacedBy(14.dp),contentPadding=PaddingValues(vertical=12.dp)) {
-   item { Column { StellarHeading(if(initialTab=="base")"星图家园" else "我的远航",mascot=7);UsageGuideButton() } }
-   item { Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf("形象","家园","成就").forEach{label->FilterChip(section==label,{section=label},label={Text(label)})};TextButton(onClick=::refresh,enabled=!busy){Text("重读")}} }
+   item { Column { StellarHeading(if(initialTab=="base")"舱居" else "行迹",mascot=7);UsageGuideButton() } }
+   item { Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf("形象","舱居","成就").forEach{label->FilterChip(section==label,{section=label},label={Text(label)})};TextButton(onClick=::refresh,enabled=!busy){Text("刷新")}} }
    if(busy)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
    error?.let{item{Text(it,color=MaterialTheme.colorScheme.error)}}
    notice?.let{item{Text(it,color=MaterialTheme.colorScheme.primary)}}
@@ -62,13 +62,13 @@ import java.time.ZoneId
      Text("${p.achievements.count{it.unlocked}} / ${p.achievements.size} 航行成就",style=MaterialTheme.typography.bodySmall)
     } } }
     if(section=="形象") {
-     item{StellarSectionTitle("选择探索者",motif=7)}
+     item{StellarSectionTitle("选择形象",motif=7)}
      item{LazyRow(horizontalArrangement=Arrangement.spacedBy(10.dp)){items(c.avatars,key={it.id}){item->Column(Modifier.width(106.dp).border(if(item.id==s.avatarId&&avatarUrl?.startsWith("stellar:")!=true)2.dp else 1.dp,MaterialTheme.colorScheme.outline,RoundedCornerShape(8.dp)).clickable(enabled=!busy){save(s.copy(avatarId=item.id),avatarChanged=true)}.padding(8.dp),horizontalAlignment=Alignment.CenterHorizontally){JourneyArt("journey_avatars",item.index,item.name,Modifier.size(82.dp));Text(item.name,fontSize=13.sp,textAlign=TextAlign.Center)}}}}
      item{RewardPicker("头像星环","journey_frames",c.frames,p.owned.frameIds,s.frameId,busy,c.achievements,{id->save(s.copy(frameId=id))})}
      item{RewardPicker("成就称号","journey_titles",c.titles,p.owned.titleIds,s.titleId,busy,c.achievements,{id->save(s.copy(titleId=id))})}
      item{OutlinedButton(onClick={onNavigate("account_profile")},modifier=Modifier.fillMaxWidth()){Text("账号资料")}}
     }
-    if(section=="家园") {
+    if(section=="舱居") {
      item{Text("选择位置，再布置家具",style=MaterialTheme.typography.bodyMedium)}
      item{Box(Modifier.fillMaxWidth().height(300.dp).background(Color(0xFF123249),RoundedCornerShape(12.dp))){
       StellarArt("expedition_base",null,Modifier.fillMaxSize(),ContentScale.Crop)
@@ -92,7 +92,7 @@ import java.time.ZoneId
      items(p.achievements,key={it.id}){a->Card{Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=Alignment.CenterVertically){JourneyArt("journey_furniture",a.index,null,Modifier.size(76.dp));Column(Modifier.weight(1f).padding(start=10.dp)){Text(a.name,style=MaterialTheme.typography.titleMedium);Text(a.description,fontSize=13.sp);LinearProgressIndicator(progress=a.progress.toFloat()/a.target,modifier=Modifier.fillMaxWidth().padding(vertical=6.dp));Text(if(a.unlocked)"已解锁 · 头像框 / 称号 / 家具" else "${a.progress} / ${a.target}",fontSize=12.sp)}}}}
     }
     item{JourneyDailyCard(token)}
-    item{Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(onClick={onNavigate("tasks")},modifier=Modifier.weight(1f)){Text("星舰记录仪")};OutlinedButton(onClick={onNavigate("report")},modifier=Modifier.weight(1f)){Text("学习轨迹")}}}
+    item{Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(onClick={onNavigate("tasks")},modifier=Modifier.weight(1f)){Text("航程记录仪")};OutlinedButton(onClick={onNavigate("report")},modifier=Modifier.weight(1f)){Text("学习记录")}}}
    }
   }
  } }
@@ -133,7 +133,7 @@ import java.time.ZoneId
     Text("打卡浅绿 · 学习暖金",fontSize=10.sp,lineHeight=14.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
    }
   }
-  Text("本月 ${calendar?.totals?.completedTasks?:0} 项完成 · ${calendar?.totals?.notesCreated?:0} 篇笔记",fontSize=12.sp,lineHeight=17.sp)
+  Text("本月 ${calendar?.totals?.completedTasks?:0} 项完成 · ${calendar?.totals?.notesCreated?:0} 篇航记",fontSize=12.sp,lineHeight=17.sp)
   error?.let{Text(it,color=MaterialTheme.colorScheme.error,fontSize=12.sp,lineHeight=17.sp)}
  }}
 }

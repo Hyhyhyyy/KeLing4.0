@@ -294,7 +294,7 @@
         "code": "INVALID_PLANET",
         "category": "format",
         "stage": "review",
-        "message": "知识图谱的节点或关系无效，或层级存在循环。",
+        "message": "知识星图的节点或关系无效，或层级存在循环。",
         "suggestion": "请补充具体学习范围后重试。",
         "retryable": true,
         "reasons": [
@@ -309,7 +309,7 @@
         "code": "INVALID_QUESTION",
         "category": "format",
         "stage": "review",
-        "message": "知识图谱的节点或关系无效，或层级存在循环。",
+        "message": "知识星图的节点或关系无效，或层级存在循环。",
         "suggestion": "请调整这道题的要求后重试。",
         "retryable": true,
         "reasons": [

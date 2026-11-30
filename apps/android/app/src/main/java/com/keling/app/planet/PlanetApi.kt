@@ -66,7 +66,7 @@ class PlanetApi(private val token: String, private val client: HttpClient = Keli
         }
         val result = awaitAiResult(client, response, TrialAnswer.serializer(), if (guest == null) token else null, baseUrl)
         guest?.ensureOpen()
-        require(result.answer.isNotBlank()) { "星芽没有返回内容，请重试" }
+        require(result.answer.isNotBlank()) { "重明没有返回内容，请重试" }
         return result
     }
     suspend fun generate(input: GeneratePlanetInput, onProgress: (PlanetWorkProgress) -> Unit = {}): GeneratedPlanet {

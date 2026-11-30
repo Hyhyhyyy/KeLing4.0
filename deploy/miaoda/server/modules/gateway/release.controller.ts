@@ -3,12 +3,12 @@ import type { Response } from 'express';
 
 // Frozen only after the same APK is uploaded and its SHA-256 is verified on GitHub.
 export const currentAndroidRelease = {
-  versionCode: 41,
-  versionName: '4.6.3-visual-rc1',
+  versionCode: 42,
+  versionName: '4.7.0-yinghuan-rc1',
   updateUrl: 'https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/download/android',
-  updateLog: '学习导航、探索练习、教星芽与学习状态配上对应星芽；开启星舰记录仪记录学习时长。星球图像每次生成一张后直接展示，不再自动核验或重绘，不满意可追加要求重绘。',
-  fileSize: 85589731,
-  sha256: 'c0f4befa752986063a8aeffcfcbd85c574636c6e3a2dd459d028d9a21da0a0fd',
+  updateLog: '课灵现更名为瀛寰。乘星槎探索，与重明同行；更新品牌图标、双端导航、四幕故事和典籍说明。账号、课程、笔记和学习记录沿用原有保存规则。',
+  fileSize: 86658235,
+  sha256: '510a43a8ad0e38b6b88462ecc3a3a5f1db76bcf10d86ea3a0c3d27c132a2acde',
 };
 
 @Controller('api/app')

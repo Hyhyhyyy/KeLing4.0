@@ -351,7 +351,7 @@ fun EnhancedTasksHeader(onBack: () -> Unit) {
             }
         }
 
-        StellarHeading("任务与专注", mascot = 5, compact = true,
+        StellarHeading("任务与计时", mascot = 5, compact = true,
             modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleLarge,
             color = EarthBrown, fontWeight = FontWeight.Bold)
 
@@ -930,7 +930,7 @@ fun EnhancedEmptyState(
     val (icon, title, description) = when (filterType) {
         1 -> Triple("📋", "没有待执行任务", "暂无待办")
         2 -> Triple("🏆", "暂无完成记录", "暂无已完成任务")
-        else -> Triple("🎯", "培育计划板空空的", "暂无任务")
+        else -> Triple("🎯", "今天还没有任务", "暂无任务")
     }
 
     Surface(

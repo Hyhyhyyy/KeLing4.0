@@ -81,7 +81,7 @@ const achievementDefinitions: Achievement[] = [
   ['streak_7', '周周坚持', '连续学习7天', '🌟', 'STREAK', 150, 30, 7],
   ['streak_30', '月度之星', '连续学习30天', '💫', 'STREAK', 500, 200, 30],
   ['knowledge_10', '知识收集者', '解锁10个知识点', '📚', 'EXPLORATION', 80, 30, 10],
-  ['notes_5', '笔记达人', '创建5篇学习笔记', '📝', 'LEARNING', 100, 30, 5],
+  ['notes_5', '航记达人', '创建5篇航记', '📝', 'LEARNING', 100, 30, 5],
 ].map(row => ({ id: String(row[0]), name: String(row[1]), description: String(row[2]), icon: String(row[3]),
   category: row[4] as Achievement['category'], rewardEnergy: Number(row[5]), rewardCrystals: Number(row[6]), maxProgress: Number(row[7]), requirement: '' }));
 function studyDate(offsetDays = 0) {
@@ -317,7 +317,7 @@ export async function handleGuestData(method: string, path: string, data: Input 
         w.user.totalStudyMinutes += minutes; w.studyRecords.push({date:studyDate().replace(/^(....)(..)(..)$/,'$1-$2-$3'),minutes});
         const course = w.courses.find(c => c.id === task.courseId);
         if (course) { course.totalStudyMinutes += minutes; course.lastStudiedAt = task.completedAt; course.updatedAt = guestTimestamp(course.updatedAt); }
-        result = { task, rewards: { energy: 0, crystals: 0, exp: 0 }, alreadyCompleted: false, message: '已记录学习；证据与建设奖励由远征结算。' };
+        result = { task, rewards: { energy: 0, crystals: 0, exp: 0 }, alreadyCompleted: false, message: '已记录学习；证据与建设奖励由探索练习结算。' };
       }
     }
   } else if (path === '/notes' && verb === 'GET') result = { notes: [...w.notes].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)) };
@@ -330,14 +330,14 @@ export async function handleGuestData(method: string, path: string, data: Input 
     for (const key of note.relatedNodeIds) requiredItem(w.nodes, key, '知识点');
     w.notes.push(note); result = { message: '创建成功', note };
   } else if (/^\/notes\/[^/]+$/.test(path)) {
-    const note = requiredItem(w.notes, path.split('/')[2], '笔记');
+    const note = requiredItem(w.notes, path.split('/')[2], '航记');
     if (verb === 'GET') result = { note };
     if (verb === 'DELETE') { w.notes = w.notes.filter(n => n.id !== note.id); result = { message: '删除成功' }; }
     if (verb === 'PUT') {
       if (has(data, 'expectedUpdatedAt')) {
         const expected = text(data, 'expectedUpdatedAt', '', 100);
-        if (!Number.isFinite(Date.parse(expected))) return guestDataError(400, '笔记版本格式无效');
-        if (Date.parse(expected) !== Date.parse(note.updatedAt)) return guestDataError(409, '笔记已在另一处修改，请保留草稿并刷新后再保存');
+        if (!Number.isFinite(Date.parse(expected))) return guestDataError(400, '航记版本格式无效');
+        if (Date.parse(expected) !== Date.parse(note.updatedAt)) return guestDataError(409, '航记已在另一处修改，请保留草稿并刷新后再保存');
       }
       const next = { title: text(data, 'title', note.title, 180, has(data, 'title')).trim(), content: text(data, 'content', note.content, 50000, has(data, 'content')),
         tags: strings(data, 'tags', note.tags, 20, 50), reviewCount: number(data, 'reviewCount', note.reviewCount, 0, 100000, true), updatedAt: guestTimestamp(note.updatedAt) };

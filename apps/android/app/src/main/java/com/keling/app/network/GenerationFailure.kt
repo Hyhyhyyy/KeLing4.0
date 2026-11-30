@@ -20,7 +20,7 @@ private val failureReasonDefinitions = mapOf(
     "QUESTION_DUPLICATED" to FailureReasonDefinition(setOf("INVALID_PLANET", "INVALID_QUESTION"), "生成的题目标识、选项或参考答案存在不允许的重复。"),
     "REFERENCE_INVALID" to FailureReasonDefinition(setOf("INVALID_PLANET", "INVALID_QUESTION"), "生成内容的引用未对应到本次有效资料。"),
     "PREREQUISITE_INVALID" to FailureReasonDefinition(setOf("INVALID_PLANET", "INVALID_QUESTION"), "区域先修关系或补充练习的关联不符合要求。"),
-    "GRAPH_INVALID" to FailureReasonDefinition(setOf("INVALID_PLANET", "INVALID_QUESTION"), "知识图谱的节点或关系无效，或层级存在循环。"),
+    "GRAPH_INVALID" to FailureReasonDefinition(setOf("INVALID_PLANET", "INVALID_QUESTION"), "知识星图的节点或关系无效，或层级存在循环。"),
     "CONTENT_TOO_LARGE" to FailureReasonDefinition(setOf("INVALID_PLANET", "INVALID_QUESTION"), "生成内容超过了本次星球的容量限制。"),
     "REVIEW_QUOTE_MISMATCH" to FailureReasonDefinition(setOf("CONTENT_REVIEW_INVALID"), "审核引用未能逐字对应到实际材料。"),
     "REVIEW_COVERAGE_INCOMPLETE" to FailureReasonDefinition(setOf("CONTENT_REVIEW_INVALID"), "审核未完整覆盖应检查的题目、区域或知识点。"),
@@ -93,6 +93,6 @@ fun generationFailureText(value: GenerationFailure): String {
     return (safe.stage?.let { generationStageLabels.getValue(it) + "：" } ?: "") + safe.message + safe.suggestion
 }
 fun clientGenerationFailure(code: String): GenerationFailure = if (code == "CLIENT_TIMEOUT")
-    GenerationFailure("CLIENT_TIMEOUT", "timeout", "手机等待课灵服务响应超时。", "输入与原内容已保留，请稍后重试。", true, origin = "client")
-else GenerationFailure("CLIENT_NETWORK", "network", "手机暂时无法连接课灵服务。", "请检查手机网络后重试。", true, origin = "client")
+    GenerationFailure("CLIENT_TIMEOUT", "timeout", "手机等待瀛寰服务响应超时。", "输入与原内容已保留，请稍后重试。", true, origin = "client")
+else GenerationFailure("CLIENT_NETWORK", "network", "手机暂时无法连接瀛寰服务。", "请检查手机网络后重试。", true, origin = "client")
 fun generationHttpFallbackCode(status: Int): String? = when (status) { 401 -> "AUTH_REQUIRED"; 408, 504 -> "TIMEOUT"; 429 -> "RATE_LIMITED"; else -> null }

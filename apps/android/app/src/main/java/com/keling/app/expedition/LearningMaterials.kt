@@ -152,7 +152,7 @@ class LearningApi(private val token: String, private val client: HttpClient = Ke
                     .append(source.text).append("\n\n")
             }
         }
-        require(content.length <= 50000) { "回答与来源超过笔记长度限制，请缩小提问范围" }
+        require(content.length <= 50000) { "回答与来源超过航记长度限制，请缩小提问范围" }
         WorkspaceApi(client, origin).saveNote(token, null, WorkspaceNoteInput("资料辅导 · ${question.trim()}".take(180), content,
             sourceType = "AI_GENERATED", tags = listOf("资料辅导", "AI建议")))
     }

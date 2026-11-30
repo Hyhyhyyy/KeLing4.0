@@ -7,38 +7,38 @@ import './Guide.css';
 
 const modules: { id: string; title: string; kind: TitleKind; route: string; action: string; steps: string[]; result: string }[] = [
   {
-    id: 'voyage', title: '远航 · 生成学习星球', kind: 'voyage', route: '/start', action: '开始远航',
+    id: 'voyage', title: '星槎 · 生成学习星球', kind: 'voyage', route: '/start', action: '开始远游',
     steps: [
       '输入主题，选择探索语境、目前基础与 6、12 或 18 题；学习目标可留空。',
-      '点「生成我的学习星球」，等待联网检索。创建前查看语义辨析、资料来源与知识星图，点击知识点查看内容。',
+      '点「生成学习星球」，等待联网检索。创建前查看语义辨析、资料来源与知识星图，点击知识点查看内容。',
       '核对区域和练习，点「确认星球，开始探索」。练习支持单选、多选、判断、填空、排序与简答；简答提交后对照参考答案完成自核。',
-      '学过之后进入「教星芽」：先讲解，回应星芽追问，再检查复述、解释新情境，回看仍需补讲的地方。查阅讲义会记入本轮记录。',
+      '学过之后进入「教重明」：先讲解，回应重明追问，再检查复述、解释新情境，回看仍需补讲的地方。查阅讲义会记入本轮记录。',
       '题目需调整时，展开「调整这道练习」，输入反馈并重新生成。外观需调整时，展开「调整星球外观」，追加提示并重新绘制。',
     ],
-    result: '完成练习后，把理解保存为航行日志，把下一步加入学习任务。',
+    result: '完成练习后，把理解保存为航记，把下一步加入学习任务。',
   },
   {
     id: 'courses', title: '星图 · 整理课程资料', kind: 'courses', route: '/greenhouse', action: '打开星图',
     steps: [
-      '打开「星图」，创建或选择课程。在课程详情可添加知识节点、打开图谱或逐点教星芽。通过讲解核对的节点才会点亮；增删知识点或修改内容后，比例按当前图谱重新计算。',
+      '打开「星图」，创建或选择课程。在课程详情可添加知识节点、打开知识星图或逐点教重明。通过讲解核对的节点才会点亮；增删知识点或修改内容后，比例按当前知识星图重新计算。',
       '在课程详情找到「课程资料」，展开「导入资料」。填写标题，选择 TXT、Markdown、文字 PDF，或直接粘贴原文。',
-      '点「上传到课灵并预览」，核对解析内容后点「保存资料」。文件上限 512 KiB，PDF 最多 50 页，原文最多 10 万字符。',
-      '勾选已保存的资料，点「提取知识点」。核对名称、内容与来源，再点「确认加入」；随后可打开知识图谱查看。',
+      '点「上传到瀛寰并预览」，核对解析内容后点「保存资料」。文件上限 512 KiB，PDF 最多 50 页，原文最多 10 万字符。',
+      '勾选已保存的资料，点「提取知识点」。核对名称、内容与来源，再点「确认加入」；随后可打开知识星图查看。',
     ],
     result: '原文与知识点分别保存。点「为这门学科生成星球」可另外生成探索练习。',
   },
   {
-    id: 'assistant', title: '问星芽 · 带着资料提问', kind: 'ai', route: '/ai', action: '打开问星芽',
+    id: 'assistant', title: '问重明 · 带着资料提问', kind: 'ai', route: '/ai', action: '打开问重明',
     steps: [
-      '默认使用课灵公共模型。也可从课程的「AI 辅导」、已保存笔记的「问 AI」或任务的「问 AI」进入。',
+      '默认使用瀛寰公共模型。也可从课程的「问重明」、已保存航记的「问重明」或任务的「问重明」进入。',
       '核对将要附带的资料与问题，按需要刷新或移除资料；使用临时问答时也可编辑摘录，再点「发送」。',
-      '阅读回答并核查来源；有用的内容点「保存笔记」或「加入笔记」，再到笔记页整理。',
+      '阅读回答并核查来源；有用的内容点「保存航记」或「加入航记」，再到航记页整理。',
       '要追问导入原文，在课程详情的「课程资料」中勾选资料，展开「资料 AI 问答」，先预览引用片段，同意发送后再提问。',
     ],
-    result: 'AI 回答需要核查。临时问答的回答不会自动成为笔记，发送前请确认所选服务商与资料范围。',
+    result: 'AI 回答需要核查。临时问答的回答不会自动成为航记，发送前请确认所选服务商与资料范围。',
   },
   {
-    id: 'planning', title: '智能编排 · 把目标变成任务', kind: 'voyage', route: '/agent', action: '打开智能编排',
+    id: 'planning', title: '航程计划 · 把目标变成任务', kind: 'voyage', route: '/agent', action: '打开航程计划',
     steps: [
       '选择课程，填写学习目标、目标日期与每日时长。缺少知识点时，展开「添加课程与资料」补充内容。',
       '公共模型就绪后即可规划；游客也可展开「使用自己的 API Key」选择已有模型。',
@@ -51,58 +51,58 @@ const modules: { id: string; title: string; kind: TitleKind; route: string; acti
     id: 'schedule', title: '规则排程 · 安排学习时间', kind: 'tasks', route: '/greenhouse', action: '到课程安排时间',
     steps: [
       '在课程详情展开「安排学习目标 · 规则排程」，填写开始与截止日期、每日时长、可用时段和休息时间。',
-      '游客先勾选同意向课灵排程服务发送时段与任务信息，再点「计算预览」。此步骤不需要 AI 模型。',
+      '游客先勾选同意向瀛寰排程服务发送时段与任务信息，再点「计算预览」。此步骤不需要 AI 模型。',
       '检查新增任务、已有任务与尚未安排的内容。排不下时，增加可用时间或延后截止；修改条件后重新预览。',
-      '确认时间合适后点「添加任务」，再进入「任务与星舰记录仪」执行。',
+      '确认时间合适后点「添加任务」，再进入「任务与航程记录仪」执行。',
     ],
-    result: '预览不会写入任务。规则排程需要连接课灵服务，时间按北京时间安排。',
+    result: '预览不会写入任务。规则排程需要连接瀛寰服务，时间按北京时间安排。',
   },
   {
-    id: 'tasks', title: '任务 · 星舰记录仪', kind: 'tasks', route: '/tasks', action: '打开任务与星舰记录仪',
+    id: 'tasks', title: '任务 · 航程记录仪', kind: 'tasks', route: '/tasks', action: '打开任务与航程记录仪',
     steps: [
-      '从远航的「任务与星舰记录仪」进入，或在首页点「全部任务」。可创建任务，也可查看已确认的学习计划。',
-      '先选择课程，点「开启星舰记录仪」才记录学习时长；线下自学、离开页面后也可继续。',
+      '从星槎的「任务与航程记录仪」进入，或在归港点「全部任务」。可创建任务，也可查看已确认的学习计划。',
+      '先选择课程，点「开启航程记录仪」才记录学习时长；线下自学、离开页面后也可继续。',
       '点「暂停记录」暂歇，点「继续记录」接续；结束时点「结束并保存」。同一账号只有一段进行中的计时，可跨端恢复。',
     ],
     result: '计时时长进入日历，余秒保留累计。未计时完成任务只记录任务。游客计时限当前页面会话，刷新或退出会清空。',
   },
   {
-    id: 'notes', title: '笔记 · 留下自己的理解', kind: 'notes', route: '/notes', action: '打开学习笔记',
+    id: 'notes', title: '航记 · 留下自己的理解', kind: 'notes', route: '/notes', action: '打开航记',
     steps: [
-      '首页点「资料与笔记」，再点「新笔记」，填写标题与正文后点「保存」。',
+      '归港点「资料与航记」，再点「新航记」，填写标题与正文后点「保存」。',
       '已有文件可用「导入 MD / TXT」，上限 200 KB；导入到编辑区后仍需点「保存」。',
-      '修改已保存笔记后，先保存再点「问 AI」。临时草稿或保存失败时，可先点「导出草稿」保留 Markdown 文件。',
+      '修改已保存航记后，先保存再点「问重明」。临时草稿或保存失败时，可先点「导出草稿」保留 Markdown 文件。',
     ],
-    result: '笔记列表可搜索标题和正文。游客笔记只留在本次试用中，重要内容请及时导出。',
+    result: '航记列表可搜索标题和正文。游客航记只留在本次试用中，重要内容请及时导出。',
   },
   {
-    id: 'base', title: '基地 · 回看成长', kind: 'settings', route: '/base', action: '打开基地',
+    id: 'base', title: '舱居空间 · 回看成长', kind: 'settings', route: '/base', action: '打开舱居空间',
     steps: [
-      '在「远航成就」查看10项挑战。创建第一颗知识星球、保存笔记或积累学习时间，达到条件后解锁对应家具、头像框与称号。',
-      '进入「星图家园」，找到已解锁的家具，点「放入家园」。点击家园中的家具可收起，再重新布置。',
+      '在「探索成就」查看10项挑战。创建第一颗知识星球、保存航记或积累学习时间，达到条件后解锁对应家具、头像框与称号。',
+      '进入「舱居」，找到已解锁的家具，点「放入舱居空间」。点击家园中的家具可收起，再重新布置。',
       '点「学习证据」查看作答记录与来源，再决定下一次练习目标。',
     ],
     result: '家具由成就解锁，无需购买；未完成的成就会显示实际进度。',
   },
   {
-    id: 'growth', title: '我的 · 记录与统计', kind: 'profile', route: '/me', action: '打开我的',
+    id: 'growth', title: '行迹 · 记录与统计', kind: 'profile', route: '/me', action: '打开行迹',
     steps: [
-      '进入「我的」，可调整叙事浓度、减少动效，或记录线下学习的内容、时长与笔记。',
-      '点「学习统计」查看已有任务与学习记录；点「学习证据」查看远征作答。',
-      '点「个人资料」选择10款探索者形象，装备已解锁的头像框与称号。首页打卡旁的日历可查看当天学习分钟、任务及打卡记录。',
+      '进入「行迹」，可调整叙事浓度、减少动效，或记录线下学习的内容、时长与航记。',
+      '点「探索回顾」查看已有任务与学习记录；点「学习证据」查看探索练习作答。',
+      '点「个人资料」选择10款探索者形象，装备已解锁的头像框与称号。归港打卡旁的日历可查看当天学习分钟、任务及打卡记录。',
     ],
     result: '线下学习按自述记录，统计与徽章应结合实际作答理解，不等同于考试成绩。',
   },
 ];
 
 const questions = [
-  { question: '没有课程，或没有学习记录？', answer: '先进入远航，输入想探索的主题并生成第一颗知识星球；也可到星图创建自己的课程。完成练习、保存笔记或添加任务后，对应列表才会出现内容。新账号没有游客的试用记录。' },
-  { question: 'AI 无法发送，或一直没有回答？', answer: '公共模型连接失败时可重试；自带 Key 请核对服务商、模型 ID 与所属区域。需要资料时先完成预览；笔记有未保存修改时先保存。获取到模型目录不代表已获得模型调用权限，可用简短问题检查。停止等待后，已经发出的请求仍可能计费。' },
-  { question: '智能编排提示服务未配置？', answer: '点击重试检查公共模型连接。游客也可使用自己的 API Key；模型失败时保留学习目标，重新生成后再确认。' },
-  { question: '资料解析失败，或知识点不对？', answer: '确认文件未超过大小和页数限制，并能复制出文字；扫描图片 PDF 请先转成可选中文字的文档。编辑原文后重新预览，知识点候选需要自己核对，再确认加入图谱。' },
+  { question: '没有课程，或没有学习记录？', answer: '先进入星槎，输入想探索的主题并生成第一颗知识星球；也可到星图创建自己的课程。完成练习、保存航记或添加任务后，对应列表才会出现内容。新账号没有游客的试用记录。' },
+  { question: 'AI 无法发送，或一直没有回答？', answer: '公共模型连接失败时可重试；自带 Key 请核对服务商、模型 ID 与所属区域。需要资料时先完成预览；航记有未保存修改时先保存。获取到模型目录不代表已获得模型调用权限，可用简短问题检查。停止等待后，已经发出的请求仍可能计费。' },
+  { question: '航程计划提示服务未配置？', answer: '点击重试检查公共模型连接。游客也可使用自己的 API Key；模型失败时保留学习目标，重新生成后再确认。' },
+  { question: '资料解析失败，或知识点不对？', answer: '确认文件未超过大小和页数限制，并能复制出文字；扫描图片 PDF 请先转成可选中文字的文档。编辑原文后重新预览，知识点候选需要自己核对，再确认加入知识星图。' },
   { question: '出现离线、待同步或记录冲突？', answer: '打开「同步」，先导出重要草稿，联网后点「立即同步」。有冲突时进入对应作答核对最新记录；「停止重试」会保留草稿，不会撤销已提交的结果。游客请先导出，刷新会清空本次数据。' },
   { question: '网页与手机内容不同，怎么办？', answer: '先确认两端使用同一账号且网络正常，再检查是否保存成功、是否仍有待同步操作。游客空间不会跨端延续；账号计时可跨端恢复；不要靠反复切换账号处理尚未保存的草稿。' },
-  { question: 'Android 上的按钮在哪里？', answer: '底部有「远航、星图、基地、我的、资料、设置、总览」。远航 10 分钟的按钮叫「开始远征」，作答后点「提交答案」；任务点「开始专注」，结束后点「结束并确认时长」并保存。同步失败时点「重试同步」。本页其余步骤按网页按钮名称说明。' },
+  { question: 'Android 上的按钮在哪里？', answer: '手机端导航包含「星槎、星图、舱居、行迹、账号、设置、总览」。进入星槎选择主题，完成练习后提交作答；使用「航程记录仪」记录真实学习时长，结束后保存。同步失败时点「重试同步」。两端按各自界面操作，保存与同步状态以实际提示为准。' },
 ];
 
 export default function Guide() {
@@ -115,13 +115,13 @@ export default function Guide() {
   return <div className="guide-page">
     <a className="guide-skip" href="#guide-content">跳到使用指南</a>
     <header className="guide-nav">
-      <Link to="/explore" aria-label="课灵介绍"><img src={appPath('/stellar/title_logo.webp')} alt="课灵 KeLing" width="146" height="64"/></Link>
-      <nav aria-label="指南导航"><Link to="/explore">课灵首页</Link><Link className="guide-primary" to={entry}>{entryLabel}<NavigationArrow/></Link></nav>
+      <Link to="/explore" aria-label="瀛寰介绍"><img src={appPath('/stellar/title_logo.webp')} alt="瀛寰 YINGHUAN" width="146" height="64"/></Link>
+      <nav aria-label="指南导航"><Link to="/explore">瀛寰介绍</Link><Link className="guide-primary" to={entry}>{entryLabel}<NavigationArrow/></Link></nav>
     </header>
     <main id="guide-content" className="guide-content" tabIndex={-1}>
       <section className="guide-hero" aria-labelledby="guide-title">
-        <div><span className="guide-kicker">星芽的学习手册</span><ModuleTitle kind="notes" id="guide-title">课灵使用指南</ModuleTitle>
-          <p>先完成一次远航，再把课程资料、提问和计划连成自己的学习过程。</p>
+        <div><span className="guide-kicker">重明的同行手册</span><ModuleTitle kind="notes" id="guide-title">瀛寰使用指南</ModuleTitle>
+          <p>先完成一次远游，再把课程资料、提问和计划连成自己的学习过程。</p>
           <div className="guide-actions"><a className="guide-primary" href="#guide-start">从这里开始<NavigationArrow direction="down"/></a><Link className="guide-secondary" to={entry}>{entryLabel}<NavigationArrow/></Link></div>
         </div>
         <img className="guide-scroll-art" src={appPath('/stellar/guide_scroll.webp')} width="1536" height="1024" alt="" aria-hidden="true"/>
@@ -131,14 +131,24 @@ export default function Guide() {
         {[['guide-start', '首次上手'], ['guide-modules', '功能地图'], ['guide-save', '保存与账号'], ['guide-ai', '连接 AI'], ['guide-questions', '常见问题']].map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
       </nav>
 
+      <section id="guide-world" className="guide-section" aria-labelledby="guide-world-title">
+        <h2 id="guide-world-title">瀛寰是世界，星槎载你远行，重明与你同行</h2>
+        <p>瀛寰，是人们在星海中建立的生活世界。你从蓬莱登上星槎，与重明探索，也带着见闻归来。这段未来历史是我们的原创故事。</p>
+        <p>星槎是探索载具与随行之家，也是选择主题的入口；星图整理课程与资料，航记留下笔记，舱居用来布置家园，行迹是个人主页与探索记录。问重明可以讨论问题，教重明让你讲解、核对理解。</p>
+        <h3>古书里的来处</h3>
+        <p>《博物志》卷十：“旧说云：天河与海通。”星槎借乘槎通往天河的想象而来。<a href="https://bowuzhi.5000yan.com/juanshi/" target="_blank" rel="noreferrer">阅读原文</a></p>
+        <p>《拾遗记》卷一：“或刻木，或铸金，为此鸟之状，置于门户之间。”重明从守门的铸鸟意象，成为随家园登上星槎的机械伙伴。原典形容它“状如鸡，鸣似凤”；圆头机械鸟是未来改编，头顶嫩芽是原创的家园标记与叶形天线。<a href="https://www.zhonghuashu.com/wiki/拾遺記/卷一" target="_blank" rel="noreferrer">阅读原文</a></p>
+        <p>《瀛寰志略·凡例》：“转不如近时闽粤人游南洋者所纪录为可据。”这部地理著作给我们认识世界、核查见闻的启发；把瀛寰延伸为星际世界，是本应用的创作。<a href="https://www.zhonghuashu.com/wiki/瀛寰志略/凡例" target="_blank" rel="noreferrer">阅读原文</a></p>
+        <p>重明是 AI 伙伴，可能出错。故事中的星槎与机体不代表现实航天、机器人或多人共享世界功能。</p>
+      </section>
       <section id="guide-start" className="guide-section" aria-labelledby="guide-start-title" tabIndex={-1}>
         <SectionTitle kind="voyage" id="guide-start-title">第一次，先走这三步</SectionTitle>
         <ol className="guide-first-steps">
           <li><span className="guide-step-number" aria-hidden="true">01</span><h3>进入学习空间</h3><p>点「游客试用」即可体验。已登录或正在试用时，点「返回学习空间」继续当前内容。</p><Link to={entry}>{entryLabel}<NavigationArrow/></Link></li>
-          <li><span className="guide-step-number" aria-hidden="true">02</span><h3>生成自己的知识星球</h3><p>输入主题，选择语境与题量。联网检索后，先查看知识星图和来源，再确认开启。</p><Link to="/voyage">打开远航<NavigationArrow/></Link></li>
-          <li><span className="guide-step-number" aria-hidden="true">03</span><h3>探索、练习、留下理解</h3><p>阅读区域内容，完成练习并查看解析。需要调整时可重生单题或重绘形象，再把理解保存为航行日志。</p><a href="#guide-modules">查看操作步骤<NavigationArrow direction="down"/></a></li>
+          <li><span className="guide-step-number" aria-hidden="true">02</span><h3>生成自己的知识星球</h3><p>输入主题，选择语境与题量。联网检索后，先查看知识星图和来源，再确认开启。</p><Link to="/voyage">打开星槎<NavigationArrow/></Link></li>
+          <li><span className="guide-step-number" aria-hidden="true">03</span><h3>探索、练习、留下理解</h3><p>阅读区域内容，完成练习并查看解析。需要调整时可重生单题或重绘形象，再把理解保存为航记。</p><a href="#guide-modules">查看操作步骤<NavigationArrow direction="down"/></a></li>
         </ol>
-        <p className="guide-note">公共模型就绪后即可生成学习星球；二叉树示例无需模型。游客数据刷新或退出后清空，重要笔记请先导出。</p>
+        <p className="guide-note">公共模型就绪后即可生成学习星球；二叉树示例无需模型。游客数据刷新或退出后清空，重要航记请先导出。</p>
       </section>
 
       <section id="guide-modules" className="guide-section" aria-labelledby="guide-modules-title" tabIndex={-1}>
@@ -152,16 +162,16 @@ export default function Guide() {
 
       <section id="guide-save" className="guide-section" aria-labelledby="guide-save-title" tabIndex={-1}>
         <SectionTitle kind="profile" id="guide-save-title">怎样留下学习成果</SectionTitle>
-        <div className="guide-save-grid"><article><h3>游客 · 随时体验</h3><p>无需账号，课程、笔记、任务与练习保留在本次试用中。站内打开指南再返回，不会重开试用；刷新、关闭或退出会清空。</p><p>需要保留文字，先到笔记页「导出草稿」；作答草稿可在「同步」页导出。</p></article>
-          <article><h3>账号 · 接着学习</h3><p>登录同一账号，可在网页和手机读取已保存的课程、任务与笔记。看到「已保存」或同步成功后，再换设备继续。</p><p>游客记录不会自动转入账号。未保存的编辑和待同步草稿，请先处理；账号计时可换端继续。</p><Link to="/login">账号登录<NavigationArrow/></Link></article></div>
+        <div className="guide-save-grid"><article><h3>游客 · 随时体验</h3><p>无需账号，课程、航记、任务与练习保留在本次试用中。站内打开指南再返回，不会重开试用；刷新、关闭或退出会清空。</p><p>需要保留文字，先到航记页「导出草稿」；作答草稿可在「同步」页导出。</p></article>
+          <article><h3>账号 · 接着学习</h3><p>登录同一账号，可在网页和手机读取已保存的课程、任务与航记。看到「已保存」或同步成功后，再换设备继续。</p><p>游客记录不会自动转入账号。未保存的编辑和待同步草稿，请先处理；账号计时可换端继续。</p><Link to="/login">账号登录<NavigationArrow/></Link></article></div>
       </section>
 
       <section id="guide-ai" className="guide-section guide-ai" aria-labelledby="guide-ai-title" tabIndex={-1}>
         <ModuleTitle kind="ai" as="h2" id="guide-ai-title">连接自己的 AI</ModuleTitle>
-        <ol className="guide-ai-steps"><li><strong>打开「问星芽」的「临时问答」。</strong>在同一面板选择服务商，粘贴 API Key；需要时填写服务地址与所属区域。</li>
+        <ol className="guide-ai-steps"><li><strong>打开「问重明」的「临时问答」。</strong>在同一面板选择服务商，粘贴 API Key；需要时填写服务地址与所属区域。</li>
           <li><strong>获取并选择聊天模型。</strong>点「获取模型」，再选模型；服务商未提供目录时，可填写已开通的模型 ID。</li>
           <li><strong>发一个简短问题。</strong>核对发送范围与可能产生的费用，点「发送」；真正收到回答后，再继续带资料提问。</li></ol>
-        <p>星球生成、学习会话、资料辅导与智能编排默认使用公共模型。自己的 API Key 只保存在当前内存，离开配置面板、刷新或退出后可能需要重新填写。回答需自行核查；想保留时请点「保存笔记」。</p>
+        <p>星球生成、学习会话、资料辅导与航程计划默认使用公共模型。自己的 API Key 只保存在当前内存，离开配置面板、刷新或退出后可能需要重新填写。回答需自行核查；想保留时请点「保存航记」。</p>
         <div className="guide-actions"><Link className="guide-primary" to="/ai?mode=personal">打开临时问答<NavigationArrow/></Link><a href="#guide-module-planning">查看计划说明<NavigationArrow direction="up"/></a></div>
       </section>
 
@@ -170,8 +180,8 @@ export default function Guide() {
         {questions.map(item => <details key={item.question}><summary>{item.question}</summary><p>{item.answer}</p></details>)}
         <Link to="/voyage/sync">打开草稿与同步<NavigationArrow/></Link>
       </section>
-      <section className="guide-ready"><ModuleTitle kind="home" as="h2">现在，开始自己的远航</ModuleTitle><Link className="guide-primary" to={entry}>{entryLabel}<NavigationArrow/></Link></section>
+      <section className="guide-ready"><ModuleTitle kind="home" as="h2">现在，开始你的远游</ModuleTitle><Link className="guide-primary" to={entry}>{entryLabel}<NavigationArrow/></Link></section>
     </main>
-    <footer className="guide-footer"><span>课灵 · 学习从一次理解开始</span><Link to="/explore">返回课灵首页<NavigationArrow direction="left"/></Link><a href="#guide-content">回到顶部<NavigationArrow direction="up"/></a></footer>
+    <footer className="guide-footer"><span>瀛寰 · 从好奇出发，把理解留下</span><Link to="/explore">返回瀛寰介绍<NavigationArrow direction="left"/></Link><a href="#guide-content">回到顶部<NavigationArrow direction="up"/></a></footer>
   </div>;
 }

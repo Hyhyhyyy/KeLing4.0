@@ -203,6 +203,6 @@ class AssistantViewModel(private val token: String, private val api: AssistantAp
     }
     fun saveNote(id: String) = action { generation ->
         api.saveNote(token, id)
-        update(generation) { it.copy(notice = if (token.startsWith("guest-memory:")) "笔记已保存" else "笔记已保存") }
+        update(generation) { it.copy(notice = if (token.startsWith("guest-memory:")) "航记已保存" else "航记已保存") }
     }
 }

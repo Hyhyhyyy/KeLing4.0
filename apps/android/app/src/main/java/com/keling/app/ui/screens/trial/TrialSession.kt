@@ -111,7 +111,7 @@ class TrialSession(private val api: TrialApi = TrialApi()) {
                     TrialConcept("IP 与路由", "IP 地址用于网络寻址，路由器根据目的地址及路由表选择转发方向。具体设备配置应查阅设备和课程的正式资料。"),
                     TrialConcept("学习验证", "先画出两台主机与一台路由器的拓扑，再解释每个端口的网络归属；核对端口配置。")))),
             tasks = listOf(TrialTask("sample-task", "画一棵二叉树并写遍历顺序", "创建 A 为根、B 和 C 为孩子的树，分别写出三种遍历，再用定义核对。", 15)),
-            notes = listOf(TrialNote("sample-note", "我的第一份试用笔记", "内置示例：前序、中序、后序的差异在于访问根节点的时机。"))
+            notes = listOf(TrialNote("sample-note", "我的第一份试用航记", "内置示例：前序、中序、后序的差异在于访问根节点的时机。"))
         )
     }
 }

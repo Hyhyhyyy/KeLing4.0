@@ -65,6 +65,6 @@ fun planetRecoveryRoute(value: GenerationFailure): PlanetRecoveryRoute = when {
     value.category in setOf("configuration", "access") -> PlanetRecoveryRoute("模型航线尚未接通", "检查配置后重新尝试")
     value.category in setOf("network", "timeout", "rate_limit") || value.code == "RESEARCH_UNAVAILABLE" -> PlanetRecoveryRoute("星际乱流", "继续搜索")
     value.category == "review" || value.code == "CONTENT_REVIEW_INVALID" -> PlanetRecoveryRoute("乱星磁暴", "校准锚点，重新搜索")
-    else -> PlanetRecoveryRoute("黑洞边界", "补充语境，重新探索")
+    else -> PlanetRecoveryRoute("待探索记录", "补充语境，重新探索")
 }
-const val PLANET_REPORT_RECORDED = "该星球目前在黑洞的另一端，已记录至星际开发者中控，等待联盟星舰开辟后再来探索。"
+const val PLANET_REPORT_RECORDED = "已保存为待探索记录。你可以稍后恢复主题和设置，补充资料后重新尝试。报告保存不表示人工已接单。"

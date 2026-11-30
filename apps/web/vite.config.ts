@@ -24,31 +24,31 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['stellar/app_icon.png'],
       manifest: {
-        name: '课灵 - AI学习助手',
-        short_name: '课灵',
-        description: '一款AI驱动的学习管理应用，让学习像培育星球一样有趣',
+        name: '瀛寰',
+        short_name: '瀛寰',
+        description: '与 AI 伙伴重明探索感兴趣的主题，整理资料、练习讲解，并记录自己的航程。',
         theme_color: '#14263D',
         background_color: '#FFF6DF',
         display: 'standalone',
         orientation: 'any',
         scope: publicBase,
         start_url: publicBase,
-        icons: [{ src: 'stellar/app_icon.png?v=planet-20261030', sizes: '1254x1254', type: 'image/png', purpose: 'any' }],
+        icons: [{ src: 'stellar/app_icon.png?v=yinghuan-20261130', sizes: '1254x1254', type: 'image/png', purpose: 'any' }],
         categories: ['education', 'productivity'],
         shortcuts: [
           {
-            name: 'AI助手',
-            short_name: 'AI',
-            description: '与AI学习助手对话',
+            name: '问重明',
+            short_name: '重明',
+            description: '向重明提问，核对资料与回答。',
             url: publicBase + 'ai',
-            icons: [{ src: 'stellar/app_icon.png?v=planet-20261030', sizes: '1254x1254' }]
+            icons: [{ src: 'stellar/app_icon.png?v=yinghuan-20261130', sizes: '1254x1254' }]
           },
           {
-            name: '星球温室',
-            short_name: '温室',
-            description: '培育你的知识星球',
+            name: '星图',
+            short_name: '星图',
+            description: '查看课程与知识星球，整理知识联系。',
             url: publicBase + 'greenhouse',
-            icons: [{ src: 'stellar/app_icon.png?v=planet-20261030', sizes: '1254x1254' }]
+            icons: [{ src: 'stellar/app_icon.png?v=yinghuan-20261130', sizes: '1254x1254' }]
           }
         ]
       },

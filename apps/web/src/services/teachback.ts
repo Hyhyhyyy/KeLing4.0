@@ -10,7 +10,7 @@ const base=(import.meta.env.VITE_API_BASE_URL||'/api').replace(/\/+$/,'')+'/lear
 const guestTokens=new Map<string,string>(),guestSessions=new Map<string,TeachbackSession>();
 subscribeGuestSession(()=>{guestTokens.clear();guestSessions.clear();});
 const identity=()=>getGuestSessionId()?`guest:${getGuestSessionId()}`:`account:${localStorage.getItem('token')||''}`;
-const messages:Record<string,string>={UNAUTHORIZED:'登录已失效，请重新登录。',SOURCE_CHANGED:'讲义已更新，请开启一份新的教学记录。',STALE_SOURCE:'讲义已更新，请开启一份新的教学记录。',VERSION_CONFLICT:'教学记录已更新，请重新读取后继续。',REVISION_CONFLICT:'教学记录已更新，请重新读取后继续。',NOT_CONFIGURED:'星芽尚未连接可用模型，请稍后再试。',NOT_FOUND:'这份教学记录暂时无法读取。',ROUND_LIMIT:'这份记录已完成三轮，可开启新的教学记录。',RATE_LIMITED:'请求较多，请稍后再试。',TIMEOUT:'星芽回应超时，你的讲述已保留。'};
+const messages:Record<string,string>={UNAUTHORIZED:'登录已失效，请重新登录。',SOURCE_CHANGED:'讲义已更新，请开启一份新的教学记录。',STALE_SOURCE:'讲义已更新，请开启一份新的教学记录。',VERSION_CONFLICT:'教学记录已更新，请重新读取后继续。',REVISION_CONFLICT:'教学记录已更新，请重新读取后继续。',NOT_CONFIGURED:'重明尚未连接可用模型，请稍后再试。',NOT_FOUND:'这份教学记录暂时无法读取。',ROUND_LIMIT:'这份记录已完成三轮，可开启新的教学记录。',RATE_LIMITED:'请求较多，请稍后再试。',TIMEOUT:'重明回应超时，你的讲述已保留。'};
 Object.assign(messages,{TEACHBACK_CONFLICT:messages.VERSION_CONFLICT,TEACHBACK_STALE_SOURCE:messages.SOURCE_CHANGED,TEACHBACK_LIMIT:messages.ROUND_LIMIT,TEACHBACK_ROUND_COMPLETE:'本轮已进入教学回看，可以再教一轮。'});
 function checkScope(scope:string){if(identity()!==scope)throw new Error('学习空间已切换，旧请求已停止。');}
 function sessionResponse(value:unknown):TeachbackSessionResponse {

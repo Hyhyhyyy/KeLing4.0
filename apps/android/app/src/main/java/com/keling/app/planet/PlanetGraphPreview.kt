@@ -56,7 +56,7 @@ fun planetPreviewGraph(draft: PlanetDraft): GraphDocument? {
         }
         error?.let { message ->
             Text(message, color = MaterialTheme.colorScheme.error)
-            if (graph != null) OutlinedButton(onClick = { error = null; loaded = false; refresh++ }) { Text("重新载入星图") }
+            if (graph != null) OutlinedButton(onClick = { error = null; loaded = false; refresh++ }) { Text("重新载入知识星图") }
         }
     } }
 }

@@ -23,5 +23,5 @@ export default function AskAssistantButton({ source, prompt, children, className
       if (!accountId || disabled) return;
       const key = beginAssistantLaunch(accountId, source, prompt);
       navigate('/ai', { state: { assistantContextEntry: key } });
-    }}>{children || '带着资料问 AI'}</button>;
+    }}>{children || '带着资料问重明'}</button>;
 }

@@ -1,0 +1,173 @@
+{
+  "date": "2026-11-30",
+  "source_of_truth": "02-典籍原句与改编说明.md",
+  "sources": [
+    {
+      "id": "S01",
+      "title": "太微与远游：出发地的来处",
+      "excerpts": [
+        "召丰隆使先导兮，问太微之所居。"
+      ],
+      "links": [
+        {
+          "title": "识典古籍《楚辞·远游》",
+          "url": "https://www.shidianguji.com/ens/book/HY0588/chapter/1km2h4f7vaask"
+        },
+        {
+          "title": "中国哲学书电子化计划“太微垣”条目",
+          "url": "https://ctext.org/datawiki.pl?if=gb&remap=gb&res=751918"
+        }
+      ],
+      "note": "完整版本、原意、改编及核验层次以02文档为准",
+      "document": "02-典籍原句与改编说明.md"
+    },
+    {
+      "id": "S02",
+      "title": "望舒：同行的引路者",
+      "excerpts": [
+        "前望舒使先驱兮，后飞廉使奔属。",
+        "望舒，月御也。"
+      ],
+      "links": [
+        {
+          "title": "维基文库《离骚经》",
+          "url": "https://zh.wikisource.org/zh-hans/離騷經"
+        },
+        {
+          "title": "王逸《楚辞章句》卷一",
+          "url": "https://zh.wikisource.org/zh-hans/楚辭章句/卷01"
+        }
+      ],
+      "note": "完整版本、原意、改编及核验层次以02文档为准",
+      "document": "02-典籍原句与改编说明.md"
+    },
+    {
+      "id": "S03",
+      "title": "列星：知识关系的形象",
+      "excerpts": [
+        "日月安属，列星安陈。"
+      ],
+      "links": [
+        {
+          "title": "识典古籍《天问》",
+          "url": "https://www.shidianguji.com/book/HY0588/chapter/1km2h4evdvqcn"
+        }
+      ],
+      "note": "完整版本、原意、改编及核验层次以02文档为准",
+      "document": "02-典籍原句与改编说明.md"
+    },
+    {
+      "id": "S04",
+      "title": "宇与宙：空间和经历",
+      "excerpts": [
+        "往古来今谓之宙，四方上下谓之宇，道在其间，而莫知其所。"
+      ],
+      "links": [
+        {
+          "title": "识典《齐俗训》篇章",
+          "url": "https://www.shidianguji.com/book/SBCK089/chapter/1j713d4p5d4b7_25"
+        },
+        {
+          "title": "可读取该句和来源版本的条目",
+          "url": "https://www.shidianguji.com/mingju/7623716205085802547"
+        }
+      ],
+      "note": "完整版本、原意、改编及核验层次以02文档为准",
+      "document": "02-典籍原句与改编说明.md"
+    },
+    {
+      "id": "S05",
+      "title": "若木与日光",
+      "excerpts": [
+        "折若木以拂日兮，聊逍遥以相羊。",
+        "若木，在昆仑西极，其华照下地。"
+      ],
+      "links": [
+        {
+          "title": "维基文库《离骚经》",
+          "url": "https://zh.wikisource.org/zh-hans/離騷經"
+        },
+        {
+          "title": "王逸《楚辞章句》卷一页面",
+          "url": "https://zh.wikisource.org/zh-hans/楚辭章句/卷01"
+        }
+      ],
+      "note": "完整版本、原意、改编及核验层次以02文档为准",
+      "document": "02-典籍原句与改编说明.md"
+    },
+    {
+      "id": "S06",
+      "title": "若木的青叶赤华",
+      "excerpts": [
+        "上有赤树，青叶赤华，名曰若木。"
+      ],
+      "links": [
+        {
+          "title": "维基文库《山海经·大荒北经》",
+          "url": "https://zh.wikisource.org/zh-hant/山海經/大荒北經"
+        }
+      ],
+      "note": "完整版本、原意、改编及核验层次以02文档为准",
+      "document": "02-典籍原句与改编说明.md"
+    },
+    {
+      "id": "S07",
+      "title": "乘槎至天河：全应用的载体",
+      "excerpts": [
+        "旧说云：天河与海通。近世有人居海滨者，年年八月有浮槎去来，不失期。人有奇志，立飞阁于槎上，多赍粮，乘槎而去。"
+      ],
+      "links": [
+        {
+          "title": "识典四库本《博物志卷十》",
+          "url": "https://www.shidianguji.com/book/SK2130/chapter/1jpic0myqnvar"
+        },
+        {
+          "title": "教育部《重编国语辞典》“乘槎”",
+          "url": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=124623&la=0&powerMode=0"
+        },
+        {
+          "title": "周心如校《博物志卷之十》",
+          "url": "https://www.shidianguji.com/zh/book/CADAL01024196/chapter/1lci82s066zoo"
+        }
+      ],
+      "note": "完整版本、原意、改编及核验层次以02文档为准",
+      "document": "02-典籍原句与改编说明.md"
+    },
+    {
+      "id": "S08",
+      "title": "自由远游的价值背景",
+      "excerpts": [
+        "若夫乘天地之正，而御六气之辩，以游无穷者，彼且恶乎待哉？"
+      ],
+      "links": [
+        {
+          "title": "维基文库《庄子·逍遥游》",
+          "url": "https://zh.wikisource.org/zh-hans/莊子/逍遙遊"
+        }
+      ],
+      "note": "完整版本、原意、改编及核验层次以02文档为准",
+      "document": "02-典籍原句与改编说明.md"
+    },
+    {
+      "id": "S09",
+      "title": "《汎星槎》：品牌三字的直接文学关联",
+      "excerpts": [
+        "汎星槎",
+        "鼻祖寻河源，织女喜停机。",
+        "我不愿上天，湖中亦忘归。"
+      ],
+      "links": [
+        {
+          "title": "识典古籍《南湖集》卷七",
+          "url": "https://www.shidianguji.com/zh/book/NGJ892412000000672166405/chapter/1lvsgfdlyiek2"
+        },
+        {
+          "title": "维基文库《南湖集（张镃，四库全书本）》全览",
+          "url": "https://zh.wikisource.org/wiki/%E5%8D%97%E6%B9%96%E9%9B%86_%28%E5%BC%B5%E9%8E%A1%2C_%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%85%A8%E8%A6%BD"
+        }
+      ],
+      "note": "完整版本、原意、改编及核验层次以02文档为准",
+      "document": "02-典籍原句与改编说明.md"
+    }
+  ]
+}

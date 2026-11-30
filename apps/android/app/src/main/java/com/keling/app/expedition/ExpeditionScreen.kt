@@ -31,14 +31,14 @@ fun ExpeditionScreen(vm: ExpeditionViewModel, tab: String, guest: Boolean, onNav
     val course = state.courses.firstOrNull { it.id == state.saved.selectedCourseId }
     StellarTheme(reducedMotion = state.saved.preferences.reducedMotion) { Surface(Modifier.fillMaxSize()) { Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            StellarArt("title_logo", "课灵", Modifier.width(106.dp).height(48.dp))
-            Spacer(Modifier.weight(1f)); TextButton(onClick = { onNavigate("ai") }) { Text("问星芽") }
+            StellarArt("title_logo", "瀛寰", Modifier.width(106.dp).height(48.dp))
+            Spacer(Modifier.weight(1f)); TextButton(onClick = { onNavigate("ai") }) { Text("问重明") }
             TextButton(onClick = vm::refresh, enabled = !state.busy) { Text("刷新") }
         }
         if (state.busy || state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 12.dp)) {
             item { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                StellarHeading(when (tab) { "star_map" -> "星图"; "base" -> "基地"; "profile" -> "我的"; else -> "远航" }, mascot = when (tab) { "star_map" -> 3; "base" -> 8; "profile" -> 7; else -> 2 }, modifier = Modifier.weight(1f))
+                StellarHeading(when (tab) { "star_map" -> "星图"; "base" -> "舱居"; "profile" -> "行迹"; else -> "星槎" }, mascot = when (tab) { "star_map" -> 3; "base" -> 8; "profile" -> 7; else -> 2 }, modifier = Modifier.weight(1f))
                 UsageGuideButton()
             } }
             state.notice?.let { item { Text(it, color = MaterialTheme.colorScheme.primary) } }
@@ -73,7 +73,7 @@ fun ExpeditionScreen(vm: ExpeditionViewModel, tab: String, guest: Boolean, onNav
                         StellarArt("expedition_voyage", "通信站远征场景", Modifier.fillMaxWidth().aspectRatio(1.5f))
                         Text("可用时间")
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(10, 20, 25).forEach { minutes -> FilterChip(state.saved.preferences.minutes == minutes, { vm.preferences { it.copy(minutes = minutes) } }, label = { Text("${minutes}分钟") }, enabled = !state.busy) } }
-                        Button(onClick = { vm.start(when (state.saved.preferences.minutes) { 20 -> "TEACH"; 25 -> "TRIAL"; else -> "EXPLORE" }, "bt.bfs.queue") }, enabled = course != null && !state.busy && state.saved.pending.isEmpty(), modifier = Modifier.fillMaxWidth()) { Text(when (state.saved.preferences.minutes) { 20 -> "教星芽"; 25 -> "开始综合试炼"; else -> "开始远征" }) }
+                        Button(onClick = { vm.start(when (state.saved.preferences.minutes) { 20 -> "TEACH"; 25 -> "TRIAL"; else -> "EXPLORE" }, "bt.bfs.queue") }, enabled = course != null && !state.busy && state.saved.pending.isEmpty(), modifier = Modifier.fillMaxWidth()) { Text(when (state.saved.preferences.minutes) { 20 -> "教重明"; 25 -> "开始综合试炼"; else -> "开始远征" }) }
                     } } }
                     state.saved.selectedCourseId?.let { selected ->
                         val runs = state.saved.chapters[selected]?.runs.orEmpty().filter { it.status !in listOf("SETTLED", "CANCELLED") }
@@ -82,7 +82,7 @@ fun ExpeditionScreen(vm: ExpeditionViewModel, tab: String, guest: Boolean, onNav
                     }
                     item { OutlinedButton(onClick = { showSchedule = true }, enabled = course != null && state.chapter != null, modifier = Modifier.fillMaxWidth()) { Text("安排学习时间") } }
                     item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { onNavigate("tasks") }, modifier = Modifier.weight(1f)) { Text("任务与专注") }
+                        OutlinedButton(onClick = { onNavigate("tasks") }, modifier = Modifier.weight(1f)) { Text("任务与计时") }
                         OutlinedButton(onClick = { onNavigate("cloud_agent") }, modifier = Modifier.weight(1f)) { Text("调整学习计划") }
                     } }
                     state.progress?.state?.objectives?.filter { it.review != null }?.forEach { objective -> item {
@@ -103,13 +103,13 @@ fun ExpeditionScreen(vm: ExpeditionViewModel, tab: String, guest: Boolean, onNav
                         Text(objective.title, style = MaterialTheme.typography.titleLarge); Text(objective.description)
                         Text(evidenceLabel(progress?.state), color = MaterialTheme.colorScheme.primary)
                         Button(onClick = { vm.start("EXPLORE", objective.key); onNavigate("home") }, enabled = course != null && !state.busy && state.saved.pending.isEmpty(), modifier = Modifier.fillMaxWidth()) { Text("开始练习") }
-                        OutlinedButton(onClick = { vm.start("TEACH", objective.key); onNavigate("home") }, enabled = course != null && !state.busy && state.saved.pending.isEmpty(), modifier = Modifier.fillMaxWidth()) { Text("教星芽") }
+                        OutlinedButton(onClick = { vm.start("TEACH", objective.key); onNavigate("home") }, enabled = course != null && !state.busy && state.saved.pending.isEmpty(), modifier = Modifier.fillMaxWidth()) { Text("教重明") }
                         TextButton(onClick = { vm.start("EXPLORE", objective.key, "INDEPENDENT"); onNavigate("home") }, enabled = course != null && !state.busy && state.saved.pending.isEmpty()) { Text("变式练习") }
                     } }
                 }
                 item { Button(onClick = { vm.start("TRIAL", null); onNavigate("home") }, enabled = course != null && !state.busy && state.saved.pending.isEmpty(), modifier = Modifier.fillMaxWidth()) { Text("综合试炼") } }
                 item { OutlinedButton(onClick = { onNavigate("greenhouse") }, modifier = Modifier.fillMaxWidth()) { Text("管理课程") } }
-                item { OutlinedButton(onClick = { onNavigate("notes") }, modifier = Modifier.fillMaxWidth()) { Text("笔记") } }
+                item { OutlinedButton(onClick = { onNavigate("notes") }, modifier = Modifier.fillMaxWidth()) { Text("航记") } }
                 item { OutlinedButton(onClick = { onNavigate("expedition_materials") }, modifier = Modifier.fillMaxWidth()) { Text("课程资料") } }
                 item { Card { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(state.chapter?.materialTitle.orEmpty(), style = MaterialTheme.typography.titleMedium)
@@ -122,11 +122,11 @@ fun ExpeditionScreen(vm: ExpeditionViewModel, tab: String, guest: Boolean, onNav
                 val selected = state.saved.catalog?.decorations?.firstOrNull { it.id == account?.world?.slot?.decorationId }
                 item { Card { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1.5f)) {
-                        StellarArt("expedition_base", "基地场景与一号建设位", Modifier.fillMaxSize())
+                        StellarArt("expedition_base", "舱居场景与一号建设位", Modifier.fillMaxSize())
                         selected?.let { decoration -> StellarArt("decoration_${decoration.id}", decoration.name,
                             Modifier.width(maxWidth * 0.28f).height(maxWidth * 0.28f).align(Alignment.TopStart).offset(x = maxWidth * 0.38f, y = maxHeight * 0.80f - maxWidth * 0.28f)) }
                     }
-                    Text(selected?.let { "基地1号建设位 · ${it.name}" } ?: "基地1号建设位 · 未装备", style = MaterialTheme.typography.titleMedium)
+                    Text(selected?.let { "舱居1号建设位 · ${it.name}" } ?: "舱居1号建设位 · 未装备", style = MaterialTheme.typography.titleMedium)
                     Text("结晶 ${account?.crystals ?: 0} · Lv.${account?.level ?: 1} · 当前经验 ${account?.exp ?: 0}")
                 } } }
                 items(state.saved.catalog?.decorations.orEmpty(), key = { it.id }) { decoration -> Card { Column(Modifier.fillMaxWidth().padding(12.dp)) {
@@ -135,7 +135,7 @@ fun ExpeditionScreen(vm: ExpeditionViewModel, tab: String, guest: Boolean, onNav
                     val owned = decoration.id in account?.world?.ownedDecorationIds.orEmpty()
                     Button(onClick = { vm.buyOrEquip(decoration.id) }, enabled = !state.busy && state.saved.pending.isEmpty() && (owned || (account?.crystals ?: 0) >= decoration.price), modifier = Modifier.fillMaxWidth()) { Text(if (owned) "已拥有 · 装备" else "${decoration.price} 结晶 · 购买") }
                 } } }
-                item { StellarSectionTitle("星芽学习档案", motif = 2) }
+                item { StellarSectionTitle("重明学习档案", motif = 2) }
                 val memories = state.progress?.state?.companionMemories.orEmpty().filter { it.deletedAt == null }
                 if (memories.isEmpty()) item { Text("暂无档案") }
                 items(memories, key = { it.id }) { memory -> Card { Column(Modifier.fillMaxWidth().padding(12.dp)) {
@@ -154,7 +154,7 @@ fun ExpeditionScreen(vm: ExpeditionViewModel, tab: String, guest: Boolean, onNav
                     Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(associateCourse && course != null, { associateCourse = it }, enabled = course != null); Text(if (associateCourse && course != null) "关联：${course.name}" else "不关联课程", Modifier.weight(1f)) }
                     OutlinedTextField(selfTitle, { selfTitle = it.take(180) }, label = { Text("学习内容（2–180字）") }, modifier = Modifier.fillMaxWidth(), enabled = !state.busy)
                     OutlinedTextField(selfMinutes, { selfMinutes = it.filter(Char::isDigit).take(4) }, label = { Text("学习分钟（1–1440）") }, modifier = Modifier.fillMaxWidth(), enabled = !state.busy)
-                    OutlinedTextField(selfNotes, { selfNotes = it.take(2000) }, label = { Text("学习笔记") }, modifier = Modifier.fillMaxWidth(), minLines = 2, enabled = !state.busy)
+                    OutlinedTextField(selfNotes, { selfNotes = it.take(2000) }, label = { Text("学习备注") }, modifier = Modifier.fillMaxWidth(), minLines = 2, enabled = !state.busy)
                     Button(onClick = { vm.selfReport(selfTitle, selfNotes, selfMinutes.toInt(), associateCourse) }, enabled = !state.busy && state.saved.pending.isEmpty() && selfTitle.trim().length >= 2 && (selfMinutes.toIntOrNull() ?: 0) in 1..1440, modifier = Modifier.fillMaxWidth()) { Text("保存记录") }
                     state.saved.selfReports.sortedByDescending { it.createdAt }.forEach { Text("${it.createdAt} · ${it.durationMinutes}分钟 · ${it.notes}", style = MaterialTheme.typography.bodySmall) }
                     if (state.saved.selfReportsCursor != null) TextButton(onClick = vm::moreSelfReports, enabled = !state.busy) { Text("更早记录") }
@@ -269,15 +269,15 @@ fun ExpeditionScreen(vm: ExpeditionViewModel, tab: String, guest: Boolean, onNav
         } } }
         if (run.status == "AWAITING_FEEDBACK" && run.nextStep == null) {
             OutlinedTextField(draft.nextStep, { value -> vm.changeDraft { it.copy(nextStep = value.take(600)) } }, label = { Text("下一步（至少2字）") }, modifier = Modifier.fillMaxWidth(), minLines = 2, enabled = !state.busy)
-            if (exercise.template == "TEACH_COMPANION") Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(saveMemory, { saveMemory = it }); Text("保存到星芽档案", Modifier.weight(1f)) }
+            if (exercise.template == "TEACH_COMPANION") Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(saveMemory, { saveMemory = it }); Text("保存到重明档案", Modifier.weight(1f)) }
             Button(onClick = { vm.command(ExpeditionAction("ACK_FEEDBACK", nextStep = draft.nextStep, saveCompanion = saveMemory)) }, enabled = ready && draft.nextStep.trim().length >= 2, modifier = Modifier.fillMaxWidth()) { Text("保存下一步") }
         }
         if (run.nextStep != null && run.status != "SETTLED") Button(onClick = { vm.command(ExpeditionAction("NEXT")) }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("继续下一个目标") }
         SelectionContainer { Text("依据：${state.chapter?.materialTitle}，第${exercise.sourceParagraph + 1}段\n${state.chapter?.materialParagraphs?.getOrNull(exercise.sourceParagraph).orEmpty()}", style = MaterialTheme.typography.bodySmall) }
-        TextButton(onClick = { vm.prepareAiHint { onAsk(run.courseId, "我正在做《${exercise.title}》。题目：${exercise.prompt}\n资料：${state.chapter?.materialParagraphs?.getOrNull(exercise.sourceParagraph)}\n我的作答：${draft.answer.explanation ?: draft.answer.order.orEmpty().joinToString(",")}。请给一个最小必要提示，不替我宣称已掌握。") } }, enabled = !state.busy && state.saved.pending.isEmpty()) { Text("问星芽") }
+        TextButton(onClick = { vm.prepareAiHint { onAsk(run.courseId, "我正在做《${exercise.title}》。题目：${exercise.prompt}\n资料：${state.chapter?.materialParagraphs?.getOrNull(exercise.sourceParagraph)}\n我的作答：${draft.answer.explanation ?: draft.answer.order.orEmpty().joinToString(",")}。请给一个最小必要提示，不替我宣称已掌握。") } }, enabled = !state.busy && state.saved.pending.isEmpty()) { Text("问重明") }
         if (run.status !in listOf("SETTLED", "CANCELLED", "CONTENT_STALE")) TextButton(onClick = { vm.command(ExpeditionAction(if (run.status == "PAUSED") "RESUME" else "PAUSE")) }, enabled = !state.busy && state.saved.pending.isEmpty()) { Text(if (run.status == "PAUSED") "恢复远征" else "暂停") }
         if (run.status !in listOf("SETTLED", "CANCELLED", "CONTENT_STALE")) TextButton(onClick = { showCancel = true }, enabled = !state.busy && state.saved.pending.isEmpty()) { Text("结束远征") }
-        TextButton(onClick = vm::leaveRun, enabled = !state.busy) { Text(if (run.status == "SETTLED") "返回远航" else "保存草稿并返回") }
+        TextButton(onClick = vm::leaveRun, enabled = !state.busy) { Text(if (run.status == "SETTLED") "返回星槎" else "保存草稿并返回") }
     } }
 }
 internal fun parseOrderInput(value: String): List<String> = value.split(',', '，', ' ', '\n', '\t').map(String::trim).filter(String::isNotBlank)

@@ -181,7 +181,7 @@ fun RegisterScreen(
         ) {
             Spacer(modifier = Modifier.height(16.dp))
 
-            StellarArt("scene_register", "在课灵开启新的学习航程", Modifier.fillMaxWidth().aspectRatio(3f).clip(RoundedCornerShape(20.dp)), androidx.compose.ui.layout.ContentScale.Crop)
+            StellarArt("scene_register", "瀛寰注册页：准备启程的星槎座舱", Modifier.fillMaxWidth().aspectRatio(3f).clip(RoundedCornerShape(20.dp)), androidx.compose.ui.layout.ContentScale.Crop)
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -196,7 +196,7 @@ fun RegisterScreen(
             Spacer(modifier = Modifier.height(32.dp))
 
             Button(onClick = onStartTrial, modifier = Modifier.fillMaxWidth()) { Text("游客试用") }
-            Text("游客记录退出即清空", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 8.dp))
+            Text("游客记录仅保留在本次试用中，退出后清空。", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 8.dp))
             UsageGuideButton(Modifier.fillMaxWidth())
             Spacer(Modifier.height(12.dp))
 

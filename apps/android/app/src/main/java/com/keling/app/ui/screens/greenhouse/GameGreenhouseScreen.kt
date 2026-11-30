@@ -205,7 +205,7 @@ private fun PastoralGreenhouseHeader(
         // 标题
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             StellarHeading(
-                text = "星球培育温室", mascot = 3, compact = true,
+                text = "本地星图", mascot = 3, compact = true,
                 style = MaterialTheme.typography.titleLarge,
                 color = EarthBrown,
                 fontWeight = FontWeight.Bold
@@ -283,7 +283,7 @@ private fun GreenhouseOverview(
             StatItem(
                 icon = "🌍",
                 value = totalPlanets.toString(),
-                label = "培育星球",
+                label = "课程数量",
                 color = MintGreen
             )
 
@@ -623,7 +623,7 @@ private fun EmptyGardenPlanetState(
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "温室还是空的呢",
+                text = "本地星图还没有星球",
                 style = MaterialTheme.typography.titleMedium,
                 color = EarthBrown,
                 fontWeight = FontWeight.Bold
@@ -757,7 +757,7 @@ private fun PastoralPlanetCreationDialog(
                         ) {
                             AsyncImage(
                                 model = "file:///android_asset/$asset",
-                                contentDescription = "Planet $index",
+                                contentDescription = "星球 $index",
                                 modifier = Modifier.fillMaxSize(),
                                 contentScale = ContentScale.Crop
                             )

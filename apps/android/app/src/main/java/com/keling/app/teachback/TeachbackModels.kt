@@ -35,4 +35,4 @@ import kotlinx.serialization.Serializable
 const val TEACHBACK_MAX_TEXT = 4000
 fun teachbackCanSend(session: TeachbackSession): Boolean = session.status == "READY" && session.sourceStatus in setOf("CURRENT", "SNAPSHOT") && session.phase in setOf("explain", "clarify", "transfer")
 fun teachbackCanRepeat(session: TeachbackSession): Boolean = session.status == "READY" && session.sourceStatus in setOf("CURRENT", "SNAPSHOT") && session.phase == "review" && session.round < session.maxRounds
-fun teachbackPhaseLabel(phase: String): String = when (phase) { "explain" -> "讲给星芽"; "clarify" -> "补讲疑点"; "transfer" -> "换个情境再教"; "review" -> "教学档案"; else -> "教星芽" }
+fun teachbackPhaseLabel(phase: String): String = when (phase) { "explain" -> "讲给重明"; "clarify" -> "补讲疑点"; "transfer" -> "换个情境再教"; "review" -> "教学档案"; else -> "教重明" }

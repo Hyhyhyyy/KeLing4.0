@@ -6,13 +6,13 @@ import { TitleMascot } from '../../components/ModuleTitle';
 import { recoveryRoute, type RecoveryFields, type PlanetGenerationReport, type PlanetReportContext } from '../../services/planets';
 import './PlanetRecovery.css';
 
-const recordedPlanetMessage='该星球目前在黑洞的另一端，已记录至星际开发者中控，等待联盟星舰开辟后再来探索。';
+const recordedPlanetMessage='待探索记录已保存，当前尚未生成可用星球。你可以补充语境或资料后重试；记录保存不代表人工已接单。';
 
 export function PlanetRecovery({input,failure,fields,onChange,onRetry,onRecord,busy,recording,error,recorded}:{input:PlanetReportContext;failure?:GenerationFailure;fields:RecoveryFields;onChange:(value:RecoveryFields)=>void;onRetry:()=>void;onRecord:()=>void;busy:boolean;recording:boolean;error:string;recorded:boolean}) {
-  const route=failure?recoveryRoute(failure):{title:'接回这条探索航线',action:'重新探索',message:'原来的主题与补充资料已装回行囊。',target:'',expand:true};
+  const route=failure?recoveryRoute(failure):{title:'继续这次探索',action:'重新探索',message:'已恢复原来的主题与补充资料。',target:'',expand:true};
   const disabled=busy||recording;
   return <section className="planet-recovery" aria-labelledby="planet-recovery-title" aria-busy={disabled}>
-    <header className="planet-recovery-heading"><TitleMascot kind="ai"/><div><span>探索信号 · {input.subject}</span><h2 id="planet-recovery-title">{route.title}</h2><p>{route.message}</p></div></header>
+    <header className="planet-recovery-heading"><TitleMascot kind="ai"/><div><span>探索状态 · {input.subject}</span><h2 id="planet-recovery-title">{route.title}</h2><p>{route.message}</p></div></header>
     {failure&&<p className="planet-recovery-reason" role="alert">{generationFailureText(failure)}</p>}
     {route.target==='model'&&<a className="planet-recovery-setting" href="#planet-generator-model">查看当前模型</a>}{route.target==='input'&&<a className="planet-recovery-setting" href="#planet-generator-subject">返回探索表单</a>}
     {!route.target&&<details className="planet-recovery-supplement" key={failure?.code||'restore'} open={route.expand||undefined}><summary>补充探索线索</summary><div className="planet-recovery-fields">
@@ -30,5 +30,5 @@ export function PlanetRecovery({input,failure,fields,onChange,onRetry,onRecord,b
 
 export function PendingPlanets({reports,busy,error,onRestore,onReload}:{reports:PlanetGenerationReport[];busy:boolean;error:string;onRestore:(report:PlanetGenerationReport)=>void;onReload:()=>void}) {
   if(!reports.length&&!error)return null;
-  return <section className="planet-pending" aria-labelledby="planet-pending-title"><header><h2 id="planet-pending-title">待探索星球</h2><span>已记录 · 尚未生成</span></header>{error&&<p className="planet-error" role="alert">{error}<button type="button" onClick={onReload} disabled={busy}>重新读取</button></p>}<ul>{reports.map(report=><li key={report.id}><div><h3>{report.subject}</h3><p>{report.level} · {report.questionCount} 题</p><p>{report.failure.message}</p></div><button type="button" disabled={busy} onClick={()=>onRestore(report)}>接回航线<NavigationArrow/></button></li>)}</ul></section>;
+  return <section className="planet-pending" aria-labelledby="planet-pending-title"><header><h2 id="planet-pending-title">待探索星球</h2><span>已记录 · 尚未生成</span></header>{error&&<p className="planet-error" role="alert">{error}<button type="button" onClick={onReload} disabled={busy}>重新读取</button></p>}<ul>{reports.map(report=><li key={report.id}><div><h3>{report.subject}</h3><p>{report.level} · {report.questionCount} 题</p><p>{report.failure.message}</p></div><button type="button" disabled={busy} onClick={()=>onRestore(report)}>恢复输入并继续探索<NavigationArrow/></button></li>)}</ul></section>;
 }

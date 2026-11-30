@@ -339,7 +339,7 @@ fun CourseSelector(
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text(
-                    text = "暂无课程，请先在培育温室创建课程",
+                    text = "暂无课程，请先在本地星图创建课程",
                     style = MaterialTheme.typography.bodySmall,
                     color = EarthBrownLight,
                     modifier = Modifier.padding(16.dp)

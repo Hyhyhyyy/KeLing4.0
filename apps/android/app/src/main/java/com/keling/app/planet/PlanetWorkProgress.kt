@@ -27,9 +27,9 @@ internal fun latestPlanetWorkProgress(previous: PlanetWorkProgress?, next: Plane
     if (previous == null || (next.kind == previous.kind && next.startedAt == previous.startedAt && next.revision > previous.revision)) next else previous
 
 internal fun planetWorkStageLabel(id: String) = when (id) {
-    "research" -> "搜集知识碎片"; "compose" -> "编织学习航线"; "review" -> "核对知识坐标"
-    "visual_prepare" -> "寻找星球模样"; "artwork" -> "绘制星球形象"; "finalize" -> "收拢启航行囊"
-    else -> "准备探索"
+    "research" -> "沿线搜集资料"; "compose" -> "整理探索路线"; "review" -> "核对内容与依据"
+    "visual_prepare" -> "准备星球形象"; "artwork" -> "绘制星球形象"; "finalize" -> "整理并保存探索内容"
+    else -> "准备远游"
 }
 internal fun planetWorkActivityLabel(activity: String?) = when (activity) {
     "searching" -> "联网检索中"; "drafting" -> "正在组织内容"; "validating" -> "正在检查结构"

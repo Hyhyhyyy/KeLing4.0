@@ -46,3 +46,8 @@ python scripts/prepare-stellar-art.py ../keling-stellar-originals/assets/stellar
 ## 2026-11-27 个人空间与故事座舱
 
 journey_avatars、journey_frames、journey_titles、journey_furniture 各为 5×2 透明图集，分别包含 10 项。桌面故事直接复用当前演示稿座舱背景，手机使用独立纵向适配。原稿位于 sources，完整提示词与摘要见 [创作记录](journey-art-provenance.json)。全部六幅运行 WebP 与原稿 RGBA 像素逐一一致。共享成就与格位定义在 packages/shared/src/journey-catalog.json，奖励依据实际记录解锁，100h 对应累计记录 6000 分钟。
+
+
+## 2026-11-30 瀛寰品牌素材
+
+用户确认的横版字标替换 `title_logo.webp`；由同一标识适配的方形星槎徽标替换 `app_icon.png`。保留原机械鸟、嫩芽、场景与全部图集。新原稿分别为 `sources/yinghuan_title_logo.png`（1900×828）与 `sources/yinghuan_app_icon.png`（1254×1254），由内置 image_gen 生成。运行标题采用无损 WebP，图标保留 PNG；两者均检查 RGBA 像素与原稿完全一致。提示词、旧清单摘要与来源见 [瀛寰创作记录](yinghuan-brand-provenance.json)。Web 自动同步，Android Gradle 生成打包副本；不维护第二套源图。

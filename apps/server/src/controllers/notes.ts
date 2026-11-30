@@ -34,7 +34,7 @@ export const getNotes = async (req: AuthRequest, res: Response) => {
     });
   } catch (error) {
     console.error('Get notes error:', error);
-    res.status(500).json({ error: '获取笔记失败' });
+    res.status(500).json({ error: '获取航记失败' });
   }
 };
 
@@ -79,7 +79,7 @@ export const createNote = async (req: AuthRequest, res: Response) => {
     });
   } catch (error) {
     console.error('Create note error:', error);
-    res.status(500).json({ error: '创建笔记失败' });
+    res.status(500).json({ error: '创建航记失败' });
   }
 };
 
@@ -92,7 +92,7 @@ export const updateNote = async (req: AuthRequest, res: Response) => {
 
     const noteId = String(req.params.id);
     const parsed = noteInput.partial().extend({ reviewCount: z.number().int().min(0).max(100000).optional() }).safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ error: '笔记内容格式不正确或超出长度限制' });
+    if (!parsed.success) return res.status(400).json({ error: '航记内容格式不正确或超出长度限制' });
     const { title, content, tags, reviewCount } = parsed.data;
 
     const existing = await prisma.note.findFirst({
@@ -100,11 +100,11 @@ export const updateNote = async (req: AuthRequest, res: Response) => {
     });
 
     if (!existing) {
-      return res.status(404).json({ error: '笔记不存在' });
+      return res.status(404).json({ error: '航记不存在' });
     }
 
     const expected = req.body.expectedUpdatedAt;
-    if (expected !== undefined && (typeof expected !== 'string' || !Number.isFinite(Date.parse(expected)))) return res.status(400).json({ error: '笔记版本格式无效' });
+    if (expected !== undefined && (typeof expected !== 'string' || !Number.isFinite(Date.parse(expected)))) return res.status(400).json({ error: '航记版本格式无效' });
     const changed = await prisma.note.updateMany({
       where: { id: noteId, userId: req.userId, updatedAt: expected ? new Date(expected) : existing.updatedAt },
       data: {
@@ -117,7 +117,7 @@ export const updateNote = async (req: AuthRequest, res: Response) => {
       }
     });
 
-    if (changed.count !== 1) return res.status(409).json({ error: '笔记已在另一端修改，请保留草稿并刷新后再保存' });
+    if (changed.count !== 1) return res.status(409).json({ error: '航记已在另一端修改，请保留草稿并刷新后再保存' });
     const note = await prisma.note.findUniqueOrThrow({ where: { id: noteId } });
 
     res.json({
@@ -130,7 +130,7 @@ export const updateNote = async (req: AuthRequest, res: Response) => {
     });
   } catch (error) {
     console.error('Update note error:', error);
-    res.status(500).json({ error: '更新笔记失败' });
+    res.status(500).json({ error: '更新航记失败' });
   }
 };
 
@@ -148,7 +148,7 @@ export const deleteNote = async (req: AuthRequest, res: Response) => {
     });
 
     if (!existing) {
-      return res.status(404).json({ error: '笔记不存在' });
+      return res.status(404).json({ error: '航记不存在' });
     }
 
     await prisma.note.delete({
@@ -158,7 +158,7 @@ export const deleteNote = async (req: AuthRequest, res: Response) => {
     res.json({ message: '删除成功' });
   } catch (error) {
     console.error('Delete note error:', error);
-    res.status(500).json({ error: '删除笔记失败' });
+    res.status(500).json({ error: '删除航记失败' });
   }
 };
 

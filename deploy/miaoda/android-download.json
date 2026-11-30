@@ -1,17 +1,17 @@
 {
   "appId": "app_17h4dw5jwdg",
   "route": "/download/android",
-  "versionName": "4.6.3-visual-rc1",
-  "versionCode": 41,
-  "fileName": "KeLing-ICT-4.6.3-visual-rc1-debug.apk",
-  "bytes": 85589731,
-  "sha256": "c0f4befa752986063a8aeffcfcbd85c574636c6e3a2dd459d028d9a21da0a0fd",
+  "versionName": "4.7.0-yinghuan-rc1",
+  "versionCode": 42,
+  "fileName": "Yinghuan-4.7.0-rc1.apk",
+  "bytes": 86658235,
+  "sha256": "510a43a8ad0e38b6b88462ecc3a3a5f1db76bcf10d86ea3a0c3d27c132a2acde",
   "contentType": "application/vnd.android.package-archive",
   "storageBucket": "bucket_aadk4xawzf4xg",
-  "storagePath": "/1883250358253587.apk",
-  "sourcePath": "apps/android/app/build/visual-proof/rc1-final/keling-4.6.3-visual-rc1.apk",
+  "storagePath": "/1883291098027159.apk",
+  "sourcePath": "apps/android/app/build/yinghuan-proof/yinghuan-4.7.0-rc1.apk",
   "certificateSha256": "e7b4d86c7a02fb6bb1d21215c393b347d2d67652e5e45dfbe3a3d6c66b7c67a3",
   "signatureScheme": "v2",
-  "githubReleaseTag": "v4.6.3-visual-rc1",
-  "githubAssetUrl": "https://github.com/Hyhyhyyy/KeLing4.0/releases/download/v4.6.3-visual-rc1/keling-4.6.3-visual-rc1.apk"
+  "githubReleaseTag": "v4.7.0-yinghuan-rc1",
+  "githubAssetUrl": "https://github.com/Hyhyhyyy/KeLing4.0/releases/download/v4.7.0-yinghuan-rc1/yinghuan-4.7.0-rc1.apk"
 }

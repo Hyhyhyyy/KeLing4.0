@@ -548,11 +548,11 @@ val PREDEFINED_ACHIEVEMENTS = listOf(
     ),
     Achievement(
         id = "notes_5",
-        name = "笔记达人",
-        description = "创建5篇学习笔记",
+        name = "航记达人",
+        description = "创建5篇学习航记",
         icon = "📝",
         category = AchievementCategory.LEARNING,
-        requirement = "创建5篇笔记",
+        requirement = "创建5篇航记",
         rewardEnergy = 100,
         maxProgress = 5
     )
@@ -614,8 +614,8 @@ fun generateWeeklyChallenges(): List<Challenge> {
         ),
         Challenge(
             id = "weekly_notes_${java.text.SimpleDateFormat("yyyyMMdd").format(weekStart)}",
-            title = "笔记狂人",
-            description = "本周创建3篇笔记",
+            title = "航记狂人",
+            description = "本周创建3篇航记",
             type = ChallengeType.NOTE_CREATION,
             target = 3,
             startDate = weekStart,

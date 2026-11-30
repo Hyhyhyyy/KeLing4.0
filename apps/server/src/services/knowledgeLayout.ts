@@ -74,7 +74,7 @@ export async function saveKnowledgeLayout(db: PrismaClient, userId: string, cour
     const marker: Marker = { version: 1, courseId, savedAt: updatedAt.toISOString(), positions: allNodes.flatMap(n => {
       const p = previousMap.get(n.id); return p ? [p] : [];
     }) };
-    await tx.note.upsert({ where: { id: layoutNoteId(courseId), userId, sourceType: LAYOUT_NOTE_TYPE }, create: { id: layoutNoteId(courseId), userId, title: '知识图谱布局', sourceType: LAYOUT_NOTE_TYPE, content: JSON.stringify(marker) }, update: { content: JSON.stringify(marker) } });
+    await tx.note.upsert({ where: { id: layoutNoteId(courseId), userId, sourceType: LAYOUT_NOTE_TYPE }, create: { id: layoutNoteId(courseId), userId, title: '知识星图布局', sourceType: LAYOUT_NOTE_TYPE, content: JSON.stringify(marker) }, update: { content: JSON.stringify(marker) } });
     const savedMap = new Map(allNodes.map(n => [n.id, n]));
     return { nodes: ids.map(id => { const n = savedMap.get(id)!; return { ...n, parentIds: JSON.parse(n.parentIds), childIds: JSON.parse(n.childIds) }; }), ...markerView(allNodes, marker) };
   });

@@ -41,7 +41,7 @@ fun calculateNodeLevel(node: KnowledgeNode, allNodes: List<KnowledgeNode>): Int 
     StellarTheme { Surface(Modifier.fillMaxSize()) { Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(8.dp)) {
             IconButton(onClick = ::back) { StellarArrow(direction = StellarArrowDirection.Left, description = "返回") }
-            StellarHeading(course?.name ?: "知识图谱", mascot = 3, modifier = Modifier.weight(1f), compact = true)
+            StellarHeading(course?.name ?: "知识星图", mascot = 3, modifier = Modifier.weight(1f), compact = true)
         }
         Row(Modifier.padding(horizontal = 8.dp)) {
             TextButton(onClick = { editing = null; editorOpen = true }, enabled = courseId != null) { Text("新建知识点") }

@@ -91,7 +91,7 @@ const Greenhouse: React.FC = () => {
         </button>
       </motion.div>
 
-      <StellarSceneBanner scene="garden" title="课程星图"/>
+      <StellarSceneBanner scene="garden" title="星图"/>
 
       {/* 课程网格 */}
       {courses.length === 0 ? (
@@ -100,11 +100,11 @@ const Greenhouse: React.FC = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
         >
-          <img src={appPath("/stellar/mascot_welcome.webp")} alt="星芽等待第一门课程" width="160" />
-          <h3>还没有知识星球</h3>
+          <img src={appPath("/stellar/mascot_welcome.webp")} alt="重明等待你的第一门课程" width="160" />
+          <h3>还没有课程或知识星球</h3>
 
           <button className="btn btn-primary" onClick={() => navigate('/start')}>
-            选择学科，开启远航
+            选择主题，开始远游
           </button>
         </motion.div>
       ) : (

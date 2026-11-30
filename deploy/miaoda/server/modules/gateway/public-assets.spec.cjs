@@ -55,6 +55,8 @@ async function fixture(run, overrides = {}) {
 test('artwork routes sign only the reviewed objects and ignore caller paths', async () => {
   await fixture(async (origin, calls) => {
     for (const [name, asset, hash] of [
+      ['title_logo', '/1883290622934040.webp', '2413f85cfb4a8f66c5045a84ef61a36cd4042930079badb025e751e4f8667a35'],
+      ['app_icon.png', '/1883290619426888.png', 'f73cce2e9f251190deab31e6dfc74637426114e9119d1cbf98e1310961ceaa82'],
       ['title_mascots', '/1882830203673659.webp', 'cb7465ec80df7de393563fe1dc7933fd2867acda31cd8152eb609493b327fd78'],
       ['navigation_arrow', '/1882832922057850.webp', 'b722445a6f11afa60081ef6c92cb3a907acd288df5832e839212c65d398b6107'],
       ['guide_scroll', '/1882902547070985.webp', 'ddb5f0afe6b4545cc062cd18abc0bce73b18fd2b9ec3094209e290bf56a0f695'],
@@ -66,7 +68,7 @@ test('artwork routes sign only the reviewed objects and ignore caller paths', as
       ['story_cockpit', '/1883007023176708.webp', 'aaf6a997fe6ecbfee9e69f509c8e002ee2e5fbc0ceeb55b379bb070a89d8a375'],
       ['story_cockpit_mobile', '/1883007023178804.webp', 'e01dd858df3e83d7c7e5e455140f5464d83e25c525a35e0b684097d504c221f3'],
     ]) {
-      const response = await fetch(`${origin}/stellar/${name}.webp?path=/private-file`, { redirect: 'manual' });
+      const response = await fetch(`${origin}/stellar/${name.endsWith('.png') ? name : name + '.webp'}?path=/private-file`, { redirect: 'manual' });
       assert.equal(response.status, 302);
       assert.equal(response.headers.get('location'), 'https://example.invalid/public-art.webp');
       assert.equal(response.headers.get('cache-control'), 'public, max-age=300');
@@ -90,9 +92,9 @@ test('Android download signs only the frozen learning state RC2 package and does
     const response = await fetch(origin + '/download/android?path=/private-file', { redirect: 'manual' });
     assert.equal(response.status, 302);
     assert.equal(response.headers.get('cache-control'), 'no-store');
-    assert.equal(response.headers.get('x-content-sha256'), 'c0f4befa752986063a8aeffcfcbd85c574636c6e3a2dd459d028d9a21da0a0fd');
+    assert.equal(response.headers.get('x-content-sha256'), '510a43a8ad0e38b6b88462ecc3a3a5f1db76bcf10d86ea3a0c3d27c132a2acde');
     assert.equal(response.headers.get('location'), 'https://example.invalid/public-art.webp');
-    assert.deepEqual(calls, [{ method: 'sign', bucket: 'bucket_aadk4xawzf4xg', asset: '/1883250358253587.apk', seconds: 3600 }]);
+    assert.deepEqual(calls, [{ method: 'sign', bucket: 'bucket_aadk4xawzf4xg', asset: '/1883291098027159.apk', seconds: 3600 }]);
   });
 });
 
@@ -171,14 +173,14 @@ test('a failed font download does not prevent a successful retry', async () => {
 
 test('version checks use the verified published APK without a GitHub network dependency', async () => {
   await fixture(async (origin, calls) => {
-    for (const code of [40,41]) {
+    for (const code of [41,42]) {
       const r=await fetch(origin+'/api/app/version?versionCode='+code);
       const value=await r.json();
       assert.equal(r.status,200); assert.equal(value.success,true);
-      assert.equal(value.latestVersion.versionCode,41);
-      assert.equal(value.latestVersion.fileSize,85589731);
-      assert.equal(value.latestVersion.sha256,'c0f4befa752986063a8aeffcfcbd85c574636c6e3a2dd459d028d9a21da0a0fd');
-      assert.equal(value.needUpdate,code<41); assert.equal(value.forceUpdate,false);
+      assert.equal(value.latestVersion.versionCode,42);
+      assert.equal(value.latestVersion.fileSize,86658235);
+      assert.equal(value.latestVersion.sha256,'510a43a8ad0e38b6b88462ecc3a3a5f1db76bcf10d86ea3a0c3d27c132a2acde');
+      assert.equal(value.needUpdate,code<42); assert.equal(value.forceUpdate,false);
       assert.equal(r.headers.get('cache-control'),'no-store');
     }
     assert.equal(calls.length,0);

@@ -136,7 +136,7 @@ export async function actOnExpedition(scope: ExpeditionScope, runId: string, act
 }
 export async function claimExpedition(scope: ExpeditionScope, runId: string, intent: LeaseInput['intent']) {
   const local = await readExpeditionLocal(scope), snapshot = expeditionSnapshot(local), run = snapshot.runs[runId]?.run;
-  if (!run) throw new Error('请先读取远征记录');
+  if (!run) throw new Error('请先读取探索练习记录');
   const data = await request<{ run: RunView; writer?: Writer; serverTime: string }>(scope, `/runs/${encodeURIComponent(runId)}/lease`, {
     opId: crypto.randomUUID(), expectedRevision: run.revision, deviceId: local.deviceId, intent, writer: snapshot.writers[runId],
   });
