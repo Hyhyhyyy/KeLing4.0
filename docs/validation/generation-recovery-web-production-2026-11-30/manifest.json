@@ -1,0 +1,88 @@
+{
+  "firstRelease": "7713776946010934295",
+  "firstSource": "5d4bdfa",
+  "version": "4.6.2-recovery-rc1",
+  "firstReadbackPassed": false,
+  "failure": "Stored level 入门 displayed as 初学者; original model/input not submitted",
+  "checks": {
+    "actualApiResponses": 104,
+    "actualApiErrors": 0,
+    "businessWrites": 0,
+    "models": 0,
+    "courseAndSessionsUnchanged": true,
+    "realReportHash": "73a8aa10775454223ec856eeff2de0263f75bee5af3fcf1b2447a0f3030c07da"
+  },
+  "hotfixLocal": {
+    "syntheticLevels": [
+      "入门",
+      "小学五年级"
+    ],
+    "matchedOriginal": true,
+    "spriteLoaded": true,
+    "tsc": "passed",
+    "targetedEslint": "passed"
+  },
+  "files": {
+    "first-release\\course-refreshed-desktop.png": "083065803a1d69426b04a7f3a60d7c61b9746a197dd5c4866c63d2437c9ea351",
+    "first-release\\course-refreshed-mobile.png": "f7fb7a820a1cf32cf47a1400a35e00d5b4851f5c7c5df6a7f3b2e4a4edf2e58b",
+    "first-release\\evidence.json": "62ac34f27b52b6a037ffdcf669930ab380318a111507f26fd536cb64c00fc746",
+    "first-release\\inspect-mascot.cjs": "2953ea1a193b8cac0296f705279dca03d0796706d47812260fdfa327cab73e8a",
+    "first-release\\mascot-readonly.json": "e6f2cf808119f875869210fafece2c5deea009f3679f22bbff167e89a28e990b",
+    "first-release\\negative-review-desktop.png": "e36ac77545fca1c795008b3c31368d66a6c36aff5732c638945fbc9ce27bac66",
+    "first-release\\negative-review-mobile-full.png": "05510369c0acc02056a9e5922244053439e866971c2f9b54b08c281badd14bff",
+    "first-release\\negative-review-mobile.png": "983f350a83f5c5f3f561062379fd21dbd56ea27bd97b12b3f535728d10d51c68",
+    "first-release\\pending-reports-desktop.png": "5e12abc73f15a29b82a96e1a0615e4b4f6937b141c1f33d7db096244b1e028a2",
+    "first-release\\pending-reports-mobile.png": "2f8188b96b759ad7ddbd520debf20b168240f38ae466fc60e28c15308f943a6c",
+    "first-release\\positive-review-desktop.png": "d9235dafd89536684079c864f5b691643a69381b1af5a75edfaaf689d6cdea75",
+    "first-release\\positive-review-mobile-full.png": "ed2c30aefea8c08f859187cc8d58e5e2a7a8bd828ca917ab4217dff2454537d5",
+    "first-release\\positive-review-mobile.png": "3f2fa8b2360f99d92045a559f2bda282ee64f453fc93bcb7070c262c36bac5c2",
+    "first-release\\readonly.cjs": "f2caa60b1edeb2cff79b2663151698a6748c49835b20d6b95c8459d9d3410726",
+    "first-release\\restored-full-page-desktop.png": "2071324759b976b05b9055de18acedfa994b7f609e852ab4aae6d9d119344d43",
+    "first-release\\restored-recovery-actions-mobile.png": "383af7ab6f92c0a0feecd869656b9767b5838f8a214c74f47490d8c96fd62083",
+    "first-release\\restored-recovery-desktop.png": "063c466f44cb513833b3f5f6bd44f3cc5addb1eb5578b8ec73c8452d7833a571",
+    "first-release\\restored-recovery-mobile.png": "5f1de482a0d73facdb11e16047d064cda223a93858e5f608a200f647a5988898",
+    "local-hotfix\\restored-custom-level-desktop.png": "611001304c2fae520377ebe9d406362a6ce3c7ed6d4eed95f63260a9adbac901",
+    "local-hotfix\\restored-custom-level-mobile.png": "0316524a827a536c9b9e381d8a27d93b184001d6aac95bd0bcde368e50dcc99c",
+    "local-hotfix\\restored-level-evidence.json": "c3957532f03dbd135d14e58b8c6cf4c544776aa75a937fbc63272ae515b09a95",
+    "local-hotfix\\restored-sprite-desktop.png": "20a960599831b05ccefa2227e33003e5c809f38c6aba5ff5fe3f3d7a4e7a3507",
+    "local-hotfix\\restored-sprite-mobile.png": "b3349f0f7f7ccc39d7eae255be7353bd5b88a2130452078cdf8e3c9bcd34448d",
+    "local-hotfix\\verify-restored-level.cjs": "9305da1ddd8363240a44d877b14c811631fab7fe7c31f29339bc59883be2269b",
+    "final-release\\evidence.json": "0283cc26c5a1aa7716d7dfa03db78174cd2b4a787573a958a8bf4a149a22d6be",
+    "final-release\\pending-reports-desktop.png": "b87e4e2b6734f70006473b13ac4ccff449b611ae4aaa5c49834ca2053189403b",
+    "final-release\\pending-reports-mobile.png": "2f8188b96b759ad7ddbd520debf20b168240f38ae466fc60e28c15308f943a6c",
+    "final-release\\readonly-hotfix.cjs": "e968274a7496bd086e638dbe9a6402d823f8364f3d4f58113a1ff3dc99a641a3",
+    "final-release\\restored-full-page-desktop.png": "4b39e9be43a1c13b1d286b6d86c58426bf22627cd833394ec935b65fa6953e26",
+    "final-release\\restored-level-desktop.png": "4aa3776cd1a79220408e672ffb76e2c8f9d144180e0f2c1390b652ee2a7e39f1",
+    "final-release\\restored-level-mobile.png": "255a6910739965b4d9c1afdfdec99296b4a450be865c2339452fe43cf705edc8",
+    "final-release\\restored-recovery-actions-mobile.png": "383af7ab6f92c0a0feecd869656b9767b5838f8a214c74f47490d8c96fd62083",
+    "final-release\\restored-recovery-desktop.png": "50b735f8595a72c47fda1a641c274118b2a42c0c781a670d34ebdc7f75bf9a24",
+    "final-release\\restored-recovery-mobile.png": "025f199d81382cb46e6f7453471ec3b45cdab21fa048eb44bd8eb9366a547208"
+  },
+  "finalRelease": {
+    "id": "7713781831874939905",
+    "template": "62f115f3a4bfbd48b47c6a35a7b7c89ef4a46124",
+    "source": "8fa2d9bc4df27e2e224eaafb765be85172328482",
+    "buildScript": "/app/app_17h4dw5jwdg/assets/index-Uh3otRXA.js",
+    "success": true,
+    "apiResponses": 28,
+    "httpErrors": 0,
+    "requestFailures": 0,
+    "businessWrites": 0,
+    "realModelCalls": 0,
+    "restoredLevel": {
+      "stored": "入门",
+      "visible": "入门",
+      "matches": true
+    },
+    "mascot": {
+      "path": "/app/app_17h4dw5jwdg/stellar/title_mascots.webp",
+      "loaded": true,
+      "width": 1254,
+      "height": 1254
+    },
+    "oldCourseAndReviewsUnchanged": true,
+    "reportUnchanged": true,
+    "screensInspected": 8,
+    "browserClosed": true
+  }
+}

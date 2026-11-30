@@ -1,8 +1,12 @@
 # 项目文档
 
-当前公开版：**4.4.0-teachback-rc1 / versionCode 35**。先读[教星芽的流程与依据](design/TEACH_STARSPROUT.md)、[本轮实现与验证](validation/teachback-release-2026-11-29.md)。初步学习的出题、判分和作答记录保持原规则，教学档案单独保存。主题检索、图谱与形象生成见[主题星球设计](design/TOPIC_PLANETS.md)和[前轮发布](validation/progress-release-2026-11-28.md)。[五分钟答辩材料](defense/README.md)本轮未改；原账号与实体条件见[人工事项](validation/manual-followups-2026-11-29.md)。
+当前交付版：**4.6.2-recovery-rc1 / versionCode 40**。从[产品介绍](PRODUCT_INTRODUCTION.md)查看题面原文链接、简单图像和每次“教星芽”讲解的附件入口；实际发布与验证见[本轮记录](validation/generation-recovery-2026-11-30.md)。初步学习的出题、判分和作答记录保留，教学档案分别记录学生讲解和辅助资料。
 
-11 月 25 日已重新运行 Web、服务端测试和构建，并独立验证本机演示库。最终 Android、部署与分支记录见本轮交付；去冗余时没有运行测试的历史范围不再代表当前验收状态。
+生成受阻时，可继续搜索、补充语境或固定来源锚点；暂时无法抵达的主题可保存为待探索记录，再从原输入继续尝试。报告成功保存才显示已记录至中控，不代表人工已接单。
+
+“教星芽”中选择文件，上传后预览实际解析结果，勾选片段再发送。支持 TXT、Markdown、文字 PDF、DOCX、PNG、JPEG（以在线能力为准），每份 512 KiB 以内，每次最多 3 份，选段合计 6000 UTF-16 字元以内；扫描 PDF 不支持 OCR，文件不替代学生讲解。流程依据见[教星芽设计](design/TEACH_STARSPROUT.md)，计时与有效节点证据见[学习记录设计](design/LEARNING_PROGRESS.md)，主题检索见[主题星球设计](design/TOPIC_PLANETS.md)。[五分钟答辩材料](defense/README.md)尚未同步新功能画面；原账号与实体条件见[人工事项](validation/manual-followups-2026-11-29.md)。
+
+最终 Android 为 206 项单元测试通过；真实解析与模型、公开入口、模拟器界面和实体手机各有不同验证范围，详见本轮记录。下列旧日期的测试和演示库记录保留作追溯，不能替代当前验收。
 
 ## 使用、开发与部署
 

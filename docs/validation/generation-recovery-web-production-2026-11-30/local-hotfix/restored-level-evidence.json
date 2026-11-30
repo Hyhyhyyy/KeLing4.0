@@ -1,0 +1,29 @@
+{
+  "mode": "Isolated local UI; synthetic records only; no model calls or production writes",
+  "writes": [],
+  "levels": [
+    {
+      "stored": "入门",
+      "visible": "入门"
+    },
+    {
+      "stored": "小学五年级",
+      "visible": "小学五年级"
+    }
+  ],
+  "screens": [
+    "restored-custom-level-desktop.png",
+    "restored-sprite-desktop.png",
+    "restored-custom-level-mobile.png",
+    "restored-sprite-mobile.png"
+  ],
+  "mascot": {
+    "path": "/stellar/title_mascots.webp",
+    "loaded": true,
+    "width": 1254,
+    "height": 1254,
+    "boxWidth": 112,
+    "boxHeight": 112
+  },
+  "success": true
+}

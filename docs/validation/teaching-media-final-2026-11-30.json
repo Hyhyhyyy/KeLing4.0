@@ -1,0 +1,34 @@
+{
+  "sessionId": "tb_e236aabd3a371214b98cbec651fa0489f75ed9fa",
+  "phase": "transfer",
+  "status": "READY",
+  "version": 13,
+  "turnId": "cb3b4536-d097-4c19-8217-ac6f32b83d93",
+  "turnStatus": "FAILED",
+  "turnPhase": "transfer",
+  "files": [
+    {
+      "name": "closed-interval-rc2.pdf",
+      "format": "PDF",
+      "extraction": "text",
+      "snapshotHash": "ca509e981fc20d9563c96f7969b71dfd9341bbc9a7ff2649283225c4effdf885",
+      "validQuotes": []
+    },
+    {
+      "name": "formula-and-direction.png",
+      "format": "PNG",
+      "extraction": "vision",
+      "snapshotHash": "46278eca70da48a5c78ce1034d5a14065b7c0e25eae2ab0ac2808d35506b07a0",
+      "validQuotes": []
+    }
+  ],
+  "studentEvidence": false,
+  "nodeVerdict": null,
+  "error": {
+    "code": "TEACHBACK_INVALID_RESPONSE",
+    "message": "星芽的通过结论缺少学生讲解与资料的对应依据；你的讲解已保留，可重新发送。"
+  },
+  "eachCurrentFileCited": false,
+  "assistantReflection": null,
+  "sessionCanonicalSha256": "98b526c0c3bb243fef2bd6639716abab68ac3914d6f9132c6585a952cef1d61e"
+}
