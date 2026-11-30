@@ -1,7 +1,7 @@
 import { Controller, Get, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 
-// Frozen only after the same APK is uploaded and its SHA-256 is verified on GitHub.
+// Frozen after uploading the reviewed APK; full download SHA-256 is checked during deployment.
 export const currentAndroidRelease = {
   versionCode: 42,
   versionName: '4.7.0-yinghuan-rc1',

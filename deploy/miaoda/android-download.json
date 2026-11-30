@@ -12,6 +12,7 @@
   "sourcePath": "apps/android/app/build/yinghuan-proof/yinghuan-4.7.0-rc1.apk",
   "certificateSha256": "e7b4d86c7a02fb6bb1d21215c393b347d2d67652e5e45dfbe3a3d6c66b7c67a3",
   "signatureScheme": "v2",
-  "githubReleaseTag": "v4.7.0-yinghuan-rc1",
-  "githubAssetUrl": "https://github.com/Hyhyhyyy/KeLing4.0/releases/download/v4.7.0-yinghuan-rc1/yinghuan-4.7.0-rc1.apk"
+  "githubReleaseTag": null,
+  "githubAssetUrl": null,
+  "githubReleaseStatus": "pending: GitHub API connection timed out; source push succeeded"
 }

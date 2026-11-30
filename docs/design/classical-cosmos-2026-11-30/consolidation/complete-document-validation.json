@@ -1,7 +1,7 @@
 {
   "status": "document-only validation; not application tests",
   "output": "太微游-完整世界观与多端全部文案改造总案.md",
-  "utf8_bytes": 1231027,
+  "utf8_bytes": 1231211,
   "lines": 8242,
   "ledger_entries": 5534,
   "rewrite": 808,
@@ -14,7 +14,7 @@
   "same_source_proposal_conflicts": 0,
   "shared_catalog_items_aligned": 50,
   "missing_source_files": [],
-  "sha256": "dacc4d728fc2eea7e39f8cbc816bfa19d50528dfbd0571b1a43a681d3495e591",
+  "sha256": "faf739c03bc6c868ddee3bdccaf432ec0a323520752073ae14a6ba647ac7c985",
   "runtime_changes": false,
   "markdown_render_check": {
     "tables": 218,
@@ -22,5 +22,6 @@
     "malformed_table_rows": 0,
     "all_5534_ledger_ids_visible": true,
     "scope": "Markdown parser structure, not screenshots or app UI"
-  }
+  },
+  "markdownLiteralSchemaEscaped": true
 }

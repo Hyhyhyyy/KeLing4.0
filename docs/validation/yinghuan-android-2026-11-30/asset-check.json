@@ -1,0 +1,19 @@
+{
+  "apk": "apps\\android\\app\\build\\yinghuan-proof\\yinghuan-4.7.0-rc1.apk",
+  "apkBytes": 87363514,
+  "apkSha256": "b55a6be2bb31123ee95db1d8dfed8237786e37f03f08c3b97a6e9fda6717b61e",
+  "assets": [
+    {
+      "asset": "title_logo.webp",
+      "apkEntry": "assets/stellar/title_logo.webp",
+      "matches": true,
+      "sha256": "2413f85cfb4a8f66c5045a84ef61a36cd4042930079badb025e751e4f8667a35"
+    },
+    {
+      "asset": "app_icon.png",
+      "apkEntry": "assets/stellar/app_icon.png",
+      "matches": true,
+      "sha256": "f73cce2e9f251190deab31e6dfc74637426114e9119d1cbf98e1310961ceaa82"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "status": "document-only validation; not application tests",
   "output": "瀛寰-完整世界观与多端文案总案.md",
-  "utf8_bytes": 1150239,
+  "utf8_bytes": 1150423,
   "lines": 6191,
   "ledger_entries": 5534,
   "rewrite": 808,
@@ -14,6 +14,7 @@
   "same_source_proposal_conflicts": 0,
   "shared_catalog_items_aligned": 50,
   "missing_source_files": [],
-  "sha256": "dfb01ad8776fb60a1e720ffc0ccb9cd5439fa2087724d0e19800a61973a8759a",
-  "runtime_changes": false
+  "sha256": "dcf908db4b58c80d3b801005948106a2a3dbd7d5af5b9fbe21fb7385f393f297",
+  "runtime_changes": false,
+  "markdownLiteralSchemaEscaped": true
 }

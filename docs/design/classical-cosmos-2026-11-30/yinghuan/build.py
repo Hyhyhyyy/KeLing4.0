@@ -61,7 +61,7 @@ shared['counts']['replace'] = sum(e['action'] == '替换' for e in shared['entri
 shared['counts']['retain'] = sum(e['action'] == '保留' for e in shared['entries'])
 
 def cell(v):
-    return str(v).replace('|', '&#124;').replace('\r','').replace('\n','<br>')
+    return str(v).replace('|', '&#124;').replace('[', '&#91;').replace(']', '&#93;').replace('\r','').replace('\n','<br>')
 for name, data, records, a,b in [
     ('web',web,web['entries'],'old','new'),
     ('android',android,android['records'],'original','proposed'),
