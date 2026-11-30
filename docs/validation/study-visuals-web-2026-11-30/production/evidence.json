@@ -1,0 +1,704 @@
+{
+  "mode": "Actual production UI; no response mocking; only normal login POST is permitted",
+  "capture": "core",
+  "expectedVersion": "4.6.3-visual-rc1",
+  "releaseId": "7713796683810573258",
+  "startedAt": "2026-11-30T03:14:25.978Z",
+  "screens": [
+    {
+      "file": "production-recorder-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false,
+      "phase": "course-recorder"
+    },
+    {
+      "file": "production-recorder-mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false,
+      "phase": "course-recorder"
+    },
+    {
+      "file": "production-learning-navigation-mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false,
+      "phase": "planet-navigation"
+    },
+    {
+      "file": "production-learning-navigation-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false,
+      "phase": "planet-navigation"
+    },
+    {
+      "file": "production-practice-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false,
+      "phase": "practice"
+    },
+    {
+      "file": "production-practice-mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false,
+      "phase": "practice"
+    },
+    {
+      "file": "production-teaching-mobile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false,
+      "phase": "teaching"
+    },
+    {
+      "file": "production-teaching-desktop.png",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false,
+      "phase": "teaching"
+    }
+  ],
+  "requests": [
+    {
+      "phase": "setup",
+      "path": "/api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "at": "2026-11-30T03:14:31.156Z"
+    },
+    {
+      "phase": "setup",
+      "path": "/api/auth/me",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:32.056Z"
+    },
+    {
+      "phase": "setup",
+      "path": "/api/tasks",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:32.337Z"
+    },
+    {
+      "phase": "setup",
+      "path": "/api/notes",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:32.887Z"
+    },
+    {
+      "phase": "setup",
+      "path": "/api/courses",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:33.657Z"
+    },
+    {
+      "phase": "setup",
+      "path": "/api/learning/v1/planets",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:33.925Z"
+    },
+    {
+      "phase": "setup",
+      "path": "/api/checkin/status",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:34.023Z"
+    },
+    {
+      "phase": "version",
+      "path": "/api/auth/me",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:35.712Z"
+    },
+    {
+      "phase": "version",
+      "path": "/api/notes",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:35.983Z"
+    },
+    {
+      "phase": "version",
+      "path": "/api/tasks",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:36.056Z"
+    },
+    {
+      "phase": "version",
+      "path": "/api/model-access/catalog",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:36.475Z"
+    },
+    {
+      "phase": "version",
+      "path": "/api/health",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:36.852Z"
+    },
+    {
+      "phase": "version",
+      "path": "/api/courses",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:37.056Z"
+    },
+    {
+      "phase": "core-readonly",
+      "path": "/api/courses/3f2c3552-bfc0-45d7-aea6-0169be8e1d50",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:38.075Z"
+    },
+    {
+      "phase": "core-readonly",
+      "path": "/api/learning/v1/courses/3f2c3552-bfc0-45d7-aea6-0169be8e1d50/mastery",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:38.481Z"
+    },
+    {
+      "phase": "core-readonly",
+      "path": "/api/knowledge/3f2c3552-bfc0-45d7-aea6-0169be8e1d50/nodes",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:39.153Z"
+    },
+    {
+      "phase": "core-readonly",
+      "path": "/api/learning/v1/study-timer",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:39.426Z"
+    },
+    {
+      "phase": "core-readonly",
+      "path": "/api/learning/v1/teachback/sessions/tb_73b6e789075fac57a8f7f7f27b36085491a84a60",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:39.953Z"
+    },
+    {
+      "phase": "core-readonly",
+      "path": "/api/learning/v1/teachback/sessions/tb_5465382b5b2113a2a275e543efd47f6a78f282fc",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:40.402Z"
+    },
+    {
+      "phase": "course-recorder",
+      "path": "/api/auth/me",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:42.084Z"
+    },
+    {
+      "phase": "course-recorder",
+      "path": "/api/notes",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:42.652Z"
+    },
+    {
+      "phase": "course-recorder",
+      "path": "/api/tasks",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:42.902Z"
+    },
+    {
+      "phase": "course-recorder",
+      "path": "/api/learning/v1/planets",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:43.382Z"
+    },
+    {
+      "phase": "course-recorder",
+      "path": "/api/learning/v1/courses/3f2c3552-bfc0-45d7-aea6-0169be8e1d50/mastery",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:43.803Z"
+    },
+    {
+      "phase": "course-recorder",
+      "path": "/api/courses",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:44.333Z"
+    },
+    {
+      "phase": "course-recorder",
+      "path": "/api/knowledge/3f2c3552-bfc0-45d7-aea6-0169be8e1d50/nodes",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:44.583Z"
+    },
+    {
+      "phase": "course-recorder",
+      "path": "/api/courses/3f2c3552-bfc0-45d7-aea6-0169be8e1d50",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:44.781Z"
+    },
+    {
+      "phase": "course-recorder",
+      "path": "/api/learning/v1/study-timer",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:45.110Z"
+    },
+    {
+      "phase": "course-recorder",
+      "path": "/api/learning/v1/courses/3f2c3552-bfc0-45d7-aea6-0169be8e1d50/mastery",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:45.360Z"
+    },
+    {
+      "phase": "course-recorder",
+      "path": "/api/learning/v1/courses/3f2c3552-bfc0-45d7-aea6-0169be8e1d50/materials",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:45.708Z"
+    },
+    {
+      "phase": "planet-before",
+      "path": "/api/learning/v1/planets/3c11a247-6ceb-4fb3-a19b-e87b2d373c80",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:46.390Z"
+    },
+    {
+      "phase": "course-recorder",
+      "path": "/api/learning/v1/teachback/sessions",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:46.722Z"
+    },
+    {
+      "phase": "planet-navigation",
+      "path": "/api/auth/me",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:48.265Z"
+    },
+    {
+      "phase": "planet-navigation",
+      "path": "/api/tasks",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:49.830Z"
+    },
+    {
+      "phase": "planet-navigation",
+      "path": "/api/notes",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:49.932Z"
+    },
+    {
+      "phase": "planet-navigation",
+      "path": "/api/learning/v1/planets/3c11a247-6ceb-4fb3-a19b-e87b2d373c80",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:50.288Z"
+    },
+    {
+      "phase": "planet-navigation",
+      "path": "/api/v1/storage/object/bucket_aadk4xawzf4xg_static/plugin%2Ff53560756ad22aa64a266b9298bd723431e208d0d2a68406df25088b0ca7b01a",
+      "method": "GET",
+      "status": 302,
+      "at": "2026-11-30T03:14:50.498Z"
+    },
+    {
+      "phase": "planet-navigation",
+      "path": "/api/learning/v1/study-timer",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:50.621Z"
+    },
+    {
+      "phase": "planet-navigation",
+      "path": "/api/knowledge/50b7e27d-a792-4737-85c1-5e749bc0bf8d/nodes",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:50.948Z"
+    },
+    {
+      "phase": "planet-navigation",
+      "path": "/api/learning/v1/courses/50b7e27d-a792-4737-85c1-5e749bc0bf8d/mastery",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:50.963Z"
+    },
+    {
+      "phase": "planet-navigation",
+      "path": "/api/learning/v1/courses/50b7e27d-a792-4737-85c1-5e749bc0bf8d/mastery",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:51.057Z"
+    },
+    {
+      "phase": "planet-navigation",
+      "path": "/api/courses",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:51.316Z"
+    },
+    {
+      "phase": "planet-navigation",
+      "path": "/api/learning/v1/teachback/sessions",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:51.480Z"
+    },
+    {
+      "phase": "teaching",
+      "path": "/api/learning/v1/teachback/attachment-capabilities",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:51.694Z"
+    },
+    {
+      "phase": "teaching",
+      "path": "/api/learning/v1/teachback/sessions/tb_73b6e789075fac57a8f7f7f27b36085491a84a60",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:51.982Z"
+    },
+    {
+      "phase": "teaching",
+      "path": "/api/auth/me",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:53.693Z"
+    },
+    {
+      "phase": "teaching",
+      "path": "/api/tasks",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:53.951Z"
+    },
+    {
+      "phase": "teaching",
+      "path": "/api/notes",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:53.963Z"
+    },
+    {
+      "phase": "teaching",
+      "path": "/api/learning/v1/planets",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:55.155Z"
+    },
+    {
+      "phase": "teaching",
+      "path": "/api/learning/v1/courses/3f2c3552-bfc0-45d7-aea6-0169be8e1d50/mastery",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:55.420Z"
+    },
+    {
+      "phase": "teaching",
+      "path": "/api/courses",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:55.716Z"
+    },
+    {
+      "phase": "teaching",
+      "path": "/api/knowledge/3f2c3552-bfc0-45d7-aea6-0169be8e1d50/nodes",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:56.044Z"
+    },
+    {
+      "phase": "teaching",
+      "path": "/api/courses/3f2c3552-bfc0-45d7-aea6-0169be8e1d50",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:56.542Z"
+    },
+    {
+      "phase": "teaching",
+      "path": "/api/learning/v1/study-timer",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:56.895Z"
+    },
+    {
+      "phase": "teaching",
+      "path": "/api/learning/v1/courses/3f2c3552-bfc0-45d7-aea6-0169be8e1d50/mastery",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:57.009Z"
+    },
+    {
+      "phase": "teaching",
+      "path": "/api/learning/v1/courses/3f2c3552-bfc0-45d7-aea6-0169be8e1d50/materials",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:57.529Z"
+    },
+    {
+      "phase": "teaching",
+      "path": "/api/courses",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:57.843Z"
+    },
+    {
+      "phase": "teaching",
+      "path": "/api/learning/v1/teachback/sessions",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:57.866Z"
+    },
+    {
+      "phase": "teaching",
+      "path": "/api/courses",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:58.121Z"
+    },
+    {
+      "phase": "teaching",
+      "path": "/api/learning/v1/teachback/sessions/tb_73b6e789075fac57a8f7f7f27b36085491a84a60",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:58.355Z"
+    },
+    {
+      "phase": "teaching",
+      "path": "/api/learning/v1/courses/3f2c3552-bfc0-45d7-aea6-0169be8e1d50/mastery",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:58.808Z"
+    },
+    {
+      "phase": "teaching",
+      "path": "/api/learning/v1/teachback/sessions/tb_73b6e789075fac57a8f7f7f27b36085491a84a60",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:58.872Z"
+    },
+    {
+      "phase": "teaching",
+      "path": "/api/learning/v1/courses/3f2c3552-bfc0-45d7-aea6-0169be8e1d50/mastery",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:58.983Z"
+    },
+    {
+      "phase": "core-after",
+      "path": "/api/learning/v1/courses/3f2c3552-bfc0-45d7-aea6-0169be8e1d50/mastery",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:59.279Z"
+    },
+    {
+      "phase": "core-after",
+      "path": "/api/knowledge/3f2c3552-bfc0-45d7-aea6-0169be8e1d50/nodes",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:59.485Z"
+    },
+    {
+      "phase": "core-after",
+      "path": "/api/learning/v1/courses/3f2c3552-bfc0-45d7-aea6-0169be8e1d50/mastery",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:59.660Z"
+    },
+    {
+      "phase": "teaching",
+      "path": "/api/knowledge/3f2c3552-bfc0-45d7-aea6-0169be8e1d50/nodes",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:14:59.834Z"
+    },
+    {
+      "phase": "teaching",
+      "path": "/api/courses/3f2c3552-bfc0-45d7-aea6-0169be8e1d50",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:15:00.687Z"
+    },
+    {
+      "phase": "core-after",
+      "path": "/api/courses/3f2c3552-bfc0-45d7-aea6-0169be8e1d50",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:15:01.013Z"
+    },
+    {
+      "phase": "core-after",
+      "path": "/api/courses/3f2c3552-bfc0-45d7-aea6-0169be8e1d50",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:15:01.045Z"
+    },
+    {
+      "phase": "core-after",
+      "path": "/api/learning/v1/courses/3f2c3552-bfc0-45d7-aea6-0169be8e1d50/mastery",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:15:01.345Z"
+    },
+    {
+      "phase": "core-after",
+      "path": "/api/knowledge/3f2c3552-bfc0-45d7-aea6-0169be8e1d50/nodes",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:15:01.982Z"
+    },
+    {
+      "phase": "core-after",
+      "path": "/api/learning/v1/study-timer",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:15:02.260Z"
+    },
+    {
+      "phase": "core-after",
+      "path": "/api/learning/v1/planets/3c11a247-6ceb-4fb3-a19b-e87b2d373c80",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:15:02.760Z"
+    },
+    {
+      "phase": "core-after",
+      "path": "/api/learning/v1/teachback/sessions/tb_73b6e789075fac57a8f7f7f27b36085491a84a60",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:15:03.414Z"
+    },
+    {
+      "phase": "core-after",
+      "path": "/api/learning/v1/teachback/sessions/tb_5465382b5b2113a2a275e543efd47f6a78f282fc",
+      "method": "GET",
+      "status": 200,
+      "at": "2026-11-30T03:15:03.920Z"
+    }
+  ],
+  "failedRequests": [],
+  "blockedWrites": [],
+  "pageErrors": [],
+  "assetErrors": [],
+  "version": "4.6.3-visual-rc1",
+  "buildScripts": [
+    "/app/app_17h4dw5jwdg/assets/index-CoZtWM9T.js"
+  ],
+  "course": {
+    "id": "3f2c3552-bfc0-45d7-aea6-0169be8e1d50",
+    "totalStudyMs": 208471,
+    "totalStudyMinutes": 3,
+    "mastered": 1,
+    "total": 3
+  },
+  "reviews": [
+    {
+      "id": "tb_73b6e789075fac57a8f7f7f27b36085491a84a60",
+      "nodeId": "4bfa5427-94fb-47e6-8b54-3c7ee2260b15",
+      "version": 9,
+      "verdict": "demonstrated",
+      "canonicalSha256": "0ce2aef6cbf468342e5fb0785b9d7580fdc07b0c6b5ed783dc0dafa6973ef42a"
+    },
+    {
+      "id": "tb_5465382b5b2113a2a275e543efd47f6a78f282fc",
+      "nodeId": "5168d18e-e419-4736-8af9-5242a69e1b58",
+      "version": 7,
+      "verdict": "insufficient_evidence",
+      "canonicalSha256": "2c3dec942fe1acc115706196b6daaaae6eed4ba824ba89d54623463af70e6bf3"
+    }
+  ],
+  "coreUnchanged": {
+    "course": "5cfec17f018a0f6b085cad4d164b4ff114a835307012281d10cd27eea505fb0d",
+    "mastery": "40523c489bc15a27d018265d5a03f49588b7b2dbed1de014e4ca29c27b352884",
+    "nodes": "94a3c3ef53bcc721cd8899849be9df443aa228272984222a8e966f14bad21df3"
+  },
+  "historicalComparison": {
+    "baselineRelease": "7713727823592639436",
+    "courseMasteryNodesSame": true,
+    "positiveNegativeSessionsSame": true
+  },
+  "recorderArt": [
+    {
+      "kind": "tasks",
+      "path": "/app/app_17h4dw5jwdg/stellar/title_mascots.webp",
+      "loaded": true,
+      "width": 1254,
+      "height": 1254
+    }
+  ],
+  "planetBefore": "2c7d171c8000d1d4561282caf10729ce0c60740350d6929f06082ae0e477ef9e",
+  "navigationArt": [
+    {
+      "kind": "voyage",
+      "path": "/app/app_17h4dw5jwdg/stellar/title_mascots.webp",
+      "loaded": true,
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "kind": "notes",
+      "path": "/app/app_17h4dw5jwdg/stellar/title_mascots.webp",
+      "loaded": true,
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "kind": "ai",
+      "path": "/app/app_17h4dw5jwdg/stellar/title_mascots.webp",
+      "loaded": true,
+      "width": 1254,
+      "height": 1254
+    }
+  ],
+  "teachingArt": [
+    {
+      "kind": "ai",
+      "path": "/app/app_17h4dw5jwdg/stellar/title_mascots.webp",
+      "loaded": true,
+      "width": 1254,
+      "height": 1254
+    }
+  ],
+  "originalDataUnchanged": true,
+  "httpErrors": [],
+  "uiChecksPassed": true,
+  "networkPassed": true,
+  "success": true,
+  "finishedAt": "2026-11-30T03:15:03.923Z"
+}

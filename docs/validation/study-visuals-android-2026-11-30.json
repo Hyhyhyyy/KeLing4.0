@@ -1,0 +1,358 @@
+{
+  "verifiedAt": "2026-11-30T02:57:08.560796+00:00",
+  "apk": "C:\\Users\\lenovo\\Documents\\ChatGPT\\KeLing_ICT\\apps\\android\\app\\build\\visual-proof\\rc1-final\\keling-4.6.3-visual-rc1.apk",
+  "bytes": 85589731,
+  "sha256": "c0f4befa752986063a8aeffcfcbd85c574636c6e3a2dd459d028d9a21da0a0fd",
+  "versionCode": 41,
+  "versionName": "4.6.3-visual-rc1",
+  "certificateSha256": "e7b4d86c7a02fb6bb1d21215c393b347d2d67652e5e45dfbe3a3d6c66b7c67a3",
+  "tests": {
+    "total": 206,
+    "suites": [
+      {
+        "name": "com.keling.app.data.DataReliabilityTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.data.MemoryPreferencesTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.data.SyncPolicyTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.expedition.ExpeditionRecoveryTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.expedition.ExpeditionRulesTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.expedition.LearningMaterialsTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.expedition.LegacyPreviewTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.graph.GraphTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.journey.JourneyRulesTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.learning.LearningProgressTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.network.AgentApiTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.network.AiJobsTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.network.ApiClientTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.network.AssistantApiTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.network.AuthAttemptRunnerTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.network.ConnectionSettingsTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.network.CoursePlanetTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.network.FullGuestWorkspaceTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.network.TemporaryAiApiTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.network.WorkspaceTaskTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.planet.GenerationFailureReasonsTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.planet.GenerationFeedbackTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.planet.PlanetQuestionMediaTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.planet.PlanetRecoveryTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.planet.PlanetSimilarTutorTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.planet.PlanetTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.planet.PlanetTopicTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.planet.PlanetWorkProgressTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.teachback.TeachbackAttachmentTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.teachback.TeachbackTest",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.ui.screens.ai.AssistantContextStateTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "com.keling.app.ui.screens.ai.TemporaryAiStateTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0
+      }
+    ]
+  },
+  "lint": {
+    "Fatal": 0,
+    "Error": 0,
+    "Warning": 40,
+    "Information": 0
+  },
+  "resources": {
+    "graph": [
+      {
+        "path": "assets/graph-editor/editor-45BADF5U.css",
+        "sha256": "dc40a22e36ad0f469db053f1047c2645b11f589d9ce4168869094fc4b79eec78"
+      },
+      {
+        "path": "assets/graph-editor/editor-EIFBOCLQ.js",
+        "sha256": "fb78605a41be1dfcc1eb641073d8707d0bd7e769442486dd6ec391817b8b44db"
+      },
+      {
+        "path": "assets/graph-editor/index.html",
+        "sha256": "e5aeaa07ea04b9981c4c2111cc0e2ce14edc4fc61126180d104682e789792ba5"
+      },
+      {
+        "path": "assets/graph-editor/licenses.json",
+        "sha256": "f8bd2bdeca1a91a826783473ddf853a3ad581404810403c544e13f4e7e822a6a"
+      },
+      {
+        "path": "assets/graph-editor/manifest.json",
+        "sha256": "2ae1247bcb79189e7c334878f50751fa8d79321d1e4f2fdf4c05405e6a6c12b3"
+      }
+    ],
+    "stellarImages": 70,
+    "stellarJson": [
+      "assets/stellar/manifest.json",
+      "assets/stellar/subject-planets.json"
+    ],
+    "fontPath": "res/font/stzhongs.ttf",
+    "fontSha256": "e822a3f2859a6cc982f04c6ad1eabc18371ce26d6874b710188a30c35dced0f1"
+  },
+  "fixtureAbsent": true,
+  "productionHttpsBaseVerified": true,
+  "recoveryApiPresent": true,
+  "visualTabsPresent": true,
+  "realModelCalls": 0,
+  "emulatorStarted": true,
+  "buildLog": {
+    "path": ".cache\\visual-android-20261130\\final-build.log",
+    "sha256": "25ff7b6a83c9add7777406c5c7b9107f6373f70abeba8b7737048fae7726f104"
+  },
+  "scope": "Build plus dedicated 360dp emulator; saved account content readonly and guest local timer only; no model or physical-device claim",
+  "archivedAt": "2026-11-30T03:11:04.534428+00:00",
+  "sourceCommit": "0fb4260e9d642ec35967c2b08e9345c19fc26762",
+  "visualAssets": {
+    "atlas": "assets/stellar/title_mascots.webp",
+    "readingIndex": 1,
+    "notebookIndex": 4,
+    "clockIndex": 5,
+    "newSharedBinaries": 0
+  },
+  "ui": {
+    "device": "owned emulator-5584 / Android34",
+    "pixels": [
+      720,
+      1560
+    ],
+    "densityDpi": 320,
+    "widthDp": 360,
+    "savedAccountPlanet": "Read existing lesson/practice/teach panels only; no question submissions or teaching session creation",
+    "guestCourse": "Recorder-Visual-Test",
+    "timerScope": "guest RAM-only via normal production UI, no account timer write",
+    "runningObserved": [
+      "00:00:01",
+      "00:00:58"
+    ],
+    "pausedRepeated": "00:01:39",
+    "saved": "00:01:39",
+    "courseLabel": "已学 1 分 39 秒",
+    "guestExitConfirmed": true,
+    "finalCourseScreenshot": "Unavailable: existing SECURE window; no protection changed",
+    "screenshots": [
+      {
+        "path": "docs/validation/study-visuals-android-2026-11-30/screenshots/learning-navigation-recorder-idle.png",
+        "sha256": "d9071b627b2f9148ef040bc5cf8595fc2a03eaaaf91b8e9b7bade2c6416c41ee",
+        "build": "code41 before final one-line description layout adjustment",
+        "fullScreen": true
+      },
+      {
+        "path": "docs/validation/study-visuals-android-2026-11-30/screenshots/practice-navigation.png",
+        "sha256": "3bda98ff20ea12a4cf9e643cd6f0e492d185bd77b77dce9a66581cbf4ad85121",
+        "build": "code41 before final one-line description layout adjustment",
+        "fullScreen": true
+      },
+      {
+        "path": "docs/validation/study-visuals-android-2026-11-30/screenshots/teach-navigation.png",
+        "sha256": "bd6feb90eb11b99295eaf0198ec8eca6a3a9c2f086aeac62f2b43d0cec394563",
+        "build": "code41 before final one-line description layout adjustment",
+        "fullScreen": true
+      },
+      {
+        "path": "docs/validation/study-visuals-android-2026-11-30/screenshots/teach-module.png",
+        "sha256": "5dd36aadb7b1eaf47df91640747369bb2eaa4d60f62a272829bee9e2c89ca089",
+        "build": "code41 before final one-line description layout adjustment",
+        "fullScreen": true
+      }
+    ],
+    "uiTrees": [
+      {
+        "path": "docs/validation/study-visuals-android-2026-11-30/ui/guest-recorder-running-final.xml",
+        "sha256": "0752de5958176d95bab8a6bcc4dbd0dbfc4a1f8aeaf2b3497dcb82232d40916c",
+        "build": "final APK code41",
+        "inputFieldsRedacted": true
+      },
+      {
+        "path": "docs/validation/study-visuals-android-2026-11-30/ui/guest-recorder-paused-final.xml",
+        "sha256": "64e8dfdb88da94fc1c437c5246595e461f32505be299e2a1b043a8295ea88872",
+        "build": "final APK code41",
+        "inputFieldsRedacted": true
+      },
+      {
+        "path": "docs/validation/study-visuals-android-2026-11-30/ui/guest-recorder-paused-second-final.xml",
+        "sha256": "64e8dfdb88da94fc1c437c5246595e461f32505be299e2a1b043a8295ea88872",
+        "build": "final APK code41",
+        "inputFieldsRedacted": true
+      },
+      {
+        "path": "docs/validation/study-visuals-android-2026-11-30/ui/guest-recorder-stopped-final.xml",
+        "sha256": "eaa5e3973413c81bf9bca13fb41fa0a19f78cbaa577e6e64ef2762e5328f0d4c",
+        "build": "final APK code41",
+        "inputFieldsRedacted": true
+      },
+      {
+        "path": "docs/validation/study-visuals-android-2026-11-30/ui/guest-exited-final.xml",
+        "sha256": "3d4dd49352b7ddfe17913131d3d73548d53368879e98a3a26698daabb2038519",
+        "build": "final APK code41",
+        "inputFieldsRedacted": true
+      }
+    ]
+  },
+  "deviceClosure": {
+    "status": "closed",
+    "serial": "emulator-5584",
+    "launcherPid": 11232,
+    "onlyOwnedDeviceClosed": true,
+    "adbListEmpty": true,
+    "temporarySdcardFilesRemoved": true
+  },
+  "limits": [
+    "No physical-device validation",
+    "No new model generation, teaching turn or original-question submission",
+    "No production account study-record write",
+    "Full screenshot evidence precedes only the final explanatory-line relocation; final recorder states are actual UI hierarchy evidence",
+    "No change to existing screenshot protection"
+  ],
+  "publication": "APK upload and matching SHA confirmed by root; deployment status belongs to root release evidence"
+}

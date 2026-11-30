@@ -1,0 +1,66 @@
+{
+  "version": "4.6.3-visual-rc1",
+  "releaseId": "7713796683810573258",
+  "templateCommit": "8af411f2454eb33485d789647613be1a427cdc9c",
+  "sourceCommit": "0fb4260e9d642ec35967c2b08e9345c19fc26762",
+  "scope": "Normal official PlatformModule SDK context and the canonical NativeArtworkService; dedicated stored image only, not a saved-planet API write or full generation test.",
+  "result": "generated-and-loadable",
+  "startedAt": "2026-11-30T03:14:31.293Z",
+  "finishedAt": "2026-11-30T03:14:50.799Z",
+  "health": {
+    "http": 200,
+    "version": "4.6.3-visual-rc1"
+  },
+  "adapterSha256": "3d24e727681c76bc1856d01152ec33ae888fa7552543594f15aceda7ce804e6c",
+  "promptSource": ".cache/teaching-media-20261130/flying-disc-art-refined-planet.private.json",
+  "promptSha256": "3422af44e2f12dfe784a4138d2bdafde8ea7160a91e3fe0f6c4b8d4643e785fb",
+  "promptCharacters": 1314,
+  "freshResearchCalls": 0,
+  "capabilityCalls": [
+    {
+      "id": "keling-planet-artwork",
+      "action": "textToImage",
+      "at": "2026-11-30T03:14:35.103Z"
+    }
+  ],
+  "drawingCallCount": 1,
+  "drawMs": 15032,
+  "themeReviewCalls": 0,
+  "automaticRedraws": 0,
+  "businessDataWrites": 0,
+  "returnedUrl": "https://ucn5aajxnx7f.feishuapp.com/spark/app/app_17h4dw5jwdg/runtime/api/v1/storage/object/bucket_aadk4xawzf4xg_static/plugin%2Fd8b6708d19120f34df20eb1c7de9ef14539d410e0d3ddd7d24a178716d90d807",
+  "initialImageRead": {
+    "loaded": false,
+    "http": 302,
+    "curlExit": 0,
+    "mime": "other",
+    "bytes": 0
+  },
+  "image": {
+    "loaded": true,
+    "http": 200,
+    "curlExit": 0,
+    "mime": "image/jpeg",
+    "bytes": 1164455,
+    "redirects": 1,
+    "width": 2048,
+    "height": 2048,
+    "sha256": "d8b6708d19120f34df20eb1c7de9ef14539d410e0d3ddd7d24a178716d90d807",
+    "file": "C:\\Users\\lenovo\\Documents\\ChatGPT\\KeLing_ICT\\.cache\\visual-once-20261130\\actual-image.jpg",
+    "decoded": true
+  },
+  "savedPlanetsBeforeAfter": {
+    "http": 200,
+    "beforeSha256": "fd842fe06a3d351a632ac6a2aeca1707652029f826499a34ad1ee252568e63cf",
+    "afterSha256": "fd842fe06a3d351a632ac6a2aeca1707652029f826499a34ad1ee252568e63cf",
+    "savedPlanetsUnchanged": true,
+    "count": 1
+  },
+  "imageContentAssessmentPerformed": false,
+  "modelOrResolutionChanged": false,
+  "limitations": [
+    "未执行整球生成或保存星球重绘接口。",
+    "未评价图片是否符合主题、外形或审美要求。",
+    "未将本次图片写入已有星球；不构成手机/网页该记录刷新验收。"
+  ]
+}

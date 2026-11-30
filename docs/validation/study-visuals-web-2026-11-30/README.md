@@ -29,3 +29,5 @@
 从仓库根目录启动 `apps/web` 的 Vite 到 `127.0.0.1:5191`，设置本机 Playwright 的 `NODE_PATH` 后分别运行两个脚本。输出仍写入 `.cache/study-visuals-web-20261130`。[主结果](evidence.json)、[补充结果](supplement-evidence.json)、[文件与源码 SHA256](manifest.json)供复核。
 
 相关星球、教学、旅程测试 63 / 63 通过；Web 构建通过；lint 0 errors、26 个既有 warnings，本轮未增加。原日志仅保留于 `.cache/study-visuals-web-20261130/{tests,build,lint}.log`，本目录不存日志或凭据。最终发布后的真实只读检查另行归档。
+
+正式发布后已完成独立[4.6.3 真实只读验收](production/README.md)，与本页合成状态分开记录。
