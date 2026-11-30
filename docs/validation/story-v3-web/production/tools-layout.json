@@ -1,0 +1,31 @@
+{
+  "url": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/stellar/portal_notes.png",
+  "natural": [
+    1536,
+    1024
+  ],
+  "rect": {
+    "x": 31,
+    "y": 340.25,
+    "width": 328,
+    "height": 218.65625,
+    "top": 340.25,
+    "right": 359,
+    "bottom": 558.90625,
+    "left": 31
+  },
+  "style": {
+    "objectFit": "contain",
+    "objectPosition": "50% 65%",
+    "height": "218.656px",
+    "width": "328px",
+    "clipPath": "none",
+    "overflow": "clip",
+    "opacity": "1",
+    "transform": "none",
+    "contentVisibility": "visible",
+    "imageRendering": "pixelated"
+  },
+  "centerElement": "<img class=\"stellar-scene \" width=\"1536\" height=\"1024\" data-scene=\"portalNotes\" data-format=\"landscape\" alt=\"\" loading=\"lazy\" decoding=\"async\" src=\"/app/app_17h4dw5jwdg/stellar/portal_notes.png\">",
+  "parent": "<a class=\"stellar-surface\" href=\"/app/app_17h4dw5jwdg/notes\" data-discover=\"true\"><img class=\"stellar-scene \" width=\"1536\" height=\"1024\" data-scene=\"portalNotes\" data-format=\"landscape\" alt=\"\" loading=\"lazy\" decoding=\"async\" src=\"/app/app_17h4dw5jwdg/stellar/portal_notes.png\"><div><h3>资料与航记</h3><span>打开本次航记 <img class=\"navigation-arrow \" width=\"40\" height=\"40\" alt=\"\" aria-hidden=\"true\" draggable=\"false\" src=\"/app/app_17h4dw5jwdg/stellar/navigation_arrow.webp\" style=\"--arrow-size: 40px; --arrow-t"
+}
