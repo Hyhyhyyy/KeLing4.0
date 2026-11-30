@@ -29,7 +29,7 @@ export default function SchedulePanel({ courseId }: { courseId: string }) {
     {preview && <section className="exp-feedback"><h3>新增 {preview.diff.added} 项 · 已有 {preview.diff.retainedExisting} 项</h3><p>北京时间</p><ul>{preview.tasks.map((task, index) => <li key={index}>{task.date} {task.startTime} · {task.title} · {task.minutes} 分钟</li>)}</ul>
       {preview.unallocated.length > 0 && <><h4>尚未安排</h4><ul>{preview.unallocated.map((task, index) => <li key={index}>{task.title}：{task.reason}</li>)}</ul></>}{preview.warnings.map(warning => <p key={warning}>{warning}</p>)}
       {signature !== currentSignature && <p className="exp-error">条件已修改，请重新预览。</p>}
-      <button className="exp-primary" disabled={busy || confirmed || !preview.tasks.length || signature !== currentSignature} onClick={() => void perform(async () => { if (!scope) return; const result = await confirmLearningSchedule(scope, preview.previewId); setConfirmed(true); setNotice(`已添加 ${result.added} 项任务。`); })}>{confirmed ? '已添加' : '添加任务'}</button><Link to="/tasks">任务与航程记录仪</Link>
+      <button className="exp-primary" disabled={busy || confirmed || !preview.tasks.length || signature !== currentSignature} onClick={() => void perform(async () => { if (!scope) return; const result = await confirmLearningSchedule(scope, preview.previewId); setConfirmed(true); setNotice(`已添加 ${result.added} 项任务。`); })}>{confirmed ? '已添加' : '添加任务'}</button><Link to="/tasks">任务与学习计时器</Link>
     </section>}
   </details>;
 }

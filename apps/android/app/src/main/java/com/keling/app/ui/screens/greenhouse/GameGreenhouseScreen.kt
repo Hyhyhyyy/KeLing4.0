@@ -623,7 +623,7 @@ private fun EmptyGardenPlanetState(
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "本地星图还没有星球",
+                text = "本地星图还没有课程",
                 style = MaterialTheme.typography.titleMedium,
                 color = EarthBrown,
                 fontWeight = FontWeight.Bold

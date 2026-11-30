@@ -1,3 +1,4 @@
+import { LoreReferences } from '../../components/LoreReferences';
 import { NavigationArrow } from '../../components/NavigationArrow';
 import { ModuleTitle, SectionTitle } from '../../components/ModuleTitle';
 import { stellarPath } from '../../services/stellarPath';
@@ -31,7 +32,7 @@ export default function VisualLibrary({ publicView = false }: { publicView?: boo
     <section><SectionTitle kind="home">重明与观测站</SectionTitle><div className="art-gallery">{art.map(([file, name]) => <figure key={file} className={file.startsWith('scene_') || file === 'station_full' ? 'scene-gallery-item' : undefined}><a href={stellarPath(file)} target="_blank" rel="noreferrer"><img loading="lazy" src={stellarPath(file)} alt={name}/></a><figcaption>{name}</figcaption></figure>)}</div></section>
     <section><SectionTitle kind="home">十颗知识星球</SectionTitle><div className="art-gallery">{coursePlanets.map(planet => <figure key={planet.file}><a href={appPath(`/stellar/${planet.file}`)} target="_blank" rel="noreferrer"><img loading="lazy" src={appPath(`/stellar/${planet.file}`)} alt={planet.description}/></a><figcaption>{planet.name}</figcaption></figure>)}</div></section>
     <section><SectionTitle kind="home">星槎与舱居 · 探索和生活</SectionTitle><div className="art-gallery">{expeditionArt.map(([file, name]) => <figure key={file}><a href={stellarPath(file)} target="_blank" rel="noreferrer"><img loading="lazy" src={stellarPath(file)} alt={name}/></a><figcaption>{name}</figcaption></figure>)}</div></section>
-    {([['avatars', '你的星际身份', avatarNames], ['subjects', '九大学科星球', subjects], ['modules', '模块导航图标', modules]] as const).map(([atlas, title, names]) => <section key={atlas}><h2>{title}</h2><div className="sprite-gallery">{names.map((name, index) => <figure key={name}><StellarSprite atlas={atlas} index={index} size={96} label={name}/><figcaption>{name}</figcaption></figure>)}</div></section>)}
+    {([['avatars', '你的星际身份', avatarNames], ['subjects', '九大学科星球', subjects], ['modules', '模块导航图标', modules]] as const).map(([atlas, title, names]) => <section key={atlas}><h2>{title}</h2><div className="sprite-gallery">{names.map((name, index) => <figure key={name}><StellarSprite atlas={atlas} index={index} size={96} label={name}/><figcaption>{name}</figcaption><LoreReferences name={name}/></figure>)}</div></section>)}
     <footer><p>图像由 AI 辅助创作</p><Link to={publicView ? '/explore' : '/'}>{publicView ? '返回瀛寰介绍' : '返回学习空间'}<NavigationArrow direction="left"/></Link></footer>
   </div>;
 }

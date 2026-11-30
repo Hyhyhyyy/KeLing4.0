@@ -6,7 +6,7 @@ export const stellarScenes = {
   archive: { file: 'scene_archive', title: '航记 · 轨道档案室', width: 1536, height: 1024 },
   garden: { file: 'scene_garden', title: '星图 · 课程与知识星球', width: 1536, height: 1024 },
   focus: { file: 'scene_focus', title: '任务 · 舱内工作台', width: 1536, height: 1024 },
-  planning: { file: 'scene_planning', title: '航程计划 · 规划桌', width: 1536, height: 1024 },
+  planning: { file: 'scene_planning', title: '学习计划 · 规划桌', width: 1536, height: 1024 },
   report: { file: 'scene_report', title: '探索回顾 · 学习记录', width: 1536, height: 1024 },
   profile: { file: 'scene_profile', title: '个人资料 · 星际身份舱', width: 1536, height: 1024 },
   achievements: { file: 'scene_achievements', title: '成就 · 星辉陈列馆', width: 1536, height: 1024 },

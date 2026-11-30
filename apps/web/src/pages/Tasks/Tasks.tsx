@@ -248,8 +248,8 @@ const Tasks: React.FC = () => {
                           disabled={busy||timer.busy}
                           className="action-btn start"
                           onClick={() => handleStartTask(task.id)}
-                          title={activeTimer === task.id && timer.session?.status === 'PAUSED' ? '继续记录' : '开启航程记录仪'}
-                          aria-label={`${activeTimer === task.id && timer.session?.status === 'PAUSED' ? '继续记录' : '开启航程记录仪'}：${task.title}`}
+                          title={activeTimer === task.id && timer.session?.status === 'PAUSED' ? '继续计时' : '开始学习计时'}
+                          aria-label={`${activeTimer === task.id && timer.session?.status === 'PAUSED' ? '继续计时' : '开始学习计时'}：${task.title}`}
                         >
                           <Play size={16} />
                         </button>

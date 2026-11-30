@@ -34,8 +34,8 @@ export default function Explore() {
         </div><figure><StellarScene scene="arrival" eager/><figcaption><span>01 · 轨道观测站</span><span>观察 · 追问 · 留记</span></figcaption></figure>
       </section>
 
-      <section id="capabilities" className="explore-capabilities"><SectionTitle kind="home">从舱内出发，把理解带回归港</SectionTitle><div className="explore-grid">{features.map(item => <article key={item.title}><StellarScene scene={item.scene} decorative/><div><h3>{item.title}</h3><p>{item.text}</p></div></article>)}</div></section>
-      <section className="explore-companion"><StellarScene scene="companion"/><div><SectionTitle kind="home">重明，你的人工伙伴</SectionTitle><Link to="/explore/art">查看图鉴 <NavigationArrow direction="right"/></Link></div></section>
+      <section id="capabilities" className="explore-capabilities"><SectionTitle kind="home">从一个问题开始，留下自己的理解</SectionTitle><div className="explore-grid">{features.map(item => <article key={item.title}><StellarScene scene={item.scene} decorative/><div><h3>{item.title}</h3><p>{item.text}</p></div></article>)}</div></section>
+      <section className="explore-companion"><StellarScene scene="companion"/><div><SectionTitle kind="home">重明，你的 AI 学习伙伴</SectionTitle><Link to="/explore/art">查看图鉴 <NavigationArrow direction="right"/></Link></div></section>
       <section className="explore-devices"><div><SectionTitle kind="home">同一片星空，适合不同的屏幕</SectionTitle></div><article><StellarScene scene="webWorkspace" decorative/><h3>网页 · 展开思路</h3><p>整理资料与航记</p></article><article><StellarScene scene="mobileRover" decorative/><h3>手机端 · 随身专注</h3><p>随时记录与专注</p></article></section>
     </main>
     <footer className="explore-footer"><span>瀛寰 · 远游有问，归港有记</span><a href={ANDROID_DOWNLOAD_URL}>下载 Android 版 <NavigationArrow direction="right"/></a><Link to="/explore/art">视觉图鉴 <NavigationArrow direction="right"/></Link></footer>

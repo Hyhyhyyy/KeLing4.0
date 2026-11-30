@@ -114,7 +114,7 @@ fun CloudWorkspaceScreen(accountId: String, token: String, learning: LearningVie
                 listOf("home" to "总览", "greenhouse" to "课程", "tasks" to "任务", "notes" to "航记", "profile" to "账号").forEach { (id, label) -> Tab(selected = tab == id, onClick = { tab = id }, text = { Text(label) }) }
             }
             LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp), state = pageScroll, verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 12.dp)) {
-                item { StellarHeading(when (tab) { "greenhouse" -> "课程"; "tasks" -> "任务与计时"; "notes" -> "航记"; "profile" -> "账号资料"; "report" -> "学习报告"; "achievements" -> "学习成就"; else -> "学习总览" }, mascot = when (tab) { "greenhouse" -> 3; "tasks" -> 5; "notes" -> 4; "profile" -> 7; else -> 0 }) }
+                item { StellarHeading(when (tab) { "greenhouse" -> "星图 · 课程"; "tasks" -> "任务与计时"; "notes" -> "航记 · 笔记"; "profile" -> "账号资料"; "report" -> "学习报告"; "achievements" -> "学习成就"; else -> "学习总览" }, mascot = when (tab) { "greenhouse" -> 3; "tasks" -> 5; "notes" -> 4; "profile" -> 7; else -> 0 }) }
                 state.error?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
                 state.notice?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.primary) } }
                 if (tab == "notes") fileMessage?.let { message -> item { Text(message) } }
@@ -125,7 +125,7 @@ fun CloudWorkspaceScreen(accountId: String, token: String, learning: LearningVie
                 complete?.let { task -> item {
                     Card { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("确认完成：${task.title}", style = MaterialTheme.typography.titleLarge)
-                        Text("学习时长由航程记录仪保存，任务完成单独记录。")
+                        Text(com.keling.app.ui.components.readableCopy("开启学习计时器记录时长，结束后保存；完成任务时，另点确认完成。"))
                         Button(onClick = { vm.complete(task.id, 0) { complete = null } }, enabled = !state.busy && !(learningState.timer?.taskId == task.id && learningState.timer?.status in setOf("RUNNING", "PAUSED"))) { Text("保存完成记录") }
                         if (learningState.timer?.taskId == task.id && learningState.timer?.status in setOf("RUNNING", "PAUSED")) Text("请先结束并保存本次学习")
                         TextButton(onClick = { complete = null }) { Text("取消") }
@@ -241,7 +241,7 @@ fun CloudWorkspaceScreen(accountId: String, token: String, learning: LearningVie
                         Row { TextButton(onClick = { editNote(note) }, enabled = !state.busy) { Text("查看 / 编辑") }; TextButton(onClick = { deleteNote = note }, enabled = !state.busy) { Text("删除") }; TextButton(onClick = { exportingNote = note; exportNote.launch(note.title.replace(Regex("[^\\p{L}\\p{N}_-]"), "_").take(80) + ".txt") }, enabled = !state.busy && !fileBusy) { Text("导出") } }
                         TextButton(onClick = { onAskAssistant(AssistantContextRef("note", note.id), "请基于这篇已保存的航记解释核心概念，指出值得核实的地方，并用一个问题检查我的理解。") }, enabled = !state.busy && !edit) { Text("问重明") }
                     } } }
-                    if (state.notes.isEmpty()) item { StellarEmptyState("还没有航记", mascot = 4) }
+                    if (state.notes.isEmpty()) item { StellarEmptyState("还没有笔记，点击新建开始记录", mascot = 4) }
                 }
                 if (tab == "profile") {
                     item { StellarSceneCard("scene_profile", "账号资料", "") }
@@ -295,7 +295,7 @@ fun CloudWorkspaceScreen(accountId: String, token: String, learning: LearningVie
 }
 @Composable private fun WorkspaceTaskCard(task: TaskData, busy: Boolean, focus: () -> Unit, complete: () -> Unit, askAssistant: () -> Unit, delete: (() -> Unit)? = null) {
     Card { Column(Modifier.fillMaxWidth().padding(16.dp)) { Text(task.title, style = MaterialTheme.typography.titleMedium); Text(task.description.take(300), style = MaterialTheme.typography.bodySmall); Text("预计 ${task.estimatedMinutes} 分钟 · ${if (task.status == "COMPLETED") "已完成" else if (task.status == "ABANDONED") "已放弃" else "待完成"}")
-        if (task.status == "PENDING" || task.status == "IN_PROGRESS") Row { TextButton(onClick = focus, enabled = !busy) { Text("航程记录仪") }; TextButton(onClick = complete, enabled = !busy) { Text("确认完成") } }
+        if (task.status == "PENDING" || task.status == "IN_PROGRESS") Row { TextButton(onClick = focus, enabled = !busy) { Text("学习计时器") }; TextButton(onClick = complete, enabled = !busy) { Text("确认完成") } }
         Row { TextButton(onClick = askAssistant, enabled = !busy) { Text("问重明") }; delete?.let { TextButton(onClick = it, enabled = !busy) { Text("删除") } } }
     } }
 }

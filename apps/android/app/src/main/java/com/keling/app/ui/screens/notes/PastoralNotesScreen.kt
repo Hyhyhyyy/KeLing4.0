@@ -488,7 +488,7 @@ private fun EmptyNotesState(onCreateNote: () -> Unit) {
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "还没有航记",
+                text = "还没有笔记，点击新建开始记录",
                 style = MaterialTheme.typography.titleMedium,
                 color = EarthBrown,
                 fontWeight = FontWeight.Bold
@@ -497,7 +497,7 @@ private fun EmptyNotesState(onCreateNote: () -> Unit) {
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "还没有航记",
+                text = "还没有笔记，点击新建开始记录",
                 style = MaterialTheme.typography.bodySmall,
                 color = EarthBrownLight,
                 textAlign = TextAlign.Center

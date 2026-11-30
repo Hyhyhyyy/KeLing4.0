@@ -11,7 +11,7 @@ object ExpeditionRules {
     val decorations = listOf(
         Decoration("antenna", "信号天线", 6, "广播推演记录"),
         Decoration("archive", "星光档案柜", 9, "学习档案展示"),
-        Decoration("observatory", "小型观测台", 12, "课程航线展示")
+        Decoration("observatory", "小型观测台", 12, "课程学习进度展示")
     )
     fun check(ok: Boolean, code: String, message: String, status: Int = 409) {
         if (!ok) throw ExpeditionException(status, ExpeditionErrorBody(message, code))
@@ -81,7 +81,7 @@ object ExpeditionRules {
         check(chapter.objectives.any { it.key == key }, "INVALID_OBJECTIVE", "学习目标不存在", 400)
         check(input.questKind in listOf("EXPLORE", "TEACH", "TRIAL", "REVIEW") && input.mode in listOf("TRAINING", "INDEPENDENT"), "INVALID_QUEST", "任务或模式无效", 400)
         val review = previous.objectives.first { it.objectiveKey == key }.review
-        if (input.questKind == "REVIEW") check(review != null && review.completedAt == null && Instant.parse(now) >= Instant.parse(review.dueAt), "REVIEW_NOT_DUE", "回访尚未到期；可以继续普通训练")
+        if (input.questKind == "REVIEW") check(review != null && review.completedAt == null && Instant.parse(now) >= Instant.parse(review.dueAt), "REVIEW_NOT_DUE", "复习尚未到期；可以继续普通训练")
         val keys = if (input.questKind == "TRIAL") chapter.objectives.map { it.key } else listOf(key)
         val ids = keys.map { target ->
             val candidates = chapter.exercises.filter { it.objectiveKey == target && it.template == if (input.questKind == "TEACH") "TEACH_COMPANION" else "ROUTE_REPAIR" }
@@ -125,11 +125,11 @@ object ExpeditionRules {
                     "ACK_FEEDBACK" -> {
                         check(run.status == "AWAITING_FEEDBACK" && run.feedback != null && run.nextStep == null, "NO_FEEDBACK", "请先作答并阅读反馈")
                         check(action.nextStep != null && action.nextStep.trim().length >= 2 && action.nextStep.length <= 600, "INVALID_NEXT_STEP", "请记录下一步学习安排", 400)
-                        if (run.questKind == "REVIEW") check(objective.review != null && objective.review!!.id == run.reviewCycleId && Instant.parse(now) >= Instant.parse(objective.review!!.dueAt), "REVIEW_CYCLE_CHANGED", "回访周期已在另一轮完成或尚未到期，请刷新")
+                        if (run.questKind == "REVIEW") check(objective.review != null && objective.review!!.id == run.reviewCycleId && Instant.parse(now) >= Instant.parse(objective.review!!.dueAt), "REVIEW_CYCLE_CHANGED", "复习周期已在另一轮完成或尚未到期，请刷新")
                         val feedback = run.feedback!!; val strict = feedback.independentEligible
                         val delayed = strict && run.questKind == "REVIEW" && objective.review?.kind == "VALIDATION" && objective.state in listOf("INDEPENDENT", "DELAYED")
                         val kind = if (strict) if (delayed) "DELAYED" else "INDEPENDENT" else "ATTEMPTED"
-                        if (kind == "DELAYED") check(objective.review != null && objective.review!!.id == run.reviewCycleId && Instant.parse(now) >= Instant.parse(objective.review!!.dueAt), "REVIEW_NOT_DUE", "回访周期或时间已变化")
+                        if (kind == "DELAYED") check(objective.review != null && objective.review!!.id == run.reviewCycleId && Instant.parse(now) >= Instant.parse(objective.review!!.dueAt), "REVIEW_NOT_DUE", "复习周期或时间已变化")
                         val item = Evidence("evidence:$opId", objective.objectiveKey, kind, run.id, e.id, e.version, now, run.sources, if (feedback.kind == "SELF_REPORTED") "SELF_REPORTED" else "RULE_CHECKED", strict)
                         evidence.add(item); val rank = listOf("UNEXPLORED", "ATTEMPTED", "INDEPENDENT", "DELAYED")
                         objective = objective.copy(evidenceIds = objective.evidenceIds + item.id, state = if (rank.indexOf(kind) > rank.indexOf(objective.state)) kind else objective.state)

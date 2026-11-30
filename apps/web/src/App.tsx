@@ -1,3 +1,4 @@
+import { ModuleExplanation } from './components/ModuleExplanation';
 import { ExplorerAvatar } from './components/JourneyArt';
 import StoryDialog from './components/StoryDialog';
 import { NavigationArrow } from './components/NavigationArrow';
@@ -107,7 +108,7 @@ const TopNav: React.FC = () => {
 
   return (
     <header className="top-nav">
-      <button className="nav-brand" aria-label="返回归港" onClick={() => navigate('/')}>
+      <button className="nav-brand" aria-label="返回归港首页" onClick={() => navigate('/')}>
         <img src={appPath("/stellar/title_logo.webp")} alt="瀛寰 YINGHUAN" className="stellar-brand-logo" />
       </button>
 
@@ -162,6 +163,7 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       <main className="main-content">
         {offlineAccount && <aside className="exp-offline-banner" role="status">离线 · 待同步<Link to="/voyage/sync">查看草稿</Link></aside>}
         {Object.values(dataErrors).some(Boolean) && <aside className="exp-offline-banner" role="alert"><span>{Object.values(dataErrors).filter(Boolean).join('；')}</span><button disabled={retrying} onClick={() => void retryData()}>{retrying ? '正在读取…' : '重新读取'}</button></aside>}
+        <ModuleExplanation/>
         {children}
       </main>
       {isGuest && <span className="guest-workspace-badge" aria-label="游客模式">游客模式</span>}

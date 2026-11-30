@@ -667,7 +667,7 @@ private fun KeLingBottomNavigation(
     Surface(modifier = Modifier.fillMaxWidth(), color = Color(0xFFFFFCF4), shadowElevation = 6.dp) {
         Column(Modifier.navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("星槎甲板 · 左右滑动切换", Modifier.weight(1f), color = Color(0xFF52675F), fontSize = 12.sp)
+                Text("功能导航 · 左右滑动查看更多", Modifier.weight(1f), color = Color(0xFF52675F), fontSize = 12.sp)
                 if (showGuestLabel) GuestModeLabel(Modifier.padding(start = 8.dp))
             }
             LazyRow(state = scrollState, modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1066,7 +1066,7 @@ private fun EmptyPlanetCard(onClick: () -> Unit) {
             Text("🌌", fontSize = 36.sp)
             Spacer(modifier = Modifier.height(Spacing.sm))
             Text(
-                text = "还没有知识星球",
+                text = "还没有课程",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
                 color = EarthBrown
@@ -1981,7 +1981,7 @@ fun GreenhouseScreen(
                 item {
                     EmptyState(
                         icon = "🌌",
-                        title = "还没有知识星球",
+                        title = "还没有课程",
                         description = "暂无课程",
                         action = {
                             KeLingButton(
@@ -2496,7 +2496,7 @@ fun GreenhouseCourseScreen(
                             )
                             Spacer(modifier = Modifier.height(Spacing.xs))
                             Text(
-                                text = "还没有知识星图？可以请重明协助整理，再由你核对。",
+                                text = com.keling.app.ui.components.readableCopy("还没有知识星图？可以请重明协助整理，再由你核对。"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = EarthBrownLight
                             )
@@ -2870,7 +2870,7 @@ fun TaskDetailScreen(
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        StellarHeading("航程记录仪", mascot = 5, compact = true, style = MaterialTheme.typography.titleMedium, color = EarthBrownLight)
+                        StellarHeading("学习计时器", mascot = 5, compact = true, style = MaterialTheme.typography.titleMedium, color = EarthBrownLight)
                         if (isRunning) {
                             com.keling.app.ui.components.StellarSprite("title_mascots", 1, null, Modifier.size(56.dp))
                             Text("学习中", color = MossGreen)
@@ -2900,7 +2900,7 @@ fun TaskDetailScreen(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             KeLingButton(
-                                text = "开启航程记录仪",
+                                text = "开启学习计时器",
                                 onClick = {
                                     isRunning = true
                                     viewModel.startTask(task.id)

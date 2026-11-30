@@ -3,12 +3,12 @@ import type { Response } from 'express';
 
 // Frozen after uploading the reviewed APK; full download SHA-256 is checked during deployment.
 export const currentAndroidRelease = {
-  versionCode: 42,
-  versionName: '4.7.0-yinghuan-rc1',
+  versionCode: 43,
+  versionName: '4.7.1-story-rc1',
   updateUrl: 'https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/download/android',
-  updateLog: '课灵现更名为瀛寰。乘星槎探索，与重明同行；更新品牌图标、双端导航、四幕故事和典籍说明。账号、课程、笔记和学习记录沿用原有保存规则。',
-  fileSize: 87363514,
-  sha256: 'b55a6be2bb31123ee95db1d8dfed8237786e37f03f08c3b97a6e9fda6717b61e',
+  updateLog: '故事从典籍原句讲起，明确区分古书、原创设定和实际功能；全面梳理两端操作说明，重点内容加粗着色。课程、笔记和探索记录沿用原有保存规则。',
+  fileSize: 86690133,
+  sha256: '66d412267d816e2d63f9ab411daaeea0b0a7dd06d8734a7a1664c3fb135178f8',
 };
 
 @Controller('api/app')

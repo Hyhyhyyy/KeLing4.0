@@ -97,7 +97,7 @@ import com.keling.app.ui.components.*
                     }
                 } } }
                 item { OutlinedTextField(state.message, session::editMessage, Modifier.fillMaxWidth(), label = { Text("问题 · ${state.message.length}/4000") }, minLines = 3, maxLines = 8) }
-                item { Text("将经瀛寰转发 Key、问题与资料给所选厂商，可能产生费用。", style = MaterialTheme.typography.bodySmall) }
+                item { Text(com.keling.app.ui.components.readableCopy("将经瀛寰转发 Key、问题与资料给所选厂商，可能产生费用。"), style = MaterialTheme.typography.bodySmall) }
                 state.error?.let { error -> item { Text(error, color = MaterialTheme.colorScheme.error) } }
                 item {
                     if (state.busy) { LinearProgressIndicator(Modifier.fillMaxWidth()); Text(state.operation); TextButton(onClick = session::cancel) { Text("取消等待") }; Text("取消后厂商仍可能计费。", style = MaterialTheme.typography.labelSmall) }

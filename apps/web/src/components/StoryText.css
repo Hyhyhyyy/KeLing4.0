@@ -1,0 +1,4 @@
+#root .story-emphasis { font-weight: 750; color: #795119; }
+#root .story-function .story-emphasis { color: #166258; }
+#root .story-dialog .story-emphasis { color: #ffe0a0; }
+#root .story-dialog .story-function .story-emphasis { color: #baf5df; }

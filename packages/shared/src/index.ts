@@ -6,3 +6,5 @@ export * from './journey';
 export * from './teachback';
 export * from './generationFailure';
 export * from './learningProgress';
+export * from './story';
+export * from './lore';

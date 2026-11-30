@@ -7,9 +7,9 @@ export type TeachbackContext = { level: string; goal: string; intent?: string; m
 export type TeachbackModelInput = { session: TeachbackSession; context: TeachbackContext; turnId: string };
 export type TeachbackGenerator = (input: TeachbackModelInput, signal: AbortSignal) => Promise<unknown>;
 const validationMessages = {
-  JSON_PARSE: '重明的回应不是完整的结构化内容',
-  SCHEMA_INVALID: '重明的回应格式或字段范围未通过检查',
-  TURN_MISSING: '本次教学轮次未能对应',
+  JSON_PARSE: '重明这次返回的内容无法读取，请重新发送',
+  SCHEMA_INVALID: '重明的回应缺少必要内容，或内容格式不正确，请重新发送',
+  TURN_MISSING: '重明的回应没有对应到本次讲解，请重新发送',
   EVIDENCE_REFERENCE_INVALID: '重明引用的讲解或资料未能对应到本次记录',
   QUOTE_MISMATCH: '重明的引用与讲解或资料原文不一致',
   CURRENT_STUDENT_EVIDENCE_MISSING: '重明没有引用你本次讲解的实际内容',
@@ -18,7 +18,7 @@ const validationMessages = {
   PHASE_SHAPE_INVALID: '重明的回应不符合当前教学步骤',
   MULTIPLE_QUESTIONS: '重明在本步提出了多个问题，未符合一次一问的要求',
   NODE_TARGET_INVALID: '重明的审核没有准确对应当前知识点',
-  CRITERIA_INVALID: '重明的概念、理由和迁移观察不完整或重复',
+  CRITERIA_INVALID: '重明对概念、理由和新情境应用的检查不完整或重复',
   ASSESSMENT_CONFLICT: '重明的通过结论与仍待补讲的观察相矛盾',
   ROUND_EVIDENCE_MISSING: '重明的通过结论缺少本轮讲解、补讲或迁移依据',
   CRITERION_GROUNDING_MISSING: '重明的通过结论缺少学生讲解与资料的对应依据',

@@ -140,14 +140,14 @@ export async function guestExpeditionRequest<T>(method: 'GET' | 'POST', path: st
       const input = body as { opId: string; expectedRevision: number; decorationId: string; action: 'BUY' | 'EQUIP' };
       result = once(data, input.opId, { path, ...input }, () => {
         revision(data.account.revision, input.expectedRevision); const changed = applyDecoration(data.account, input.action, input.decorationId);
-        const grant: LedgerGrant | null = changed.cost ? { id: crypto.randomUUID(), stableKey: 'purchase:' + input.decorationId, kind: 'PURCHASE', exp: 0, crystals: -changed.cost, reason: '确定性舱居空间装饰购买', sourceId: input.decorationId, ruleVersion: RULES.version, createdAt: now() } : null;
+        const grant: LedgerGrant | null = changed.cost ? { id: crypto.randomUUID(), stableKey: 'purchase:' + input.decorationId, kind: 'PURCHASE', exp: 0, crystals: -changed.cost, reason: '购买舱居装饰', sourceId: input.decorationId, ruleVersion: RULES.version, createdAt: now() } : null;
         data.account = changed.account; if (grant) data.grants.push(grant); writeWallet(data); return { account: data.account, grant, replayed: false };
       });
     } else if (method === 'POST' && /^\/progress\/[^/]+\/memory$/.test(path)) {
       const input = body as { opId: string; expectedRevision: number; memoryId: string; action: 'UPDATE' | 'DELETE'; text?: string };
       result = once(data, input.opId, { path, ...input }, () => {
         const progress = Object.values(data.progress).find(item => item.id === decodeURIComponent(path.split('/')[2])); if (!progress) return guestDataError(404, '学习档案不存在');
-        revision(progress.revision, input.expectedRevision); const memory = progress.state.companionMemories.find(item => item.id === input.memoryId && !item.deletedAt); if (!memory) return guestDataError(404, '重明档案不存在');
+        revision(progress.revision, input.expectedRevision); const memory = progress.state.companionMemories.find(item => item.id === input.memoryId && !item.deletedAt); if (!memory) return guestDataError(404, '这份重明复述记录不存在或已删除');
         if (input.action === 'DELETE') { memory.deletedAt = now(); memory.text = ''; memory.sources = []; }
         else if (input.action === 'UPDATE' && input.text && input.text.trim().length >= 2 && input.text.length <= 4000) { memory.text = input.text.trim(); memory.confirmedAt = now(); }
         else return guestDataError(400, '档案修改内容无效');

@@ -1,18 +1,18 @@
 {
   "appId": "app_17h4dw5jwdg",
   "route": "/download/android",
-  "versionName": "4.7.0-yinghuan-rc1",
-  "versionCode": 42,
-  "fileName": "Yinghuan-4.7.0-rc1.apk",
-  "bytes": 87363514,
-  "sha256": "b55a6be2bb31123ee95db1d8dfed8237786e37f03f08c3b97a6e9fda6717b61e",
+  "versionName": "4.7.1-story-rc1",
+  "versionCode": 43,
+  "fileName": "Yinghuan-4.7.1-story-rc1.apk",
+  "bytes": 86690133,
+  "sha256": "66d412267d816e2d63f9ab411daaeea0b0a7dd06d8734a7a1664c3fb135178f8",
   "contentType": "application/vnd.android.package-archive",
   "storageBucket": "bucket_aadk4xawzf4xg",
-  "storagePath": "/1883291825474567.apk",
-  "sourcePath": "apps/android/app/build/yinghuan-proof/yinghuan-4.7.0-rc1.apk",
+  "storagePath": "/1883294788808776.apk",
+  "sourcePath": "apps/android/app/build/yinghuan-proof/yinghuan-4.7.1-story-rc1.apk",
   "certificateSha256": "e7b4d86c7a02fb6bb1d21215c393b347d2d67652e5e45dfbe3a3d6c66b7c67a3",
   "signatureScheme": "v2",
   "githubReleaseTag": null,
   "githubAssetUrl": null,
-  "githubReleaseStatus": "pending: GitHub API connection timed out; source push succeeded"
+  "githubReleaseStatus": "not-published: use the verified direct download"
 }

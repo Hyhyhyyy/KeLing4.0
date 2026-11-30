@@ -104,7 +104,7 @@ const Greenhouse: React.FC = () => {
           <h3>还没有课程或知识星球</h3>
 
           <button className="btn btn-primary" onClick={() => navigate('/start')}>
-            选择主题，开始远游
+            选择主题，选择主题，开始学习
           </button>
         </motion.div>
       ) : (

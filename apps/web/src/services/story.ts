@@ -1,7 +1,2 @@
-export const STORY_SCENES = [
-  {title:'欢迎来到瀛寰',text:'瀛寰，是我们在星海中生活与探索的世界。这里有远方，也有归处。你可以从科学、历史、艺术，或任何感兴趣的主题出发。'},
-  {title:'登上你的星槎',text:'古人想象乘槎通往天河。如今的故事里，星槎载着我们远行，也安放日常。你可以在这里选择探索主题，在星图整理课程与资料，回到舱居布置自己的家。'},
-  {title:'认识随航的重明',text:'我叫重明，是你的 AI 探索伙伴。我的名字来自古书中的鸟，身体承接铸鸟的想象。你可以问我，也可以把理解讲给我听；遇到不确定的地方，我们一起核对资料。'},
-  {title:'把见闻带回来',text:'从一个问题开始，先看生成预览，再决定是否保存。用航记留下想法，在行迹回看自己的记录。探索可以继续，星槎也始终为生活留着位置。'},
-];
-export function openStory(){window.dispatchEvent(new Event('keling-open-story'));}
+export { STORY_SCENES } from '@keling/shared';
+export function openStory() { window.dispatchEvent(new Event('keling-open-story')); }

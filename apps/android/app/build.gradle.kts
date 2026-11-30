@@ -40,6 +40,8 @@ val preparePackagedAssets by tasks.registering(Sync::class) {
     from(sharedExpeditionDirectory) { include("chapter.json"); into("expedition") }
     from(rootProject.file("../../packages/shared/src/journey-catalog.json")) { rename { "catalog.json" }; into("journey") }
     into(packagedAssetDirectory)
+    from(rootProject.file("../../packages/shared/src/story-scenes.json")) { rename { "scenes.json" }; into("story") }
+    from(rootProject.file("../../packages/shared/src/lore-catalog.json")) { rename { "lore.json" }; into("story") }
 }
 
 val expeditionTestResourceDirectory = layout.buildDirectory.dir("generated/expedition-test-resources")
@@ -47,6 +49,8 @@ val prepareExpeditionTestResources by tasks.registering(Sync::class) {
     from(sharedExpeditionDirectory) { include("chapter.json", "fixtures.json"); into("expedition") }
     from(rootProject.file("../../packages/shared/src/journey-catalog.json")) { rename { "catalog.json" }; into("journey") }
     into(expeditionTestResourceDirectory)
+    from(rootProject.file("../../packages/shared/src/story-scenes.json")) { rename { "scenes.json" }; into("story") }
+    from(rootProject.file("../../packages/shared/src/lore-catalog.json")) { rename { "lore.json" }; into("story") }
 }
 
 val launcherResourceDirectory = layout.buildDirectory.dir("generated/launcher-resources")
@@ -87,9 +91,9 @@ android {
         targetSdk = 34
 
         // 版本号，每次更新应用要+1
-        versionCode = 42
+        versionCode = 43
         // 版本名称，用户看到的版本
-        versionName = "4.7.0-yinghuan-rc1"
+        versionName = "4.7.1-story-rc1"
         buildConfigField("String", "API_BASE_URL", "\"${apiBaseUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
 
         // 启用矢量图支持，这样图标可以缩放不失真

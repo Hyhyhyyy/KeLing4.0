@@ -46,12 +46,14 @@ import java.time.ZoneId
  StellarTheme { Surface(Modifier.fillMaxSize()) {
   LazyColumn(Modifier.fillMaxSize().padding(horizontal=16.dp),verticalArrangement=Arrangement.spacedBy(14.dp),contentPadding=PaddingValues(vertical=12.dp)) {
    item { Column { StellarHeading(if(initialTab=="base")"舱居" else "行迹",mascot=7);UsageGuideButton() } }
+   item { Text(readableCopy(if(initialTab=="base") "舱居是星槎里的家。选择装饰位置，再选择已解锁的家具布置家园。" else "行迹展示你的个人形象与探索记录。你可以更换头像、查看成就和学习记录。")) }
    item { Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf("形象","舱居","成就").forEach{label->FilterChip(section==label,{section=label},label={Text(label)})};TextButton(onClick=::refresh,enabled=!busy){Text("刷新")}} }
    if(busy)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
    error?.let{item{Text(it,color=MaterialTheme.colorScheme.error)}}
    notice?.let{item{Text(it,color=MaterialTheme.colorScheme.primary)}}
    if(profile!=null && catalog!=null) {
     val p=profile!!;val c=catalog!!;val s=p.state
+    item { LoreSources(when(section) { "舱居" -> c.furniture.map { it.name }; "形象" -> (c.avatars + c.frames + c.titles).map { it.name }; else -> c.achievements.map { it.name } }) }
     item { Card { Column(Modifier.fillMaxWidth().padding(16.dp),horizontalAlignment=Alignment.CenterHorizontally) {
      Box(Modifier.size(138.dp),contentAlignment=Alignment.Center){
       if(avatarUrl?.startsWith("stellar:avatar-")==true) StellarSprite("avatars",avatarUrl?.substringAfterLast('-')?.toIntOrNull()?:0,"当前形象",Modifier.size(96.dp))
@@ -92,7 +94,7 @@ import java.time.ZoneId
      items(p.achievements,key={it.id}){a->Card{Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=Alignment.CenterVertically){JourneyArt("journey_furniture",a.index,null,Modifier.size(76.dp));Column(Modifier.weight(1f).padding(start=10.dp)){Text(a.name,style=MaterialTheme.typography.titleMedium);Text(a.description,fontSize=13.sp);LinearProgressIndicator(progress=a.progress.toFloat()/a.target,modifier=Modifier.fillMaxWidth().padding(vertical=6.dp));Text(if(a.unlocked)"已解锁 · 头像框 / 称号 / 家具" else "${a.progress} / ${a.target}",fontSize=12.sp)}}}}
     }
     item{JourneyDailyCard(token)}
-    item{Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(onClick={onNavigate("tasks")},modifier=Modifier.weight(1f)){Text("航程记录仪")};OutlinedButton(onClick={onNavigate("report")},modifier=Modifier.weight(1f)){Text("学习记录")}}}
+    item{Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(onClick={onNavigate("tasks")},modifier=Modifier.weight(1f)){Text("学习计时器")};OutlinedButton(onClick={onNavigate("report")},modifier=Modifier.weight(1f)){Text("学习记录")}}}
    }
   }
  } }

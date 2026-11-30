@@ -48,7 +48,7 @@ class PlanetRecoveryTest {
         assertEquals("待探索记录", planetRecoveryRoute(generationFailure("RESEARCH_INSUFFICIENT")).title)
         assertEquals("登录后重新尝试", planetRecoveryRoute(generationFailure("AUTH_REQUIRED")).action)
         assertEquals("检查配置后重新尝试", planetRecoveryRoute(generationFailure("NOT_CONFIGURED")).action)
-        assertEquals("模型航线尚未接通", planetRecoveryRoute(generationFailure("PROVIDER_AUTH")).title)
+        assertEquals("尚未连接 AI 模型", planetRecoveryRoute(generationFailure("PROVIDER_AUTH")).title)
         assertEquals("待探索记录", planetRecoveryRoute(generationFailure("INVALID_RESPONSE")).title)
         val malicious = PlanetReportedFailure("CONTENT_REVIEW_INVALID", "private-stage", listOf("REVIEW_FORMAT_INVALID", "private token", "REVIEW_FORMAT_INVALID", "QUESTION_DUPLICATED"))
         val safe = PlanetReportedFailure.from(malicious.safe())

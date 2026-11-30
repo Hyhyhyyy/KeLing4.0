@@ -67,7 +67,7 @@ private val recoveryMint = Color(0xFF9BE2CD)
     }
     OutlinedTextField(form.clarification, { onEdit(form.copy(clarification = it.take(1200))) }, enabled = enabled, label = { Text("语境与学习要求") },
         placeholder = { Text("这里指什么？这次想弄懂什么？") }, modifier = Modifier.fillMaxWidth(), minLines = 2, maxLines = 6, colors = fieldColors)
-    OutlinedTextField(form.anchorText, { onEdit(form.copy(anchorText = it.take(6200))) }, enabled = enabled, label = { Text("资料链接 · 每行一条，最多 3 条") },
+    OutlinedTextField(form.anchorText, { onEdit(form.copy(anchorText = it.take(6200))) }, enabled = enabled, label = { Text(com.keling.app.ui.components.readableCopy("资料链接 · 每行一条，最多 3 条")) },
         supportingText = { Text("每条规范化后最多 300 字符") }, modifier = Modifier.fillMaxWidth(), minLines = 2, maxLines = 5, colors = fieldColors)
 }
 

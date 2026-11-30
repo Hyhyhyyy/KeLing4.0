@@ -43,7 +43,7 @@ function buildReport(user: User, courses: Course[], tasks: Task[], now: Date): S
   const pendingTasks = tasks.filter(task => task.status === 'PENDING' || task.status === 'IN_PROGRESS').length;
   const courseRecords = courses.filter(course => course.masteryLevel > 0 && course.masteryLevel <= 1)
     .slice(0, 6).map(course => `「${course.name}」已点亮 ${course.masteredNodeCount??0}/${course.knowledgeNodeCount??0} 个知识点。`);
-  if (!courseRecords.length) courseRecords.push('尚未点亮知识点，可从教重明开始。');
+  if (!courseRecords.length) courseRecords.push('还没有完成讲解验证的知识点。可以打开课程，选择“教重明”开始讲解。');
   const checks = ['点亮比例按当前知识星图计算'];
   if (missingTaskMinutes) checks.push(`近 7 天有 ${missingTaskMinutes} 项任务未填时长`);
   if (pendingTasks) checks.push(`当前有 ${pendingTasks} 项待办`);

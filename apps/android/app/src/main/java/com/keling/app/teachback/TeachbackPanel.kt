@@ -38,7 +38,7 @@ import com.keling.app.ui.components.*
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 StellarHeading("这次，换你教重明", mascot = 1, compact = true, style = MaterialTheme.typography.titleLarge)
-                Text("你是老师，重明是学员。讲清原因，回应疑问，再换一个情境试着解释。", style = MaterialTheme.typography.bodyLarge)
+                Text(com.keling.app.ui.components.readableCopy("你是老师，重明是学员。讲清原因，回应疑问，再换一个情境试着解释。"), style = MaterialTheme.typography.bodyLarge)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("讲解", Modifier.weight(1f)); StellarArrow(Modifier.size(26.dp)); Text("补讲", Modifier.weight(1f)); StellarArrow(Modifier.size(26.dp)); Text("迁移", Modifier.weight(1f))
                 }

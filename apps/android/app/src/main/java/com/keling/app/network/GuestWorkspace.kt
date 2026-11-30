@@ -290,7 +290,7 @@ class GuestWorkspace internal constructor(private val suppliedClient: HttpClient
                 } }
                 expeditionGame?.contextSnapshot(ref.id)?.let { (progress, recent) ->
                     progress?.let { p ->
-                        val summary = p.state.objectives.take(3).joinToString("\n") { "${it.objectiveKey}：${it.state}（学习过程状态）${it.review?.let { r -> "；回访 ${r.dueAt}" }.orEmpty()}" }
+                        val summary = p.state.objectives.take(3).joinToString("\n") { "${it.objectiveKey}：${it.state}（学习过程状态）${it.review?.let { r -> "；复习 ${r.dueAt}" }.orEmpty()}" }
                         val memories = p.state.companionMemories.filter { it.deletedAt == null }.takeLast(2).joinToString("\n") { "用户自述解释，非已审核事实：${it.text.take(600)}" }
                         courseSources += AssistantSource(p.id, "本课程目标与伙伴档案", "$summary\n$memories\n不能据经验、结晶或单次练习预测成绩。", "evidence", "revision:${p.revision}")
                     }

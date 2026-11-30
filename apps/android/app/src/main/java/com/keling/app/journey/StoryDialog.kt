@@ -1,56 +1,116 @@
 package com.keling.app.journey
 
+import android.content.Context
 import android.provider.Settings
+import android.view.accessibility.AccessibilityManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.keling.app.ui.components.*
+import com.keling.app.ui.components.StellarArt
 import kotlinx.coroutines.delay
 
-private val prologue=listOf(
- "欢迎来到瀛寰" to "瀛寰，是我们在星海中生活与探索的世界。这里有远方，也有归处。你可以从科学、历史、艺术，或任何感兴趣的主题出发。",
- "登上你的星槎" to "古人想象乘槎通往天河。如今的故事里，星槎载着我们远行，也安放日常。你可以在这里选择探索主题，在星图整理课程与资料，回到舱居布置自己的家。",
- "认识随航的重明" to "我叫重明，是你的 AI 探索伙伴。我的名字来自古书中的鸟，身体承接铸鸟的想象。你可以问我，也可以把理解讲给我听；遇到不确定的地方，我们一起核对资料。",
- "把见闻带回来" to "从一个问题开始，先看生成预览，再决定是否保存。用航记留下想法，在行迹回看自己的记录。探索可以继续，星槎也始终为生活留着位置。"
-)
-@Composable fun StoryDialog(onClose:()->Unit){
- val context=LocalContext.current
- val reduce=remember{Settings.Global.getFloat(context.contentResolver,Settings.Global.ANIMATOR_DURATION_SCALE,1f)==0f}
- var scene by remember{mutableIntStateOf(0)}
- val text=prologue[scene].second
- var count by remember(scene){mutableIntStateOf(if(reduce)text.length else 0)}
- var cursor by remember{mutableStateOf(true)}
- LaunchedEffect(scene,reduce){if(!reduce){while(count<text.length){delay(42);count++}}}
- LaunchedEffect(reduce){if(!reduce){while(true){delay(550);cursor=!cursor}}}
- Dialog(onDismissRequest=onClose,properties=DialogProperties(usePlatformDefaultWidth=false)){
-  Surface(Modifier.fillMaxWidth(.94f).aspectRatio(1122f/1402f),color=Color(0xFF102D43),shape=androidx.compose.foundation.shape.RoundedCornerShape(18.dp)){
-   Box{
-    StellarArt("story_cockpit_mobile",null,Modifier.fillMaxSize(),ContentScale.FillBounds)
-    Column(Modifier.fillMaxSize().padding(horizontal=28.dp,vertical=24.dp),horizontalAlignment=Alignment.CenterHorizontally){
-     Text("序章 ${scene+1} / 4",color=Color(0xFF9CDACB),fontSize=14.sp)
-     Text(prologue[scene].first,color=Color(0xFFFFF2D5),style=MaterialTheme.typography.headlineSmall,textAlign=TextAlign.Center,modifier=Modifier.padding(vertical=12.dp))
-     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
-      Text(text.take(count)+if(cursor)"▏" else " ",color=Color(0xFFFFF2D5),fontSize=19.sp,lineHeight=31.sp)
-     }
-     Button(onClick={if(count<text.length)count=text.length else if(scene<3)scene++ else onClose()},colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFF1CC7A),contentColor=Color(0xFF183B47)),modifier=Modifier.fillMaxWidth()){
-      Text(if(count<text.length)"显示全文" else if(scene<3)"下一页" else "开始探索");StellarArrow(Modifier.size(28.dp))
-     }
-     Row(verticalAlignment=Alignment.CenterVertically){TextButton(onClick=onClose){Text("跳过介绍",color=Color(0xFFFFF2D5))};UsageGuideButton(dark=true)}
+private val StoryGold = Color(0xFFF1CC7A)
+private val StoryMint = Color(0xFF9FE8D4)
+private val StoryInk = Color(0xFFFFF2E2)
+
+internal fun highlightedStoryText(value: String, highlights: List<String>, color: Color): AnnotatedString = buildAnnotatedString {
+    append(value)
+    highlights.filter { it.isNotEmpty() }.forEach { phrase ->
+        var start = value.indexOf(phrase)
+        while (start >= 0) {
+            addStyle(SpanStyle(color = color, fontWeight = FontWeight.Bold), start, start + phrase.length)
+            start = value.indexOf(phrase, start + phrase.length)
+        }
     }
-   }
-  }
- }
+}
+
+@Composable
+fun StoryDialog(onClose: () -> Unit) {
+    val context = LocalContext.current
+    val uri = LocalUriHandler.current
+    val catalog = remember(context) {
+        runCatching { context.assets.open("story/scenes.json").bufferedReader().use { parseStoryCatalog(it.readText()) } }.getOrNull()
+    }
+    val reduceMotion = remember(context) {
+        val accessibility = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
+        accessibility?.isEnabled == true || runCatching {
+            Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        }.getOrDefault(true)
+    }
+    var index by rememberSaveable { mutableIntStateOf(0) }
+    val scenes = catalog?.scenes.orEmpty()
+    val scene = scenes.getOrNull(index)
+    var count by remember(scene?.id) { mutableIntStateOf(if (reduceMotion) scene?.world?.length ?: 0 else 0) }
+    var sourceError by remember(scene?.id) { mutableStateOf(false) }
+    val scroll = rememberScrollState()
+    LaunchedEffect(scene?.id, reduceMotion) {
+        scroll.scrollTo(0)
+        val length = scene?.world?.length ?: 0
+        if (reduceMotion) count = length
+        else while (count < length) { delay(32); count++ }
+    }
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxWidth(.96f).fillMaxHeight(.94f), color = Color(0xFF102D43), shape = RoundedCornerShape(18.dp)) {
+            Box {
+                StellarArt("story_cockpit_mobile", null, Modifier.fillMaxSize(), ContentScale.Crop)
+                Column(Modifier.fillMaxSize().background(Color(0xBF08212D)).padding(18.dp)) {
+                    if (scene == null) {
+                        Text("暂时无法读取故事介绍，请先继续使用应用。", color = StoryInk, modifier = Modifier.weight(1f))
+                        Button(onClick = onClose) { Text("继续使用") }
+                    } else {
+                        Text("序章 ${index + 1} / ${scenes.size}", color = StoryMint, style = MaterialTheme.typography.labelLarge)
+                        Column(Modifier.weight(1f).verticalScroll(scroll).padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            Text(scene.title, color = StoryInk, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                            Text("典籍原句", color = StoryGold, style = MaterialTheme.typography.labelLarge)
+                            Text("${scene.source}有道：“${scene.quote}”", color = StoryGold, fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 29.sp)
+                            TextButton(onClick = { sourceError = runCatching { uri.openUri(scene.sourceUrl) }.isFailure }, contentPadding = PaddingValues(0.dp)) {
+                                Text("查看典籍原文 ↗", color = StoryGold)
+                            }
+                            if (sourceError) Text("无法打开浏览器，请在使用指南中查看来源。", color = StoryInk)
+                            Text("故事设定 · 当代创作", color = StoryMint, style = MaterialTheme.typography.labelLarge)
+                            Text(
+                                highlightedStoryText(scene.world.take(count), scene.worldHighlights, StoryGold),
+                                color = StoryInk, fontSize = 18.sp, lineHeight = 29.sp,
+                                modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(scene.world) }
+                            )
+                            if (count < scene.world.length) TextButton(onClick = { count = scene.world.length }, contentPadding = PaddingValues(0.dp)) { Text("显示完整故事", color = StoryMint) }
+                            Surface(color = Color(0xED102F3B), shape = RoundedCornerShape(12.dp)) {
+                                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text("实际功能 · 你可以做什么", color = StoryMint, fontWeight = FontWeight.Bold)
+                                    Text(highlightedStoryText(scene.function, scene.functionHighlights, StoryMint), color = StoryInk, fontSize = 17.sp, lineHeight = 28.sp)
+                                }
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            if (index > 0) OutlinedButton(onClick = { index-- }, modifier = Modifier.weight(1f)) { Text("上一页", color = StoryInk) }
+                            Button(onClick = { if (index < scenes.lastIndex) index++ else onClose() }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = StoryGold, contentColor = Color(0xFF183B47))) {
+                                Text(if (index < scenes.lastIndex) "下一页" else "开始探索")
+                            }
+                        }
+                        TextButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text("跳过介绍", color = StoryInk) }
+                    }
+                }
+            }
+        }
+    }
 }

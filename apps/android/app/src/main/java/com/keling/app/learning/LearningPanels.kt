@@ -21,11 +21,11 @@ import kotlinx.coroutines.delay
             Row(verticalAlignment = Alignment.CenterVertically) {
                 StellarSprite("title_mascots", 5, null, Modifier.size(64.dp))
                 Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                    Text("航程记录仪", style = MaterialTheme.typography.titleLarge)
+                    Text("学习计时器", style = MaterialTheme.typography.titleLarge)
                     if (active) Text(timer!!.courseName, style = MaterialTheme.typography.titleMedium)
                 }
             }
-            Text("开启后记录本次学习时长，线下自学也可使用；时长不等于知识掌握。", style = MaterialTheme.typography.bodySmall)
+            Text(com.keling.app.ui.components.readableCopy("开启计时后记录本次学习时长，结束时保存。线下自学也可使用；时长不代表已经掌握。"), style = MaterialTheme.typography.bodySmall)
             if (active) {
                 val timer = requireNotNull(timer)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -39,15 +39,15 @@ import kotlinx.coroutines.delay
                     OutlinedButton(onClick = { vm.action(if (timer.status == "RUNNING") "pause" else "resume") }, enabled = !state.busy, modifier = Modifier.weight(1f)) { Text(if (timer.status == "RUNNING") "暂停记录" else "继续记录") }
                     Button(onClick = { vm.action("stop") }, enabled = !state.busy, modifier = Modifier.weight(1f)) { Text("结束并保存") }
                 }
-                if (courseId != null && timer.courseId != courseId) Text("请先保存当前学习，再开始其他课程", style = MaterialTheme.typography.bodySmall)
+                if (courseId != null && timer.courseId != courseId) Text(com.keling.app.ui.components.readableCopy("请先保存当前学习，再开始其他课程"), style = MaterialTheme.typography.bodySmall)
             } else {
-                StellarActionButton("开启航程记录仪", { courseId?.let { vm.start(it, taskId) } }, Modifier.fillMaxWidth(), !state.busy && state.loaded && courseId != null)
+                StellarActionButton("开启学习计时器", { courseId?.let { vm.start(it, taskId) } }, Modifier.fillMaxWidth(), !state.busy && state.loaded && courseId != null)
                 if (courseId == null) Text("先选择一门课程", style = MaterialTheme.typography.bodySmall)
             }
             state.notice?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            if (state.error != null || !state.loaded) TextButton(onClick = { vm.refresh() }, enabled = !state.busy) { Text("同步记录仪状态") }
+            if (state.error != null || !state.loaded) TextButton(onClick = { vm.refresh() }, enabled = !state.busy) { Text("刷新计时状态") }
         }
     }
 }
@@ -59,7 +59,7 @@ import kotlinx.coroutines.delay
         else {
             Text("已点亮 ${value.mastered} / ${value.total} 个知识点", style = MaterialTheme.typography.titleMedium)
             LinearProgressIndicator(progress = { value.ratio.toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
-            Text("教重明通过的当前知识点", style = MaterialTheme.typography.bodySmall)
+            Text("已通过教重明练习的知识点", style = MaterialTheme.typography.bodySmall)
         }
     }
 }

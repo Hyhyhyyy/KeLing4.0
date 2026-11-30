@@ -335,7 +335,7 @@ test('safe detailed reasons remain visible and retained across HTTP, job and reg
  const h=harness();h.account();h.context.setTimeout=(fn,ms)=>setTimeout(fn,ms===1500?1:ms);
  const cases=[
   ['CONTENT_REVIEW_FAILED','review','ANSWER_EXPLANATION_CONFLICT',/参考答案与解析或可核对的依据不一致/],
-  ['INVALID_PLANET','compose','GRAPH_INVALID',/知识星图的节点或关系无效/],
+  ['INVALID_PLANET','compose','GRAPH_INVALID',/知识图谱中的知识点或连接有误/],
   ['CONTENT_REVIEW_INVALID','review','REVIEW_QUOTE_MISMATCH',/审核引用未能逐字对应到实际材料/],
   ['VISUAL_DESIGN_INVALID','visual_prepare','VISUAL_SUBJECT_UNGROUNDED',/主要事物的形象依据未能对应到实际检索资料/],
  ];

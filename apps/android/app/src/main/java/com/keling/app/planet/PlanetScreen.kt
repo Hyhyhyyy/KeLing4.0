@@ -121,7 +121,7 @@ private enum class PlanetPhase(val label: String, val mascot: Int) { LEARN("学�
                         item { StellarActionButton("开始本区练习", { phase = PlanetPhase.PRACTICE }, Modifier.fillMaxWidth(), !state.busy && unlocked) }
                         item { OutlinedCard(onClick = { phase = PlanetPhase.TEACH }, enabled = !state.busy) { Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             StellarSprite("title_mascots", 1, null, Modifier.size(58.dp))
-                            Column(Modifier.weight(1f).padding(horizontal = 10.dp)) { Text("换我教重明", style = MaterialTheme.typography.titleLarge); Text("把所学讲给重明听，再一起检查新情境中的理解。", style = MaterialTheme.typography.bodyMedium) }
+                            Column(Modifier.weight(1f).padding(horizontal = 10.dp)) { Text("换我教重明", style = MaterialTheme.typography.titleLarge); Text(com.keling.app.ui.components.readableCopy("把所学讲给重明听，再一起检查新情境中的理解。"), style = MaterialTheme.typography.bodyMedium) }
                             StellarArrow(Modifier.size(32.dp))
                         } } }
                         } else if (phase == PlanetPhase.PRACTICE) {
@@ -133,7 +133,7 @@ private enum class PlanetPhase(val label: String, val mascot: Int) { LEARN("学�
                             }
                         }
                         item { Card { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            StellarHeading("航记", mascot = 4, compact = true, style = MaterialTheme.typography.titleMedium)
+                            StellarHeading("航记 · 笔记", mascot = 4, compact = true, style = MaterialTheme.typography.titleMedium)
                             OutlinedTextField(reflection, { reflection = it.take(4000) }, label = { Text("这次弄明白了什么，还有什么想继续查证？") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
                             Button(onClick = { vm.saveJournal(region, reflection) }, enabled = !state.busy && reflection.isNotBlank()) { Text("保存发现") }
                             OutlinedButton(onClick = { vm.schedule(region) }, enabled = !state.busy) { Text("安排下一次探索") }
@@ -159,7 +159,7 @@ private enum class PlanetPhase(val label: String, val mascot: Int) { LEARN("学�
                 }
                 state.generated != null -> {
                     val draft = state.generated!!.draft
-                    item { StellarHeading("星球已准备好，请先查看内容", mascot = 2) }
+                    item { StellarHeading("主题内容已生成，请先预览再保存", mascot = 2) }
                     item { PlanetHero(draft, !state.busy) { vm.regenerate("artwork", null, it) } }
                     item { PlanetGraphPreview(draft) }
                     items(draft.regions, key = { it.id }) { region -> Card { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -179,11 +179,11 @@ private enum class PlanetPhase(val label: String, val mascot: Int) { LEARN("学�
                     item { TextButton(onClick = vm::discardPreview, enabled = !state.busy) { Text("调整目标，重新生成") } }
                 }
                 else -> {
-                    item { StellarHeading("星图",mascot=3,modifier=Modifier.fillMaxWidth()) }
+                    item { StellarHeading("星图 · 课程",mascot=3,modifier=Modifier.fillMaxWidth()) }
                     item { Row(verticalAlignment=Alignment.CenterVertically) { TextButton(onClick={story=true}) { Text("回看启航故事") }; Spacer(Modifier.weight(1f));UsageGuideButton() } }
                     item { com.keling.app.journey.JourneyDailyCard(vm.token) }
                     if (!state.loading) item { Card { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        StellarSectionTitle(if (state.planets.isEmpty()) "命名你的第一颗星球" else "探索新的学科", motif = 2)
+                        StellarSectionTitle(if (state.planets.isEmpty()) "输入第一个探索主题" else "输入新的探索主题", motif = 2)
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(listOf("数学", "英语", "历史", "计算机", "经济", "政治", "语文", "物理", "化学", "生物", "地理", "艺术")) { name ->
                                 Column(Modifier.width(82.dp).clickable(enabled = !state.busy) { subject = name }.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {

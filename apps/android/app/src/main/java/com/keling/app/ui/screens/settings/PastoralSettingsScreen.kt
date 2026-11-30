@@ -29,6 +29,7 @@ fun PastoralSettingsScreen(
     val uri = LocalUriHandler.current
     var showKeyPanel by remember { mutableStateOf(false) }
     var showAbout by remember { mutableStateOf(false) }
+    var showStory by remember { mutableStateOf(false) }
     var confirmExit by remember { mutableStateOf(false) }
     var checking by remember { mutableStateOf(false) }
     var updateStatus by remember { mutableStateOf<String?>(null) }
@@ -80,14 +81,16 @@ fun PastoralSettingsScreen(
                     TextButton(onClick = { showAbout = !showAbout }) { Text(if (showAbout) "收起" else "关于瀛寰") }
                     if (showAbout) {
                         Text("瀛寰 · 与重明同行", style = MaterialTheme.typography.titleMedium)
-                        Text("瀛寰是世界，星槎是探索载具与随行之家，重明是与你同行的 AI 伙伴。用星图整理课程与资料，用航记留下想法，在行迹回看记录，回舱居照料生活。")
-                        Text("《博物志》卷十：‘天河与海通。’《拾遗记》卷一记重明鸟，亦记人们‘或刻木，或铸金，为此鸟之状’。本应用据此创作星际载具与机械伙伴，并非古籍原貌复原。完整原句、来源及改编说明见使用指南。", style = MaterialTheme.typography.bodySmall)
+                        Text(com.keling.app.ui.components.readableCopy("瀛寰是应用与故事世界的名字；星槎是故事中的载具与家，也是应用内探索主题的入口；重明是 AI 伙伴。"))
+                        Text(com.keling.app.ui.components.readableCopy("星图管理课程和资料，航记写笔记，行迹查看个人资料与记录，舱居布置家园。星际载具与机械鸟是我们借古典意象创作的设定。"))
+                        OutlinedButton(onClick = { showStory = true }, modifier = Modifier.fillMaxWidth()) { Text("阅读故事与典籍原句") }
                         OutlinedButton(onClick = { uri.openUri(PUBLIC_WEB_URL) }, modifier = Modifier.fillMaxWidth()) { Text("访问网页版") }
                     }
                 } }
             }
         }
     }
+    if (showStory) com.keling.app.journey.StoryDialog { showStory = false }
 }
 
 @Composable private fun SettingsCard(title: String, content: @Composable ColumnScope.() -> Unit) {

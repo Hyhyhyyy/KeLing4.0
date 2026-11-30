@@ -71,6 +71,7 @@ fun StellarAssistantScreen(accountId: String, token: String, onBack: () -> Unit,
                 item { Row(verticalAlignment = Alignment.CenterVertically) {
                     StellarHeading("重明 · AI 伙伴", mascot = 1, modifier = Modifier.weight(1f))
                 } }
+                item { Text(com.keling.app.ui.components.readableCopy("问重明：向 AI 提问、解释概念或讨论资料。回答可能有错，请核对重要信息。")) }
                 state.error?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
                 state.notice?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.primary) } }
                 item { OutlinedButton(onClick = { showKeyPanel = true }, modifier = Modifier.fillMaxWidth()) { Text("配置模型") } }
@@ -85,11 +86,11 @@ fun StellarAssistantScreen(accountId: String, token: String, onBack: () -> Unit,
                         if (advanced && state.contextRef == null) {
                             Row(verticalAlignment = Alignment.CenterVertically) { Switch(checked = includeContext, onCheckedChange = { includeContext = it }); Text("允许发送课程与航记摘录", Modifier.padding(start = 8.dp)) }
                             if (includeContext) {
-                                Text("检索最近 24 个知识点与 12 篇航记，最多附带 6 条", style = MaterialTheme.typography.bodySmall)
-                                Row(verticalAlignment = Alignment.CenterVertically) { Switch(checked = vector, onCheckedChange = { vector = it }); Text("语义向量检索（额外用量）", Modifier.padding(start = 8.dp)) }
+                                Text(com.keling.app.ui.components.readableCopy("检索最近 24 个知识点与 12 篇航记，最多附带 6 条"), style = MaterialTheme.typography.bodySmall)
+                                Row(verticalAlignment = Alignment.CenterVertically) { Switch(checked = vector, onCheckedChange = { vector = it }); Text("按含义查找资料（增加模型用量）", Modifier.padding(start = 8.dp)) }
                                 if (vector) {
-                                    StellarSelect("独立向量服务", embeddingProvider, state.providers.filter { it.configured && it.embeddingModels.isNotEmpty() }.map { it.id to it.name }) { embeddingProvider = it; embeddingModel = state.providers.find { p -> p.id == it }?.embeddingModels?.firstOrNull().orEmpty() }
-                                    StellarSelect("向量模型", embeddingModel, state.providers.find { it.id == embeddingProvider }?.embeddingModels.orEmpty().map { it to it }) { embeddingModel = it }
+                                    StellarSelect("资料检索服务", embeddingProvider, state.providers.filter { it.configured && it.embeddingModels.isNotEmpty() }.map { it.id to it.name }) { embeddingProvider = it; embeddingModel = state.providers.find { p -> p.id == it }?.embeddingModels?.firstOrNull().orEmpty() }
+                                    StellarSelect("资料检索模型", embeddingModel, state.providers.find { it.id == embeddingProvider }?.embeddingModels.orEmpty().map { it to it }) { embeddingModel = it }
                                 }
                             }
                         }
