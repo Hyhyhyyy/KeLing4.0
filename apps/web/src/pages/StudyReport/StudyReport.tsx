@@ -43,7 +43,7 @@ function buildReport(user: User, courses: Course[], tasks: Task[], now: Date): S
   const pendingTasks = tasks.filter(task => task.status === 'PENDING' || task.status === 'IN_PROGRESS').length;
   const courseRecords = courses.filter(course => course.masteryLevel > 0 && course.masteryLevel <= 1)
     .slice(0, 6).map(course => `「${course.name}」已点亮 ${course.masteredNodeCount??0}/${course.knowledgeNodeCount??0} 个知识点。`);
-  if (!courseRecords.length) courseRecords.push('还没有完成讲解验证的知识点。可以打开课程，选择“教重明”开始讲解。');
+  if (!courseRecords.length) courseRecords.push('还没有完成讲解验证的知识点。可以打开课程，选择“教翾”开始讲解。');
   const checks = ['点亮比例按当前知识星图计算'];
   if (missingTaskMinutes) checks.push(`近 7 天有 ${missingTaskMinutes} 项任务未填时长`);
   if (pendingTasks) checks.push(`当前有 ${pendingTasks} 项待办`);
@@ -144,7 +144,7 @@ const StudyReport: React.FC = () => {
 
         </section>
         <section className="quick-actions-card"><h3>继续学习</h3><div className="report-action-buttons">
-          <button className="report-action-button" onClick={() => navigate('/ai')}><Sparkles size={20}/><span>问重明</span><NavigationArrow direction="right"/></button>
+          <button className="report-action-button" onClick={() => navigate('/ai')}><Sparkles size={20}/><span>问翾</span><NavigationArrow direction="right"/></button>
           <button className="report-action-button" onClick={() => navigate('/tasks')}><CheckCircle size={20}/><span>查看任务</span><NavigationArrow direction="right"/></button>
         </div></section>
       </>}

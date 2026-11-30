@@ -135,7 +135,7 @@ fun CloudWorkspaceScreen(accountId: String, token: String, learning: LearningVie
                     item { Card { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         StellarSectionTitle("学习工具箱", motif = 3)
                         UsageGuideButton(Modifier.fillMaxWidth())
-                        listOf("greenhouse" to "课程", "tasks" to "任务与计时", "notes" to "航记", "ai" to "重明 · AI 伙伴", "cloud_agent" to "探索计划", "report" to "学习报告", "achievements" to "学习成就").forEach { (route, label) ->
+                        listOf("greenhouse" to "课程", "tasks" to "任务与计时", "notes" to "航记", "ai" to "翾 · AI 伙伴", "cloud_agent" to "探索计划", "report" to "学习报告", "achievements" to "学习成就").forEach { (route, label) ->
                             OutlinedButton(onClick = { onNavigate(route) }, modifier = Modifier.fillMaxWidth()) { Text(label) }
                         }
                     } } }
@@ -148,9 +148,9 @@ fun CloudWorkspaceScreen(accountId: String, token: String, learning: LearningVie
                     item { Card { Column {
                         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                             StellarArt("mascot_mentor", "星际导师", Modifier.size(76.dp))
-                            Text("重明 · AI 伙伴", Modifier.weight(1f).padding(start = 12.dp))
+                            Text("翾 · AI 伙伴", Modifier.weight(1f).padding(start = 12.dp))
                         }
-                        Button(onClick = { onNavigate("ai") }, modifier = Modifier.fillMaxWidth().padding(12.dp)) { Text("问重明") }
+                        Button(onClick = { onNavigate("ai") }, modifier = Modifier.fillMaxWidth().padding(12.dp)) { Text("问翾") }
                     } } }
                     item { OutlinedButton(onClick = { onNavigate("cloud_agent") }, modifier = Modifier.fillMaxWidth()) { Text("探索计划") } }
                     item { StellarSectionTitle("继续一项学习", motif = 3) }
@@ -186,7 +186,7 @@ fun CloudWorkspaceScreen(accountId: String, token: String, learning: LearningVie
                         else if (course.code != "AI_PLANET") OutlinedButton(onClick = { planetCourseId = course.id; planetDraft = course.planetStyleIndex; planetPickerOpen = true }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("更换星球形象") }
                         OutlinedButton(onClick = { onNavigate("cloud_graph:${course.id}") }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("知识星图") }
                         OutlinedButton(onClick = { onNavigate("course_materials:${course.id}") }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("资料问答") }
-                        TextButton(onClick = { onAskAssistant(AssistantContextRef("course", course.id), "请根据这门课程当前可用的资料梳理核心概念，并用一个问题检查我的理解。") }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("问重明") }
+                        TextButton(onClick = { onAskAssistant(AssistantContextRef("course", course.id), "请根据这门课程当前可用的资料梳理核心概念，并用一个问题检查我的理解。") }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("问翾") }
                     } } }
                     item { Button(onClick = { onNavigate("cloud_agent") }, modifier = Modifier.fillMaxWidth()) { Text("课程资料与计划") } }
                 }
@@ -239,7 +239,7 @@ fun CloudWorkspaceScreen(accountId: String, token: String, learning: LearningVie
                     items(state.notes.filter { it.title.contains(search, true) || it.content.contains(search, true) }, key = { it.id }) { note -> Card { Column(Modifier.fillMaxWidth().padding(16.dp)) {
                         Text(note.title, style = MaterialTheme.typography.titleMedium); SelectionContainer { Text(note.content.take(600), Modifier.padding(vertical = 8.dp)) }
                         Row { TextButton(onClick = { editNote(note) }, enabled = !state.busy) { Text("查看 / 编辑") }; TextButton(onClick = { deleteNote = note }, enabled = !state.busy) { Text("删除") }; TextButton(onClick = { exportingNote = note; exportNote.launch(note.title.replace(Regex("[^\\p{L}\\p{N}_-]"), "_").take(80) + ".txt") }, enabled = !state.busy && !fileBusy) { Text("导出") } }
-                        TextButton(onClick = { onAskAssistant(AssistantContextRef("note", note.id), "请基于这篇已保存的航记解释核心概念，指出值得核实的地方，并用一个问题检查我的理解。") }, enabled = !state.busy && !edit) { Text("问重明") }
+                        TextButton(onClick = { onAskAssistant(AssistantContextRef("note", note.id), "请基于这篇已保存的航记解释核心概念，指出值得核实的地方，并用一个问题检查我的理解。") }, enabled = !state.busy && !edit) { Text("问翾") }
                     } } }
                     if (state.notes.isEmpty()) item { StellarEmptyState("还没有笔记，点击新建开始记录", mascot = 4) }
                 }
@@ -296,6 +296,6 @@ fun CloudWorkspaceScreen(accountId: String, token: String, learning: LearningVie
 @Composable private fun WorkspaceTaskCard(task: TaskData, busy: Boolean, focus: () -> Unit, complete: () -> Unit, askAssistant: () -> Unit, delete: (() -> Unit)? = null) {
     Card { Column(Modifier.fillMaxWidth().padding(16.dp)) { Text(task.title, style = MaterialTheme.typography.titleMedium); Text(task.description.take(300), style = MaterialTheme.typography.bodySmall); Text("预计 ${task.estimatedMinutes} 分钟 · ${if (task.status == "COMPLETED") "已完成" else if (task.status == "ABANDONED") "已放弃" else "待完成"}")
         if (task.status == "PENDING" || task.status == "IN_PROGRESS") Row { TextButton(onClick = focus, enabled = !busy) { Text("学习计时器") }; TextButton(onClick = complete, enabled = !busy) { Text("确认完成") } }
-        Row { TextButton(onClick = askAssistant, enabled = !busy) { Text("问重明") }; delete?.let { TextButton(onClick = it, enabled = !busy) { Text("删除") } } }
+        Row { TextButton(onClick = askAssistant, enabled = !busy) { Text("问翾") }; delete?.let { TextButton(onClick = it, enabled = !busy) { Text("删除") } } }
     } }
 }

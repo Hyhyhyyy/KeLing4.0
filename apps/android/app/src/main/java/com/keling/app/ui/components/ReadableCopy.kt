@@ -9,6 +9,6 @@ import com.keling.app.journey.highlightedStoryText
 @Composable
 fun readableCopy(value: String): AnnotatedString = highlightedStoryText(
     value,
-    listOf("瀛寰", "星槎", "重明", "星图", "航记", "行迹", "舱居", "课程", "资料", "笔记", "提问", "讲解", "计时", "保存", "预览", "确认", "核对", "删除", "退出", "API Key"),
+    listOf("瀛寰", "星槎", "翾", "星图", "航记", "行迹", "舱居", "课程", "资料", "笔记", "提问", "讲解", "计时", "保存", "预览", "确认", "核对", "删除", "退出", "API Key"),
     MaterialTheme.colorScheme.primary
 )

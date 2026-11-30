@@ -7,27 +7,17 @@ import kotlinx.serialization.json.Json
 data class StoryCatalog(val version: Int, val scenes: List<StoryScene>)
 
 @Serializable
-data class StoryScene(
-    val id: String,
-    val title: String,
-    val source: String,
-    val quote: String,
-    val sourceUrl: String,
-    val world: String,
-    val worldHighlights: List<String>,
-    val function: String,
-    val functionHighlights: List<String>
-)
+data class StoryScene(val id: String, val paragraph: String, val paragraphHighlights: List<String>)
 
 internal fun parseStoryCatalog(raw: String): StoryCatalog {
     val catalog = Json { ignoreUnknownKeys = true }.decodeFromString<StoryCatalog>(raw)
     require(catalog.version > 0 && catalog.scenes.isNotEmpty())
     require(catalog.scenes.map { it.id }.distinct().size == catalog.scenes.size)
     catalog.scenes.forEach { scene ->
-        require(listOf(scene.id, scene.title, scene.source, scene.quote, scene.world, scene.function).all { it.isNotBlank() })
-        require(scene.sourceUrl.startsWith("https://"))
-        require(scene.worldHighlights.all { it.isNotBlank() && scene.world.contains(it) })
-        require(scene.functionHighlights.all { it.isNotBlank() && scene.function.contains(it) })
+        require(scene.id.isNotBlank() && scene.paragraph.isNotBlank())
+        require('\n' !in scene.paragraph && '\r' !in scene.paragraph)
+        require(scene.paragraphHighlights.isNotEmpty())
+        require(scene.paragraphHighlights.all { it.isNotBlank() && scene.paragraph.contains(it) })
     }
     return catalog
 }

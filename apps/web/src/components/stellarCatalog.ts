@@ -1,4 +1,4 @@
-export const avatarNames = ['重明领航员', '青丘来客', '朏朏伙伴', '月兔观察员', '星光伙伴', '天河乐师', '薄荷航行员', '珊瑚航行员', '舱居园丁'];
+export const avatarNames = ['翾领航员', '青丘来客', '朏朏伙伴', '月兔观察员', '星光伙伴', '天河乐师', '薄荷航行员', '珊瑚航行员', '舱居园丁'];
 export const subjectNames = ['数学', '物理', '化学', '生物', '计算机', '语言', '历史', '地理', '艺术'];
 export const avatarIndex = (url?: string | null) => /^stellar:avatar-[0-8]$/.test(url || '') ? Number(url?.slice(-1)) : 0;
 export function subjectIndex(name: string) {

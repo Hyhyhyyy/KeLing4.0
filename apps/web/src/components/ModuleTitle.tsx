@@ -10,11 +10,13 @@ const mascotCells: Record<TitleKind, number> = {
 };
 
 /** Decorative art is excluded from the accessible name; the adjacent heading carries it. */
-export function TitleMascot({ kind }: { kind: TitleKind }) {
+export function TitleMascot({ kind, size }: { kind: TitleKind; size?: number }) {
   const cell = mascotCells[kind];
   const style: CSSProperties = {
-    backgroundImage: `url(${appPath('/stellar/title_mascots.webp')})`,
-    backgroundPosition: `${cell % 3 * 50}% ${Math.floor(cell / 3) * 50}%`,
+    backgroundImage: `url(${appPath(kind === 'voyage' ? '/stellar/xingcha_icon.webp' : '/stellar/title_mascots.webp')})`,
+    backgroundPosition: kind === 'voyage' ? 'center' : `${cell % 3 * 50}% ${Math.floor(cell / 3) * 50}%`,
+    ...(kind === 'voyage' ? { backgroundSize: 'contain', backgroundRepeat: 'no-repeat' } : {}),
+    ...(size ? { width: size, height: size, flexBasis: size } : {}),
   };
   return <span className="title-mascot" data-title-kind={kind} style={style} aria-hidden="true" />;
 }
@@ -24,7 +26,7 @@ export function TitleGlyph({ kind = 'home' }: { kind?: TitleKind }) {
   const drawings: Record<TitleKind, ReactNode> = {
     home: <><path d="m12 3 2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4Z"/><path d="M19 3v4M17 5h4"/></>,
     ai: <><path d="M4 5h16v11H11l-5 4v-4H4Z"/><path d="m12 7 1.1 2.9L16 11l-2.9 1.1L12 15l-1.1-2.9L8 11l2.9-1.1Z"/></>,
-    voyage: <><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2"/></>,
+    voyage: <><path d="m3 15 12-5 5 5-12 5Z"/><path d="m5 17 12-5M7 19l12-5M7 13l5 5M12 11l5 5M3 21c3-2 5 1 8-1s5 1 9-1M6 13V7l3-2M6 9 3 7"/><path d="m18 2 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/></>,
     courses: <><circle cx="12" cy="12" r="6"/><ellipse cx="12" cy="12" rx="11" ry="3.5" transform="rotate(-25 12 12)"/><path d="M19 3v3m-1.5-1.5h3"/></>,
     notes: <><path d="M4 4h9l3 3v14H4Z"/><path d="M12 4v5h4M7 12h5M7 16h4m5-1 4-10 2 1-4 10-3 2Z"/></>,
     tasks: <><circle cx="12" cy="13" r="8"/><path d="M9 2h6m-3 0v3m6 1 2-2M12 8v5l3 2"/></>,

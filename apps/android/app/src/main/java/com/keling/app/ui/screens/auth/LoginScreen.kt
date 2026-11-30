@@ -121,7 +121,7 @@ fun LoginScreen(
         ) {
             Spacer(modifier = Modifier.height(16.dp))
 
-            StellarArt("scene_login", "瀛寰登录页：星槎座舱与伙伴重明", Modifier.fillMaxWidth().aspectRatio(3f).clip(RoundedCornerShape(24.dp)), androidx.compose.ui.layout.ContentScale.Crop)
+            StellarArt("scene_login", "瀛寰登录页：星槎座舱与伙伴翾", Modifier.fillMaxWidth().aspectRatio(3f).clip(RoundedCornerShape(24.dp)), androidx.compose.ui.layout.ContentScale.Crop)
 
             Spacer(modifier = Modifier.height(20.dp))
 

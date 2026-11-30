@@ -16,7 +16,7 @@ export interface GraphInput { nodes: GraphNode[]; edges?:GraphEdge[]; layoutSave
 export function nodeMasteryPresentation(node: Pick<GraphNode, 'masteryLevel'>, mode?: MasteryMode) {
   const visible = mode === 'teachback';
   const mastered = visible && node.masteryLevel === 1;
-  return { visible, mastered, label: visible ? (mastered ? '已点亮' : '待教重明') : '知识关联' };
+  return { visible, mastered, label: visible ? (mastered ? '已点亮' : '待教翾') : '知识关联' };
 }
 const bounded = (value: unknown, fallback: number, min: number, max: number) => typeof value === 'number' && Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
 const text = (value: unknown, max: number) => typeof value === 'string' ? value.slice(0, max) : '';

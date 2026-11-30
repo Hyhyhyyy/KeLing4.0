@@ -7,7 +7,7 @@ import { STORY_SCENES } from '../../services/story';
 import { StoryText } from '../../components/StoryText';
 import './Guide.css';
 
-const GUIDE_ACTIONS = ['游客试用', '返回学习空间', '生成学习星球', '资料来源', '确认保存', '先查看', '预览', '核对', '导入', '导出', '保存', '教重明', '问重明', '开始计时', '结束并保存', '学习记录', '重新生成', '添加任务', 'API Key', '刷新', '退出', '清空'];
+const GUIDE_ACTIONS = ['游客试用', '返回学习空间', '生成学习星球', '资料来源', '确认保存', '先查看', '预览', '核对', '导入', '导出', '保存', '教翾', '问翾', '开始计时', '结束并保存', '学习记录', '重新生成', '添加任务', 'API Key', '刷新', '退出', '清空'];
 
 const modules: { id: string; title: string; kind: TitleKind; route: string; action: string; steps: string[]; result: string }[] = [
   {
@@ -16,7 +16,7 @@ const modules: { id: string; title: string; kind: TitleKind; route: string; acti
       '输入主题，选择探索语境、目前基础与 6、12 或 18 题；学习目标可留空。',
       '点「生成学习星球」，等待联网检索。创建前查看语义辨析、资料来源与知识星图，点击知识点查看内容。',
       '核对区域和练习，点「确认星球，开始探索」。练习支持单选、多选、判断、填空、排序与简答；简答提交后对照参考答案完成自核。',
-      '学过之后进入「教重明」：先讲解，回应重明追问，再检查复述、解释新情境，回看仍需补讲的地方。查阅讲义会记入本轮记录。',
+      '学过之后进入「教翾」：先讲解，回应翾追问，再检查复述、解释新情境，回看仍需补讲的地方。查阅讲义会记入本轮记录。',
       '题目需调整时，展开「调整这道练习」，输入反馈并重新生成。外观需调整时，展开「调整星球外观」，追加提示并重新绘制。',
     ],
     result: '完成练习后，把理解保存为航记，把下一步加入学习任务。',
@@ -24,7 +24,7 @@ const modules: { id: string; title: string; kind: TitleKind; route: string; acti
   {
     id: 'courses', title: '星图 · 整理课程资料', kind: 'courses', route: '/greenhouse', action: '打开星图',
     steps: [
-      '打开「星图」，创建或选择课程。在课程详情可添加知识节点、打开知识星图或逐点教重明。通过讲解核对的节点才会点亮；增删知识点或修改内容后，比例按当前知识星图重新计算。',
+      '打开「星图」，创建或选择课程。在课程详情可添加知识节点、打开知识星图或逐点教翾。通过讲解核对的节点才会点亮；增删知识点或修改内容后，比例按当前知识星图重新计算。',
       '在课程详情找到「课程资料」，展开「导入资料」。填写标题，选择 TXT、Markdown、文字 PDF，或直接粘贴原文。',
       '点「上传到瀛寰并预览」，核对解析内容后点「保存资料」。文件上限 512 KiB，PDF 最多 50 页，原文最多 10 万字符。',
       '勾选已保存的资料，点「提取知识点」。核对名称、内容与来源，再点「确认加入」；随后可打开知识星图查看。',
@@ -32,9 +32,9 @@ const modules: { id: string; title: string; kind: TitleKind; route: string; acti
     result: '原文与知识点分别保存。点「为这门学科生成星球」可另外生成探索练习。',
   },
   {
-    id: 'assistant', title: '问重明 · 带着资料提问', kind: 'ai', route: '/ai', action: '打开问重明',
+    id: 'assistant', title: '问翾 · 带着资料提问', kind: 'ai', route: '/ai', action: '打开问翾',
     steps: [
-      '默认使用瀛寰公共模型。也可从课程的「问重明」、已保存航记的「问重明」或任务的「问重明」进入。',
+      '默认使用瀛寰公共模型。也可从课程的「问翾」、已保存航记的「问翾」或任务的「问翾」进入。',
       '核对将要附带的资料与问题，按需要刷新或移除资料；使用临时问答时也可编辑摘录，再点「发送」。',
       '阅读回答并核查来源；有用的内容点「保存航记」或「加入航记」，再到航记页整理。',
       '要追问导入原文，在课程详情的「课程资料」中勾选资料，展开「资料 AI 问答」，先预览引用片段，同意发送后再提问。',
@@ -75,7 +75,7 @@ const modules: { id: string; title: string; kind: TitleKind; route: string; acti
     steps: [
       '归港点「资料与航记」，再点「新航记」，填写标题与正文后点「保存」。',
       '已有文件可用「导入 MD / TXT」，上限 200 KB；导入到编辑区后仍需点「保存」。',
-      '修改已保存航记后，先保存再点「问重明」。临时草稿或保存失败时，可先点「导出草稿」保留 Markdown 文件。',
+      '修改已保存航记后，先保存再点「问翾」。临时草稿或保存失败时，可先点「导出草稿」保留 Markdown 文件。',
     ],
     result: '航记列表可搜索标题和正文。游客航记只留在本次试用中，重要内容请及时导出。',
   },
@@ -124,7 +124,7 @@ export default function Guide() {
     </header>
     <main id="guide-content" className="guide-content" tabIndex={-1}>
       <section className="guide-hero" aria-labelledby="guide-title">
-        <div><span className="guide-kicker">重明的同行手册</span><ModuleTitle kind="notes" id="guide-title">瀛寰使用指南</ModuleTitle>
+        <div><span className="guide-kicker">翾的同行手册</span><ModuleTitle kind="notes" id="guide-title">瀛寰使用指南</ModuleTitle>
           <p><StoryText text='循此启程 · 选主题、读资料、做练习，留下所思。' highlights={GUIDE_ACTIONS}/></p>
           <div className="guide-actions"><a className="guide-primary" href="#guide-start">从这里开始<NavigationArrow direction="down"/></a><Link className="guide-secondary" to={entry}>{entryLabel}<NavigationArrow/></Link></div>
         </div>
@@ -135,20 +135,8 @@ export default function Guide() {
         {[['guide-world', '故事与功能'], ['guide-start', '首次上手'], ['guide-modules', '功能地图'], ['guide-save', '保存与账号'], ['guide-ai', '连接 AI'], ['guide-questions', '常见问题']].map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
       </nav>
 
-      <section id="guide-world" className="guide-section" aria-labelledby="guide-world-title">
-        <h2 id="guide-world-title">一卷瀛寰</h2>
-        <p><strong>瀛寰为天地，星槎载远游，重明伴此行。</strong></p>
-        <div className="guide-world-scenes">{STORY_SCENES.map(scene => <article key={scene.id}>
-          <h3>{scene.title}</h3>
-          <p className="guide-world-label">典籍有言</p>
-          <blockquote><strong>{scene.source}有道：“{scene.quote}”</strong></blockquote>
-          <a href={scene.sourceUrl} target="_blank" rel="noreferrer">阅读典籍原文（新窗口）</a>
-          <p className="guide-world-label">瀛寰新篇 · 原创演绎</p>
-          <p><StoryText text={scene.world} highlights={scene.worldHighlights}/></p>
-          <div className="story-function"><p className="guide-world-label">此间可做</p>
-          <p><StoryText text={scene.function} highlights={scene.functionHighlights}/></p></div>
-        </article>)}</div>
-        <p><StoryText text='重明亦有未明处，重要回答请核对资料。' highlights={GUIDE_ACTIONS}/></p>
+      <section id="guide-world" className="guide-section" aria-label="瀛寰故事">
+        <div className="guide-world-scenes">{STORY_SCENES.map(scene => <p key={scene.id}><StoryText text={scene.paragraph} highlights={scene.paragraphHighlights}/></p>)}</div>
       </section>
       <section id="guide-start" className="guide-section" aria-labelledby="guide-start-title" tabIndex={-1}>
         <SectionTitle kind="voyage" id="guide-start-title">第一次，先走这三步</SectionTitle>
@@ -177,7 +165,7 @@ export default function Guide() {
 
       <section id="guide-ai" className="guide-section guide-ai" aria-labelledby="guide-ai-title" tabIndex={-1}>
         <ModuleTitle kind="ai" as="h2" id="guide-ai-title">连接自己的 AI</ModuleTitle>
-        <ol className="guide-ai-steps"><li><strong>打开「问重明」的「临时问答」。</strong>在同一面板选择服务商，粘贴 API Key；需要时填写服务地址与所属区域。</li>
+        <ol className="guide-ai-steps"><li><strong>打开「问翾」的「临时问答」。</strong>在同一面板选择服务商，粘贴 API Key；需要时填写服务地址与所属区域。</li>
           <li><strong>获取并选择聊天模型。</strong>点「获取模型」，再选模型；服务商未提供目录时，可填写已开通的模型 ID。</li>
           <li><strong>发一个简短问题。</strong>核对发送范围与可能产生的费用，点「发送」；真正收到回答后，再继续带资料提问。</li></ol>
         <p><StoryText text='星球生成、学习会话、资料辅导与学习计划默认使用公共模型。自己的 API Key 只保存在当前内存，离开配置面板、刷新或退出后可能需要重新填写。回答需自行核查；想保留时请点「保存航记」。' highlights={GUIDE_ACTIONS}/></p>

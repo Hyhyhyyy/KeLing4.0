@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
@@ -47,7 +46,6 @@ internal fun highlightedStoryText(value: String, highlights: List<String>, color
 @Composable
 fun StoryDialog(onClose: () -> Unit) {
     val context = LocalContext.current
-    val uri = LocalUriHandler.current
     val catalog = remember(context) {
         runCatching { context.assets.open("story/scenes.json").bufferedReader().use { parseStoryCatalog(it.readText()) } }.getOrNull()
     }
@@ -60,12 +58,11 @@ fun StoryDialog(onClose: () -> Unit) {
     var index by rememberSaveable { mutableIntStateOf(0) }
     val scenes = catalog?.scenes.orEmpty()
     val scene = scenes.getOrNull(index)
-    var count by remember(scene?.id) { mutableIntStateOf(if (reduceMotion) scene?.world?.length ?: 0 else 0) }
-    var sourceError by remember(scene?.id) { mutableStateOf(false) }
+    var count by remember(scene?.id) { mutableIntStateOf(if (reduceMotion) scene?.paragraph?.length ?: 0 else 0) }
     val scroll = rememberScrollState()
     LaunchedEffect(scene?.id, reduceMotion) {
         scroll.scrollTo(0)
-        val length = scene?.world?.length ?: 0
+        val length = scene?.paragraph?.length ?: 0
         if (reduceMotion) count = length
         else while (count < length) { delay(32); count++ }
     }
@@ -78,32 +75,14 @@ fun StoryDialog(onClose: () -> Unit) {
                         Text("暂时无法读取故事介绍，请先继续使用应用。", color = StoryInk, modifier = Modifier.weight(1f))
                         Button(onClick = onClose) { Text("继续使用") }
                     } else {
-                        Text("序章 ${index + 1} / ${scenes.size}", color = StoryMint, style = MaterialTheme.typography.labelLarge)
-                        Column(Modifier.weight(1f).verticalScroll(scroll).padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                            Text(scene.title, color = StoryInk, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                            Text("典籍有言", color = StoryGold, style = MaterialTheme.typography.labelLarge)
-                            Text("${scene.source}有道：“${scene.quote}”", color = StoryGold, fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 29.sp)
-                            TextButton(onClick = { sourceError = runCatching { uri.openUri(scene.sourceUrl) }.isFailure }, contentPadding = PaddingValues(0.dp)) {
-                                Text("查看典籍原文 ↗", color = StoryGold)
-                            }
-                            if (sourceError) Text("无法打开浏览器，请在使用指南中查看来源。", color = StoryInk)
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Text("瀛寰新篇", color = StoryMint, style = MaterialTheme.typography.labelLarge)
-                                Text("原创演绎", color = StoryInk.copy(alpha = .8f), style = MaterialTheme.typography.labelSmall)
-                            }
+                        Column(Modifier.weight(1f).verticalScroll(scroll).padding(vertical = 12.dp)) {
                             Text(
-                                highlightedStoryText(scene.world.take(count), scene.worldHighlights, StoryGold),
-                                color = StoryInk, fontSize = 18.sp, lineHeight = 29.sp,
-                                modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(scene.world) }
+                                highlightedStoryText(scene.paragraph.take(count), scene.paragraphHighlights, StoryGold),
+                                color = StoryInk, fontSize = 19.sp, lineHeight = 32.sp,
+                                modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(scene.paragraph) }
                             )
-                            if (count < scene.world.length) TextButton(onClick = { count = scene.world.length }, contentPadding = PaddingValues(0.dp)) { Text("显示完整故事", color = StoryMint) }
-                            Surface(color = Color(0xED102F3B), shape = RoundedCornerShape(12.dp)) {
-                                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text("此间可做", color = StoryMint, fontWeight = FontWeight.Bold)
-                                    Text(highlightedStoryText(scene.function, scene.functionHighlights, StoryMint), color = StoryInk, fontSize = 17.sp, lineHeight = 28.sp)
-                                }
-                            }
                         }
+                        if (count < scene.paragraph.length) TextButton(onClick = { count = scene.paragraph.length }, modifier = Modifier.fillMaxWidth()) { Text("显示全文", color = StoryMint) }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             if (index > 0) OutlinedButton(onClick = { index-- }, modifier = Modifier.weight(1f)) { Text("上一页", color = StoryInk) }
                             Button(onClick = { if (index < scenes.lastIndex) index++ else onClose() }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = StoryGold, contentColor = Color(0xFF183B47))) {

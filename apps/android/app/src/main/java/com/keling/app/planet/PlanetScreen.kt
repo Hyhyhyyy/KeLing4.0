@@ -20,7 +20,7 @@ import com.keling.app.teachback.TeachbackPanel
 import com.keling.app.teachback.TeachbackNodePanel
 import com.keling.app.learning.*
 
-private enum class PlanetPhase(val label: String, val mascot: Int) { LEARN("学习导航", 1), PRACTICE("探索练习", 4), TEACH("教重明", 1) }
+private enum class PlanetPhase(val label: String, val mascot: Int) { LEARN("学习导航", 1), PRACTICE("探索练习", 4), TEACH("教翾", 1) }
 
 @Composable fun PlanetScreen(vm: PlanetViewModel, guest: Boolean, learning: LearningViewModel, onNavigate: (String) -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -90,7 +90,7 @@ private enum class PlanetPhase(val label: String, val mascot: Int) { LEARN("学�
                     item { CourseGraphPreview(learning, planet.courseId, onTeach = { teachingNodeId = it; phase = PlanetPhase.TEACH }, onEdit = { onNavigate("cloud_graph:${planet.courseId}") }) }
                     item { Text("探索记录 ${planet.progress.completedRegionIds.size} / ${planet.draft.regions.size}", style = MaterialTheme.typography.titleMedium) }
                     item { Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedButton(onClick = { onNavigate("ask_course:${planet.courseId}") }, modifier = Modifier.weight(1f)) { Text("问重明") }
+                        OutlinedButton(onClick = { onNavigate("ask_course:${planet.courseId}") }, modifier = Modifier.weight(1f)) { Text("问翾") }
                         OutlinedButton(onClick = { onNavigate("planet_materials:${planet.courseId}") }, modifier = Modifier.weight(1f)) { Text("资料问答") }
                     } }
                     } else if (phase == PlanetPhase.PRACTICE) item { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -121,7 +121,7 @@ private enum class PlanetPhase(val label: String, val mascot: Int) { LEARN("学�
                         item { StellarActionButton("开始本区练习", { phase = PlanetPhase.PRACTICE }, Modifier.fillMaxWidth(), !state.busy && unlocked) }
                         item { OutlinedCard(onClick = { phase = PlanetPhase.TEACH }, enabled = !state.busy) { Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             StellarSprite("title_mascots", 1, null, Modifier.size(58.dp))
-                            Column(Modifier.weight(1f).padding(horizontal = 10.dp)) { Text("换我教重明", style = MaterialTheme.typography.titleLarge); Text(com.keling.app.ui.components.readableCopy("把所学讲给重明听，再一起检查新情境中的理解。"), style = MaterialTheme.typography.bodyMedium) }
+                            Column(Modifier.weight(1f).padding(horizontal = 10.dp)) { Text("换我教翾", style = MaterialTheme.typography.titleLarge); Text(com.keling.app.ui.components.readableCopy("把所学讲给翾听，再一起检查新情境中的理解。"), style = MaterialTheme.typography.bodyMedium) }
                             StellarArrow(Modifier.size(32.dp))
                         } } }
                         } else if (phase == PlanetPhase.PRACTICE) {
@@ -139,7 +139,7 @@ private enum class PlanetPhase(val label: String, val mascot: Int) { LEARN("学�
                             OutlinedButton(onClick = { vm.schedule(region) }, enabled = !state.busy) { Text("安排下一次探索") }
                             TextButton(onClick = { onNavigate("tasks") }) { Text("查看学习任务") }
                         } } }
-                        item { StellarActionButton("换我教重明", { phase = PlanetPhase.TEACH }, Modifier.fillMaxWidth(), !state.busy) }
+                        item { StellarActionButton("换我教翾", { phase = PlanetPhase.TEACH }, Modifier.fillMaxWidth(), !state.busy) }
                         } else {
                             item {
                                 val mastery = learningState.mastery[planet.courseId]
@@ -148,7 +148,7 @@ private enum class PlanetPhase(val label: String, val mascot: Int) { LEARN("学�
                                     StellarSelect("本次讲清哪个知识点", teachingNodeId.orEmpty(), mastery.nodes.map { it.id to it.name }, !state.busy) { teachingNodeId = it }
                                     val node = mastery.nodes.find { it.id == teachingNodeId }
                                     if (node != null) TeachbackNodePanel(vm.teachback, planet.courseId, node, planet, region.id, !state.busy) { learning.refreshMastery(planet.courseId) }
-                                    else Text("选择一个知识点，开始教重明", style = MaterialTheme.typography.bodyMedium)
+                                    else Text("选择一个知识点，开始教翾", style = MaterialTheme.typography.bodyMedium)
                                     TextButton(onClick = { teachingNodeId = null; vm.teachback.open(planet, region.id) }) { Text("查看原区域教学档案") }
                                     if (node == null && vm.teachback.state.collectAsStateWithLifecycle().value.context == "${planet.id}:${region.id}") TeachbackPanel(vm.teachback, planet, region.id, false)
                                 }
@@ -170,7 +170,7 @@ private enum class PlanetPhase(val label: String, val mascot: Int) { LEARN("学�
                             Text("${if (question.similarTo.isNullOrBlank()) "" else "相似碎片 · "}${planetQuestionLabel(question.kind)}：${question.prompt}", style = MaterialTheme.typography.bodyMedium)
                             PlanetQuestionMediaPanel(question, draft.research)
                             PlanetSources(question.practiceResearch ?: draft.research, question.sourceIds)
-                            TextButton(onClick = { tutorQuestionId = question.id }) { Text("问重明") }
+                            TextButton(onClick = { tutorQuestionId = question.id }) { Text("问翾") }
                             OutlinedButton(onClick = { vm.similar(question.id) }, enabled = !state.busy) { Text(planetSimilarButtonLabel(question, region.questions)) }
                             PlanetRegenerationControl("调整这道题", "例如：换成生活情境题，增加辨析深度", !state.busy) { vm.regenerate("question", question.id, it) }
                         } }

@@ -26,7 +26,7 @@ export default defineConfig({
       manifest: {
         name: '瀛寰',
         short_name: '瀛寰',
-        description: '与 AI 伙伴重明探索感兴趣的主题，整理资料、练习讲解，并记录自己的航程。',
+        description: '与 AI 伙伴翾探索感兴趣的主题，整理资料、练习讲解，并记录自己的航程。',
         theme_color: '#14263D',
         background_color: '#FFF6DF',
         display: 'standalone',
@@ -37,9 +37,9 @@ export default defineConfig({
         categories: ['education', 'productivity'],
         shortcuts: [
           {
-            name: '问重明',
-            short_name: '重明',
-            description: '向重明提问，核对资料与回答。',
+            name: '问翾',
+            short_name: '翾',
+            description: '向翾提问，核对资料与回答。',
             url: publicBase + 'ai',
             icons: [{ src: 'stellar/app_icon.png?v=yinghuan-20261130', sizes: '1254x1254' }]
           },

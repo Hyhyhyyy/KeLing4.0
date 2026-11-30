@@ -650,7 +650,7 @@ private fun KeLingBottomNavigation(
     onNavigate: (String) -> Unit
 ) {
     val items = listOf(
-        BottomNavItem("home", "星槎", "🚀"),
+        BottomNavItem("home", "星槎", "🪵"),
         BottomNavItem("star_map", "星图", "🪐"),
         BottomNavItem("base", "舱居", "🛰️"),
         BottomNavItem("profile", "行迹", "👤"),
@@ -706,7 +706,8 @@ private fun BottomNavItemView(
             .widthIn(min = 64.dp).padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        com.keling.app.ui.components.StellarSprite("modules", when(item.screen) { "home" -> 2; "star_map", "greenhouse" -> 4; "base" -> 3; "profile" -> 8; "account_profile" -> 5; "settings" -> 7; "dashboard" -> 0; "ai" -> 1; else -> 6 }, item.label, Modifier.size(28.dp))
+        if (item.screen == "home") com.keling.app.ui.components.StellarArt("xingcha_icon", item.label, Modifier.size(28.dp))
+        else com.keling.app.ui.components.StellarSprite("modules", when(item.screen) { "star_map", "greenhouse" -> 4; "base" -> 3; "profile" -> 8; "account_profile" -> 5; "settings" -> 7; "dashboard" -> 0; "ai" -> 1; else -> 6 }, item.label, Modifier.size(28.dp))
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = item.label,
@@ -993,7 +994,7 @@ private fun AIEngineCard(
             // 文字信息
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "重明与你同行",
+                    text = "翾与你同行",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = EarthBrown
@@ -2469,7 +2470,7 @@ fun GreenhouseCourseScreen(
 
                             Spacer(modifier = Modifier.height(Spacing.md))
                             KeLingButton(
-                                text = if (nodeCount > 0) "查看完整知识星图" else "请重明协助整理知识点",
+                                text = if (nodeCount > 0) "查看完整知识星图" else "请翾协助整理知识点",
                                 onClick = {
                                     if (nodeCount > 0) {
                                         viewModel.navigateTo("knowledge_graph")
@@ -2496,13 +2497,13 @@ fun GreenhouseCourseScreen(
                             )
                             Spacer(modifier = Modifier.height(Spacing.xs))
                             Text(
-                                text = com.keling.app.ui.components.readableCopy("还没有知识星图？可以请重明协助整理，再由你核对。"),
+                                text = com.keling.app.ui.components.readableCopy("还没有知识星图？可以请翾协助整理，再由你核对。"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = EarthBrownLight
                             )
                             Spacer(modifier = Modifier.height(Spacing.md))
                             KeLingButton(
-                                text = "请重明协助整理知识星图",
+                                text = "请翾协助整理知识星图",
                                 onClick = { showGraphChoiceDialog = true },
                                 color = StellarOrange,
                                 size = ButtonSize.Small
@@ -2975,7 +2976,7 @@ fun TaskDetailScreen(
                                     color = EarthBrown
                                 )
                                 Text(
-                                    text = "问问重明",
+                                    text = "问问翾",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = EarthBrownLight
                                 )
@@ -3912,7 +3913,7 @@ fun AIScreen(
             // 标题和状态
             Column {
                 Text(
-                    text = "重明 · AI 伙伴",
+                    text = "翾 · AI 伙伴",
                     style = MaterialTheme.typography.headlineMedium,
                     color = EarthBrown
                 )

@@ -1,3 +1,4 @@
+import { TitleMascot } from './components/ModuleTitle';
 import { ModuleExplanation } from './components/ModuleExplanation';
 import { ExplorerAvatar } from './components/JourneyArt';
 import StoryDialog from './components/StoryDialog';
@@ -120,7 +121,7 @@ const TopNav: React.FC = () => {
             aria-current={isActive(item.path) ? 'page' : undefined}
             onClick={() => navigate(item.path)}
           >
-            <StellarSprite atlas="modules" index={item.icon} size={26} />
+            {item.path === '/voyage' ? <TitleMascot kind="voyage" size={26}/> : <StellarSprite atlas="modules" index={item.icon} size={26} />}
             <span>{item.label}</span>
           </button>
         ))}
@@ -128,7 +129,7 @@ const TopNav: React.FC = () => {
 
       <div className="nav-user">
         {!isGuest && <Link className="nav-trial-link" to="/trial">游客试用</Link>}
-        <div className="exp-nav-tools">{location.pathname.startsWith('/voyage/runs/') ? <a href="#exp-run-ai-help">本题问重明</a> : <Link to="/ai">问重明</Link>}<Link to="/settings">配置 AI</Link><Link to="/voyage/sync">同步</Link></div>
+        <div className="exp-nav-tools">{location.pathname.startsWith('/voyage/runs/') ? <a href="#exp-run-ai-help">本题问翾</a> : <Link to="/ai">问翾</Link>}<Link to="/settings">配置 AI</Link><Link to="/voyage/sync">同步</Link></div>
         <div className="user-stats">
           <span className="stat">Lv. {user?.level || 1}</span>
           <span className="stat crystals">

@@ -10,6 +10,8 @@ export interface StoryScene {
   worldHighlights: string[];
   function: string;
   functionHighlights: string[];
+  paragraph: string;
+  paragraphHighlights: string[];
 }
 
 export const STORY_VERSION = story.version;

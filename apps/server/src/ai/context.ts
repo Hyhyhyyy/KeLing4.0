@@ -77,7 +77,7 @@ export async function resolveContext(db: PrismaClient, userId: string, raw: unkn
       const labels: Record<string, string> = { UNEXPLORED: '待探索', ATTEMPTED: '已尝试', INDEPENDENT: '有独立证据', DELAYED: '有延迟证据' };
       const summary = (state.objectives || []).slice(0, 3).map((o: any) => `${CHAPTER.objectives.find(x => x.key === o.objectiveKey)?.title || o.objectiveKey}：${labels[o.state] || '未知状态'}${o.review ? `；建议回访 ${o.review.dueAt}` : ''}`).join('\n');
       const memories = (state.companionMemories || []).filter((m: any) => !m.deletedAt).slice(-2).map((m: any) => '用户确认的自述解释（非已审核事实）：' + String(m.text).slice(0, 600)).join('\n');
-      sources.push({ id: progress.id, kind: 'evidence', title: '本课程学习证据与重明档案', text: summary + (memories ? '\n\n' + memories : '') + '\n\n不能根据游戏经验、结晶或单次练习预测成绩；待审核内容不能称为严格验证。', updatedAt: progress.updatedAt.toISOString(), truncated: (state.companionMemories || []).length > 2 });
+      sources.push({ id: progress.id, kind: 'evidence', title: '本课程学习证据与翾档案', text: summary + (memories ? '\n\n' + memories : '') + '\n\n不能根据游戏经验、结晶或单次练习预测成绩；待审核内容不能称为严格验证。', updatedAt: progress.updatedAt.toISOString(), truncated: (state.companionMemories || []).length > 2 });
     }
     for (const row of runs) {
       const run = JSON.parse(row.state), attempt = run.attempts?.at(-1);

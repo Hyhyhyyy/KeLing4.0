@@ -31,7 +31,7 @@ import com.keling.app.ui.screens.ai.ModelAccessSession
         StellarTheme { Surface(Modifier.fillMaxWidth().fillMaxHeight(.9f).imePadding(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().padding(16.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    StellarHeading("问重明", mascot = 0, compact = true, modifier = Modifier.weight(1f))
+                    StellarHeading("问翾", mascot = 0, compact = true, modifier = Modifier.weight(1f))
                     TextButton(onClick = onClose) { Text("返回作答") }
                 }
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
@@ -60,7 +60,7 @@ import com.keling.app.ui.screens.ai.ModelAccessSession
                     if (conversation.busy) item { LinearProgressIndicator(Modifier.fillMaxWidth()); TextButton(onClick = { controller.cancel(question.id) }) { Text("停止等待") } }
                 }
                 OutlinedTextField(conversation.input, { controller.edit(question.id, it) }, label = { Text("哪里还没想明白？") }, modifier = Modifier.fillMaxWidth(), minLines = 2, maxLines = 4, enabled = !conversation.busy)
-                Button(onClick = { controller.send(question.id, ownModel, providerId, model) }, enabled = !conversation.busy && conversation.input.isNotBlank() && (if (ownModel) accessState.apiKey.isNotBlank() && accessState.model.isNotBlank() else model.isNotBlank()), modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(if (conversation.busy) "请稍候…" else "请重明提示") }
+                Button(onClick = { controller.send(question.id, ownModel, providerId, model) }, enabled = !conversation.busy && conversation.input.isNotBlank() && (if (ownModel) accessState.apiKey.isNotBlank() && accessState.model.isNotBlank() else model.isNotBlank()), modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(if (conversation.busy) "请稍候…" else "请翾提示") }
             }
         } }
     }

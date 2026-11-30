@@ -812,7 +812,7 @@ class AppViewModel(application: Application, private val accountId: String, memo
             id = newId,
             name = finalName,
             code = "NEW_${newId.takeLast(4)}",
-            teacher = "重明 · AI 伙伴",
+            teacher = "翾 · AI 伙伴",
             themeColor = 0xFFE8A87C,
             masteryLevel = 0f,
             plantStage = 0,

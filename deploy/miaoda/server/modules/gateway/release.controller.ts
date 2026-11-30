@@ -3,12 +3,12 @@ import type { Response } from 'express';
 
 // Frozen after uploading the reviewed APK; full download SHA-256 is checked during deployment.
 export const currentAndroidRelease = {
-  versionCode: 43,
-  versionName: '4.7.1-story-rc1',
+  versionCode: 44,
+  versionName: '4.7.2-story-rc1',
   updateUrl: 'https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/download/android',
-  updateLog: '古今相映，句短意明。更新启航故事与两端文案，重点加粗着色，典据随需展开；课程、笔记和探索记录照常保存。',
-  fileSize: 87012814,
-  sha256: '02dceab0db882f8e99de19539d2942eb3848b2859144e4cac9e3564ec1e3af2e',
+  updateLog: '伙伴更名翾，首次介绍标注 xuān。读音与典故融入单段故事，使用指南随时重温；星槎换上木筏渡天河的新图标。',
+  fileSize: 88581469,
+  sha256: '570e2ff07b619b572e593acc7002c54c3fff26d3f62807d8ee9f9540e44269bd',
 };
 
 @Controller('api/app')

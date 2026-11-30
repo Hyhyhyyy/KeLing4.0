@@ -69,9 +69,9 @@ fun StellarAssistantScreen(accountId: String, token: String, onBack: () -> Unit,
             }
             LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
                 item { Row(verticalAlignment = Alignment.CenterVertically) {
-                    StellarHeading("重明 · AI 伙伴", mascot = 1, modifier = Modifier.weight(1f))
+                    StellarHeading("翾 · AI 伙伴", mascot = 1, modifier = Modifier.weight(1f))
                 } }
-                item { Text(com.keling.app.ui.components.readableCopy("与重明问答 · 解惑论知。AI 回答仍需核对。")) }
+                item { Text(com.keling.app.ui.components.readableCopy("与翾问答 · 解惑论知。AI 回答仍需核对。")) }
                 state.error?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
                 state.notice?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.primary) } }
                 item { OutlinedButton(onClick = { showKeyPanel = true }, modifier = Modifier.fillMaxWidth()) { Text("配置模型") } }

@@ -242,7 +242,7 @@ const Tasks: React.FC = () => {
 
                     {/* 操作按钮 */}
                     <div className="task-actions">
-                      <AskAssistantButton source={{ kind: 'task', id: task.id }} prompt="请根据这项任务，帮我拆解可以执行的学习步骤，解释可能的难点，并给出开始第一步的方法。" disabled={busy||timer.busy} label={`带着任务“${task.title}”问重明`}>问重明</AskAssistantButton>
+                      <AskAssistantButton source={{ kind: 'task', id: task.id }} prompt="请根据这项任务，帮我拆解可以执行的学习步骤，解释可能的难点，并给出开始第一步的方法。" disabled={busy||timer.busy} label={`带着任务“${task.title}”问翾`}>问翾</AskAssistantButton>
                       {(task.status === 'PENDING' || (task.status === 'IN_PROGRESS' && (activeTimer !== task.id || !running))) && (
                         <button
                           disabled={busy||timer.busy}

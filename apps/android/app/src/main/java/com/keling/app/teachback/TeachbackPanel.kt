@@ -25,7 +25,7 @@ import com.keling.app.ui.components.*
     LaunchedEffect(courseId, node.id, node.fingerprint) { vm.openNode(courseId, node.content(), planet, regionId) }
     DisposableEffect(vm, courseId, node.id) { onDispose { vm.pause() } }
     LaunchedEffect(state.current?.id, state.current?.version) { if (state.current?.phase == "review" && state.current?.status == "READY") onReview() }
-    Text("本次教重明：${node.name}", style = MaterialTheme.typography.titleLarge)
+    Text("本次教翾：${node.name}", style = MaterialTheme.typography.titleLarge)
     TeachbackContent(vm, enabled)
 }
 
@@ -37,8 +37,8 @@ import com.keling.app.ui.components.*
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                StellarHeading("这次，换你教重明", mascot = 1, compact = true, style = MaterialTheme.typography.titleLarge)
-                Text(com.keling.app.ui.components.readableCopy("你是老师，重明是学员。讲清原因，回应疑问，再换一个情境试着解释。"), style = MaterialTheme.typography.bodyLarge)
+                StellarHeading("这次，换你教翾", mascot = 1, compact = true, style = MaterialTheme.typography.titleLarge)
+                Text(com.keling.app.ui.components.readableCopy("你是老师，翾是学员。讲清原因，回应疑问，再换一个情境试着解释。"), style = MaterialTheme.typography.bodyLarge)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("讲解", Modifier.weight(1f)); StellarArrow(Modifier.size(26.dp)); Text("补讲", Modifier.weight(1f)); StellarArrow(Modifier.size(26.dp)); Text("迁移", Modifier.weight(1f))
                 }
@@ -75,17 +75,17 @@ import com.keling.app.ui.components.*
                     Text(if (turn.usedNotes) "参考了讲义或文件" else "本次未标记参考资料", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
                     TeachbackTurnAttachments(turn.attachments, vm::markNotesViewed)
                     if (turn.status == "FAILED" || turn.status == "CANCELLED") {
-                        Text(if (turn.status == "CANCELLED") "本次等待已取消，讲解原文保留" else turn.error?.message ?: "重明暂未回应，讲解原文保留", color = MaterialTheme.colorScheme.error)
+                        Text(if (turn.status == "CANCELLED") "本次等待已取消，讲解原文保留" else turn.error?.message ?: "翾暂未回应，讲解原文保留", color = MaterialTheme.colorScheme.error)
                         if (turn.phase == session.phase && turn.round == session.round) TextButton(onClick = { vm.restore(turn) }, enabled = !state.busy && teachbackCanSend(session)) { Text("接着修改这段讲解") }
                     }
                     turn.assistant?.let { assistant ->
                         HorizontalDivider()
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             StellarSprite("title_mascots", 1, null, Modifier.size(54.dp))
-                            Text("重明 · 学员", Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleMedium)
+                            Text("翾 · 学员", Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleMedium)
                         }
-                        if (assistant.reflection.isNotBlank()) { Text("重明的复述", style = MaterialTheme.typography.labelLarge); Text(assistant.reflection) }
-                        if (assistant.question.isNotBlank()) { Text("重明想问", style = MaterialTheme.typography.labelLarge); Text(assistant.question, style = MaterialTheme.typography.bodyLarge) }
+                        if (assistant.reflection.isNotBlank()) { Text("翾的复述", style = MaterialTheme.typography.labelLarge); Text(assistant.reflection) }
+                        if (assistant.question.isNotBlank()) { Text("翾想问", style = MaterialTheme.typography.labelLarge); Text(assistant.question, style = MaterialTheme.typography.bodyLarge) }
                         TeachbackEvidencePanel(assistant.evidence, session, vm::viewEvidence)
                         assistant.review?.let { review ->
                             HorizontalDivider(); StellarHeading("这一轮的教学回看", mascot = 4, compact = true, style = MaterialTheme.typography.titleLarge)
@@ -109,19 +109,19 @@ import com.keling.app.ui.components.*
             if (session.status == "RUNNING") {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     StellarSprite("title_mascots", 1, null, Modifier.size(56.dp))
-                    Text("重明正在理解你的讲解…", Modifier.weight(1f), color = MaterialTheme.colorScheme.primary)
+                    Text("翾正在理解你的讲解…", Modifier.weight(1f), color = MaterialTheme.colorScheme.primary)
                 }
                 OutlinedButton(onClick = vm::cancel) { Text("取消本次等待") }
             } else if (teachbackCanSend(session)) {
                 Card { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(when (session.phase) { "clarify" -> "把疑点讲得更清楚"; "transfer" -> "先检查重明的复述，再教新情境"; else -> "用自己的话，讲给重明听" }, style = MaterialTheme.typography.titleLarge)
-                    OutlinedTextField(state.draft.text, vm::edit, modifier = Modifier.fillMaxWidth(), enabled = enabled && !state.busy, minLines = 5, maxLines = 12, label = { Text(when (session.phase) { "clarify" -> "回应重明的问题，补上原因或例子"; "transfer" -> "指出复述中的问题，解释新情境"; else -> "是什么、为什么，以及一个例子" }) })
+                    Text(when (session.phase) { "clarify" -> "把疑点讲得更清楚"; "transfer" -> "先检查翾的复述，再教新情境"; else -> "用自己的话，讲给翾听" }, style = MaterialTheme.typography.titleLarge)
+                    OutlinedTextField(state.draft.text, vm::edit, modifier = Modifier.fillMaxWidth(), enabled = enabled && !state.busy, minLines = 5, maxLines = 12, label = { Text(when (session.phase) { "clarify" -> "回应翾的问题，补上原因或例子"; "transfer" -> "指出复述中的问题，解释新情境"; else -> "是什么、为什么，以及一个例子" }) })
                     TeachbackAttachmentPanel(vm, enabled)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(state.draft.usedNotes, vm::setUsedNotes, enabled = !state.busy && !state.draft.notesViewed)
                         Text("这段讲解参考了讲义或文件", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                     }
-                    StellarActionButton(if (session.phase == "explain") "讲给重明" else "把这段讲清楚", vm::send, Modifier.fillMaxWidth(), enabled && vm.canSendDraft())
+                    StellarActionButton(if (session.phase == "explain") "讲给翾" else "把这段讲清楚", vm::send, Modifier.fillMaxWidth(), enabled && vm.canSendDraft())
                 } }
             } else if (session.phase == "review") {
                 Text("回看讲解与疑点，再决定下一步。", style = MaterialTheme.typography.bodyLarge)

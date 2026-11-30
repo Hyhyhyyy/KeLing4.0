@@ -49,7 +49,7 @@ export default function KnowledgeGraph() {
  },[sessionId,courseId,send,isGuest,loadNodes]);
  useEffect(()=>{const receive=(event:MessageEvent)=>{if(event.origin!==window.location.origin||event.source!==iframeRef.current?.contentWindow)return;const data=event.data;if(!data||data.protocol!==1||typeof data.type!=='string')return;if(data.type==='keling-graph:ready'){setReady(true);return;}if(data.sessionId!==sessionId||data.courseId!==courseId)return;
   if(['keling-graph:readyState','keling-graph:layoutChanged','keling-graph:saveState'].includes(data.type)){setDirty(data.dirty===true);if(data.dirty)setNotice('');}
-  if(data.type==='keling-graph:teachRequested'&&typeof data.nodeId==='string'&&(!dirty||confirm('布局尚未保存，先去教重明吗？')))navigate(`/greenhouse/${courseId}?teachNode=${encodeURIComponent(data.nodeId)}`);
+  if(data.type==='keling-graph:teachRequested'&&typeof data.nodeId==='string'&&(!dirty||confirm('布局尚未保存，先去教翾吗？')))navigate(`/greenhouse/${courseId}?teachNode=${encodeURIComponent(data.nodeId)}`);
   if(data.type==='keling-graph:editRequested'&&typeof data.nodeId==='string')edit(data.nodeId);
   if(data.type==='keling-graph:saveRequested'&&Array.isArray(data.positions))void saveLayout(data.positions);
   if(data.type==='keling-graph:error')setError(typeof data.message==='string'?data.message:'知识星图加载失败');

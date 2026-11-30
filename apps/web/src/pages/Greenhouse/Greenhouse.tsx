@@ -100,7 +100,7 @@ const Greenhouse: React.FC = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
         >
-          <img src={appPath("/stellar/mascot_welcome.webp")} alt="重明等待你的第一门课程" width="160" />
+          <img src={appPath("/stellar/mascot_welcome.webp")} alt="翾等待你的第一门课程" width="160" />
           <h3>还没有课程或知识星球</h3>
 
           <button className="btn btn-primary" onClick={() => navigate('/start')}>

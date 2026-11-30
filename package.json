@@ -1,8 +1,8 @@
 {
   "name": "keling-monorepo",
-  "version": "4.7.1-story-rc1",
+  "version": "4.7.2-story-rc1",
   "private": true,
-  "description": "瀛寰 - 与重明同行的多端探索应用",
+  "description": "瀛寰 - 与翾同行的多端探索应用",
   "workspaces": [
     "apps/web",
     "apps/server",

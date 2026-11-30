@@ -314,8 +314,8 @@
       "objectiveKey": "bt.bfs.queue",
       "template": "TEACH_COMPANION",
       "role": "PRACTICE",
-      "title": "队列与层序广播 · 教重明",
-      "prompt": "向重明解释：为什么先进先出可以保证逐层广播？用这棵树的两步操作举例。",
+      "title": "队列与层序广播 · 教翾",
+      "prompt": "向翾解释：为什么先进先出可以保证逐层广播？用这棵树的两步操作举例。",
       "tree": {
         "root": "A",
         "nodes": [
@@ -381,7 +381,7 @@
       "template": "TEACH_COMPANION",
       "role": "REVIEW",
       "title": "队列与层序广播 · 再讲一次",
-      "prompt": "向重明解释：为什么先进先出可以保证逐层广播？用这棵树的两步操作举例。",
+      "prompt": "向翾解释：为什么先进先出可以保证逐层广播？用这棵树的两步操作举例。",
       "tree": {
         "root": "A",
         "nodes": [
@@ -722,8 +722,8 @@
       "objectiveKey": "bt.dfs.stack",
       "template": "TEACH_COMPANION",
       "role": "PRACTICE",
-      "title": "栈与深度探索 · 教重明",
-      "prompt": "向重明解释：为什么先压右孩子再压左孩子？如果反过来会怎样？",
+      "title": "栈与深度探索 · 教翾",
+      "prompt": "向翾解释：为什么先压右孩子再压左孩子？如果反过来会怎样？",
       "tree": {
         "root": "A",
         "nodes": [
@@ -789,7 +789,7 @@
       "template": "TEACH_COMPANION",
       "role": "REVIEW",
       "title": "栈与深度探索 · 再讲一次",
-      "prompt": "向重明解释：为什么先压右孩子再压左孩子？如果反过来会怎样？",
+      "prompt": "向翾解释：为什么先压右孩子再压左孩子？如果反过来会怎样？",
       "tree": {
         "root": "A",
         "nodes": [
@@ -1130,8 +1130,8 @@
       "objectiveKey": "bt.bst.bounds",
       "template": "TEACH_COMPANION",
       "role": "PRACTICE",
-      "title": "二叉搜索树的全局边界 · 教重明",
-      "prompt": "向重明解释：为什么只看父子大小关系不够？用这棵树说明祖先边界。",
+      "title": "二叉搜索树的全局边界 · 教翾",
+      "prompt": "向翾解释：为什么只看父子大小关系不够？用这棵树说明祖先边界。",
       "tree": {
         "root": "A",
         "nodes": [
@@ -1197,7 +1197,7 @@
       "template": "TEACH_COMPANION",
       "role": "REVIEW",
       "title": "二叉搜索树的全局边界 · 再讲一次",
-      "prompt": "向重明解释：节点 E 的数值 32 需要同时满足哪些祖先边界？再假设 E 改为 58，为什么只检查父子大小关系会漏掉错误？",
+      "prompt": "向翾解释：节点 E 的数值 32 需要同时满足哪些祖先边界？再假设 E 改为 58，为什么只检查父子大小关系会漏掉错误？",
       "tree": {
         "root": "A",
         "nodes": [

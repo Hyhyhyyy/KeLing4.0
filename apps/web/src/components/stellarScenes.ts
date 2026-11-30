@@ -2,7 +2,7 @@
 // viewport; the catalog never treats a crop as a second scene.
 export const stellarScenes = {
   station: { file: 'station_full', title: '归港 · 舱内观测站', width: 2172, height: 724 },
-  lab: { file: 'scene_lab', title: '问重明 · 舱内对话', width: 1536, height: 1024 },
+  lab: { file: 'scene_lab', title: '问翾 · 舱内对话', width: 1536, height: 1024 },
   archive: { file: 'scene_archive', title: '航记 · 轨道档案室', width: 1536, height: 1024 },
   garden: { file: 'scene_garden', title: '星图 · 课程与知识星球', width: 1536, height: 1024 },
   focus: { file: 'scene_focus', title: '任务 · 舱内工作台', width: 1536, height: 1024 },
@@ -27,7 +27,7 @@ export const stellarScenes = {
   introAi: { file: 'scene_intro_ai', title: '能力介绍 · 从问题到理解', width: 1536, height: 1024 },
   introSync: { file: 'scene_intro_sync', title: '能力介绍 · 双端信号站', width: 1536, height: 1024 },
   introPlan: { file: 'scene_intro_plan', title: '能力介绍 · 可追溯航路', width: 1536, height: 1024 },
-  companion: { file: 'scene_companion', title: '伙伴介绍 · 重明的工作日', width: 1536, height: 1024 },
+  companion: { file: 'scene_companion', title: '伙伴介绍 · 翾的工作日', width: 1536, height: 1024 },
   webWorkspace: { file: 'scene_web_workspace', title: '网页特色 · 宽屏研究台', width: 1536, height: 1024 },
   mobileRover: { file: 'scene_mobile_rover', title: '移动端特色 · 随身探索车', width: 1536, height: 1024 },
 } as const;

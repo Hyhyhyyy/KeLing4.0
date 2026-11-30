@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-30",
+  "generator": "Built-in image_gen",
+  "originalOutput": "sources/xingcha_icon.png",
+  "runtimeAsset": "xingcha_icon.webp",
+  "sourceSha256": "bc587959d7f295b190e8b6d3927e195e3e87e43f4a61a9ac27c5324573ccbc29",
+  "runtimeSha256": "d9b2f2037b31d8af55ba8de629e300ff33f81ecdd3ef14fc70008ec60f150a48",
+  "dimensions": [
+    1254,
+    1254
+  ],
+  "alphaExtrema": [
+    0,
+    255
+  ],
+  "encoding": "Lossless WebP; exact original RGBA pixels",
+  "references": [
+    {
+      "file": "title_mascots.webp",
+      "sha256": "cb7465ec80df7de393563fe1dc7933fd2867acda31cd8152eb609493b327fd78"
+    }
+  ],
+  "prompt": "Use case: logo-brand. Asset type: a single production transparent pixel-art UI icon for the 星槎 (star raft) module of the Chinese cyber-classical space app 瀛寰. The attached image is ONLY a style and palette reference, not an edit target: match its friendly chunky pixel-art dark navy outlines, warm ivory, mint/teal, small golden highlights. Draw ONE unmistakable ancient Chinese wooden raft traveling upon a short crescent ribbon of the Milky Way: a compact vessel formed from 3–4 warm wood logs bound together, an elegantly upturned branch at the prow, a very small jade-green curved sail, one golden four-point star above, subtle cyan glowing circuitry in the wooden raft and a tiny cyan energy wake. Ancient floating timber 槎 meets a gentle futuristic space vessel; NOT a modern rocket, compass, planet icon, cruise ship or pirate boat. No mascot or face. Composition centered, readable silhouette filling about 82% of a square canvas, three-quarter view, simplified enough for 40–72 pixel display, crisp deliberately stepped pixel edges, restrained detail, no typography, no Chinese text, no badge or border, no large halo, no scene background, no shadows outside the icon, no grid, no variants. Genuine transparent alpha background; preserve open space between details. Deliver one finished square icon.\n",
+  "usage": "Star-raft module icon in Web and Android navigation/headings; other atlas cells unchanged."
+}

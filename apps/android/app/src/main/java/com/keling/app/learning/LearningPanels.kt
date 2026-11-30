@@ -59,7 +59,7 @@ import kotlinx.coroutines.delay
         else {
             Text("已点亮 ${value.mastered} / ${value.total} 个知识点", style = MaterialTheme.typography.titleMedium)
             LinearProgressIndicator(progress = { value.ratio.toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
-            Text("已通过教重明练习的知识点", style = MaterialTheme.typography.bodySmall)
+            Text("已通过教翾练习的知识点", style = MaterialTheme.typography.bodySmall)
         }
     }
 }

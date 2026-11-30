@@ -55,6 +55,7 @@ async function fixture(run, overrides = {}) {
 test('artwork routes sign only the reviewed objects and ignore caller paths', async () => {
   await fixture(async (origin, calls) => {
     for (const [name, asset, hash] of [
+      ['xingcha_icon', '/1883297758887968.webp', 'd9b2f2037b31d8af55ba8de629e300ff33f81ecdd3ef14fc70008ec60f150a48'],
       ['title_logo', '/1883290622934040.webp', '2413f85cfb4a8f66c5045a84ef61a36cd4042930079badb025e751e4f8667a35'],
       ['app_icon.png', '/1883290619426888.png', 'f73cce2e9f251190deab31e6dfc74637426114e9119d1cbf98e1310961ceaa82'],
       ['title_mascots', '/1882830203673659.webp', 'cb7465ec80df7de393563fe1dc7933fd2867acda31cd8152eb609493b327fd78'],
@@ -92,9 +93,9 @@ test('Android download signs only the frozen learning state RC2 package and does
     const response = await fetch(origin + '/download/android?path=/private-file', { redirect: 'manual' });
     assert.equal(response.status, 302);
     assert.equal(response.headers.get('cache-control'), 'no-store');
-    assert.equal(response.headers.get('x-content-sha256'), '02dceab0db882f8e99de19539d2942eb3848b2859144e4cac9e3564ec1e3af2e');
+    assert.equal(response.headers.get('x-content-sha256'), '570e2ff07b619b572e593acc7002c54c3fff26d3f62807d8ee9f9540e44269bd');
     assert.equal(response.headers.get('location'), 'https://example.invalid/public-art.webp');
-    assert.deepEqual(calls, [{ method: 'sign', bucket: 'bucket_aadk4xawzf4xg', asset: '/1883295521592408.apk', seconds: 3600 }]);
+    assert.deepEqual(calls, [{ method: 'sign', bucket: 'bucket_aadk4xawzf4xg', asset: '/1883297997033544.apk', seconds: 3600 }]);
   });
 });
 
@@ -173,14 +174,14 @@ test('a failed font download does not prevent a successful retry', async () => {
 
 test('version checks use the verified published APK without a GitHub network dependency', async () => {
   await fixture(async (origin, calls) => {
-    for (const code of [42,43]) {
+    for (const code of [43,44]) {
       const r=await fetch(origin+'/api/app/version?versionCode='+code);
       const value=await r.json();
       assert.equal(r.status,200); assert.equal(value.success,true);
-      assert.equal(value.latestVersion.versionCode,43);
-      assert.equal(value.latestVersion.fileSize,87012814);
-      assert.equal(value.latestVersion.sha256,'02dceab0db882f8e99de19539d2942eb3848b2859144e4cac9e3564ec1e3af2e');
-      assert.equal(value.needUpdate,code<43); assert.equal(value.forceUpdate,false);
+      assert.equal(value.latestVersion.versionCode,44);
+      assert.equal(value.latestVersion.fileSize,88581469);
+      assert.equal(value.latestVersion.sha256,'570e2ff07b619b572e593acc7002c54c3fff26d3f62807d8ee9f9540e44269bd');
+      assert.equal(value.needUpdate,code<44); assert.equal(value.forceUpdate,false);
       assert.equal(r.headers.get('cache-control'),'no-store');
     }
     assert.equal(calls.length,0);

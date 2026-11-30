@@ -1,6 +1,8 @@
 # 游戏美术资源
 
-此目录是 Web 与 Android 共用运行素材的唯一版本控制来源：69 张 WebP，以及供浏览器和 Android 启动图标使用的 `app_icon.png`。`manifest.json` 集中记录当前文件、原始 PNG 来源摘要及既有编码记录；提示词与创作来源保留在本目录。
+此目录是 Web 与 Android 共用运行素材的唯一版本控制来源：70 张 WebP，以及供浏览器和 Android 启动图标使用的 `app_icon.png`。`manifest.json` 集中记录当前文件、原始 PNG 来源摘要及既有编码记录；提示词与创作来源保留在本目录。
+
+星槎独立图标 `xingcha_icon.webp` 取木筏渡天河的意象，供两端星槎导航与标题共用；原图集其余格保留。原稿为 `sources/xingcha_icon.png`，完整提示词、引用素材和编码校验见 [创作记录](xingcha-icon-provenance.json)。
 
 - `npm run assets:sync`：从本目录复制 Web 的 `apps/web/public/stellar`，该副本不提交；网页开发和构建会自动执行。同步操作不重建清单。
 - Android 由 Gradle 从本目录生成打包资源及启动图标，无需维护另一套 `optimizedAssets`，普通构建不依赖 Python。
