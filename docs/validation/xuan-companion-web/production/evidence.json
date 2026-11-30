@@ -1,0 +1,84 @@
+{
+  "checkedAt": "2026-11-30T16:55:29.490Z",
+  "base": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg",
+  "scope": "Fresh unauthenticated contexts, local guest only, no model sends or account rewards",
+  "checks": [
+    {
+      "width": 390,
+      "storyHidesOrb": true,
+      "orbStableWithMenu": true,
+      "guideAndMenuWithinViewport": true,
+      "skipRevealsGuide": true,
+      "arrow": {
+        "src": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/stellar/navigation_arrow.webp",
+        "transform": ""
+      },
+      "images": [
+        {
+          "name": "xuan_orb",
+          "width": 1254,
+          "height": 1254
+        },
+        {
+          "name": "runner_meteor",
+          "width": 1254,
+          "height": 1254
+        },
+        {
+          "name": "runner_spikes",
+          "width": 1254,
+          "height": 1254
+        }
+      ],
+      "guestChatConfirmed": true,
+      "pointerJump": {
+        "before": 74.4444,
+        "after": 54.9611
+      },
+      "pausePreservedOnReopen": true,
+      "panelsNeverNavigated": true,
+      "guideAndTopNavNoStandaloneAssistant": true
+    },
+    {
+      "width": 1440,
+      "storyHidesOrb": true,
+      "orbStableWithMenu": true,
+      "guideAndMenuWithinViewport": true,
+      "skipRevealsGuide": true,
+      "arrow": {
+        "src": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/stellar/navigation_arrow.webp",
+        "transform": ""
+      },
+      "images": [
+        {
+          "name": "xuan_orb",
+          "width": 1254,
+          "height": 1254
+        },
+        {
+          "name": "runner_meteor",
+          "width": 1254,
+          "height": 1254
+        },
+        {
+          "name": "runner_spikes",
+          "width": 1254,
+          "height": 1254
+        }
+      ],
+      "guestChatConfirmed": true,
+      "pointerJump": {
+        "before": 74.4444,
+        "after": 54.9611
+      },
+      "pausePreservedOnReopen": true,
+      "panelsNeverNavigated": true,
+      "guideAndTopNavNoStandaloneAssistant": true
+    }
+  ],
+  "pageErrors": [],
+  "networkErrors": [],
+  "blockedWrites": [],
+  "imageLoadNotes": [],
+  "result": "passed"
+}

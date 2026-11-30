@@ -1,0 +1,10 @@
+{
+  "result": {
+    "type": "object",
+    "value": {
+      "hidden": true,
+      "status": "已暂停 · 越过 0 个障碍",
+      "pause": "继续"
+    }
+  }
+}

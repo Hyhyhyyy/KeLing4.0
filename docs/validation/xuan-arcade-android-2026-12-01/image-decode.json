@@ -1,0 +1,22 @@
+{
+  "result": {
+    "type": "object",
+    "value": [
+      {
+        "name": "xuan_orb",
+        "width": 1254,
+        "height": 1254
+      },
+      {
+        "name": "runner_meteor",
+        "width": 1254,
+        "height": 1254
+      },
+      {
+        "name": "runner_spikes",
+        "width": 1254,
+        "height": 1254
+      }
+    ]
+  }
+}

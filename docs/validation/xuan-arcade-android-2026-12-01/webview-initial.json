@@ -1,0 +1,6 @@
+{
+  "result": {
+    "type": "string",
+    "value": "{\"text\":\"翾 · 星际跑酷\\n继续\\n本局越过 0 个障碍 · 正在结算\\n\\n点击跑道就跳。避开尖刺，留心低空陨石。\\n\\n每越过 5 个障碍可得 1 钻石（结晶），每局最多 3 颗，每日最多 10 颗。结束后结算；游客奖励仅保留在本次试用。\",\"canvas\":true,\"resources\":[\"https://appassets.androidplatform.net/assets/arcade/runner.js\",\"https://appassets.androidplatform.net/assets/stellar/xuan_orb.webp\",\"https://appassets.androidplatform.net/assets/stellar/runner_meteor.webp\",\"https://appassets.androidplatform.net/assets/stellar/runner_spikes.webp\",\"https://appassets.androidplatform.net/favicon.ico\"]}"
+  }
+}
