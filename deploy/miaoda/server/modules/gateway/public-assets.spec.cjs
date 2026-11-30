@@ -92,9 +92,9 @@ test('Android download signs only the frozen learning state RC2 package and does
     const response = await fetch(origin + '/download/android?path=/private-file', { redirect: 'manual' });
     assert.equal(response.status, 302);
     assert.equal(response.headers.get('cache-control'), 'no-store');
-    assert.equal(response.headers.get('x-content-sha256'), '510a43a8ad0e38b6b88462ecc3a3a5f1db76bcf10d86ea3a0c3d27c132a2acde');
+    assert.equal(response.headers.get('x-content-sha256'), 'b55a6be2bb31123ee95db1d8dfed8237786e37f03f08c3b97a6e9fda6717b61e');
     assert.equal(response.headers.get('location'), 'https://example.invalid/public-art.webp');
-    assert.deepEqual(calls, [{ method: 'sign', bucket: 'bucket_aadk4xawzf4xg', asset: '/1883291098027159.apk', seconds: 3600 }]);
+    assert.deepEqual(calls, [{ method: 'sign', bucket: 'bucket_aadk4xawzf4xg', asset: '/1883291825474567.apk', seconds: 3600 }]);
   });
 });
 
@@ -178,8 +178,8 @@ test('version checks use the verified published APK without a GitHub network dep
       const value=await r.json();
       assert.equal(r.status,200); assert.equal(value.success,true);
       assert.equal(value.latestVersion.versionCode,42);
-      assert.equal(value.latestVersion.fileSize,86658235);
-      assert.equal(value.latestVersion.sha256,'510a43a8ad0e38b6b88462ecc3a3a5f1db76bcf10d86ea3a0c3d27c132a2acde');
+      assert.equal(value.latestVersion.fileSize,87363514);
+      assert.equal(value.latestVersion.sha256,'b55a6be2bb31123ee95db1d8dfed8237786e37f03f08c3b97a6e9fda6717b61e');
       assert.equal(value.needUpdate,code<42); assert.equal(value.forceUpdate,false);
       assert.equal(r.headers.get('cache-control'),'no-store');
     }

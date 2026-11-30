@@ -59,7 +59,7 @@ import java.time.ZoneId
       s.frameId?.let{id->c.frames.firstOrNull{it.id==id}?.let{JourneyArt("journey_frames",it.index,it.name,Modifier.fillMaxSize())}}
      }
      s.titleId?.let{id->c.titles.firstOrNull{it.id==id}?.let{item->Box(Modifier.width(238.dp).height(175.dp),contentAlignment=Alignment.Center){JourneyArt("journey_titles",item.index,null,Modifier.fillMaxSize());Text(item.name,color=Color(0xFFFFF2CF),fontSize=17.sp,modifier=Modifier.offset(y=22.dp))}}}
-     Text("${p.achievements.count{it.unlocked}} / ${p.achievements.size} 航行成就",style=MaterialTheme.typography.bodySmall)
+     Text("${p.achievements.count{it.unlocked}} / ${p.achievements.size} 探索成就",style=MaterialTheme.typography.bodySmall)
     } } }
     if(section=="形象") {
      item{StellarSectionTitle("选择形象",motif=7)}

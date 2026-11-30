@@ -273,7 +273,7 @@ class EnhancedLocalRuleEngine {
         sb.appendLine()
 
         if (ctx.notes.isEmpty()) {
-            sb.appendLine("  暂无笔记记录，学完知识点记得记笔记哦～")
+            sb.appendLine("  暂无航记，探索后可以写下自己的想法。")
             return AIResponse(
                 content = sb.toString().trimEnd(),
                 type = ResponseType.REVIEW,
@@ -456,9 +456,9 @@ class EnhancedLocalRuleEngine {
                     toolCommandJson = """{"action":"GO_TO","params":{"screen":"greenhouse","courseId":"${course.id}"}}"""
                 )
             }
-            target.contains("温室") || target.contains("星球") -> {
+            target.contains("星图") || target.contains("温室") || target.contains("星球") -> {
                 AIResponse(
-                    content = "好的，进入温室看看你的知识星球～",
+                    content = "好的，打开星图，查看你的课程与资料。",
                     type = ResponseType.GENERAL,
                     isFromAI = false,
                     toolCommandJson = """{"action":"GO_TO","params":{"screen":"greenhouse"}}"""

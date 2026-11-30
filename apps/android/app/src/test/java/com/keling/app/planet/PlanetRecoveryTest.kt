@@ -42,9 +42,9 @@ class PlanetRecoveryTest {
     }
 
     @Test fun failureRoutesAndStoredReasonsAreRebuiltFromSafeCodes() {
-        assertEquals("星际乱流", planetRecoveryRoute(clientGenerationFailure("CLIENT_NETWORK")).title)
+        assertEquals("网络或检索暂不可用", planetRecoveryRoute(clientGenerationFailure("CLIENT_NETWORK")).title)
         assertEquals("继续搜索", planetRecoveryRoute(generationFailure("RESEARCH_UNAVAILABLE")).action)
-        assertEquals("乱星磁暴", planetRecoveryRoute(generationFailure("CONTENT_REVIEW_INVALID")).title)
+        assertEquals("生成内容需要核对", planetRecoveryRoute(generationFailure("CONTENT_REVIEW_INVALID")).title)
         assertEquals("待探索记录", planetRecoveryRoute(generationFailure("RESEARCH_INSUFFICIENT")).title)
         assertEquals("登录后重新尝试", planetRecoveryRoute(generationFailure("AUTH_REQUIRED")).action)
         assertEquals("检查配置后重新尝试", planetRecoveryRoute(generationFailure("NOT_CONFIGURED")).action)

@@ -81,8 +81,8 @@ export async function resolveContext(db: PrismaClient, userId: string, raw: unkn
     }
     for (const row of runs) {
       const run = JSON.parse(row.state), attempt = run.attempts?.at(-1);
-      sources.push({ id: row.id, kind: 'evidence', title: '最近远征 · ' + (CHAPTER.objectives.find(x => x.key === run.objectiveKey)?.title || '二叉树'),
-        text: `远征状态：${row.status}\n模式：${run.mode}\n已用提示：${run.hintsUsed || 0}\n` + (attempt ? `最近一次反馈类型：${attempt.feedback.kind}\n首次作答：${attempt.firstSubmission ? '是' : '否'}\n反馈：${attempt.feedback.message}\n` : '尚无作答。\n') + `下一步自述：${String(run.nextStep || '尚未确认').slice(0, 600)}\n这些是过程记录，不是 AI 可更改的评价。`,
+      sources.push({ id: row.id, kind: 'evidence', title: '最近探索 · ' + (CHAPTER.objectives.find(x => x.key === run.objectiveKey)?.title || '二叉树'),
+        text: `探索状态：${row.status}\n模式：${run.mode}\n已用提示：${run.hintsUsed || 0}\n` + (attempt ? `最近一次反馈类型：${attempt.feedback.kind}\n首次作答：${attempt.firstSubmission ? '是' : '否'}\n反馈：${attempt.feedback.message}\n` : '尚无作答。\n') + `下一步自述：${String(run.nextStep || '尚未确认').slice(0, 600)}\n这些是过程记录，不是 AI 可更改的评价。`,
         updatedAt: row.updatedAt.toISOString(), truncated: false });
     }
     if (!nodes.length && !latest.length) warnings.push('这门课程没有知识点或可引用材料；过程记录不能补足教材依据。');

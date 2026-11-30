@@ -67,8 +67,8 @@ const Profile: React.FC = () => {
   // 获取等级称号
   const getLevelTitle = (level: number) => {
     const titles = [
-      '新星园丁', '学徒园丁', '初级园丁', '中级园丁',
-      '高级园丁', '专家园丁', '大师园丁', '传奇园丁', '星际园丁'
+      '初行探索者', '见习探索者', '初级探索者', '中级探索者',
+      '高级探索者', '资深探索者', '远行探索者', '星海探索者', '探索者'
     ];
     return titles[Math.min(level - 1, titles.length - 1)];
   };
@@ -128,10 +128,10 @@ const Profile: React.FC = () => {
         animate={{ opacity: 1, y: 0 }}
       >
         <div className="user-avatar">
-          <StellarSprite atlas="avatars" index={avatarIndex(user?.avatarUrl)} size={80} label="我的头像" />
+          <StellarSprite atlas="avatars" index={avatarIndex(user?.avatarUrl)} size={80} label="旅人头像" />
         </div>
         <div className="user-info">
-          <h2>{user?.name || '星际园丁'}</h2>
+          <h2>{user?.name || '探索者'}</h2>
           <div className="level-badge">
             <span className="level">Lv.{user?.level || 1}</span>
             <span className="title">{getLevelTitle(user?.level || 1)}</span>
@@ -278,8 +278,8 @@ const Profile: React.FC = () => {
           <NavigationArrow direction="right" className="chevron"/>
         </div>
         <div className="menu-item" onClick={() => navigate('/notes')}>
-          <img src={notesIcon} alt="笔记" className="menu-icon-img" />
-          <span>我的笔记</span>
+          <img src={notesIcon} alt="航记" className="menu-icon-img" />
+          <span>航记</span>
           <NavigationArrow direction="right" className="chevron"/>
         </div>
         <div className="menu-item" onClick={() => navigate('/settings')}>

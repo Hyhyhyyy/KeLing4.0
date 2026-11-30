@@ -454,7 +454,7 @@ private fun EnhancedGreetingHeader(
                         Spacer(modifier = Modifier.width(10.dp))
 
                         Text(
-                            text = "星球园丁",
+                            text = "探索者",
                             style = MaterialTheme.typography.bodySmall,
                             color = EarthBrown.copy(alpha = 0.6f)
                         )
@@ -1446,7 +1446,7 @@ private fun GlassmorphismGreetingHeader(
                         Spacer(modifier = Modifier.width(10.dp))
 
                         Text(
-                            text = "星球园丁",
+                            text = "探索者",
                             style = MaterialTheme.typography.bodySmall,
                             color = EarthBrown.copy(alpha = 0.6f)
                         )

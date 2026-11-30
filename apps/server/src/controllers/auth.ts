@@ -38,7 +38,7 @@ export const register = async (req: Request, res: Response) => {
     const user = await prisma.user.create({
       data: {
         id: uuidv4(),
-        name: typeof name === 'string' && name.trim() ? name.trim().slice(0, 80) : '星际园丁',
+        name: typeof name === 'string' && name.trim() ? name.trim().slice(0, 80) : '探索者',
         email,
         passwordHash,
         level: 1,

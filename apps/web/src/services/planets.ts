@@ -74,8 +74,8 @@ export function recoveryRoute(failure:GenerationFailure) {
   if(failure.code==='AUTH_REQUIRED')return {title:'需要重新登录',action:'登录后重试',message:'先登录，再重新开启这次探索。',target:'login',expand:false};
   if(['configuration','access'].includes(failure.category))return {title:'检查模型连接',action:'调整模型后重试',message:'请检查当前所选模型与连接权限。',target:'model',expand:false};
   if(['not_found','input','conflict'].includes(failure.category))return {title:'核对生成设置',action:'核对输入后重试',message:'回到探索表单，核对主题与当前设置。',target:'input',expand:false};
-  if(['timeout','network','rate_limit'].includes(failure.category)||failure.code==='RESEARCH_UNAVAILABLE')return {title:'检索暂未完成',action:'继续搜索',message:'本次检索未完成，可继续搜索或补充资料。',target:'',expand:false};
-  if(failure.category==='review'||failure.code==='CONTENT_REVIEW_INVALID')return {title:'资料需要进一步核对',action:'补充资料，重新搜索',message:'补充明确的主题含义或公开资料链接，再次检索。',target:'',expand:true};
+  if(['timeout','network','rate_limit'].includes(failure.category)||failure.code==='RESEARCH_UNAVAILABLE')return {title:'网络或检索暂不可用',action:'继续搜索',message:'本次检索未完成，可继续搜索或补充资料。',target:'',expand:false};
+  if(failure.category==='review'||failure.code==='CONTENT_REVIEW_INVALID')return {title:'生成内容需要核对',action:'补充资料，重新搜索',message:'补充明确的主题含义或公开资料链接，再次检索。',target:'',expand:true};
   return {title:'暂未生成可用内容',action:'补充语境，重新探索',message:'补充想了解的具体内容，再让重明重新检索。',target:'',expand:true};
 }
 

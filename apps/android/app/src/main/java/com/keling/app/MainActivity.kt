@@ -784,7 +784,7 @@ fun HomeScreen(
             // ===== 我的知识星球 =====
             item {
                 SectionTitle(
-                    title = "我的星球",
+                    title = "探索星球",
                     actionText = if (courses.isNotEmpty()) "查看全部" else null,
                     onAction = { onNavigate("greenhouse") }
                 )
@@ -894,7 +894,7 @@ private fun EnhancedUserHeader(
                             color = StellarOrange
                         )
                         Text(
-                            text = " 星际园丁",
+                            text = " 探索者",
                             style = MaterialTheme.typography.labelSmall,
                             color = EarthBrownLight
                         )

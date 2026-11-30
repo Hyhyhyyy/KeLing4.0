@@ -48,7 +48,7 @@ class AppViewModel(application: Application, private val accountId: String, memo
     private val _currentUser = mutableStateOf(
         User(
             id = accountId,
-            name = "星际园丁", energy = 0, crystals = 0
+            name = "探索者", energy = 0, crystals = 0
         )
     )
     val currentUser: State<User> = _currentUser
@@ -296,7 +296,7 @@ class AppViewModel(application: Application, private val accountId: String, memo
         _studyRecords.value = emptyList()
         _currentUser.value = User(
             id = accountId,
-            name = "星际园丁", energy = 0, crystals = 0
+            name = "探索者", energy = 0, crystals = 0
         )
     }
 

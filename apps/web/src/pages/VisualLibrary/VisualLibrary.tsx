@@ -24,7 +24,7 @@ const subjects = ['数学', '物理', '化学', '生物', '计算机', '语言',
 const modules = ['归港', '问重明', '任务', '航记', '课程', '个人资料', '探索回顾', '设置', '成就'];
 const sceneNames = Object.keys(stellarScenes) as StellarSceneName[];
 export default function VisualLibrary({ publicView = false }: { publicView?: boolean }) {
-  return <div className="visual-library"><header className="stellar-heading"><div><ModuleTitle kind="home">星际视觉图鉴</ModuleTitle></div><Link to={publicView ? '/explore' : '/profile'} className="stellar-link">{publicView ? '返回瀛寰介绍' : '选择我的头像'}<NavigationArrow/></Link></header>
+  return <div className="visual-library"><header className="stellar-heading"><div><ModuleTitle kind="home">星际视觉图鉴</ModuleTitle></div><Link to={publicView ? '/explore' : '/profile'} className="stellar-link">{publicView ? '返回瀛寰介绍' : '选择旅人头像'}<NavigationArrow/></Link></header>
     <StellarSceneBanner scene="atlas" title="星际图鉴" compact/>
 
     <section><SectionTitle kind="home">模块场景</SectionTitle><div className="art-gallery scene-art-gallery">{sceneNames.map(scene => <figure key={scene} className="scene-gallery-item"><a href={appPath(`/stellar/${stellarScenes[scene].file}.webp`)} target="_blank" rel="noreferrer" aria-label={`查看大图：${stellarScenes[scene].title}（新标签页）`}><StellarScene scene={scene}/></a><figcaption>{stellarScenes[scene].title}</figcaption></figure>)}</div></section>

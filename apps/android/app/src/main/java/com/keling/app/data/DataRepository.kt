@@ -93,7 +93,7 @@ class UserPreferencesRepository(private val store: DataStore<Preferences>) {
             prefs[Keys.USER_JSON]?.let { return@map json.decodeFromString<User>(it) }
             User(
                 id = prefs[Keys.USER_ID] ?: "",
-                name = prefs[Keys.USER_NAME] ?: "星际园丁",
+                name = prefs[Keys.USER_NAME] ?: "探索者",
                 level = prefs[Keys.USER_LEVEL] ?: 1,
                 exp = prefs[Keys.USER_EXP] ?: 0,
                 energy = prefs[Keys.USER_ENERGY] ?: 100,

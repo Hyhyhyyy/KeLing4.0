@@ -20,7 +20,7 @@ import kotlinx.serialization.json.Json
 @Serializable
 data class User(
     val id: String,
-    val name: String = "星际园丁",
+    val name: String = "探索者",
     val level: Int = 1,
     val exp: Int = 0,
     val energy: Int = 100,

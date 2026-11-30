@@ -313,7 +313,7 @@ class ConversationManager(
         return when {
             input == "查看任务" || input == "任务列表" -> QuickAction.Navigate("tasks")
             input == "查看课表" || input == "课表" -> QuickAction.Navigate("schedule_edit")
-            input == "温室" || input == "星球" -> QuickAction.Navigate("greenhouse")
+            input == "星图" || input == "温室" || input == "星球" -> QuickAction.Navigate("greenhouse")
             input == "首页" || input == "主页" -> QuickAction.Navigate("home")
             input.contains("开始学习") -> QuickAction.StartLearning
             input.contains("休息一下") -> QuickAction.TakeBreak

@@ -353,7 +353,7 @@ private fun UserProfileCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "星际园丁",
+                text = "探索者",
                 style = MaterialTheme.typography.bodySmall,
                 color = EarthBrownLight
             )

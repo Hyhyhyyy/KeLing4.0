@@ -468,7 +468,7 @@ test('saved reports remain distinct from planets and use only safe stored reason
 });
 
 test('recovery routes preserve confirmed causes and keep local connection state distinct from provider failure',async()=>{
- const h=harness();assert.equal(h.recoveryRoute(h.planetFailure({code:'CLIENT_TIMEOUT'})).title,'检索暂未完成');assert.equal(h.recoveryRoute(h.planetFailure({code:'RESEARCH_INSUFFICIENT'})).title,'暂未生成可用内容');assert.equal(h.recoveryRoute(h.planetFailure({code:'CONTENT_REVIEW_INVALID'})).title,'资料需要进一步核对');assert.equal(h.recoveryRoute(h.planetFailure({code:'INVALID_PLANET'})).title,'暂未生成可用内容');
+ const h=harness();assert.equal(h.recoveryRoute(h.planetFailure({code:'CLIENT_TIMEOUT'})).title,'网络或检索暂不可用');assert.equal(h.recoveryRoute(h.planetFailure({code:'RESEARCH_INSUFFICIENT'})).title,'暂未生成可用内容');assert.equal(h.recoveryRoute(h.planetFailure({code:'CONTENT_REVIEW_INVALID'})).title,'生成内容需要核对');assert.equal(h.recoveryRoute(h.planetFailure({code:'INVALID_PLANET'})).title,'暂未生成可用内容');
  assert.equal(h.recoveryRoute(h.planetFailure({code:'NOT_CONFIGURED'})).target,'model');assert.equal(h.recoveryRoute(h.planetFailure({code:'AUTH_REQUIRED'})).target,'login');assert.equal(h.recoveryRoute(h.planetFailure({code:'VALIDATION'})).target,'input');
  h.guest(false);h.setFetch(async()=>{throw new Error('secret provider dump');});await assert.rejects(()=>h.planetAPI.generate({subject:'飞盘'}),error=>{assert.equal(error.failure.code,'CLIENT_NETWORK');assert.doesNotMatch(error.message,/secret|模型服务/);return true;});
 });

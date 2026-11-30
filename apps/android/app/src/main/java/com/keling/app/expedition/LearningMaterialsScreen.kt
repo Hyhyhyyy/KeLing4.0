@@ -99,7 +99,7 @@ import kotlinx.serialization.json.*
                 parsed.warnings.forEach { Text(it) }; SelectionContainer { Text(parsed.content.take(2500)) }
                 Button(onClick = { action { api.save(requireNotNull(courseId), requireNotNull(pendingInput), parsed, editing, opId); preview = null; editing = null; title = ""; text = ""; pdf = null; format = "TEXT"; notice = if (guest != null) "已导入" else "已保存"; reload() } }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(if (guest != null) "确认导入" else "保存新版本") }
             } } } }
-            item { StellarSectionTitle("我的资料", motif = 2) }
+            item { StellarSectionTitle("课程资料", motif = 2) }
             items(documents, key = { it.id }) { doc -> Card { Column(Modifier.fillMaxWidth().padding(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(doc.id in selected, { checked -> selected = if (checked) selected + doc.id else selected - doc.id; candidates = null; aiAnswer = null }, enabled = !busy); Text("${doc.title} · v${doc.version}", Modifier.weight(1f)) }
                 Text("${doc.format} · ${doc.sourceName}", style = MaterialTheme.typography.bodySmall)
