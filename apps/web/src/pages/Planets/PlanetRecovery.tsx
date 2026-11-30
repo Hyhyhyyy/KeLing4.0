@@ -2,7 +2,7 @@ import type { GenerationFailure } from '@keling/shared';
 import { generationFailureText } from '@keling/shared';
 import { Link } from 'react-router-dom';
 import { NavigationArrow } from '../../components/NavigationArrow';
-import { appPath } from '../../services/appPath';
+import { TitleMascot } from '../../components/ModuleTitle';
 import { recoveryRoute, type RecoveryFields, type PlanetGenerationReport, type PlanetReportContext } from '../../services/planets';
 import './PlanetRecovery.css';
 
@@ -12,7 +12,7 @@ export function PlanetRecovery({input,failure,fields,onChange,onRetry,onRecord,b
   const route=failure?recoveryRoute(failure):{title:'接回这条探索航线',action:'重新探索',message:'原来的主题与补充资料已装回行囊。',target:'',expand:true};
   const disabled=busy||recording;
   return <section className="planet-recovery" aria-labelledby="planet-recovery-title" aria-busy={disabled}>
-    <header className="planet-recovery-heading"><img src={appPath('/stellar/mascot_mentor.webp')} alt=""/><div><span>探索信号 · {input.subject}</span><h2 id="planet-recovery-title">{route.title}</h2><p>{route.message}</p></div></header>
+    <header className="planet-recovery-heading"><TitleMascot kind="ai"/><div><span>探索信号 · {input.subject}</span><h2 id="planet-recovery-title">{route.title}</h2><p>{route.message}</p></div></header>
     {failure&&<p className="planet-recovery-reason" role="alert">{generationFailureText(failure)}</p>}
     {route.target==='model'&&<a className="planet-recovery-setting" href="#planet-generator-model">查看当前模型</a>}{route.target==='input'&&<a className="planet-recovery-setting" href="#planet-generator-subject">返回探索表单</a>}
     {!route.target&&<details className="planet-recovery-supplement" key={failure?.code||'restore'} open={route.expand||undefined}><summary>补充探索线索</summary><div className="planet-recovery-fields">

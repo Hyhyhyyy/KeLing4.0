@@ -170,6 +170,35 @@ test('every current attachment needs its own exact selected-span quote in top-le
   assert.deepEqual(shape.evidence.filter(item => item.kind === 'attachment').map(item => item.id), ['span1', 'span2']);
 });
 
+test('missing round citations can be repaired once only from the actual complete current round', async () => {
+  const data=input('transfer'), good=demonstrated(data), bad=structuredClone(good);
+  bad.nodeAssessment.criteria[1].evidence[0]=structuredClone(good.nodeAssessment.criteria[2].evidence[0]);
+  await bridge(async(_request,count)=>({content:JSON.stringify(count===1?bad:good)}),async calls=>{
+    assert.deepEqual(await generateTeachback(data,new AbortController().signal),good);
+    assert.equal(calls.length,2);
+    assert.equal(JSON.parse(calls[1].messages[2].content).validationFeedback.reason,'ROUND_EVIDENCE_MISSING');
+  });
+  await bridge(async()=>({content:JSON.stringify(bad)}),async calls=>{
+    await assert.rejects(()=>generateTeachback(data,new AbortController().signal),e=>e.diagnostic.reason==='ROUND_EVIDENCE_MISSING');
+    assert.equal(calls.length,2);
+  });
+});
+
+test('absent, failed or previous-round clarification cannot trigger a round-citation repair', async () => {
+  for(const absent of ['missing','failed','old']){
+    const data=input('transfer'),bad=demonstrated(data);
+    // Quote only the current turn, so the missing phase is the actual rejection.
+    for(const criterion of bad.nodeAssessment.criteria)criterion.evidence[0]=structuredClone(bad.nodeAssessment.criteria[2].evidence[0]);
+    if(absent==='missing')data.session.turns.splice(1,1);
+    else if(absent==='failed')data.session.turns[1].status='FAILED';
+    else data.session.turns[1].round=0;
+    await bridge(async()=>({content:JSON.stringify(bad)}),async calls=>{
+      await assert.rejects(()=>generateTeachback(data,new AbortController().signal),e=>e.diagnostic.reason==='ROUND_EVIDENCE_MISSING');
+      assert.equal(calls.length,1);
+    });
+  }
+});
+
 test('an earlier turn attachment or a review-only quote cannot stand in for current file coverage', () => {
   const data = input('transfer'), turn = data.session.turns.at(-1);
   turn.attachments = [{ ...structuredClone(turn.attachments[0]), attachmentId: 'current-file',
