@@ -6,9 +6,9 @@ export const currentAndroidRelease = {
   versionCode: 43,
   versionName: '4.7.1-story-rc1',
   updateUrl: 'https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/download/android',
-  updateLog: '故事从典籍原句讲起，明确区分古书、原创设定和实际功能；全面梳理两端操作说明，重点内容加粗着色。课程、笔记和探索记录沿用原有保存规则。',
-  fileSize: 86690133,
-  sha256: '66d412267d816e2d63f9ab411daaeea0b0a7dd06d8734a7a1664c3fb135178f8',
+  updateLog: '古今相映，句短意明。更新启航故事与两端文案，重点加粗着色，典据随需展开；课程、笔记和探索记录照常保存。',
+  fileSize: 87012814,
+  sha256: '02dceab0db882f8e99de19539d2942eb3848b2859144e4cac9e3564ec1e3af2e',
 };
 
 @Controller('api/app')

@@ -81,9 +81,9 @@ fun PastoralSettingsScreen(
                     TextButton(onClick = { showAbout = !showAbout }) { Text(if (showAbout) "收起" else "关于瀛寰") }
                     if (showAbout) {
                         Text("瀛寰 · 与重明同行", style = MaterialTheme.typography.titleMedium)
-                        Text(com.keling.app.ui.components.readableCopy("瀛寰是应用与故事世界的名字；星槎是故事中的载具与家，也是应用内探索主题的入口；重明是 AI 伙伴。"))
-                        Text(com.keling.app.ui.components.readableCopy("星图管理课程和资料，航记写笔记，行迹查看个人资料与记录，舱居布置家园。星际载具与机械鸟是我们借古典意象创作的设定。"))
-                        OutlinedButton(onClick = { showStory = true }, modifier = Modifier.fillMaxWidth()) { Text("阅读故事与典籍原句") }
+                        Text(com.keling.app.ui.components.readableCopy("瀛寰无垠，星槎为家，重明相伴。"))
+                        Text(com.keling.app.ui.components.readableCopy("星图藏课程，航记留所思；行迹记成长，舱居寄日常。"))
+                        OutlinedButton(onClick = { showStory = true }, modifier = Modifier.fillMaxWidth()) { Text("重读序章与典据") }
                         OutlinedButton(onClick = { uri.openUri(PUBLIC_WEB_URL) }, modifier = Modifier.fillMaxWidth()) { Text("访问网页版") }
                     }
                 } }

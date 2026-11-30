@@ -125,7 +125,7 @@ export default function Guide() {
     <main id="guide-content" className="guide-content" tabIndex={-1}>
       <section className="guide-hero" aria-labelledby="guide-title">
         <div><span className="guide-kicker">重明的同行手册</span><ModuleTitle kind="notes" id="guide-title">瀛寰使用指南</ModuleTitle>
-          <p><StoryText text='先完成一次远游，再把课程资料、提问和计划连成自己的学习过程。' highlights={GUIDE_ACTIONS}/></p>
+          <p><StoryText text='循此启程 · 选主题、读资料、做练习，留下所思。' highlights={GUIDE_ACTIONS}/></p>
           <div className="guide-actions"><a className="guide-primary" href="#guide-start">从这里开始<NavigationArrow direction="down"/></a><Link className="guide-secondary" to={entry}>{entryLabel}<NavigationArrow/></Link></div>
         </div>
         <img className="guide-scroll-art" src={appPath('/stellar/guide_scroll.webp')} width="1536" height="1024" alt="" aria-hidden="true"/>
@@ -136,19 +136,19 @@ export default function Guide() {
       </nav>
 
       <section id="guide-world" className="guide-section" aria-labelledby="guide-world-title">
-        <h2 id="guide-world-title">瀛寰是世界，星槎载你远行，重明与你同行</h2>
-        <p><strong>瀛寰是我们生活的世界，星槎是载着家园远行的载具，重明是随行的 AI 伙伴。</strong>以下先读典籍，再看原创故事，最后对应到实际操作。</p>
+        <h2 id="guide-world-title">一卷瀛寰</h2>
+        <p><strong>瀛寰为天地，星槎载远游，重明伴此行。</strong></p>
         <div className="guide-world-scenes">{STORY_SCENES.map(scene => <article key={scene.id}>
           <h3>{scene.title}</h3>
-          <p className="guide-world-label">典籍原句</p>
+          <p className="guide-world-label">典籍有言</p>
           <blockquote><strong>{scene.source}有道：“{scene.quote}”</strong></blockquote>
           <a href={scene.sourceUrl} target="_blank" rel="noreferrer">阅读典籍原文（新窗口）</a>
-          <p className="guide-world-label">故事设定 · 原创星际改编</p>
+          <p className="guide-world-label">瀛寰新篇 · 原创演绎</p>
           <p><StoryText text={scene.world} highlights={scene.worldHighlights}/></p>
-          <div className="story-function"><p className="guide-world-label">实际功能 · 在应用里可以做什么</p>
+          <div className="story-function"><p className="guide-world-label">此间可做</p>
           <p><StoryText text={scene.function} highlights={scene.functionHighlights}/></p></div>
         </article>)}</div>
-        <p><StoryText text='重明可能出错，重要内容请核对资料。星槎与机械鸟属于故事设定；应用提供学习、记录与家园布置功能。' highlights={GUIDE_ACTIONS}/></p>
+        <p><StoryText text='重明亦有未明处，重要回答请核对资料。' highlights={GUIDE_ACTIONS}/></p>
       </section>
       <section id="guide-start" className="guide-section" aria-labelledby="guide-start-title" tabIndex={-1}>
         <SectionTitle kind="voyage" id="guide-start-title">第一次，先走这三步</SectionTitle>

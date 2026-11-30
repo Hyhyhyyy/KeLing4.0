@@ -81,13 +81,16 @@ fun StoryDialog(onClose: () -> Unit) {
                         Text("序章 ${index + 1} / ${scenes.size}", color = StoryMint, style = MaterialTheme.typography.labelLarge)
                         Column(Modifier.weight(1f).verticalScroll(scroll).padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             Text(scene.title, color = StoryInk, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                            Text("典籍原句", color = StoryGold, style = MaterialTheme.typography.labelLarge)
+                            Text("典籍有言", color = StoryGold, style = MaterialTheme.typography.labelLarge)
                             Text("${scene.source}有道：“${scene.quote}”", color = StoryGold, fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 29.sp)
                             TextButton(onClick = { sourceError = runCatching { uri.openUri(scene.sourceUrl) }.isFailure }, contentPadding = PaddingValues(0.dp)) {
                                 Text("查看典籍原文 ↗", color = StoryGold)
                             }
                             if (sourceError) Text("无法打开浏览器，请在使用指南中查看来源。", color = StoryInk)
-                            Text("故事设定 · 当代创作", color = StoryMint, style = MaterialTheme.typography.labelLarge)
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text("瀛寰新篇", color = StoryMint, style = MaterialTheme.typography.labelLarge)
+                                Text("原创演绎", color = StoryInk.copy(alpha = .8f), style = MaterialTheme.typography.labelSmall)
+                            }
                             Text(
                                 highlightedStoryText(scene.world.take(count), scene.worldHighlights, StoryGold),
                                 color = StoryInk, fontSize = 18.sp, lineHeight = 29.sp,
@@ -96,7 +99,7 @@ fun StoryDialog(onClose: () -> Unit) {
                             if (count < scene.world.length) TextButton(onClick = { count = scene.world.length }, contentPadding = PaddingValues(0.dp)) { Text("显示完整故事", color = StoryMint) }
                             Surface(color = Color(0xED102F3B), shape = RoundedCornerShape(12.dp)) {
                                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text("实际功能 · 你可以做什么", color = StoryMint, fontWeight = FontWeight.Bold)
+                                    Text("此间可做", color = StoryMint, fontWeight = FontWeight.Bold)
                                     Text(highlightedStoryText(scene.function, scene.functionHighlights, StoryMint), color = StoryInk, fontSize = 17.sp, lineHeight = 28.sp)
                                 }
                             }

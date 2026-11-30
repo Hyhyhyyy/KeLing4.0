@@ -26,15 +26,15 @@ fun LoreSources(names: List<String>) {
     var error by remember { mutableStateOf(false) }
     if (entries.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
-            Text(if (expanded) "收起装扮典据" else "装扮名字从哪里来？查看典据")
+            Text(if (expanded) "收起装扮典据" else "装扮典据 · 展开")
         }
         if (expanded) entries.forEach { entry ->
             Card {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(entry.term, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text("${entry.source}有道：“${entry.quote}”", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                    Text("原文意思：${entry.meaning}")
-                    Text("应用中的演绎：${entry.adaptation}")
+                    Text("释义 · ${entry.meaning}")
+                    Text("新篇 · ${entry.adaptation}")
                     TextButton(onClick = { error = !entry.sourceUrl.startsWith("https://") || runCatching { uri.openUri(entry.sourceUrl) }.isFailure }) { Text("查看典籍原文 ↗") }
                 }
             }

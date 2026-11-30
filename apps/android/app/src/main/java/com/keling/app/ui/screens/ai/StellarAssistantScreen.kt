@@ -71,7 +71,7 @@ fun StellarAssistantScreen(accountId: String, token: String, onBack: () -> Unit,
                 item { Row(verticalAlignment = Alignment.CenterVertically) {
                     StellarHeading("重明 · AI 伙伴", mascot = 1, modifier = Modifier.weight(1f))
                 } }
-                item { Text(com.keling.app.ui.components.readableCopy("问重明：向 AI 提问、解释概念或讨论资料。回答可能有错，请核对重要信息。")) }
+                item { Text(com.keling.app.ui.components.readableCopy("与重明问答 · 解惑论知。AI 回答仍需核对。")) }
                 state.error?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
                 state.notice?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.primary) } }
                 item { OutlinedButton(onClick = { showKeyPanel = true }, modifier = Modifier.fillMaxWidth()) { Text("配置模型") } }

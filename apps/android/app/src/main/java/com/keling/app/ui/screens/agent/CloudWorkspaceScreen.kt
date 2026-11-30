@@ -125,7 +125,7 @@ fun CloudWorkspaceScreen(accountId: String, token: String, learning: LearningVie
                 complete?.let { task -> item {
                     Card { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("确认完成：${task.title}", style = MaterialTheme.typography.titleLarge)
-                        Text(com.keling.app.ui.components.readableCopy("开启学习计时器记录时长，结束后保存；完成任务时，另点确认完成。"))
+                        Text(com.keling.app.ui.components.readableCopy("记寸阴，完一事 · 计时结束后保存，任务完成另行确认。"))
                         Button(onClick = { vm.complete(task.id, 0) { complete = null } }, enabled = !state.busy && !(learningState.timer?.taskId == task.id && learningState.timer?.status in setOf("RUNNING", "PAUSED"))) { Text("保存完成记录") }
                         if (learningState.timer?.taskId == task.id && learningState.timer?.status in setOf("RUNNING", "PAUSED")) Text("请先结束并保存本次学习")
                         TextButton(onClick = { complete = null }) { Text("取消") }

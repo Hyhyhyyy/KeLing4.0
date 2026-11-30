@@ -25,7 +25,7 @@ import kotlinx.coroutines.delay
                     if (active) Text(timer!!.courseName, style = MaterialTheme.typography.titleMedium)
                 }
             }
-            Text(com.keling.app.ui.components.readableCopy("开启计时后记录本次学习时长，结束时保存。线下自学也可使用；时长不代表已经掌握。"), style = MaterialTheme.typography.bodySmall)
+            Text(com.keling.app.ui.components.readableCopy("寸阴可记 · 开始计时，结束保存。时长不代表已经掌握。"), style = MaterialTheme.typography.bodySmall)
             if (active) {
                 val timer = requireNotNull(timer)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -66,18 +66,18 @@ export default function StoryDialog() {
     <div className="story-console">
       <span className="story-coordinate">瀛寰 · 启航故事 · {String(scene + 1).padStart(2, '0')} / {String(STORY_SCENES.length).padStart(2, '0')}</span>
       <h1 id="story-title">{current.title}</h1>
-      <section className="story-source" aria-label="典籍原句">
-        <h2>典籍原句</h2>
+      <section className="story-source" aria-label="典籍有言">
+        <h2>典籍有言</h2>
         <blockquote><strong>{current.source}有道：“{current.quote}”</strong></blockquote>
         <a href={current.sourceUrl} target="_blank" rel="noreferrer">阅读典籍原文（新窗口）</a>
       </section>
-      <section className="story-world" aria-label="故事设定">
-        <h2>故事设定 <span>原创星际改编</span></h2>
+      <section className="story-world" aria-label="瀛寰新篇">
+        <h2>瀛寰新篇 <span>原创演绎</span></h2>
         <p className="story-text" aria-hidden="true"><StoryText text={current.world.slice(0, reduced ? current.world.length : count)} highlights={current.worldHighlights}/><span className={`story-cursor ${finished ? 'is-finished' : ''}`}>▌</span></p>
         <p className="story-sr" aria-live="polite" aria-atomic="true">{current.world}</p>
       </section>
-      <section className="story-function" aria-label="实际功能">
-        <h2>实际功能 <span>在应用里可以做什么</span></h2>
+      <section className="story-function" aria-label="此间可做">
+        <h2>此间可做</h2>
         <p><StoryText text={current.function} highlights={current.functionHighlights}/></p>
       </section>
       <div className="story-controls">

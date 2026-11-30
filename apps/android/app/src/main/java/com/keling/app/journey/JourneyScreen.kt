@@ -46,7 +46,7 @@ import java.time.ZoneId
  StellarTheme { Surface(Modifier.fillMaxSize()) {
   LazyColumn(Modifier.fillMaxSize().padding(horizontal=16.dp),verticalArrangement=Arrangement.spacedBy(14.dp),contentPadding=PaddingValues(vertical=12.dp)) {
    item { Column { StellarHeading(if(initialTab=="base")"舱居" else "行迹",mascot=7);UsageGuideButton() } }
-   item { Text(readableCopy(if(initialTab=="base") "舱居是星槎里的家。选择装饰位置，再选择已解锁的家具布置家园。" else "行迹展示你的个人形象与探索记录。你可以更换头像、查看成就和学习记录。")) }
+   item { Text(readableCopy(if(initialTab=="base") "舱居安梦 · 选择位置，布置已解锁的家具。" else "行迹留痕 · 更换形象，回看成就与记录。")) }
    item { Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf("形象","舱居","成就").forEach{label->FilterChip(section==label,{section=label},label={Text(label)})};TextButton(onClick=::refresh,enabled=!busy){Text("刷新")}} }
    if(busy)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
    error?.let{item{Text(it,color=MaterialTheme.colorScheme.error)}}
