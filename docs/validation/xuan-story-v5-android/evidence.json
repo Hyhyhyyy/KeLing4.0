@@ -1,0 +1,33 @@
+{
+  "versionName": "4.7.2-story-rc1",
+  "versionCode": 44,
+  "storyVersion": 5,
+  "scenes": 9,
+  "build": "passed",
+  "buildLog": "android-final-v5.log",
+  "tests": {
+    "tests": 211,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "Warning": 40
+  },
+  "apkSha256": "570e2ff07b619b572e593acc7002c54c3fff26d3f62807d8ee9f9540e44269bd",
+  "apkBytes": 88581469,
+  "canonicalStoryIconFontMatch": true,
+  "allStoryGlyphsSupported": true,
+  "uiVerified": [
+    "9 scenes each exactly one paragraph and necessary controls",
+    "all scene paragraphs equal shared source including first pronunciations",
+    "320dp and 2.0 font scale scroll to bottom with navigation reachable",
+    "xingcha Image content description present after asynchronous decode",
+    "usage guide dispatches VIEW to canonical /guide URL"
+  ],
+  "guideContentLimit": "Browser first-run prompt appeared; actual guide content checked by web workflow, not claimed here",
+  "uiEvidence": "android/v5-*.xml and v5-guide-intent.txt",
+  "visualLimit": "FLAG_SECURE retained; pixel icon rendering not captured",
+  "deviceSettingsRestored": true,
+  "releaseFrozen": true
+}

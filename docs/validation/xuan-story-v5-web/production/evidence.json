@@ -1,0 +1,665 @@
+{
+  "date": "2026-11-30T15:51:17.507Z",
+  "base": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg",
+  "checks": [
+    {
+      "width": 1440,
+      "scene": 0,
+      "id": "world",
+      "label": "启航故事，第 1 幕，共 9 幕",
+      "paragraph": "瀛寰（yíng huán），意指天下、世界。《庄子·知北游》有道：“天地有大美而不言。”借这份天地之美，我们把眼前的星海与生活之境命名为瀛寰。你是其中的探索者，可以从一个问题出发，探索主题、整理资料、做练习，也把自己的想法写下来；浩瀚之中，每一步都有方向。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 5,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": [
+        "（yíng huán）"
+      ]
+    },
+    {
+      "width": 1440,
+      "largeText": true,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "focusWrapBack": true
+    },
+    {
+      "width": 1440,
+      "focusWrapForward": true
+    },
+    {
+      "width": 1440,
+      "scene": 1,
+      "id": "vessel",
+      "label": "启航故事，第 2 幕，共 9 幕",
+      "paragraph": "槎（chá），是木筏。《博物志》卷十有道：“旧说云：天河与海通。”书中有人乘浮槎远行，看见织布的女子与牵牛饮水的人，后来才知曾到天河。我们接续这场远游，把星槎想象成载着家穿行星海的飞船。在「星槎」输入想了解的主题，先看生成预览，再确认保存；到「星图」整理课程与资料，便能为下一程做好准备。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 8,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": [
+        "（chá）"
+      ]
+    },
+    {
+      "width": 1440,
+      "scene": 2,
+      "id": "companion",
+      "label": "启航故事，第 3 幕，共 9 幕",
+      "paragraph": "翾（xuān），是与你同行的 AI 伙伴。《说文解字·羽部》有道：“翾，小飞也。”这个字说的是轻轻飞翔。借轻飞之意，我们创作了这只以金属为羽的小鸟，让它栖于星槎，伴你问遍星海。有疑可「问翾」，向 AI 提问；有所得亦可「教翾」，讲出你的理解，再核对它的追问与复述。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 6,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": [
+        "（xuān）"
+      ]
+    },
+    {
+      "width": 1440,
+      "scene": 3,
+      "id": "companions",
+      "label": "启航故事，第 4 幕，共 9 幕",
+      "paragraph": "星槎上的伙伴，也带着古人的想象。《山海经·海外东经》有道：“其狐四足九尾。”这说的是青丘之狐；另一位伙伴叫朏朏（fěi fěi），颈有长鬣（liè，长毛），《山海经·中山经》有道：“其状如狸，而白尾有鬣，名曰朏朏。”它形似狸，长着白尾。我们借狐与狸的亲近形象创作「青丘来客」「朏朏伙伴」，可在「行迹」选作头像；古书里的身影，也就成了身边的伙伴。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 7,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": [
+        "（fěi fěi）"
+      ]
+    },
+    {
+      "width": 1440,
+      "scene": 4,
+      "id": "moon",
+      "label": "启航故事，第 5 幕，共 9 幕",
+      "paragraph": "抬头望月，古人想象月兔捣（dǎo）药。李白《古朗月行》有道：“白兔捣药成，问言与谁餐？”诗中想象白兔捣好药，却不知给谁享用，让熟悉的月亮多了一层遥远而亲切的故事。我们把这份好奇化作「月兔观察员」头像，让它随你望向新的世界；到「行迹」即可选择，与它一道，留心沿途万象。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 5,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": [
+        "（dǎo）"
+      ]
+    },
+    {
+      "width": 1440,
+      "scene": 5,
+      "id": "garden",
+      "label": "启航故事，第 6 幕，共 9 幕",
+      "paragraph": "家也能装下古书中的日光与枝叶。《山海经·海外东经》有道：“汤谷上有扶桑，十日所浴。”扶桑是与太阳相连的神树；若木则有青叶红华（huā，即花），《山海经·大荒北经》有道：“上有赤树，青叶赤华，名曰若木。”我们借它们的意象创作「扶桑灯」与「若木盆景」；完成对应成就后，可到「舱居」摆放这些装饰家具，让远行的家添一分暖意。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 10,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": []
+    },
+    {
+      "width": 1440,
+      "scene": 6,
+      "id": "sky",
+      "label": "启航故事，第 7 幕，共 9 幕",
+      "paragraph": "远行既要有风，也要记得仰望。抟（tuán）是盘旋向上，《庄子·逍遥游》有道：“抟扶摇而上者九万里。”扶摇是旋风，写的是鹏（péng）乘风高飞。列宿（xiù）是排列的众星，《楚辞·天问》有道：“日月安属？列星安陈？”又追问众星如何排列。我们借这些意象创作「扶摇罗盘」头像框与「列宿全息台」家具，把长风与星光留在身边。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 7,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": [
+        "（tuán）",
+        "（péng）",
+        "（xiù）"
+      ]
+    },
+    {
+      "width": 1440,
+      "scene": 7,
+      "id": "cycle",
+      "label": "启航故事，第 8 幕，共 9 幕",
+      "paragraph": "查（chá）与槎相通，古书里还有一艘往复天宇的贯月查。《拾遗记》卷一有道：“十二年一周天，周而复始，名曰贯月查，亦谓挂星查。”一周天，便是绕行天宇一周。我们以此为「周天时钟」头像框和「周天仪」家具取意，陪你记录来往；开启学习计时，则可留下今日用功的时长。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 5,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": [
+        "（chá）"
+      ]
+    },
+    {
+      "width": 1440,
+      "scene": 8,
+      "id": "return",
+      "label": "启航故事，第 9 幕，共 9 幕",
+      "paragraph": "《礼记·学记》有道：“学然后知不足，教然后知困。”学习以后才发现不足，讲给别人听时才知道哪里还没想明白；旅程也因此有了下一站。将所思写进「航记」作为笔记，到「行迹」回看个人资料与探索记录，在「舱居」布置随行的家。想重温这些故事和名字的来历，随时打开「使用指南」；归来灯火可亲，再出发时，心中有光。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 6,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": []
+    },
+    {
+      "width": 1440,
+      "focusRestored": true
+    },
+    {
+      "width": 1440,
+      "route": "/workspace",
+      "url": "/app/app_17h4dw5jwdg/workspace",
+      "overflow": false,
+      "explanation": "一念启新程 · 输入主题，核对预览与来源，再确认保存。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\nLv. 1\n0\n一念启新程 · 输入主题，核对预览与来源，再确认保存。\n把见闻带回来\n回看序章\n星图\n想探索的主题\n天文学\n英语\n奶龙学\n中国古代史\n探索语境\n自动识别\n学科与科普\n网络文化与流行语\n练习数量\n6 题 · 轻量探索\n12 题 · ",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/voyage",
+      "url": "/app/app_17h4dw5jwdg/voyage",
+      "overflow": false,
+      "explanation": "乘槎赴星海 · 选择主题，开启学习星球。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\nLv. 1\n0\n乘槎赴星海 · 选择主题，开启学习星球。\n星槎 · 你的学习星球\n生成学习星球\n从一个感兴趣的主题出发\n\n输入想探索的主题，开启一颗学习星球。\n\n选择主题，生成学习星球\n全部课程资料\n体验二叉树示例\n选择新的学习主题\n游客模式",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/start",
+      "url": "/app/app_17h4dw5jwdg/start",
+      "overflow": false,
+      "explanation": "一念启新程 · 输入主题，核对预览与来源，再确认保存。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\nLv. 1\n0\n一念启新程 · 输入主题，核对预览与来源，再确认保存。\n把见闻带回来\n回看序章\n星图\n想探索的主题\n天文学\n英语\n奶龙学\n中国古代史\n探索语境\n自动识别\n学科与科普\n网络文化与流行语\n练习数量\n6 题 · 轻量探索\n12 题 · ",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/planets",
+      "url": "/app/app_17h4dw5jwdg/planets",
+      "overflow": false,
+      "explanation": "循星而学 · 读资料、做练习，把理解讲给翾。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\nLv. 1\n0\n循星而学 · 读资料、做练习，把理解讲给翾。\n星槎 · 你的学习星球\n生成学习星球\n从一个感兴趣的主题出发\n\n输入想探索的主题，开启一颗学习星球。\n\n选择主题，生成学习星球\n全部课程资料\n体验二叉树示例\n选择新的学习主题\n游客模式",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/greenhouse",
+      "url": "/app/app_17h4dw5jwdg/greenhouse",
+      "overflow": false,
+      "explanation": "循星而学 · 读资料、做练习，把理解讲给翾。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\nLv. 1\n0\n循星而学 · 读资料、做练习，把理解讲给翾。\n星槎 · 你的学习星球\n生成学习星球\n从一个感兴趣的主题出发\n\n输入想探索的主题，开启一颗学习星球。\n\n选择主题，生成学习星球\n全部课程资料\n体验二叉树示例\n选择新的学习主题\n游客模式",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/base",
+      "url": "/app/app_17h4dw5jwdg/base",
+      "overflow": false,
+      "explanation": "循星而学 · 读资料、做练习，把理解讲给翾。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\nLv. 1\n0\n循星而学 · 读资料、做练习，把理解讲给翾。\n星槎 · 你的学习星球\n生成学习星球\n从一个感兴趣的主题出发\n\n输入想探索的主题，开启一颗学习星球。\n\n选择主题，生成学习星球\n全部课程资料\n体验二叉树示例\n选择新的学习主题\n游客模式",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/me",
+      "url": "/app/app_17h4dw5jwdg/me",
+      "overflow": false,
+      "explanation": "舱中有归处 · 完成成就，解锁家具，随心布置。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\nLv. 1\n0\n舱中有归处 · 完成成就，解锁家具，随心布置。\n舱居\n重新读取\n旅人形象\n舱居\n探索成就\n学习行迹\n名物有出处\n游客探索者的轨道居所\n0 / 10 件已陈列\n01\n02\n03\n04\n05\n06\n07\n08\n09\n10\n成就家具收藏",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/notes",
+      "url": "/app/app_17h4dw5jwdg/notes",
+      "overflow": false,
+      "explanation": "舱中有归处 · 完成成就，解锁家具，随心布置。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\nLv. 1\n0\n舱中有归处 · 完成成就，解锁家具，随心布置。\n舱居\n重新读取\n旅人形象\n舱居\n探索成就\n学习行迹\n名物有出处\n游客探索者的轨道居所\n0 / 10 件已陈列\n01\n02\n03\n04\n05\n06\n07\n08\n09\n10\n成就家具收藏",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/ai",
+      "url": "/app/app_17h4dw5jwdg/ai",
+      "overflow": false,
+      "explanation": "有疑问翾 · 带着资料提问，重要回答请核对。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\nLv. 1\n0\n有疑问翾 · 带着资料提问，重要回答请核对。\n本次会话\n临时问答\n使用自己的 API Key\n问翾\n学习计划\n＋ 新建对话\n本次会话\n\n最近 100 个会话 · 刷新或退出清除\n\n航记\n知识星球\n选择模型\n模型服务\n聊天模型\n选择",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/agent",
+      "url": "/app/app_17h4dw5jwdg/agent",
+      "overflow": false,
+      "explanation": "有疑问翾 · 带着资料提问，重要回答请核对。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\nLv. 1\n0\n有疑问翾 · 带着资料提问，重要回答请核对。\n本次会话\n临时问答\n使用自己的 API Key\n问翾\n学习计划\n＋ 新建对话\n本次会话\n\n最近 100 个会话 · 刷新或退出清除\n\n航记\n知识星球\n选择模型\n模型服务\n公共试用 · ",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/tasks",
+      "url": "/app/app_17h4dw5jwdg/tasks",
+      "overflow": false,
+      "explanation": "积寸阴以成学 · 开始计时，结束后保存学习时长。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\nLv. 1\n0\n积寸阴以成学 · 开始计时，结束后保存学习时长。\n任务 · 安排与计时\n专注任务\n0\n待完成\n0\n进行中\n0\n今日完成\n无关联课程的任务，计入这颗星球\n选择课程\n学习计时器\n\n学习计时：点击开启后才记录时长，线下自学也可使用。\n\n",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/profile",
+      "url": "/app/app_17h4dw5jwdg/profile",
+      "overflow": false,
+      "explanation": "此身赴星海 · 换上头像、头像框与称号。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\nLv. 1\n0\n此身赴星海 · 换上头像、头像框与称号。\n旅人形象\n重新读取\n旅人形象\n舱居\n探索成就\n学习行迹\n名物有出处\n游客探索者\n\n星际探索者\n\n0 / 10 项探索成就\n昵称\n保存昵称\n旅人形象 · 10款\n头像星环 · 10款\n成就称",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/achievements",
+      "url": "/app/app_17h4dw5jwdg/achievements",
+      "overflow": false,
+      "explanation": "寸进皆有所得 · 完成学习目标，解锁装扮与家具。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\nLv. 1\n0\n寸进皆有所得 · 完成学习目标，解锁装扮与家具。\n探索成就\n重新读取\n旅人形象\n舱居\n探索成就\n学习行迹\n名物有出处\n0 / 10 项成就已点亮\n\n每一项成就，解锁一套头像框、称号和家具。\n\n布置舱居空间\n初航者\n\n创建第一颗知识",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/settings",
+      "url": "/app/app_17h4dw5jwdg/settings",
+      "overflow": false,
+      "explanation": "整装再出发 · 连接模型，查看指南，管理账号。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\nLv. 1\n0\n整装再出发 · 连接模型，查看指南，管理账号。\n设置\n舱中整备\nAPI Key 与模型配置\n仅本机内存\n\n密钥仅存本次内存，刷新或退出清除。\n\n正在读取服务商…\n\nAPI Key（服务商密钥）\n显示\n服务商\n请选择服务商\n密钥未验",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/study-report",
+      "url": "/app/app_17h4dw5jwdg/study-report",
+      "overflow": false,
+      "explanation": "回望知来路 · 查看时长与进展，再定下一程。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\nLv. 1\n0\n回望知来路 · 查看时长与进展，再定下一程。\n返回\n探索回顾\n刷新记录\n学习记录\n近 7 天任务记录\n\n11/23 23:51 — 11/30 23:51 · 北京时间\n\n0\n分钟\n任务历史自述时长\n0\n项\n近 7 天完成\n0\n天",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/voyage/sync",
+      "url": "/app/app_17h4dw5jwdg/voyage/sync",
+      "overflow": false,
+      "explanation": "片言莫散失 · 查看待同步内容，冲突时先导出草稿。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\nLv. 1\n0\n片言莫散失 · 查看待同步内容，冲突时先导出草稿。\n草稿与同步\n\n游客草稿在刷新、关闭或退出后清空。\n\n立即同步\n导出草稿\n待同步操作（0）\n\n暂无待同步操作。\n\n本机作答草稿\n游客模式",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/voyage/evidence",
+      "url": "/app/app_17h4dw5jwdg/voyage/evidence",
+      "overflow": false,
+      "explanation": "所学有迹可循 · 回看作答、反馈与学习记录。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\nLv. 1\n0\n所学有迹可循 · 回看作答、反馈与学习记录。\n学习记录与依据\n探索回顾\n暂无学习记录与依据\n继续学习星球查看二叉树示例与历史记录\n全部奖励记录\n\n暂无奖励记录。\n\n游客模式",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/guide",
+      "url": "/app/app_17h4dw5jwdg/guide",
+      "overflow": false,
+      "explanation": "",
+      "text": "跳到使用指南\n瀛寰介绍\n返回学习空间\n翾的同行手册\n瀛寰使用指南\n\n循此启程 · 选主题、读资料、做练习，留下所思。\n\n从这里开始\n返回学习空间\n故事与功能\n首次上手\n功能地图\n保存与账号\n连接 AI\n常见问题\n\n瀛寰（yíng huán），意指天下、世界。《庄子·知北游》有道：“天地有大美而不言。",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "guideSharesStory": true
+    },
+    {
+      "width": 390,
+      "scene": 0,
+      "id": "world",
+      "label": "启航故事，第 1 幕，共 9 幕",
+      "paragraph": "瀛寰（yíng huán），意指天下、世界。《庄子·知北游》有道：“天地有大美而不言。”借这份天地之美，我们把眼前的星海与生活之境命名为瀛寰。你是其中的探索者，可以从一个问题出发，探索主题、整理资料、做练习，也把自己的想法写下来；浩瀚之中，每一步都有方向。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 5,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": [
+        "（yíng huán）"
+      ]
+    },
+    {
+      "width": 390,
+      "largeText": true,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "focusWrapBack": true
+    },
+    {
+      "width": 390,
+      "focusWrapForward": true
+    },
+    {
+      "width": 390,
+      "scene": 1,
+      "id": "vessel",
+      "label": "启航故事，第 2 幕，共 9 幕",
+      "paragraph": "槎（chá），是木筏。《博物志》卷十有道：“旧说云：天河与海通。”书中有人乘浮槎远行，看见织布的女子与牵牛饮水的人，后来才知曾到天河。我们接续这场远游，把星槎想象成载着家穿行星海的飞船。在「星槎」输入想了解的主题，先看生成预览，再确认保存；到「星图」整理课程与资料，便能为下一程做好准备。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 8,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": [
+        "（chá）"
+      ]
+    },
+    {
+      "width": 390,
+      "scene": 2,
+      "id": "companion",
+      "label": "启航故事，第 3 幕，共 9 幕",
+      "paragraph": "翾（xuān），是与你同行的 AI 伙伴。《说文解字·羽部》有道：“翾，小飞也。”这个字说的是轻轻飞翔。借轻飞之意，我们创作了这只以金属为羽的小鸟，让它栖于星槎，伴你问遍星海。有疑可「问翾」，向 AI 提问；有所得亦可「教翾」，讲出你的理解，再核对它的追问与复述。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 6,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": [
+        "（xuān）"
+      ]
+    },
+    {
+      "width": 390,
+      "scene": 3,
+      "id": "companions",
+      "label": "启航故事，第 4 幕，共 9 幕",
+      "paragraph": "星槎上的伙伴，也带着古人的想象。《山海经·海外东经》有道：“其狐四足九尾。”这说的是青丘之狐；另一位伙伴叫朏朏（fěi fěi），颈有长鬣（liè，长毛），《山海经·中山经》有道：“其状如狸，而白尾有鬣，名曰朏朏。”它形似狸，长着白尾。我们借狐与狸的亲近形象创作「青丘来客」「朏朏伙伴」，可在「行迹」选作头像；古书里的身影，也就成了身边的伙伴。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 7,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": [
+        "（fěi fěi）"
+      ]
+    },
+    {
+      "width": 390,
+      "scene": 4,
+      "id": "moon",
+      "label": "启航故事，第 5 幕，共 9 幕",
+      "paragraph": "抬头望月，古人想象月兔捣（dǎo）药。李白《古朗月行》有道：“白兔捣药成，问言与谁餐？”诗中想象白兔捣好药，却不知给谁享用，让熟悉的月亮多了一层遥远而亲切的故事。我们把这份好奇化作「月兔观察员」头像，让它随你望向新的世界；到「行迹」即可选择，与它一道，留心沿途万象。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 5,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": [
+        "（dǎo）"
+      ]
+    },
+    {
+      "width": 390,
+      "scene": 5,
+      "id": "garden",
+      "label": "启航故事，第 6 幕，共 9 幕",
+      "paragraph": "家也能装下古书中的日光与枝叶。《山海经·海外东经》有道：“汤谷上有扶桑，十日所浴。”扶桑是与太阳相连的神树；若木则有青叶红华（huā，即花），《山海经·大荒北经》有道：“上有赤树，青叶赤华，名曰若木。”我们借它们的意象创作「扶桑灯」与「若木盆景」；完成对应成就后，可到「舱居」摆放这些装饰家具，让远行的家添一分暖意。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 10,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": []
+    },
+    {
+      "width": 390,
+      "scene": 6,
+      "id": "sky",
+      "label": "启航故事，第 7 幕，共 9 幕",
+      "paragraph": "远行既要有风，也要记得仰望。抟（tuán）是盘旋向上，《庄子·逍遥游》有道：“抟扶摇而上者九万里。”扶摇是旋风，写的是鹏（péng）乘风高飞。列宿（xiù）是排列的众星，《楚辞·天问》有道：“日月安属？列星安陈？”又追问众星如何排列。我们借这些意象创作「扶摇罗盘」头像框与「列宿全息台」家具，把长风与星光留在身边。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 7,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": [
+        "（tuán）",
+        "（péng）",
+        "（xiù）"
+      ]
+    },
+    {
+      "width": 390,
+      "scene": 7,
+      "id": "cycle",
+      "label": "启航故事，第 8 幕，共 9 幕",
+      "paragraph": "查（chá）与槎相通，古书里还有一艘往复天宇的贯月查。《拾遗记》卷一有道：“十二年一周天，周而复始，名曰贯月查，亦谓挂星查。”一周天，便是绕行天宇一周。我们以此为「周天时钟」头像框和「周天仪」家具取意，陪你记录来往；开启学习计时，则可留下今日用功的时长。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 5,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": [
+        "（chá）"
+      ]
+    },
+    {
+      "width": 390,
+      "scene": 8,
+      "id": "return",
+      "label": "启航故事，第 9 幕，共 9 幕",
+      "paragraph": "《礼记·学记》有道：“学然后知不足，教然后知困。”学习以后才发现不足，讲给别人听时才知道哪里还没想明白；旅程也因此有了下一站。将所思写进「航记」作为笔记，到「行迹」回看个人资料与探索记录，在「舱居」布置随行的家。想重温这些故事和名字的来历，随时打开「使用指南」；归来灯火可亲，再出发时，心中有光。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 6,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": []
+    },
+    {
+      "width": 390,
+      "focusRestored": true
+    },
+    {
+      "width": 390,
+      "route": "/workspace",
+      "url": "/app/app_17h4dw5jwdg/workspace",
+      "overflow": false,
+      "explanation": "一念启新程 · 输入主题，核对预览与来源，再确认保存。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\n一念启新程 · 输入主题，核对预览与来源，再确认保存。\n把见闻带回来\n回看序章\n星图\n想探索的主题\n天文学\n英语\n奶龙学\n中国古代史\n探索语境\n自动识别\n学科与科普\n网络文化与流行语\n练习数量\n6 题 · 轻量探索\n12 题 · 完整探索\n18 ",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/voyage",
+      "url": "/app/app_17h4dw5jwdg/voyage",
+      "overflow": false,
+      "explanation": "乘槎赴星海 · 选择主题，开启学习星球。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\n乘槎赴星海 · 选择主题，开启学习星球。\n星槎 · 你的学习星球\n生成学习星球\n从一个感兴趣的主题出发\n\n输入想探索的主题，开启一颗学习星球。\n\n选择主题，生成学习星球\n全部课程资料\n体验二叉树示例\n选择新的学习主题\n游客模式",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/start",
+      "url": "/app/app_17h4dw5jwdg/start",
+      "overflow": false,
+      "explanation": "一念启新程 · 输入主题，核对预览与来源，再确认保存。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\n一念启新程 · 输入主题，核对预览与来源，再确认保存。\n把见闻带回来\n回看序章\n星图\n想探索的主题\n天文学\n英语\n奶龙学\n中国古代史\n探索语境\n自动识别\n学科与科普\n网络文化与流行语\n练习数量\n6 题 · 轻量探索\n12 题 · 完整探索\n18 ",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/planets",
+      "url": "/app/app_17h4dw5jwdg/planets",
+      "overflow": false,
+      "explanation": "循星而学 · 读资料、做练习，把理解讲给翾。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\n循星而学 · 读资料、做练习，把理解讲给翾。\n星槎 · 你的学习星球\n生成学习星球\n从一个感兴趣的主题出发\n\n输入想探索的主题，开启一颗学习星球。\n\n选择主题，生成学习星球\n全部课程资料\n体验二叉树示例\n选择新的学习主题\n游客模式",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/greenhouse",
+      "url": "/app/app_17h4dw5jwdg/greenhouse",
+      "overflow": false,
+      "explanation": "循星而学 · 读资料、做练习，把理解讲给翾。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\n循星而学 · 读资料、做练习，把理解讲给翾。\n星槎 · 你的学习星球\n生成学习星球\n从一个感兴趣的主题出发\n\n输入想探索的主题，开启一颗学习星球。\n\n选择主题，生成学习星球\n全部课程资料\n体验二叉树示例\n选择新的学习主题\n游客模式",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/base",
+      "url": "/app/app_17h4dw5jwdg/base",
+      "overflow": false,
+      "explanation": "循星而学 · 读资料、做练习，把理解讲给翾。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\n循星而学 · 读资料、做练习，把理解讲给翾。\n星槎 · 你的学习星球\n生成学习星球\n从一个感兴趣的主题出发\n\n输入想探索的主题，开启一颗学习星球。\n\n选择主题，生成学习星球\n全部课程资料\n体验二叉树示例\n选择新的学习主题\n游客模式",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/me",
+      "url": "/app/app_17h4dw5jwdg/me",
+      "overflow": false,
+      "explanation": "舱中有归处 · 完成成就，解锁家具，随心布置。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\n舱中有归处 · 完成成就，解锁家具，随心布置。\n舱居\n重新读取\n旅人形象\n舱居\n探索成就\n学习行迹\n名物有出处\n游客探索者的轨道居所\n0 / 10 件已陈列\n01\n02\n03\n04\n05\n06\n07\n08\n09\n10\n成就家具收藏\n\n完成成就后解",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/notes",
+      "url": "/app/app_17h4dw5jwdg/notes",
+      "overflow": false,
+      "explanation": "舱中有归处 · 完成成就，解锁家具，随心布置。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\n舱中有归处 · 完成成就，解锁家具，随心布置。\n舱居\n重新读取\n旅人形象\n舱居\n探索成就\n学习行迹\n名物有出处\n游客探索者的轨道居所\n0 / 10 件已陈列\n01\n02\n03\n04\n05\n06\n07\n08\n09\n10\n成就家具收藏\n\n完成成就后解",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/ai",
+      "url": "/app/app_17h4dw5jwdg/ai",
+      "overflow": false,
+      "explanation": "落笔成航记 · 写下所思，导入资料，导出珍藏。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\n落笔成航记 · 写下所思，导入资料，导出珍藏。\nVOYAGE NOTES\n航记 · 本次试用\n＋ 新航记\n刷新列表\n\n暂无航记，落笔记新知。\n\n标题\n正文\n0/50000 字符\n\n先保存，再带着航记问翾。\n\n保存\n问翾\n导入 MD / TXT\n导",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/agent",
+      "url": "/app/app_17h4dw5jwdg/agent",
+      "overflow": false,
+      "explanation": "落笔成航记 · 写下所思，导入资料，导出珍藏。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\n落笔成航记 · 写下所思，导入资料，导出珍藏。\nVOYAGE NOTES\n航记 · 本次试用\n＋ 新航记\n刷新列表\n\n暂无航记，落笔记新知。\n\n标题\n正文\n0/50000 字符\n\n先保存，再带着航记问翾。\n\n保存\n问翾\n导入 MD / TXT\n导",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/tasks",
+      "url": "/app/app_17h4dw5jwdg/tasks",
+      "overflow": false,
+      "explanation": "积寸阴以成学 · 开始计时，结束后保存学习时长。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\n积寸阴以成学 · 开始计时，结束后保存学习时长。\n任务 · 安排与计时\n专注任务\n0\n待完成\n0\n进行中\n0\n今日完成\n无关联课程的任务，计入这颗星球\n选择课程\n学习计时器\n\n学习计时：点击开启后才记录时长，线下自学也可使用。\n\n开始学习计时\n全",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/profile",
+      "url": "/app/app_17h4dw5jwdg/profile",
+      "overflow": false,
+      "explanation": "此身赴星海 · 换上头像、头像框与称号。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\n此身赴星海 · 换上头像、头像框与称号。\n旅人形象\n重新读取\n旅人形象\n舱居\n探索成就\n学习行迹\n名物有出处\n游客探索者\n\n星际探索者\n\n0 / 10 项探索成就\n昵称\n保存昵称\n旅人形象 · 10款\n头像星环 · 10款\n成就称号 · 10款\n",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/achievements",
+      "url": "/app/app_17h4dw5jwdg/achievements",
+      "overflow": false,
+      "explanation": "寸进皆有所得 · 完成学习目标，解锁装扮与家具。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\n寸进皆有所得 · 完成学习目标，解锁装扮与家具。\n探索成就\n重新读取\n旅人形象\n舱居\n探索成就\n学习行迹\n名物有出处\n0 / 10 项成就已点亮\n\n每一项成就，解锁一套头像框、称号和家具。\n\n布置舱居空间\n初航者\n\n创建第一颗知识星球\n\n0 / ",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/settings",
+      "url": "/app/app_17h4dw5jwdg/settings",
+      "overflow": false,
+      "explanation": "整装再出发 · 连接模型，查看指南，管理账号。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\n整装再出发 · 连接模型，查看指南，管理账号。\n设置\n舱中整备\nAPI Key 与模型配置\n仅本机内存\n\n密钥仅存本次内存，刷新或退出清除。\n\nAPI Key（服务商密钥）\n显示\n服务商\n请选择服务商\nDeepSeek\n阿里云百炼 · 通义\n月之",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/study-report",
+      "url": "/app/app_17h4dw5jwdg/study-report",
+      "overflow": false,
+      "explanation": "回望知来路 · 查看时长与进展，再定下一程。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\n回望知来路 · 查看时长与进展，再定下一程。\n返回\n探索回顾\n刷新记录\n学习记录\n近 7 天任务记录\n\n11/23 23:51 — 11/30 23:51 · 北京时间\n\n0\n分钟\n任务历史自述时长\n0\n项\n近 7 天完成\n0\n天\n连续签到\n累计",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/voyage/sync",
+      "url": "/app/app_17h4dw5jwdg/voyage/sync",
+      "overflow": false,
+      "explanation": "片言莫散失 · 查看待同步内容，冲突时先导出草稿。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\n片言莫散失 · 查看待同步内容，冲突时先导出草稿。\n草稿与同步\n\n游客草稿在刷新、关闭或退出后清空。\n\n立即同步\n导出草稿\n待同步操作（0）\n\n暂无待同步操作。\n\n本机作答草稿\n游客模式",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/voyage/evidence",
+      "url": "/app/app_17h4dw5jwdg/voyage/evidence",
+      "overflow": false,
+      "explanation": "所学有迹可循 · 回看作答、反馈与学习记录。",
+      "text": "归港\n星槎\n星图\n舱居\n行迹\n问翾\n配置 AI\n同步\n所学有迹可循 · 回看作答、反馈与学习记录。\n学习记录与依据\n探索回顾\n暂无学习记录与依据\n继续学习星球查看二叉树示例与历史记录\n全部奖励记录\n\n暂无奖励记录。\n\n游客模式",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/guide",
+      "url": "/app/app_17h4dw5jwdg/guide",
+      "overflow": false,
+      "explanation": "",
+      "text": "跳到使用指南\n瀛寰介绍\n返回学习空间\n翾的同行手册\n瀛寰使用指南\n\n循此启程 · 选主题、读资料、做练习，留下所思。\n\n从这里开始\n返回学习空间\n故事与功能\n首次上手\n功能地图\n保存与账号\n连接 AI\n常见问题\n\n瀛寰（yíng huán），意指天下、世界。《庄子·知北游》有道：“天地有大美而不言。",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "guideSharesStory": true
+    },
+    {
+      "typingMode": true,
+      "singleParagraph": true
+    },
+    {
+      "typingMode": true,
+      "fullTextButtonWorks": true
+    }
+  ],
+  "errors": []
+}

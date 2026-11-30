@@ -1,5 +1,9 @@
 # 瀛寰交付状态与历史设计归档
 
+## 2026-11-30 翾、九段故事与星槎新图
+
+当前已发布 **4.7.2-story-rc1 / Android code 44**。伙伴名为翾（xuān）；九段故事在首次介绍时注明生僻字读音、讲清典故，以段内加粗着色标重点，使用指南可随时重温。星槎使用木筏渡天河的新图。[本轮记录](validation/xuan-story-release-2026-11-30.md)与[完整故事](design/yinghuan-xuan-story.md)。以下版本保留历史状态。
+
 ## 2026-11-30 半古半今与全应用文字
 
 当前已发布 **4.7.1-story-rc1 / Android code 43**。故事以典籍原句起笔，短句半古半今；操作、失败与保存说明清楚直接，重点加粗着色，详细典据按需展开。覆盖 Web 与 Android 自有文字，用户内容保持原样。[本轮记录](validation/story-copy-release-2026-11-30.md)与[表达规则](design/yinghuan-readable-language.md)。以下版本保留历史状态。
