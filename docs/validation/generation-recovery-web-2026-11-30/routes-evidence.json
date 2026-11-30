@@ -1,0 +1,90 @@
+{
+  "mode": "Isolated local Web + synthetic failure routing, no model or production writes",
+  "screens": [
+    "network-turbulence-mobile.png",
+    "configuration-action-mobile.png",
+    "login-action-mobile.png"
+  ],
+  "externalBlocked": [],
+  "editedInputIsNotOverwrittenByFailureSnapshot": true,
+  "noClarificationPromiseForAccessOrConfiguration": true,
+  "success": true,
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-reports"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-reports"
+    },
+    {
+      "method": "POST",
+      "path": "/api/learning/v1/planets/generate",
+      "body": {
+        "subject": "飞盘",
+        "level": "初学者",
+        "goal": "",
+        "contextMode": "auto",
+        "questionCount": 12,
+        "generateArtwork": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/learning/v1/planets/generate",
+      "body": {
+        "subject": "飞盘",
+        "level": "初学者",
+        "goal": "",
+        "contextMode": "auto",
+        "questionCount": 12,
+        "generateArtwork": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/learning/v1/planets/generate",
+      "body": {
+        "subject": "飞盘",
+        "level": "初学者",
+        "goal": "",
+        "contextMode": "auto",
+        "questionCount": 12,
+        "generateArtwork": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/learning/v1/planets/generate",
+      "body": {
+        "subject": "飞盘",
+        "level": "初学者",
+        "goal": "",
+        "contextMode": "auto",
+        "questionCount": 12,
+        "generateArtwork": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/learning/v1/planets/generate",
+      "body": {
+        "subject": "掷准飞盘",
+        "level": "初学者",
+        "goal": "",
+        "contextMode": "auto",
+        "questionCount": 12,
+        "generateArtwork": true
+      }
+    }
+  ]
+}

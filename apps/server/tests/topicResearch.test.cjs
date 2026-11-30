@@ -72,3 +72,40 @@ test('one substantial excerpt remains a narrow uncorroborated candidate, never a
 test('cancellation during fallback ends the bounded search without a fourth call',async()=>{
  const c=new AbortController();let calls=0;const work=researchTopic(input,c.signal,async()=>{if(++calls===3){c.abort();return new Promise(()=>{});}return{results:[]};});await assert.rejects(work);assert.equal(calls,3);
 });
+
+test('recovery uses clarification in real queries and requires every exact anchored page with a snippet',async()=>{
+ const anchors=['https://rules.example.org/2026/ultimate/#travel','https://rules.example.org/beach'];
+ const recovery={clarification:'只看团队项目的本赛季正式规则',anchorUrls:anchors};
+ const calls=[],matching=[{title:'实际规则页',url:'https://rules.example.org/2026/ultimate',summary:'实际规则摘录仅用于合成匹配验证，不是权威认证。'},{title:'实际另一规则页',url:anchors[1],summary:'另一条实际搜索摘录，保留项目与版本适用范围。'}];
+ const result=await researchTopic({...input,subject:'飞盘',recovery},undefined,async query=>{calls.push(query);return{results:[...rows,...matching]};});
+ assert.equal(calls.length,3);assert.ok(calls[0].includes(recovery.clarification));assert.equal(result.status,'grounded');assert.deepEqual(result.sources.slice(0,2).map(s=>s.url),matching.map(s=>s.url));
+ assert.match(result.intent,/不是权威证据/);assert.ok(result.sources.every(s=>s.snippet));
+ for(const replacement of [{...matching[0],url:'https://rules.example.org/2026/other'},{...matching[0],summary:''}]){
+  let count=0;const missing=await researchTopic({...input,subject:'飞盘',recovery},undefined,async()=>{count++;return{results:[...rows,replacement,matching[1]]};});
+  assert.equal(count,3);assert.equal(missing.status,'insufficient');assert.match(missing.summary,/未被本次搜索命中原页面/);assert.ok(!missing.sources.some(s=>s.url==='https://rules.example.org/2026/ultimate'));
+ }
+});
+
+test('three anchors are bounded to four searches, precede broad results and never invoke a fallback',async()=>{
+ const anchorUrls=[1,2,3].map(i=>'https://rules.example.org/section/'+i),matching=anchorUrls.map((url,i)=>({title:'已命中规则'+i,url,summary:'一条真实返回的合成检索摘录，不是模型生成的网站。'}));
+ let count=0;const result=await researchTopic({...input,recovery:{clarification:'',anchorUrls}},undefined,async()=>{count++;return{results:[...Array.from({length:12},(_,i)=>({...rows[0],url:'https://wide.example.org/'+i})),...matching]};});
+ assert.equal(count,4);assert.equal(result.sources.length,10);assert.deepEqual(result.sources.slice(0,3).map(s=>s.url),anchorUrls);assert.equal(result.status,'grounded');
+ count=0;const empty=await researchTopic({...input,recovery:{clarification:'',anchorUrls}},undefined,async()=>{count++;return{results:[]};});assert.equal(count,4);assert.equal(empty.status,'insufficient');
+});
+
+test('recovery preserves automatic internet meanings and safe anchor normalization excludes private URLs',()=>{
+ const {normalizeResearchAnchor}=require('../src/learning/topicResearch');
+ const query=topicQueries({...input,subject:'奶龙学',recovery:{clarification:'希望了解社群二创语境，不把二创当原作设定',anchorUrls:[]}});
+ assert.match(query.intent,/网络流行语/);assert.ok(query.queries.some(q=>q.includes('社群二创')));
+ for(const url of ['http://localhost/path','http://127.0.0.1/','https://user:secret@example.org/a','file:///a','https://private.invalid/a','https://private.internal/a'])assert.equal(normalizeResearchAnchor(url),undefined);
+ assert.equal(normalizeResearchAnchor('https://EXAMPLE.org/rule/#section'),'https://example.org/rule');
+});
+
+test('anchor searches retain proven transport or authorization failures without inventing missing-content causes',async()=>{
+ const recovery={clarification:'',anchorUrls:['https://example.org/rules']};
+ for(const [error,code]of [[{code:'ECONNRESET',message:'private'},'NETWORK'],[{status:403,message:'private'},'PROVIDER_AUTH']]){
+  let count=0;const result=await researchTopic({...input,recovery},undefined,async()=>{count++;throw error;});
+  assert.equal(count,2);assert.equal(result.status,'unavailable');assert.equal(result.failure.code,code);assert.ok(!JSON.stringify(result).includes('private'));
+ }
+ const completed=await researchTopic({...input,recovery},undefined,async()=>({results:rows}));assert.equal(completed.status,'insufficient');assert.equal(completed.failure,undefined);
+});

@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 export const app: (req: Request, res: Response, next: () => void) => void;
 export const publicGenerationError:(error:unknown,stage?:'research'|'compose'|'review'|'visual_prepare'|'artwork'|'finalize',fallbackCode?:string)=>Error&{code:string;status:number;failure:{code:string;stage?:string;message:string;suggestion:string;retryable:boolean;category:string}};
-export type NativePlanetInput = {subject:string;level:string;goal:string;contextMode:'auto'|'general'|'internet_culture';questionCount:6|12|18;previousOutput?:string;validationFeedback?:string;research:{status:'grounded'|'insufficient'|'unavailable';intent:string;sources:{id:string;title:string;url:string;snippet:string;publishedAt?:string}[];searchedAt:string;queries:string[];summary?:string}};
+export type NativePlanetInput = {subject:string;level:string;goal:string;contextMode:'auto'|'general'|'internet_culture';questionCount:6|12|18;recovery?:{clarification:string;anchorUrls:string[]};previousOutput?:string;validationFeedback?:string;research:{status:'grounded'|'insufficient'|'unavailable';intent:string;sources:{id:string;title:string;url:string;snippet:string;publishedAt?:string}[];searchedAt:string;queries:string[];summary?:string}};
 export const registerLearningPlanetGenerator: (generator: (input: NativePlanetInput, signal: AbortSignal) => Promise<unknown>) => void;
 export const registerLearningQuestionGenerator: (generator: (input:NativePlanetInput & {lesson:string;question:unknown;instruction:string}, signal:AbortSignal)=>Promise<unknown>)=>void;
 export type NativePlanetDiagramTone='ink'|'mint'|'gold'|'paper';

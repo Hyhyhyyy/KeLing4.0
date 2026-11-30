@@ -8,7 +8,10 @@ import type { ModelCredentials } from './modelAccess';
 export type { PlanetDraft, PlanetRecord, PlanetFeedback, PlanetResponse, PlanetWorkProgress } from '@keling/shared';
 export interface PlanetProvider { id: string; name: string; chatModels: string[]; configured: boolean }
 export interface PlanetGeneration { draft: PlanetDraft; draftToken: string; warnings?: GenerationFailure[] }
-export interface PlanetInput { subject: string; level?: string; goal?: string; contextMode?: 'auto'|'general'|'internet_culture'; questionCount?: 6|12|18; generateArtwork?:boolean; model?: string; providerId?: string; credentials?: ModelCredentials }
+export interface PlanetRecoveryInput { clarification: string; anchorUrls: string[] }
+export interface PlanetInput { subject: string; level?: string; goal?: string; contextMode?: 'auto'|'general'|'internet_culture'; questionCount?: 6|12|18; generateArtwork?:boolean; model?: string; providerId?: string; credentials?: ModelCredentials; recovery?: PlanetRecoveryInput }
+export interface PlanetReportContext { subject: string; level: string; goal: string; contextMode: 'auto'|'general'|'internet_culture'; questionCount: 6|12|18; recovery?: PlanetRecoveryInput }
+export interface PlanetGenerationReport extends PlanetReportContext { id: string; failure: GenerationFailure; createdAt: string; status: 'recorded' }
 export type PlanetProgressListener = (progress: PlanetWorkProgress) => void;
 const planetListeners = new Set<() => void>();
 let pendingList: { scope: string; promise: Promise<PlanetRecord[]> } | undefined;
@@ -21,28 +24,86 @@ const guestConfirmations = new Map<string, { fingerprint: string; planetId: stri
 const pendingConfirmations = new Map<string, {fingerprint:string; promise:Promise<PlanetRecord>}>();
 const guestAnswers = new Map<string, {fingerprint:string; result:{planet:PlanetRecord;feedback:PlanetFeedback}}>();
 let confirmationQueue: Promise<unknown> = Promise.resolve();
-subscribeGuestSession(() => { guestPlanets.clear(); guestDraftTokens.clear(); guestConfirmations.clear(); pendingConfirmations.clear(); guestAnswers.clear(); confirmationQueue=Promise.resolve(); notifyPlanetChanges(); });
+let guestReportKey: string | undefined;
+subscribeGuestSession(() => { guestReportKey=undefined; guestPlanets.clear(); guestDraftTokens.clear(); guestConfirmations.clear(); pendingConfirmations.clear(); guestAnswers.clear(); confirmationQueue=Promise.resolve(); notifyPlanetChanges(); });
 const scope = () => getGuestSessionId() || `account:${localStorage.getItem('token') || ''}`;
 function assertScope(expected: string) { if (scope() !== expected) throw new Error('学习空间已切换，请重新打开星球。'); }
-const clientTimeoutError=()=>new Error('本次等待已超时，请稍后查看结果。');
+const clientTimeoutError=()=>failureError({code:'CLIENT_TIMEOUT'});
 function failureError(payload:unknown):Error {
   const object=payload&&typeof payload==='object'?payload as Record<string,unknown>:{};
   const detail=object.failure&&typeof object.failure==='object'?object.failure as Record<string,unknown>:undefined;
   const structured=typeof detail?.code==='string';
-  if(!structured&&object.code==='UNAUTHORIZED')return new Error('登录已失效，请重新登录。');
+  if(!structured&&object.code==='UNAUTHORIZED')return Object.assign(new Error('登录已失效，请重新登录。'),{code:'AUTH_REQUIRED',failure:readGenerationFailure({code:'AUTH_REQUIRED'})});
   const failure=readGenerationFailure(!structured&&object.code==='INSUFFICIENT_RESEARCH'?{...object,code:'RESEARCH_INSUFFICIENT'}:payload);
   return Object.assign(new Error(generationFailureText(failure)),{code:failure.code,failure});
 }
 export function planetError(error: unknown): string { return error instanceof Error ? error.message : '操作未完成，请重试。'; }
+export function planetFailure(error: unknown): GenerationFailure { return readGenerationFailure(error); }
+/** Browser-side input guard only. The server independently validates URLs and searches their contents. */
+export function normalizePlanetRecovery(value: PlanetRecoveryInput): PlanetRecoveryInput {
+  const clarification=value.clarification.trim();
+  if(clarification.length>1200)throw new Error('补充语境最多 1200 字，请精简后再试。');
+  if(value.anchorUrls.length>3)throw new Error('资料链接最多 3 条。');
+  const anchorUrls=[...new Set(value.anchorUrls.map(raw=>{
+    let normalized:string;
+    try {
+      const url=new URL(raw.trim()),host=url.hostname.toLowerCase();
+      if(!['http:','https:'].includes(url.protocol)||url.username||url.password||!host.includes('.')||host.endsWith('.')||/^[\d.]+$/.test(host)||host.includes(':')||/(^|\.)(localhost|local|internal|lan|home|test|invalid|example|onion)$/.test(host))throw new Error();
+      url.hash='';url.pathname=url.pathname.replace(/\/+$/,'')||'/';normalized=url.href;
+    }catch{throw new Error('请填写公开网页的完整 http 或 https 链接，不支持本机、内网或带登录信息的地址。');}
+    if(normalized.length>300)throw new Error('每条资料链接最多 300 字符，请改用较短的公开页面地址。');
+    return normalized;
+  }))];
+  return {clarification,anchorUrls};
+}
+export interface RecoveryFields { meaning: string; learning: string; links: string }
+export const emptyRecoveryFields:RecoveryFields={meaning:'',learning:'',links:''};
+export function recoveryFromFields(fields:RecoveryFields):PlanetRecoveryInput|undefined {
+  const meaning=fields.meaning.trim(),learning=fields.learning.trim();
+  const clarification=[meaning&&`主题含义：${meaning}`,learning&&`想学内容：${learning}`].filter(Boolean).join('\n');
+  const anchorUrls=fields.links.split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
+  return clarification||anchorUrls.length?normalizePlanetRecovery({clarification,anchorUrls}):undefined;
+}
+export function recoveryFieldsFromInput(input?:PlanetRecoveryInput):RecoveryFields {
+  if(!input)return {...emptyRecoveryFields};
+  if(input.clarification.startsWith('想学内容：'))return {meaning:'',learning:input.clarification.slice(5),links:input.anchorUrls.join('\n')};
+  const match=input.clarification.match(/^主题含义：([^]*?)(?:\n想学内容：([^]*))?$/);
+  return {meaning:match?match[1]:input.clarification,learning:match?.[2]||'',links:input.anchorUrls.join('\n')};
+}
+export function recoveryRoute(failure:GenerationFailure) {
+  if(failure.code==='AUTH_REQUIRED')return {title:'确认探索者身份',action:'登录后重试',message:'先登录，再重新开启这次探索。',target:'login',expand:false};
+  if(['configuration','access'].includes(failure.category))return {title:'检查航线连接',action:'调整模型后重试',message:'请检查当前所选模型与连接权限。',target:'model',expand:false};
+  if(['not_found','input','conflict'].includes(failure.category))return {title:'核对探索设置',action:'核对输入后重试',message:'回到探索表单，核对主题与当前设置。',target:'input',expand:false};
+  if(['timeout','network','rate_limit'].includes(failure.category)||failure.code==='RESEARCH_UNAVAILABLE')return {title:'遇见星际乱流',action:'继续搜索',message:'调整航线，再找一条可用的线索。',target:'',expand:false};
+  if(failure.category==='review'||failure.code==='CONTENT_REVIEW_INVALID')return {title:'穿过乱星磁暴',action:'校准锚点，重新搜索',message:'用明确的语境与资料，校准这次探索。',target:'',expand:true};
+  return {title:'抵达黑洞边界',action:'补充语境，重新探索',message:'把问题说得更具体，让星芽重新寻找入口。',target:'',expand:true};
+}
+
+function reportHeaders():Record<string,string> {
+  if(!getGuestSessionId())return {};
+  guestReportKey??=crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-','');
+  return {'X-Planet-Report-Key':guestReportKey};
+}
+/** Explicit allowlist: model credentials and arbitrary error strings never enter a support record. */
+function reportContext(input: PlanetReportContext): PlanetReportContext {
+  return {subject:input.subject.trim(),level:input.level.trim(),goal:input.goal.trim(),contextMode:input.contextMode,questionCount:input.questionCount,...(input.recovery?{recovery:normalizePlanetRecovery(input.recovery)}:{})};
+}
+function readReport(value:unknown):PlanetGenerationReport {
+  if(!value||typeof value!=='object')throw new Error('待探索记录无法读取，请重新读取。');
+  const x=value as Record<string,unknown>;
+  if(typeof x.id!=='string'||!x.id||typeof x.subject!=='string'||!x.subject||typeof x.level!=='string'||typeof x.goal!=='string'||!['auto','general','internet_culture'].includes(String(x.contextMode))||![6,12,18].includes(Number(x.questionCount))||typeof x.createdAt!=='string'||!Number.isFinite(Date.parse(x.createdAt))||x.status!=='recorded')throw new Error('待探索记录无法读取，请重新读取。');
+  if(x.recovery&&(!(typeof x.recovery==='object')||!('clarification' in x.recovery)||typeof x.recovery.clarification!=='string'||!('anchorUrls'in x.recovery)||!Array.isArray(x.recovery.anchorUrls)||!x.recovery.anchorUrls.every(url=>typeof url==='string')))throw new Error('待探索记录中的补充资料无法读取。');
+  return {...reportContext(x as unknown as PlanetReportContext),id:x.id,status:'recorded',createdAt:x.createdAt,failure:readGenerationFailure({failure:x.failure})};
+}
 async function request<T>(path: string, body?: unknown, signal?: AbortSignal, extraHeaders: Record<string,string> = {}): Promise<T> {
   const identity = scope(), guest = getGuestSessionId(), token = guest ? null : localStorage.getItem('token');
   let response: Response;
   try { response = await fetch(base + path, { method: body === undefined ? 'GET' : 'POST', headers: { ...hostingHeaders(), ...extraHeaders, 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, credentials: hostingCredentials, cache: 'no-store', redirect: 'error', signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(120000)]) : AbortSignal.timeout(120000), ...(body === undefined ? {} : { body: JSON.stringify(body) }) }); }
-  catch(error) { assertScope(identity); if(signal?.aborted)throw new Error('已停止等待。');if(error&&typeof error==='object'&&'name' in error&&error.name==='TimeoutError')throw clientTimeoutError();throw new Error('网络请求未能完成，请检查连接后重试。'); }
+  catch(error) { assertScope(identity); if(signal?.aborted)throw new Error('已停止等待。');if(error&&typeof error==='object'&&'name' in error&&error.name==='TimeoutError')throw clientTimeoutError();throw failureError({code:'CLIENT_NETWORK'}); }
   const data = await response.json().catch(() => null);
   assertScope(identity);
   if (!response.ok) {
-    if(response.status===401&&typeof data?.code!=='string'&&typeof data?.failure?.code!=='string')throw new Error('登录状态未获验证，请重新登录后再试。');
+    if(response.status===401&&typeof data?.code!=='string'&&typeof data?.failure?.code!=='string')throw Object.assign(new Error('登录状态未获验证，请重新登录后再试。'),{code:'AUTH_REQUIRED',failure:readGenerationFailure({code:'AUTH_REQUIRED'})});
     throw failureError(data);
   }
   if (!data) throw new Error('星球响应无法读取，请重试。');
@@ -69,11 +130,21 @@ async function regeneration(path:string,body:unknown,signal?:AbortSignal,onProgr
 }
 export const planetAPI = {
   catalog: (signal?: AbortSignal) => request<{ providers: PlanetProvider[] }>('/catalog', undefined, signal),
+  async generationReports(signal?:AbortSignal):Promise<PlanetGenerationReport[]> {
+    const result=await request<{reports:unknown[]}>('/generation-reports',undefined,signal,reportHeaders());
+    if(!Array.isArray(result.reports))throw new Error('待探索记录无法读取，请重新读取。');
+    return result.reports.map(readReport);
+  },
+  async reportGeneration(input:PlanetReportContext,failure:GenerationFailure,clientRequestId:string,signal?:AbortSignal):Promise<PlanetGenerationReport> {
+    const safe=readGenerationFailure({failure});
+    const result=await request<{report:unknown}>('/generation-reports',{...reportContext(input),clientRequestId,failure:{code:safe.code,...(safe.stage?{stage:safe.stage}:{}),...(safe.reasons?{reasons:safe.reasons}:{})}},signal,reportHeaders());
+    return readReport(result.report);
+  },
   async generate(input: PlanetInput, signal?: AbortSignal, onProgress?:PlanetProgressListener):Promise<PlanetGeneration> {
     const identity=scope(),deadline=AbortSignal.timeout(600000),active=signal?AbortSignal.any([signal,deadline]):deadline;
     try {
       const report=progressReporter(onProgress);
-      let result=await request<PlanetGeneration|GenerationJob>('/generate',input,active);report(result);
+      let result=await request<PlanetGeneration|GenerationJob>('/generate',{...input,...(input.recovery?{recovery:normalizePlanetRecovery(input.recovery)}:{})},active);report(result);
       if('jobId' in result){
         const {jobId,jobToken}=result;
         while('status' in result&&result.status==='RUNNING'){

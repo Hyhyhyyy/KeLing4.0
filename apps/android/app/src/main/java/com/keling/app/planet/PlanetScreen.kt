@@ -46,6 +46,10 @@ private enum class PlanetPhase(val label: String) { LEARN("学习"), PRACTICE("�
     val answerStateHolder = rememberSaveableStateHolder()
     val planetListState = rememberLazyListState()
     var reflection by remember(vm) { mutableStateOf("") }
+    LaunchedEffect(state.formRestore?.revision) { state.formRestore?.attempt?.let {
+        subject = it.subject; level = it.level; goal = it.goal; contextMode = it.contextMode; questionCount = it.questionCount; generateArtwork = it.generateArtwork
+        ownModel = false; story = false; planetListState.scrollToItem(0)
+    } }
     LaunchedEffect(state.loading) { if (!state.loading && state.planets.isNotEmpty()) story = false }
     LaunchedEffect(state.providers) { if (state.providers.none { it.id == providerId }) { providerId = state.providers.firstOrNull()?.id.orEmpty(); model = state.providers.firstOrNull()?.chatModels?.firstOrNull().orEmpty() } }
     LaunchedEffect(state.current?.id) { regionId = state.current?.draft?.regions?.firstOrNull()?.id; reflection = ""; phase = PlanetPhase.LEARN; tutorQuestionId = null }
@@ -62,7 +66,12 @@ private enum class PlanetPhase(val label: String) { LEARN("学习"), PRACTICE("�
         if ((state.loading || state.busy) && state.generationKind == null) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (state.generationKind != null && (state.busy || state.error != null)) PlanetWorkPanel(state.generationKind!!, state.generationProgress, state.busy, vm::cancelGeneration)
         LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp), state = planetListState, contentPadding = PaddingValues(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            state.error?.let { item { if (state.generationFailure != null) GenerationFailureCard(state.generationFailure!!, generation = state.generationKind != null) else Text(it, color = MaterialTheme.colorScheme.error) } }
+            state.error?.let { item {
+                if (state.generationKind == "planet" && state.generationFailure != null && state.generationAttempt != null)
+                    PlanetRecoveryPanel(state, vm::editRecovery, { vm.retryGeneration(ownModel, providerId, model) }, vm::recordFailedGeneration) { ownModel = true; configure = true }
+                else if (state.generationFailure != null) GenerationFailureCard(state.generationFailure!!, generation = state.generationKind != null)
+                else Text(it, color = MaterialTheme.colorScheme.error)
+            } }
             state.generationWarnings.forEach { failure -> item { GenerationFailureCard(failure, warning = true) } }
             state.notice?.let { item { Text(it, color = MaterialTheme.colorScheme.primary) } }
             when {
@@ -187,6 +196,9 @@ private enum class PlanetPhase(val label: String) { LEARN("学习"), PRACTICE("�
                         StellarSelect("探索语境", contextMode, listOf("auto" to "综合辨析", "general" to "通识与原义", "internet_culture" to "网络文化与流行用法"), !state.busy) { contextMode = it }
                         OutlinedTextField(level, { level = it.take(80) }, label = { Text("当前基础（选填）") }, enabled = !state.busy, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(goal, { goal = it.take(300) }, label = { Text("这次想学会什么（选填）") }, enabled = !state.busy, modifier = Modifier.fillMaxWidth())
+                        if (state.generationFailure == null && (state.recoveryForm != PlanetRecoveryForm() || state.formRestore != null)) {
+                            PlanetRecoveryEditor(subject, state.recoveryForm, !state.busy && !state.reportBusy, vm::editRecovery)
+                        }
                         StellarSelect("探索题量", questionCount.toString(), listOf("6" to "6 题 · 轻探索", "12" to "12 题 · 标准航程", "18" to "18 题 · 深入探索"), !state.busy) { questionCount = it.toInt() }
                         Row(verticalAlignment = Alignment.CenterVertically) { Switch(generateArtwork, { generateArtwork = it }, enabled = !state.busy); Text("生成专属星球形象", Modifier.padding(start = 8.dp)) }
                         Row(verticalAlignment = Alignment.CenterVertically) { Switch(ownModel, { ownModel = it }, enabled = !state.busy); Text("使用自己的模型", Modifier.padding(start = 8.dp)) }
@@ -201,9 +213,14 @@ private enum class PlanetPhase(val label: String) { LEARN("学习"), PRACTICE("�
                                 if (models.isNotEmpty()) StellarSelect("模型", model, models.map { it to it }, !state.busy) { model = it }
                             }
                         }
-                        StellarActionButton(if (state.busy) "请稍候…" else "生成我的学习星球", { vm.generate(subject, level, goal, ownModel, providerId, model, contextMode, questionCount, generateArtwork) }, Modifier.fillMaxWidth(), !state.busy && subject.isNotBlank())
+                        StellarActionButton(if (state.busy) "请稍候…" else "生成我的学习星球", { vm.generate(subject, level, goal, ownModel, providerId, model, contextMode, questionCount, generateArtwork) }, Modifier.fillMaxWidth(), !state.busy && !state.reportBusy && subject.isNotBlank())
                         if (!guest) Text("确认后保存到账号", style = MaterialTheme.typography.bodySmall)
                     } } }
+                    if (state.reports.isNotEmpty()) {
+                        item { StellarSectionTitle("待探索记录", motif = 4) }
+                        items(state.reports, key = { "report:${it.id}" }) { report -> PlanetReportCard(report, !state.busy && !state.reportBusy) { vm.restoreReport(report) } }
+                    }
+                    if (state.generationFailure == null) state.reportError?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
                     items(state.planets, key = { it.id }) { planet -> Card(onClick = { if (!state.busy) vm.open(planet.id) }) {
                         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             GeneratedPlanetArt(planet.draft, Modifier.size(80.dp), null)

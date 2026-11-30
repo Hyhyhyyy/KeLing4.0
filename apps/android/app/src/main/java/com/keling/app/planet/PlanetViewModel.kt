@@ -8,7 +8,10 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import java.util.UUID
 
-data class PlanetUiState(val planets: List<PlanetRecord> = emptyList(), val providers: List<PlanetProvider> = emptyList(), val current: PlanetRecord? = null, val generated: GeneratedPlanet? = null, val busy: Boolean = false, val loading: Boolean = true, val error: String? = null, val notice: String? = null, val feedback: Map<String, PlanetFeedback> = emptyMap(), val catalogError: String? = null, val generationKind: String? = null, val generationProgress: PlanetWorkProgress? = null, val generationFailure: GenerationFailure? = null, val generationWarnings: List<GenerationFailure> = emptyList())
+data class PlanetUiState(val planets: List<PlanetRecord> = emptyList(), val providers: List<PlanetProvider> = emptyList(), val current: PlanetRecord? = null, val generated: GeneratedPlanet? = null, val busy: Boolean = false, val loading: Boolean = true, val error: String? = null, val notice: String? = null, val feedback: Map<String, PlanetFeedback> = emptyMap(), val catalogError: String? = null, val generationKind: String? = null, val generationProgress: PlanetWorkProgress? = null, val generationFailure: GenerationFailure? = null, val generationWarnings: List<GenerationFailure> = emptyList(),
+    val generationAttempt: PlanetGenerationAttempt? = null, val recoveryForm: PlanetRecoveryForm = PlanetRecoveryForm(),
+    val reports: List<PlanetGenerationReport> = emptyList(), val reportBusy: Boolean = false, val reportError: String? = null,
+    val recordedReport: PlanetGenerationReport? = null, val formRestore: PlanetFormRestore? = null)
 class PlanetViewModel(val token: String, private val api: PlanetApi = PlanetApi(token)) : ViewModel() {
     var prologueSeen = false
     private val mutable = MutableStateFlow(PlanetUiState()); val state = mutable.asStateFlow()
@@ -22,10 +25,13 @@ class PlanetViewModel(val token: String, private val api: PlanetApi = PlanetApi(
     private var draftRequestId = UUID.randomUUID().toString()
     private val answerReceipts = mutableMapOf<String, String>()
     private val regenerationReceipts = mutableMapOf<String, String>()
+    private val reportReceipts = mutableMapOf<PlanetGenerationReportInput, String>()
+    private var reportJob: Job? = null
+    private var restoreRevision = 0L
     init { refresh() }
     private fun update(block: (PlanetUiState) -> PlanetUiState) { if (!closed) mutable.update(block) }
     private fun action(generationKind: String? = null, block: suspend () -> Unit) {
-        if (closed || mutable.value.busy) return
+        if (closed || mutable.value.busy || mutable.value.reportBusy) return
         val version = ++actionVersion
         update { it.copy(busy = true, error = null, notice = null, generationKind = generationKind, generationProgress = null, generationFailure = null, generationWarnings = if (generationKind != null) emptyList() else it.generationWarnings) }
         job = viewModelScope.launch {
@@ -60,16 +66,59 @@ class PlanetViewModel(val token: String, private val api: PlanetApi = PlanetApi(
         val planets = api.list(); update { before -> before.copy(planets = planets.planets, current = before.current?.let { p -> planets.planets.find { it.id == p.id } }) }
         try { val catalog = api.catalog(); update { it.copy(providers = catalog.providers, catalogError = null) } }
         catch (e: CancellationException) { throw e } catch (_: Exception) { update { it.copy(catalogError = "暂时无法读取模型目录，可配置自己的模型") } }
+        try { val reports = api.generationReports(); update { it.copy(reports = reports, reportError = null) } }
+        catch (e: CancellationException) { throw e } catch (_: Exception) { update { it.copy(reportError = "待探索记录暂未读取，可刷新重试") } }
     }
-    fun generate(subject: String, level: String, goal: String, ownModel: Boolean, providerId: String, model: String, contextMode: String = "auto", questionCount: Int = 12, generateArtwork: Boolean = true) = action("planet") {
+    fun generate(subject: String, level: String, goal: String, ownModel: Boolean, providerId: String, model: String, contextMode: String = "auto", questionCount: Int = 12, generateArtwork: Boolean = true) {
+        val attempt = PlanetGenerationAttempt(subject.trim(), level.trim().ifBlank { "入门" }, goal.trim(), contextMode, questionCount, generateArtwork, ownModel, providerId, model)
+        generateAttempt(attempt)
+    }
+    fun retryGeneration(ownModel: Boolean? = null, providerId: String? = null, model: String? = null) {
+        mutable.value.generationAttempt?.let { generateAttempt(it.copy(ownModel = ownModel ?: it.ownModel, providerId = providerId ?: it.providerId, model = model ?: it.model)) }
+    }
+    private fun generateAttempt(attempt: PlanetGenerationAttempt) {
+        val recovery = try { mutable.value.recoveryForm.input() } catch (e: IllegalArgumentException) { update { it.copy(reportError = e.message) }; return }
+        action("planet") {
+        update { it.copy(generationAttempt = attempt, recordedReport = null, reportError = null) }
         val version = actionVersion
         val accessState = access.state.value
-        if (ownModel) require(accessState.apiKey.isNotBlank() && accessState.model.isNotBlank()) { "请先配置模型" }
-        val result = api.generate(GeneratePlanetInput(subject.trim(), level.trim().ifBlank { "入门" }, goal.trim(),
-            if (ownModel) accessState.model else model.ifBlank { null },
-            if (ownModel) accessState.providerId else providerId.ifBlank { null },
-            if (ownModel) AccessCredentials(accessState.providerId, accessState.apiKey, accessState.baseUrl.ifBlank { null }) else null, contextMode, questionCount, generateArtwork)) { progress(version, it) }
+        if (attempt.ownModel && (accessState.apiKey.isBlank() || accessState.model.isBlank())) {
+            val failure = generationFailure("NOT_CONFIGURED")
+            throw ApiException(400, generationFailureText(failure), failure.code, failure)
+        }
+        val result = api.generate(GeneratePlanetInput(attempt.subject, attempt.level, attempt.goal,
+            if (attempt.ownModel) accessState.model else attempt.model.ifBlank { null },
+            if (attempt.ownModel) accessState.providerId else attempt.providerId.ifBlank { null },
+            if (attempt.ownModel) AccessCredentials(accessState.providerId, accessState.apiKey, accessState.baseUrl.ifBlank { null }) else null, attempt.contextMode, attempt.questionCount, attempt.generateArtwork, recovery)) { progress(version, it) }
         draftRequestId = UUID.randomUUID().toString(); update { it.copy(generated = result, current = null, generationWarnings = result.warnings) }
+        }
+    }
+    fun editRecovery(value: PlanetRecoveryForm) {
+        if (!mutable.value.busy && !mutable.value.reportBusy) update { it.copy(recoveryForm = value.copy(clarification = value.clarification.take(1200), anchorText = value.anchorText.take(6200)), reportError = null, recordedReport = null) }
+    }
+    fun restoreReport(report: PlanetGenerationReport) {
+        if (mutable.value.busy || mutable.value.reportBusy || report.status != "recorded") return
+        val attempt = PlanetGenerationAttempt(report.subject, report.level, report.goal, report.contextMode, report.questionCount)
+        update { it.copy(current = null, generated = null, generationKind = null, generationProgress = null, generationFailure = null, error = null, notice = null,
+            generationAttempt = attempt, recoveryForm = PlanetRecoveryForm.from(report.recovery), recordedReport = null, reportError = null, formRestore = PlanetFormRestore(++restoreRevision, attempt)) }
+    }
+    fun recordFailedGeneration() {
+        val before = mutable.value
+        val attempt = before.generationAttempt ?: return
+        val failure = before.generationFailure ?: return
+        if (closed || before.busy || before.reportBusy || before.generationKind != "planet") return
+        val recovery = try { before.recoveryForm.input() } catch (e: IllegalArgumentException) { update { it.copy(reportError = e.message) }; return }
+        val signature = PlanetGenerationReportInput("", attempt.subject, attempt.level, attempt.goal, attempt.contextMode, attempt.questionCount, PlanetReportedFailure.from(failure), recovery)
+        val requestId = reportReceipts.getOrPut(signature) { UUID.randomUUID().toString() }
+        update { it.copy(reportBusy = true, reportError = null) }
+        reportJob = viewModelScope.launch {
+            try {
+                val report = api.recordGenerationReport(signature.copy(clientRequestId = requestId))
+                update { it.copy(recordedReport = report, reports = listOf(report) + it.reports.filterNot { old -> old.id == report.id }) }
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) { update { it.copy(reportError = "尚未确认记录成功，输入已保留，请重试") } }
+            finally { update { it.copy(reportBusy = false) } }
+        }
     }
     fun confirm() { val generated = mutable.value.generated ?: return; action {
         val record = api.confirm(generated, draftRequestId); update { it.copy(generated = null, current = record, planets = it.planets.filterNot { old -> old.id == record.id } + record) }
@@ -113,6 +162,6 @@ class PlanetViewModel(val token: String, private val api: PlanetApi = PlanetApi(
         update { it.copy(notice = "已加入学习任务") }
     } }
     fun cancelGeneration() { actionVersion++; job?.cancel(); update { it.copy(busy = false, loading = false, generationKind = null, generationProgress = null) } }
-    fun shutdown() { closed = true; job?.cancel(); tutor.close(); teachback.close(); viewModelScope.cancel(); if (guestWorkspace == null) access.close() }
+    fun shutdown() { closed = true; job?.cancel(); reportJob?.cancel(); reportReceipts.clear(); tutor.close(); teachback.close(); viewModelScope.cancel(); if (guestWorkspace == null) access.close() }
     override fun onCleared() { shutdown() }
 }

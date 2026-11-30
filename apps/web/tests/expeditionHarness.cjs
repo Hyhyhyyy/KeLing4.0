@@ -13,7 +13,7 @@ export * from './src/services/learningProgress';
 export {fingerprintKnowledgeNode,studyTimerElapsed} from '@keling/shared';
 export * from './src/services/aiJobs';
 export * from './src/services/sampleCourse';
-export { planetAPI, subscribePlanetChanges } from './src/services/planets';
+export { planetAPI, subscribePlanetChanges, planetFailure, normalizePlanetRecovery, recoveryFromFields, recoveryFieldsFromInput, recoveryRoute } from './src/services/planets';
 export { teachbackAPI } from './src/services/teachback';
 export * from './src/services/teachingAttachments';
 export { journeyAPI } from './src/services/journey';

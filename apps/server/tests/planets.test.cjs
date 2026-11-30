@@ -118,15 +118,15 @@ test('visual preparation overlaps review, but rendering waits for passing review
  }finally{releaseReview?.();releaseDesign?.();releaseRender?.();await background;await db.agentRun.deleteMany({where:{id:job.jobId}});}
 }));
 
-test('content repair reuses matching visual context and invalidates changed meanings before rendering',async()=>{
+test('targeted question repair preserves unflagged meaning and reuses its visual preparation',async()=>{
  for(const changed of [false,true]){
   let generations=0,reviews=0,designs=0,renders=0;const subjects=[];
   registerLearningPlanetGenerator(async()=>{generations++;const body=content();if(changed&&generations===2)body.meaningAnalysis.overview='已修复的新语境。';return body;});
   registerPlanetContentReviewer(async draft=>{reviews++;const result=syntheticReview(draft);return reviews===1?addSyntheticIssue(result,'q1'):result;});
   registerPlanetVisualDesigner(async input=>{designs++;subjects.push(input.meaning);return {...visualDesign(),surface:input.meaning};});
   registerPlanetVisualReferenceCollector(async()=>[]);
-  registerPlanetArtworkGenerator(async input=>{renders++;assert.ok(input.includes(changed?'已修复的新语境。':'这里是合成语境分析。'));return 'https://example.org/final-context.png';});
-  const out=await generateNativePlanet({subject:'合成语境',generateArtwork:true},undefined,new AbortController().signal);assert.ok(out.draftToken);assert.equal(generations,2);assert.equal(reviews,2);assert.equal(renders,1);assert.ok(designs<=(changed?2:1));assert.equal(subjects.at(-1),changed?'已修复的新语境。':'这里是合成语境分析。');
+  registerPlanetArtworkGenerator(async input=>{renders++;assert.ok(input.includes('这里是合成语境分析。'));return 'https://example.org/final-context.png';});
+  const out=await generateNativePlanet({subject:'合成语境',generateArtwork:true},undefined,new AbortController().signal);assert.ok(out.draftToken);assert.equal(generations,2);assert.equal(reviews,2);assert.equal(renders,1);assert.ok(designs<=1);assert.equal(subjects.at(-1),'这里是合成语境分析。');
  }
 });
 
@@ -267,10 +267,10 @@ test('one content repair is reviewed again before a signed native preview is ret
  registerPlanetContentReviewer(async(draft,_signal,scope)=>{reviews++;const review=syntheticReview(draft,scope);return draft.regions[0].questions[0].prompt==='合成未核实断言'?addSyntheticIssue(review,'q1'):review;});
  const result=await generateNativePlanet({subject:'修复测试',generateArtwork:false},undefined,new AbortController().signal);assert.equal(generations,2);assert.equal(reviews,2);assert.equal(result.draft.regions[0].questions[0].prompt,'合成修复后的问题');assert.ok(result.draftToken);assert.equal(result.draft.reviewStatus,'UNREVIEWED');
 });
-test('structural repair consumes the same single repair budget as content repair',async()=>{
- let generations=0,reviews=0;registerLearningPlanetGenerator(async input=>{generations++;const body=content();if(generations===1)delete body.knowledgeGraph;else assert.match(input.validationFeedback,/结构校验/);return body;});
+test('structure and content each have one bounded repair under the same generation request',async()=>{
+ let generations=0,reviews=0;registerLearningPlanetGenerator(async input=>{generations++;const body=content();if(generations===1)delete body.knowledgeGraph;else if(generations===2)assert.match(input.validationFeedback,/结构校验/);else assert.match(input.validationFeedback,/SOURCE_SUPPORT_MISSING/);return body;});
  registerPlanetContentReviewer(async(draft,_signal,scope)=>{reviews++;return addSyntheticIssue(syntheticReview(draft,scope),'q1');});
- await assert.rejects(()=>generateNativePlanet({subject:'一次预算',generateArtwork:false},undefined,new AbortController().signal),e=>e.code==='CONTENT_REVIEW_FAILED');assert.equal(generations,2);assert.equal(reviews,1);
+ await assert.rejects(()=>generateNativePlanet({subject:'一次预算',generateArtwork:false},undefined,new AbortController().signal),e=>e.code==='CONTENT_REVIEW_FAILED');assert.equal(generations,3);assert.equal(reviews,2);
 });
 test('native generation without a reviewer fails closed instead of signing an unchecked draft',async()=>{
  let calls=0;registerLearningPlanetGenerator(async()=>{calls++;return content();});registerPlanetContentReviewer(undefined);

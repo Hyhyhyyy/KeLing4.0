@@ -38,6 +38,8 @@ export const generationReasonDefinitions = {
 export type GenerationFailureReason = keyof typeof generationReasonDefinitions;
 type Definition = [GenerationFailure['category'], string, string, boolean];
 const definitions: Record<string, Definition> = {
+  CLIENT_NETWORK: ['network', '本机暂时未能连接到星际中控，后台任务状态尚不能确认。', '恢复连接后可重新搜索。', true],
+  CLIENT_TIMEOUT: ['timeout', '本次等待已结束，尚不能确认后台任务是否完成。', '可稍后重新读取或重新搜索。', true],
   TIMEOUT: ['timeout', '这一步等待服务响应超时。', '请稍后重试；减少主题范围也可能缩短等待。', true],
   RATE_LIMITED: ['rate_limit', '当前请求过于频繁。', '请等正在进行的任务结束，稍后再试。', true],
   PROVIDER_LIMIT: ['rate_limit', '模型服务限制了这次请求。', '请稍后重试；持续出现时请检查服务限额。', true],

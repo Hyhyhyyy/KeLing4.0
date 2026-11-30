@@ -93,6 +93,7 @@ export class NativePlanetService implements OnModuleInit {
           research:JSON.stringify(input.research),lesson:input.lesson,
           question:JSON.stringify({kind:kind??'single_choice',prompt,options,...(materials?{materials}:{})}),
           instruction:input.instruction||'生成两道同题型且不同情境的补充练习',
+          recovery:input.recovery?JSON.stringify(input.recovery):'',
         });
         signal.throwIfAborted();
         if(!output||typeof output!=='object'||!('questions'in output)||!Array.isArray(output.questions)||output.questions.length!==2||('error'in output&&output.error))throw publicGenerationError({code:'INVALID_QUESTION'},'compose');
@@ -157,6 +158,7 @@ export class NativePlanetService implements OnModuleInit {
           research: JSON.stringify(input.research), questionCount: String(input.questionCount ?? 12),
           contextMode: input.contextMode ?? 'auto',
           previousOutput: input.previousOutput ?? '', validationFeedback: input.validationFeedback ?? '',
+          recovery:input.recovery?JSON.stringify(input.recovery):'',
         });
         signal.throwIfAborted();
         if (!output || typeof output !== 'object' || Array.isArray(output)) throw publicGenerationError({code:'INVALID_RESPONSE'},'compose');
@@ -175,6 +177,7 @@ export class NativePlanetService implements OnModuleInit {
           subject: input.subject, level: input.level, goal: input.goal || '理解主题并练习',
           contextMode: input.contextMode ?? 'auto', research: JSON.stringify(input.research),
           lesson: input.lesson, question: JSON.stringify(input.question), instruction: input.instruction,
+          recovery:input.recovery?JSON.stringify(input.recovery):'',
         });
         signal.throwIfAborted();
         if (!output || typeof output !== 'object' || !('question' in output)

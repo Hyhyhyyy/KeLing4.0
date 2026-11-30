@@ -11,12 +11,14 @@ import { accessCredentials, credentialProvider } from '../ai/modelAccess';
 import { complete } from '../ai/transport';
 import { requireJwtSecret } from '../config/security';
 import { mutateOwnedTask } from '../services/taskMutations';
-import { reviewPlanetContent,planetContentReviewInstructions,PlanetContentReviewer } from './planetReview';
+import { reviewPlanetContent,planetContentReviewInstructions,PlanetContentReviewer,PlanetContentIssue } from './planetReview';
+import {normalizeResearchAnchor} from './topicResearch';
 import { PlanetDiagnosticError,contentReviewError } from './planetDiagnostics';
 import { planetStep } from './planetWork';
 import { preparePlanetVisual,planetVisualContext,PreparedPlanetVisual } from './planetVisual';
 
-export const planetGenerationInput=z.object({subject:z.string().trim().min(1).max(80),level:z.string().trim().min(1).max(80).default('入门'),goal:z.string().trim().max(300).default(''),contextMode:z.enum(['auto','general','internet_culture']).default('auto'),questionCount:z.union([z.literal(6),z.literal(12),z.literal(18)]).default(12),generateArtwork:z.boolean().default(true),model:z.string().trim().min(1).max(160).regex(/^[A-Za-z0-9][A-Za-z0-9_.:/@-]*$/).optional(),providerId:z.string().max(32).optional(),credentials:accessCredentials.optional()}).strict();
+export const planetRecoveryInput=z.object({clarification:z.string().trim().max(1200),anchorUrls:z.array(z.string().trim().max(2000).refine(value=>!!normalizeResearchAnchor(value),'参考链接必须是公开HTTP或HTTPS网页').transform(value=>normalizeResearchAnchor(value)!).refine(value=>typeof value==='string'&&value.length<=300,'每条搜索参考链接规范化后不能超过300字符，请使用原页面的较短正式链接')).max(3)}).strict();
+export const planetGenerationInput=z.object({subject:z.string().trim().min(1).max(80),level:z.string().trim().min(1).max(80).default('入门'),goal:z.string().trim().max(300).default(''),contextMode:z.enum(['auto','general','internet_culture']).default('auto'),questionCount:z.union([z.literal(6),z.literal(12),z.literal(18)]).default(12),generateArtwork:z.boolean().default(true),model:z.string().trim().min(1).max(160).regex(/^[A-Za-z0-9][A-Za-z0-9_.:/@-]*$/).optional(),providerId:z.string().max(32).optional(),credentials:accessCredentials.optional(),recovery:planetRecoveryInput.optional()}).strict();
 const requestId=z.string().min(8).max(100).regex(/^[A-Za-z0-9][A-Za-z0-9_-]+$/).refine(v=>!['constructor','prototype','__proto__'].includes(v));
 export const planetConfirmationInput=z.object({draft:z.unknown(),draftToken:z.string().min(1).max(3000),clientRequestId:requestId}).strict();
 export const planetAnswerInput=z.object({questionId:z.string().min(1).max(100),selectedIndex:z.number().int().min(0).max(7).optional(),selectedIndices:z.array(z.number().int().min(0).max(7)).min(1).max(8).optional(),orderedIndices:z.array(z.number().int().min(0).max(7)).min(2).max(8).optional(),text:z.string().trim().min(1).max(4000).optional(),selfReview:z.boolean().optional(),clientRequestId:requestId}).strict();
@@ -39,6 +41,33 @@ let nativeGenerator:NativePlanetGenerator|undefined;
 export function registerLearningPlanetGenerator(generator:NativePlanetGenerator|undefined){nativeGenerator=generator;}
 export function usesNativePlanetGenerator(raw:unknown){const input=planetGenerationInput.parse(raw);return !!nativeGenerator&&!input.credentials&&(!input.providerId||input.providerId==='miaoda');}
 export async function generateNativePlanet(raw:unknown,userId:string|undefined,signal:AbortSignal){const input=planetGenerationInput.parse(raw);if(!nativeGenerator)throw new AIError('NOT_CONFIGURED','公共模型未连接',503);if(input.model&&input.model!=='miaoda-learning')throw new AIError('MODEL_NOT_ALLOWED','所选公共模型不可用',400);const generator=nativeGenerator,enriched=await groundedInput(input,signal);planetStep('compose','running','drafting');const result=await generator(enriched,signal);if(signal.aborted)throw new AIError('TIMEOUT','星球生成超时，请重试',504);return finishGeneration(result,input,enriched,userId,'miaoda','miaoda-learning',signal,(previous,feedback)=>generator({...enriched,previousOutput:JSON.stringify(previous).slice(0,180000),validationFeedback:feedback.slice(0,20000)},signal));}
+/** A repair proposal cannot rewrite already accepted entities or reassign their citations. */
+export function applyTargetedPlanetRepair(draft:PlanetDraft,raw:unknown,issues:PlanetContentIssue[]):PlanetDraft{
+ const reject=()=>{throw contentReviewError(issues,'修复结果未准确对应需要修改的题目或知识点，原内容已保留，请补充说明后继续');};
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return reject();
+ const proposal=raw as Record<string,unknown>;
+ if(proposal.topicSupported===false)throw new AIError('RESEARCH_INSUFFICIENT','修复所需内容仍缺可靠资料，请补充具体语境或参考来源',422);
+ const regions=Array.isArray(proposal.regions)?proposal.regions as Record<string,unknown>[]:[];
+ const graph=proposal.knowledgeGraph&&typeof proposal.knowledgeGraph==='object'?proposal.knowledgeGraph as Record<string,unknown>:{};
+ const nodes=Array.isArray(graph.nodes)?graph.nodes as Record<string,unknown>[]:[];
+ const result=structuredClone(draft),handled=new Set<string>();
+ const byId=(values:Record<string,unknown>[],id:string)=>{const matches=values.filter(value=>value&&typeof value==='object'&&value.id===id);return matches.length===1?matches[0]:undefined;};
+ for(const issue of issues){
+  const key=issue.targetType+':'+issue.targetId;if(handled.has(key))continue;handled.add(key);
+  if(issue.targetType==='question'){
+   const region=result.regions.find(r=>r.questions.some(q=>q.id===issue.targetId));if(!region)return reject();
+   const candidateRegion=byId(regions,region.id),candidate=byId(Array.isArray(candidateRegion?.questions)?candidateRegion.questions as Record<string,unknown>[]:[],issue.targetId);
+   if(!candidate)return reject();region.questions[region.questions.findIndex(q=>q.id===issue.targetId)]=structuredClone(candidate) as unknown as typeof region.questions[number];
+  }else if(issue.targetType==='lesson'){
+   const region=result.regions.find(r=>r.id===issue.targetId),candidate=byId(regions,issue.targetId);
+   if(!region||typeof candidate?.lesson!=='string')return reject();region.lesson=candidate.lesson;
+  }else{
+   const node=result.knowledgeGraph?.nodes.find(n=>n.id===issue.targetId),candidate=byId(nodes,issue.targetId);
+   if(!node||typeof candidate?.title!=='string'||typeof candidate?.summary!=='string')return reject();node.title=candidate.title;node.summary=candidate.summary;
+  }
+ }
+ return result;
+}
 async function finishGeneration(raw:unknown,input:GenerationInput,enriched:EnhancedPlanetInput,userId:string|undefined,providerId:string,model:string,signal=new AbortController().signal,repair?:(previous:unknown,feedback:string)=>Promise<unknown>,reviewerOverride?:PlanetContentReviewer){
  const validate=(value:unknown)=>{
   planetStep('compose','running','validating');
@@ -47,11 +76,11 @@ async function finishGeneration(raw:unknown,input:GenerationInput,enriched:Enhan
   try{assertPlanetQuality(sealed.draft,input.questionCount);}catch(error){if(!(error instanceof AIError)||error.code!=='INVALID_PLANET')throw error;throw new PlanetDiagnosticError(error.code,error.message,error.status,reportRejectedPlanet(sealed.draft,error));}
   return sealed.draft;
  };
- let draft:PlanetDraft,repaired=false;
+ let draft:PlanetDraft,structureRepaired=false;
  try{draft=validate(raw);}catch(error){
   if(!(error instanceof AIError)||error.code!=='INVALID_PLANET'||!repair)throw error;
   const detail=error instanceof PlanetDiagnosticError?JSON.stringify(error.diagnostic):error.message;
-  planetStep('compose','running','repairing');repaired=true;raw=await repair(raw,`原返回未通过结构校验：${detail}。保持主题与实际来源，检查字段类型、合法唯一标识、实际sourceIds、无环图谱、区域先修顺序、精确${input.questionCount}题、每区1至6题及至少${input.questionCount===6?3:4}种适用题型。没有顺序依据不要凑排序题。只修复实际缺口，不补造事实。`);draft=validate(raw);
+  planetStep('compose','running','repairing');structureRepaired=true;raw=await repair(raw,`原返回未通过结构校验：${detail}。保持主题与实际来源，检查字段类型、合法唯一标识、实际sourceIds、无环图谱、区域先修顺序、精确${input.questionCount}题、每区1至6题及至少${input.questionCount===6?3:4}种适用题型。没有顺序依据不要凑排序题。只修复实际缺口，不补造事实。`);draft=validate(raw);
  }
  planetStep('compose','completed');
  // Only preparation overlaps review. Rendering waits for the same content gate as before.
@@ -68,11 +97,12 @@ async function finishGeneration(raw:unknown,input:GenerationInput,enriched:Enhan
   prepare();planetStep('review','running','reviewing');
   let review=await reviewPlanetContent(draft,signal,undefined,reviewerOverride);
   if(review.issues.length){
-   console.warn('PLANET_CONTENT_REVIEW_REJECTED',{issueCodes:[...new Set(review.issues.map(i=>i.code))],issueCount:review.issues.length,repaired});
-   if(repaired||!repair)throw contentReviewError(review.issues,'生成内容仍有矛盾或依据缺口，未创建星球，请补充资料或重试');
-   planetStep('review','running','repairing');draft=validate(await repair(draft,review.feedback));repaired=true;prepare();
+   console.warn('PLANET_CONTENT_REVIEW_REJECTED',{issueCodes:[...new Set(review.issues.map(i=>i.code))],issueCount:review.issues.length,structureRepaired,contentRepaired:false});
+   if(!repair)throw contentReviewError(review.issues,'生成内容仍有矛盾或依据缺口，未创建星球，请补充资料或重试');
+   const feedback='只修复下列审核实际指向的实体，返回完整草稿并保持所有原id、所属区域及来源编号。question只可改指定题的题面/选项/答案/解析/材料等字段；lesson只改指定区域lesson；graphNode只改指定节点title/summary。未指向的题、课文、节点、图谱关系、语境、故事、来源都保持原样。不能删除题目、换编号、移动题目或改写其他题来掩盖问题。规则纠正必须依据已有具体条款，不把审核推测当事实。\n'+review.feedback;
+   planetStep('review','running','repairing');const proposed=await repair(draft,feedback);signal.throwIfAborted();draft=validate(applyTargetedPlanetRepair(draft,proposed,review.issues));prepare();
    planetStep('review','running','reviewing');review=await reviewPlanetContent(draft,signal,undefined,reviewerOverride);
-   if(review.issues.length)throw contentReviewError(review.issues,'修复后内容仍有矛盾或依据缺口，未创建星球，请补充资料或重试');
+   if(review.issues.length){console.warn('PLANET_CONTENT_REVIEW_REJECTED',{issueCodes:[...new Set(review.issues.map(i=>i.code))],issueCount:review.issues.length,structureRepaired,contentRepaired:true});throw contentReviewError(review.issues,'修复后内容仍有矛盾或依据缺口，未创建星球，请补充资料或重试');}
   }
   planetStep('review','completed');
   let warning;

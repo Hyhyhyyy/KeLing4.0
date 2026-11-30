@@ -1,0 +1,212 @@
+{
+  "mode": "Isolated local Web build + synthetic API responses. No production or real model calls.",
+  "screens": [
+    "sources-recovery-desktop.png",
+    "sources-recovery-mobile.png",
+    "recovery-inputs-mobile.png",
+    "new-search-pending-mobile.png",
+    "report-failed-inputs-retained-mobile.png",
+    "report-recorded-mobile.png",
+    "report-recorded-desktop.png",
+    "report-restored-desktop.png"
+  ],
+  "externalBlocked": [],
+  "retryPreservesInputs": true,
+  "noDuplicateWhileGenerating": true,
+  "reportIdempotentRetry": true,
+  "successOnlyAfterServerAck": true,
+  "restoreOnlyRefillsNoModelCall": true,
+  "guestExitClearsReportIdentity": true,
+  "catalogFailureDoesNotCreateReportAction": true,
+  "success": true,
+  "generationRequests": 2,
+  "reportPosts": 2,
+  "pageErrors": [],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/catalog",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-reports",
+      "body": null,
+      "guestReportKeyPresent": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/catalog",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-reports",
+      "body": null,
+      "guestReportKeyPresent": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/learning/v1/planets/generate",
+      "body": {
+        "subject": "飞盘",
+        "level": "有一些基础",
+        "goal": "理解换权与无接触",
+        "contextMode": "auto",
+        "questionCount": 6,
+        "generateArtwork": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/learning/v1/planets/generate",
+      "body": {
+        "subject": "飞盘",
+        "level": "有一些基础",
+        "goal": "理解换权与无接触",
+        "contextMode": "auto",
+        "questionCount": 6,
+        "recovery": {
+          "clarification": "主题含义：团队飞盘\n想学内容：换权、无接触与入门规则",
+          "anchorUrls": [
+            "https://wfdf.sport/"
+          ]
+        },
+        "generateArtwork": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-jobs/mock-retry",
+      "body": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/learning/v1/planets/generation-reports",
+      "body": {
+        "subject": "飞盘",
+        "level": "有一些基础",
+        "goal": "理解换权与无接触",
+        "contextMode": "auto",
+        "questionCount": 6,
+        "recovery": {
+          "clarification": "主题含义：团队飞盘\n想学内容：换权、无接触与入门规则",
+          "anchorUrls": [
+            "https://wfdf.sport/"
+          ]
+        },
+        "clientRequestId": "f71a36eb-f256-48d1-b0dc-ff22b8790f00",
+        "failure": {
+          "code": "CONTENT_REVIEW_FAILED",
+          "stage": "review",
+          "reasons": [
+            "ANSWER_EXPLANATION_CONFLICT"
+          ]
+        }
+      },
+      "guestReportKeyPresent": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/learning/v1/planets/generation-reports",
+      "body": {
+        "subject": "飞盘",
+        "level": "有一些基础",
+        "goal": "理解换权与无接触",
+        "contextMode": "auto",
+        "questionCount": 6,
+        "recovery": {
+          "clarification": "主题含义：团队飞盘\n想学内容：换权、无接触与入门规则",
+          "anchorUrls": [
+            "https://wfdf.sport/"
+          ]
+        },
+        "clientRequestId": "f71a36eb-f256-48d1-b0dc-ff22b8790f00",
+        "failure": {
+          "code": "CONTENT_REVIEW_FAILED",
+          "stage": "review",
+          "reasons": [
+            "ANSWER_EXPLANATION_CONFLICT"
+          ]
+        }
+      },
+      "guestReportKeyPresent": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/catalog",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-reports",
+      "body": null,
+      "guestReportKeyPresent": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/catalog",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-reports",
+      "body": null,
+      "guestReportKeyPresent": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/model-access/catalog",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/model-access/catalog",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/catalog",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-reports",
+      "body": null,
+      "guestReportKeyPresent": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/catalog",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-reports",
+      "body": null,
+      "guestReportKeyPresent": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/catalog",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-reports",
+      "body": null,
+      "guestReportKeyPresent": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/catalog",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/learning/v1/planets/generation-reports",
+      "body": null,
+      "guestReportKeyPresent": true
+    }
+  ]
+}

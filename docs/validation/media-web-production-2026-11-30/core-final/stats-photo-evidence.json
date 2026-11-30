@@ -1,0 +1,117 @@
+{
+  "mode": "Production read-only photo retake after entrance animation; no course reload, model calls or business writes",
+  "requests": [
+    {
+      "path": "/api/auth/login",
+      "status": 200,
+      "method": "POST"
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/tasks",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/notes",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/learning/v1/planets",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/checkin/status",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/tasks",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/notes",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/model-access/catalog",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/notes",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/tasks",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/learning/v1/planets",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/learning/v1/courses/3f2c3552-bfc0-45d7-aea6-0169be8e1d50/mastery",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/courses",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/knowledge/3f2c3552-bfc0-45d7-aea6-0169be8e1d50/nodes",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/courses/3f2c3552-bfc0-45d7-aea6-0169be8e1d50",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/learning/v1/study-timer",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/learning/v1/courses/3f2c3552-bfc0-45d7-aea6-0169be8e1d50/mastery",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/learning/v1/courses/3f2c3552-bfc0-45d7-aea6-0169be8e1d50/materials",
+      "status": 200,
+      "method": "GET"
+    }
+  ],
+  "blockedWrites": [],
+  "screens": [
+    "course-stats-stable-desktop.png",
+    "course-stats-stable-mobile.png"
+  ],
+  "httpErrors": [],
+  "success": true
+}

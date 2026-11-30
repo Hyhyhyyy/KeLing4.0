@@ -372,7 +372,7 @@ test('poll failures distinguish review format from content errors and preserve t
 test('unknown status and raw text do not become an invented quota or credential diagnosis',async()=>{
  const h=harness();h.guest(false);h.setFetch(async()=>response({error:'余额不足 SECRET_KEY http://internal-service',message:'api-key rejected',diagnostic:{reason:'quota'}},429));
  await assert.rejects(()=>h.planetAPI.generate({subject:'测试主题'}),error=>{assert.match(error.message,/服务未返回可确认的具体原因/);assert.doesNotMatch(error.message,/余额|配额|密钥|SECRET|internal|频繁/);return true;});
- h.setFetch(async()=>{throw new TypeError('SECRET_NETWORK_DETAIL');});await assert.rejects(()=>h.planetAPI.generate({subject:'测试主题'}),error=>{assert.match(error.message,/网络请求未能完成/);assert.doesNotMatch(error.message,/SECRET|模型.*超时/);return true;});
+ h.setFetch(async()=>{throw new TypeError('SECRET_NETWORK_DETAIL');});await assert.rejects(()=>h.planetAPI.generate({subject:'测试主题'}),error=>{assert.match(error.message,/本机暂时未能连接.*状态尚不能确认/);assert.doesNotMatch(error.message,/SECRET|模型.*超时/);return true;});
 });
 
 test('question, artwork and similar regeneration use the same safe polling failure contract',async()=>{
@@ -404,7 +404,7 @@ test('detailed image warnings survive initial and preview state while remaining 
 
 test('client request timeout reports only the local wait and does not declare server failure',async()=>{
  const h=harness();h.guest(false);h.setFetch(async()=>{throw new DOMException('SECRET_ABORT_DETAIL','TimeoutError');});
- await assert.rejects(()=>h.planetAPI.generate({subject:'保留的主题'}),error=>{assert.match(error.message,/本次等待已超时.*稍后查看结果/);assert.doesNotMatch(error.message,/模型服务|生成已停止|SECRET/);return true;});
+ await assert.rejects(()=>h.planetAPI.generate({subject:'保留的主题'}),error=>{assert.match(error.message,/本次等待已结束.*尚不能确认后台任务/);assert.doesNotMatch(error.message,/模型服务|生成已停止|SECRET/);return true;});
 });
 
 
@@ -416,4 +416,59 @@ test('existing answer and saved-record errors keep their own meaning instead of 
 test('legacy authentication rejection remains actionable without exposing raw errors',async()=>{
  const h=harness();h.account();h.setFetch(async()=>response({error:'SECRET_TOKEN_DETAIL'},401));await assert.rejects(()=>h.planetAPI.get('existing'),/登录状态未获验证.*重新登录/);
  h.setFetch(async()=>response({failure:{code:'PROVIDER_AUTH',stage:'compose'},error:'SECRET_PROVIDER_DETAIL'},401));await assert.rejects(()=>h.planetAPI.generate({subject:'主题'}),/内容生成.*模型服务拒绝/);
+});
+
+
+test('recovery accepts only public links and preserves explicit interpretation without selecting a sports meaning',()=>{
+ const h=harness();
+ assert.equal(h.recoveryFromFields({meaning:'',learning:'',links:''}),undefined);
+ const value=h.recoveryFromFields({meaning:' 团队飞盘 ',learning:' 入门规则 ',links:'https://wfdf.sport/rules/#one\nhttps://wfdf.sport/rules/'});
+ assert.equal(value.clarification,'主题含义：团队飞盘\n想学内容：入门规则');assert.deepEqual(Array.from(value.anchorUrls),['https://wfdf.sport/rules']);
+ assert.equal(h.recoveryFieldsFromInput(value).meaning,'团队飞盘');assert.equal(h.recoveryFieldsFromInput(value).learning,'入门规则');
+ const learning=h.recoveryFromFields({meaning:'',learning:'掷准计分',links:''});assert.equal(h.recoveryFieldsFromInput(learning).learning,'掷准计分');
+ for(const url of ['javascript:alert(1)','file:///C:/private','https://localhost/a','http://127.0.0.1/a','http://0x7f000001','http://[::1]/','https://a.internal/a','https://me:secret@example.com/'])assert.throws(()=>h.normalizePlanetRecovery({clarification:'',anchorUrls:[url]}),/公开网页/,url);
+ assert.throws(()=>h.normalizePlanetRecovery({clarification:'x'.repeat(1201),anchorUrls:[]}),/1200/);
+ assert.throws(()=>h.normalizePlanetRecovery({clarification:'',anchorUrls:['https://example.org/'+ 'a'.repeat(300)]}),/300 字符/);
+ assert.throws(()=>h.normalizePlanetRecovery({clarification:'',anchorUrls:['https://example.org/'+ '学'.repeat(40)]}),/300 字符/);
+ assert.throws(()=>h.normalizePlanetRecovery({clarification:'',anchorUrls:Array(4).fill('https://example.com/')}),/3 条/);
+});
+
+test('initial recovery is an explicit new search preserving the selected topic, context and volume',async()=>{
+ const h=harness();h.guest(false);const requests=[];h.setFetch(async(url,options)=>{requests.push({url,body:JSON.parse(options.body)});return response(fixture('飞盘'));});
+ await h.planetAPI.generate({subject:'飞盘',level:'初学者',goal:'入门',contextMode:'auto',questionCount:12,recovery:{clarification:'团队飞盘，先学无接触与换权',anchorUrls:['https://wfdf.sport/']}});
+ assert.match(requests[0].url,/\/generate$/);assert.equal(requests[0].body.subject,'飞盘');assert.equal(requests[0].body.questionCount,12);assert.equal(requests[0].body.contextMode,'auto');assert.equal(requests[0].body.recovery.clarification,'团队飞盘，先学无接触与换权');assert.equal(requests[0].body.resumeJobId,undefined);assert.equal(h.getGuestWorkspace().courses.length,0);
+ h.setFetch(()=>{throw new Error('Should not send invalid recovery');});await assert.rejects(()=>h.planetAPI.generate({subject:'飞盘',recovery:{clarification:'',anchorUrls:['http://127.0.0.1']}}),/公开网页/);
+});
+const reportFixture=(body,id='pr-test')=>({id,subject:body.subject,level:body.level,goal:body.goal,contextMode:body.contextMode,questionCount:body.questionCount,...(body.recovery?{recovery:body.recovery}:{}),failure:{code:body.failure?.code||'CONTENT_REVIEW_FAILED',stage:'review',reasons:['ANSWER_EXPLANATION_CONFLICT'],message:'untrusted private details'},createdAt:'2026-11-30T01:00:00Z',status:'recorded'});
+const reportInput={subject:'飞盘',level:'初学者',goal:'规则入门',contextMode:'auto',questionCount:12};
+
+test('support reports strip credentials and raw failure content; server acknowledgement alone returns a recorded result',async()=>{
+ const h=harness();h.account();let sent;
+ h.setFetch(async(url,options)=>{sent={url,options,body:JSON.parse(options.body)};return response({report:reportFixture(sent.body)});});
+ const report=await h.planetAPI.reportGeneration({...reportInput,credentials:{apiKey:'fixture-secret'},providerId:'private-provider',recovery:{clarification:'团队飞盘',anchorUrls:['https://wfdf.sport/']}},{code:'CONTENT_REVIEW_FAILED',stage:'review',reasons:['ANSWER_EXPLANATION_CONFLICT','untrusted'],message:'fixture-secret'},'report-request-1');
+ assert.match(sent.url,/generation-reports$/);assert.equal(sent.options.headers.Authorization,'Bearer verified-account-a');assert.equal(sent.options.headers['X-Planet-Report-Key'],undefined);
+ assert.equal(sent.body.credentials,undefined);assert.equal(sent.body.providerId,undefined);assert.equal(sent.body.failure.message,undefined);assert.deepEqual(sent.body.failure.reasons,['ANSWER_EXPLANATION_CONFLICT']);assert.equal(report.status,'recorded');assert.match(report.failure.message,/参考答案与解析/);assert.doesNotMatch(JSON.stringify(report),/untrusted|fixture-secret/);
+ h.setFetch(async()=>response({report:{...reportFixture(sent.body),status:'pending'}}));await assert.rejects(()=>h.planetAPI.reportGeneration(reportInput,report.failure,'report-request-2'),/无法读取/);
+ h.setFetch(async()=>response({code:'PROVIDER_ERROR',error:'private response'},503));await assert.rejects(()=>h.planetAPI.reportGeneration(reportInput,report.failure,'report-request-2'),/具体原因尚不能确定/);
+});
+
+test('guest report identity is shared only within this memory session, rotated on switch and absent for accounts',async()=>{
+ const h=harness();h.guest(false);const keys=[];
+ h.setFetch(async(url,options)=>{keys.push(options.headers['X-Planet-Report-Key']);return response(options.body?{report:reportFixture(JSON.parse(options.body))}:{reports:[]});});
+ await h.planetAPI.generationReports();await h.planetAPI.reportGeneration(reportInput,{code:'CLIENT_NETWORK'},'request-guest1');assert.match(keys[0],/^[a-f0-9]{32,128}$/);assert.equal(keys[0],keys[1]);assert.equal(h.context.localStorage.getItem('X-Planet-Report-Key'),null);
+ h.guest(false);await h.planetAPI.generationReports();assert.notEqual(keys[0],keys[2]);h.account();await h.planetAPI.generationReports();assert.equal(keys[3],undefined);
+});
+
+test('late report list and acknowledgement cannot cross a changed guest identity',async()=>{
+ for(const method of ['generationReports','reportGeneration']){const h=harness();h.guest(false);let finish;h.setFetch(()=>new Promise(resolve=>finish=resolve));const pending=method==='generationReports'?h.planetAPI.generationReports():h.planetAPI.reportGeneration(reportInput,{code:'MODEL_FAILED'},'request-late');h.guest(false);finish(response(method==='generationReports'?{reports:[reportFixture(reportInput)]}:{report:reportFixture(reportInput)}));await assert.rejects(()=>pending,/学习空间已切换/);assert.equal(h.getGuestWorkspace().courses.length,0);}
+});
+
+test('saved reports remain distinct from planets and use only safe stored reasons',async()=>{
+ const h=harness();h.guest(false);h.setFetch(async()=>response({reports:[reportFixture(reportInput)]}));const reports=await h.planetAPI.generationReports();assert.equal(reports.length,1);assert.equal(reports[0].status,'recorded');assert.doesNotMatch(reports[0].failure.message,/untrusted/);assert.equal((await h.planetAPI.list()).length,0);assert.equal(h.getGuestWorkspace().courses.length,0);
+});
+
+test('recovery routes preserve confirmed causes and keep local connection state distinct from provider failure',async()=>{
+ const h=harness();assert.equal(h.recoveryRoute(h.planetFailure({code:'CLIENT_TIMEOUT'})).title,'遇见星际乱流');assert.equal(h.recoveryRoute(h.planetFailure({code:'RESEARCH_INSUFFICIENT'})).title,'抵达黑洞边界');assert.equal(h.recoveryRoute(h.planetFailure({code:'CONTENT_REVIEW_INVALID'})).title,'穿过乱星磁暴');assert.equal(h.recoveryRoute(h.planetFailure({code:'INVALID_PLANET'})).title,'抵达黑洞边界');
+ assert.equal(h.recoveryRoute(h.planetFailure({code:'NOT_CONFIGURED'})).target,'model');assert.equal(h.recoveryRoute(h.planetFailure({code:'AUTH_REQUIRED'})).target,'login');assert.equal(h.recoveryRoute(h.planetFailure({code:'VALIDATION'})).target,'input');
+ h.guest(false);h.setFetch(async()=>{throw new Error('secret provider dump');});await assert.rejects(()=>h.planetAPI.generate({subject:'飞盘'}),error=>{assert.equal(error.failure.code,'CLIENT_NETWORK');assert.doesNotMatch(error.message,/secret|模型服务/);return true;});
 });

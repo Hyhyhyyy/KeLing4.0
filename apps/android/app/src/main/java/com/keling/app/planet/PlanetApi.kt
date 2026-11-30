@@ -15,7 +15,7 @@ import kotlinx.coroutines.withTimeout
 
 @Serializable data class PlanetProvider(val id: String, val name: String, val chatModels: List<String> = emptyList(), val configured: Boolean = false)
 @Serializable data class PlanetCatalog(val providers: List<PlanetProvider> = emptyList())
-@Serializable data class GeneratePlanetInput(val subject: String, val level: String = "入门", val goal: String = "", val model: String? = null, val providerId: String? = null, val credentials: AccessCredentials? = null, val contextMode: String = "auto", val questionCount: Int = 12, val generateArtwork: Boolean = true) {
+@Serializable data class GeneratePlanetInput(val subject: String, val level: String = "入门", val goal: String = "", val model: String? = null, val providerId: String? = null, val credentials: AccessCredentials? = null, val contextMode: String = "auto", val questionCount: Int = 12, val generateArtwork: Boolean = true, val recovery: PlanetRecoveryInput? = null) {
     override fun toString() = "GeneratePlanetInput(subject=$subject, credentials=[redacted])"
 }
 @Serializable data class GeneratedPlanet(val draft: PlanetDraft, val draftToken: String, @kotlinx.serialization.Transient val rawDraft: JsonObject? = null, @kotlinx.serialization.Transient val warnings: List<GenerationFailure> = emptyList())
@@ -41,6 +41,20 @@ class PlanetApi(private val token: String, private val client: HttpClient = Keli
     private val guest get() = GuestWorkspaces.find(token)
     private fun url(path: String = "") = "$baseUrl/learning/v1/planets$path"
     private fun HttpRequestBuilder.auth() { if (!token.startsWith("guest-memory:")) bearerAuth(token) }
+    private fun HttpRequestBuilder.reportAuth() { auth(); guest?.learningPlanets?.reportKey()?.let { header("X-Planet-Report-Key", it) } }
+    suspend fun generationReports(): List<PlanetGenerationReport> {
+        guest?.ensureOpen()
+        val result = client.get(url("/generation-reports")) { reportAuth() }.body<PlanetGenerationReports>()
+        guest?.ensureOpen()
+        return result.reports.filter { it.status == "recorded" }
+    }
+    suspend fun recordGenerationReport(input: PlanetGenerationReportInput): PlanetGenerationReport {
+        validatePlanetRecovery(input.recovery); guest?.ensureOpen()
+        val report = client.post(url("/generation-reports")) { reportAuth(); contentType(ContentType.Application.Json); setBody(input.copy(failure = PlanetReportedFailure.from(input.failure.safe()))) }.body<PlanetGenerationReportEnvelope>().report
+        guest?.ensureOpen()
+        require(report.status == "recorded" && report.id.isNotBlank()) { "记录尚未确认保存，请重试" }
+        return report
+    }
     suspend fun catalog(): PlanetCatalog = client.get(url("/catalog")) { auth() }.body()
     suspend fun tutorCatalog(): PlanetCatalog = client.get("$baseUrl/trial/workspace/catalog").body()
     suspend fun tutor(draft: PlanetDraft, region: PlanetRegion, question: PlanetQuestion, message: String, history: List<PlanetTutorTurn>, providerId: String, model: String, credentials: AccessCredentials? = null): TrialAnswer {
@@ -58,6 +72,7 @@ class PlanetApi(private val token: String, private val client: HttpClient = Keli
     suspend fun generate(input: GeneratePlanetInput, onProgress: (PlanetWorkProgress) -> Unit = {}): GeneratedPlanet {
         require(input.subject.trim().length in 1..80 && input.level.trim().length in 1..80 && input.goal.length <= 300) { "请缩短学科、基础或学习目标" }
         require(input.contextMode in listOf("auto", "general", "internet_culture") && input.questionCount in listOf(6, 12, 18)) { "请选择有效语境和题量" }
+        validatePlanetRecovery(input.recovery)
         guest?.ensureOpen()
         return withTimeout(600_000) {
             val result = awaitJob(decodePlanetResponse(client.post(url("/generate")) { auth(); contentType(ContentType.Application.Json); timeout { requestTimeoutMillis = 120_000; socketTimeoutMillis = 120_000 }; setBody(input) }.body()), onProgress)

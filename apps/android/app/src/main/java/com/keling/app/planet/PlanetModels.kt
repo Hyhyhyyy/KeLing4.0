@@ -89,6 +89,8 @@ fun answerPlanetQuestion(record: PlanetRecord, questionId: String, response: Pla
 
 /** RAM-only and owned by the guest workspace, never shared between accounts. */
 class GuestPlanetStore(private val ensureOpen: () -> Unit) {
+    private var reportSessionKey: String? = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+    fun reportKey(): String { ensureOpen(); return checkNotNull(reportSessionKey) { "游客会话已结束" } }
     private val records = linkedMapOf<String, PlanetRecord>()
     private val draftTokens = mutableMapOf<String, String>()
     private val rawDrafts = mutableMapOf<String, JsonObject>()
@@ -123,5 +125,5 @@ class GuestPlanetStore(private val ensureOpen: () -> Unit) {
         receipts[requestId]?.let { require(it.first == signature) { "请求编号冲突" }; return it.second }
         return answerPlanetQuestion(get(id), questionId, response).also { records[id] = it.planet; receipts[requestId] = signature to it }
     }
-    fun clear() { records.clear(); receipts.clear(); draftTokens.clear(); rawDrafts.clear() }
+    fun clear() { records.clear(); receipts.clear(); draftTokens.clear(); rawDrafts.clear(); reportSessionKey = null }
 }

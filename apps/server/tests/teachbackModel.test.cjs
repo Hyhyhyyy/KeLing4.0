@@ -137,6 +137,21 @@ test('a substantive mastery contradiction is not treated as a formatting retry',
   });
 });
 
+test('missing criterion grounding may be repaired once but attachment-only or fabricated grounding still cannot pass', async () => {
+  const data=input('transfer'),good=demonstrated(data),bad=structuredClone(good);
+  bad.nodeAssessment.criteria[0].evidence=bad.nodeAssessment.criteria[0].evidence.filter(e=>e.kind==='student');
+  await bridge(async(_request,count)=>({content:JSON.stringify(count===1?bad:good)}),async calls=>{
+    assert.deepEqual(await generateTeachback(data,new AbortController().signal),good);assert.equal(calls.length,2);
+    assert.equal(JSON.parse(calls[1].messages[2].content).validationFeedback.reason,'CRITERION_GROUNDING_MISSING');
+  });
+  for(const fake of [{kind:'attachment',id:'span1',quote:data.session.turns[0].attachments[0].spans[0].text},{kind:'node',id:'n1',quote:'这句不在知识点中'}]){
+    const repaired=structuredClone(bad);repaired.nodeAssessment.criteria[0].evidence.push(fake);
+    await bridge(async(_request,count)=>({content:JSON.stringify(count===1?bad:repaired)}),async calls=>{
+      await assert.rejects(()=>generateTeachback(data,new AbortController().signal),e=>e.code==='TEACHBACK_INVALID_RESPONSE');assert.equal(calls.length,2);
+    });
+  }
+});
+
 test('every current attachment needs its own exact selected-span quote in top-level evidence', () => {
   const data = input(), turn = data.session.turns.at(-1);
   turn.attachments.push({ ...structuredClone(turn.attachments[0]), attachmentId: 'a2', name: '走查表.md',

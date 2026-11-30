@@ -90,9 +90,9 @@ test('Android download signs only the frozen learning state RC2 package and does
     const response = await fetch(origin + '/download/android?path=/private-file', { redirect: 'manual' });
     assert.equal(response.status, 302);
     assert.equal(response.headers.get('cache-control'), 'no-store');
-    assert.equal(response.headers.get('x-content-sha256'), '30b5e246c9f17fad9303cce2b0a005c77534bed991929893024f2881ec956a1d');
+    assert.equal(response.headers.get('x-content-sha256'), 'c3dfd726d50c2f730cba4d10b0468173d83109767797238a718a07960eda1a61');
     assert.equal(response.headers.get('location'), 'https://example.invalid/public-art.webp');
-    assert.deepEqual(calls, [{ method: 'sign', bucket: 'bucket_aadk4xawzf4xg', asset: '/1883216548666403.apk', seconds: 3600 }]);
+    assert.deepEqual(calls, [{ method: 'sign', bucket: 'bucket_aadk4xawzf4xg', asset: '/1883245547398288.apk', seconds: 3600 }]);
   });
 });
 
@@ -171,14 +171,14 @@ test('a failed font download does not prevent a successful retry', async () => {
 
 test('version checks use the verified published APK without a GitHub network dependency', async () => {
   await fixture(async (origin, calls) => {
-    for (const code of [38,39]) {
+    for (const code of [39,40]) {
       const r=await fetch(origin+'/api/app/version?versionCode='+code);
       const value=await r.json();
       assert.equal(r.status,200); assert.equal(value.success,true);
-      assert.equal(value.latestVersion.versionCode,39);
-      assert.equal(value.latestVersion.fileSize,85536483);
-      assert.equal(value.latestVersion.sha256,'30b5e246c9f17fad9303cce2b0a005c77534bed991929893024f2881ec956a1d');
-      assert.equal(value.needUpdate,code<39); assert.equal(value.forceUpdate,false);
+      assert.equal(value.latestVersion.versionCode,40);
+      assert.equal(value.latestVersion.fileSize,86289814);
+      assert.equal(value.latestVersion.sha256,'c3dfd726d50c2f730cba4d10b0468173d83109767797238a718a07960eda1a61');
+      assert.equal(value.needUpdate,code<40); assert.equal(value.forceUpdate,false);
       assert.equal(r.headers.get('cache-control'),'no-store');
     }
     assert.equal(calls.length,0);

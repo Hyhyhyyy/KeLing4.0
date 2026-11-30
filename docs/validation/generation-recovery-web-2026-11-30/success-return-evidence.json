@@ -1,0 +1,12 @@
+{
+  "mode": "Local isolated synthetic success-return regression; no real model calls",
+  "externalBlocked": [],
+  "writes": [
+    "/api/learning/v1/planets/generate",
+    "/api/learning/v1/planets/generate"
+  ],
+  "oldFailureCleared": true,
+  "recoveryFieldsRetained": true,
+  "reportDisabledWithoutFailure": true,
+  "success": true
+}

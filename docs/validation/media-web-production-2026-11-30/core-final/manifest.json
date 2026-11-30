@@ -1,0 +1,23 @@
+{
+  "mode": "actual production read-only UI; normal login only; no mocked responses or model calls",
+  "release": "7713727823592639436",
+  "template": "24c73203a0212d4aef08a3fa2326fdeb9f57d8d1",
+  "source": "ca5af60a1293c991b92f361158d747f5bbad0837",
+  "version": "4.6.1-media-rc2",
+  "files": {
+    "course-refreshed-desktop.png": "67c1b7655aa42a713b14e5b42d8d06b573f7dd2a9db312a6a570eb3e9a534662",
+    "course-refreshed-mobile.png": "99e03c62b73311640701fcd9a810b9592b023eb7b214f18db2766c9b1d7b182f",
+    "course-stats-stable-desktop.png": "77109197decbf82635c889f8d416a6e980d3e0b9e249a985fd6fa476904e853d",
+    "course-stats-stable-mobile.png": "55cb6be62122ab1c381be11ae58efd0fbb139f60876e10753ab7b5ad6b33612a",
+    "evidence.json": "5474ece9942ac9c512e1b11d4b45029b10e6a7895e428a690c5beb5a6de6799d",
+    "negative-review-desktop.png": "cb7c509ace2f157ea80e8241475d607f60466deb85aea7fcf17512e9d05b4c20",
+    "negative-review-mobile-full.png": "9e8676e4a32372ed15ad51d809dc599d0ebc633caaf67f68107f85abf947a6cf",
+    "negative-review-mobile.png": "230153b096a6d00cc9a749bc48b61e95e22bd5d8703c070e447b4b373390026a",
+    "positive-review-desktop.png": "acb0d79866402e4d00f3e89bd991d35efb39134fff8c15cc9c70db4162d5a370",
+    "positive-review-mobile-full.png": "3b7c95e2a97e83fc96ac1b5a1c9d9f7c8678dc5ec645e22ec2ebc71e73ef6e53",
+    "positive-review-mobile.png": "4fb5893cf3080b59139afc14cd7013e1f78eed293fe95dc1a7d31957799cbf73",
+    "readonly.cjs": "76742ac1279f012d73530a519cd2f54a5718cdb87b4ce390b79a800bc3528158",
+    "stats-photo-evidence.json": "93e86848026f884523f69aace6f6099c616c84aec0225a11d4ef86f03abf7b98",
+    "stats-photo.cjs": "46e5cbbfde639b6cfdba93709779d75b00cf54a092702204b55dd20e503c74c5"
+  }
+}

@@ -71,6 +71,21 @@ test('similar questions use the fresh research and only necessary parent fields,
  assert.deepEqual(await registrations.similar(input,signal()),{questions:output.questions});assert.equal(request.id,'keling-learning-similar-questions');assert.deepEqual(JSON.parse(request.input.research),input.research);const parent=JSON.parse(request.input.question);assert.deepEqual(Object.keys(parent).sort(),['kind','options','prompt']);assert.equal(parent.kind,'multiple_choice');assert.ok(!('practiceResearch'in parent));assert.ok(!('similarTo'in parent));assert.ok(request.input.instruction);
  output.questions=[];output.error='来源没有共同排序尺度';await assert.rejects(()=>registrations.similar(input,signal()),e=>e.code==='INVALID_QUESTION');
 });
+
+test('recovery background reaches native generation without making it an authoritative source or a required empty field',async()=>{
+ const calls=[],caps={load:id=>({call:async(action,input)=>{calls.push({id,input});return id==='keling-learning-similar-questions'?{questions:[{},{}]}:id==='keling-learning-question'?{question:{id:'q1'}}:{title:'合成主题',story:'合成故事',planetStyleIndex:1,regions:[]};}})};
+ new NativePlanetService(caps,{},{}).onModuleInit();
+ const input={subject:'飞盘',level:'入门',research:{status:'grounded',sources:[{id:'s1',url:'https://example.org/rules'}]},question:{kind:'single_choice',prompt:'原题',options:[]},recovery:{clarification:'关注此规则版本',anchorUrls:['https://example.org/rules']}};
+ for(const name of ['planet','question','similar'])await registrations[name](input,signal());
+ for(const call of calls){assert.deepEqual(JSON.parse(call.input.recovery),input.recovery);assert.deepEqual(JSON.parse(call.input.research),input.research);}
+ await registrations.planet({...input,recovery:undefined},signal());assert.equal(calls[3].input.recovery,'');
+ const path=require('node:path');
+ for(const name of ['keling-learning-planet','keling-learning-question','keling-learning-similar-questions']){
+  const instance=JSON.parse(fs.readFileSync(path.join(__dirname,'../../capabilities',name+'.json'),'utf8'));
+  assert.ok(instance.paramsSchema.properties.recovery);assert.ok(!instance.paramsSchema.required.includes('recovery'));
+  assert.match(instance.formValue.prompt,/恢复输入recovery/);assert.match(instance.formValue.prompt,/不是权威事实/);assert.ok(instance.formValue.prompt.includes('{{input.recovery}}'));
+ }
+});
 test('all native text operations preserve explicit provider limits through safe stage-tagged errors',async()=>{
  new NativePlanetService({load:()=>({call:async()=>{throw {status:429,message:'private-text-token'};}})},{},{}).onModuleInit();
  const input={subject:'topic',level:'beginner',research:{},question:{kind:'single_choice',prompt:'parent',options:[]}};

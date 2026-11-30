@@ -58,7 +58,7 @@ app.use(cors({
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Planet-Job-Token', 'X-AI-Job-Token', 'X-Teachback-Token']
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Planet-Job-Token', 'X-Planet-Report-Key', 'X-AI-Job-Token', 'X-Teachback-Token']
 }));
 app.use(express.json({ limit: '1mb' }));
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, keyGenerator: req => ['/api/auth/login', '/api/auth/register'].includes(req.path) ? clientRateLimitKey(req) : accountRateLimitKey(req), standardHeaders: true, legacyHeaders: false }));
@@ -91,7 +91,7 @@ app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     timestamp: new Date().toISOString(),
-    version: '4.6.1-media-rc2'
+    version: '4.6.2-recovery-rc1'
   });
 });
 

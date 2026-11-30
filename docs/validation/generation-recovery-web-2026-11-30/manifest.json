@@ -1,0 +1,61 @@
+{
+  "mode": "Local actual Web components with strictly isolated synthetic transport; not real model success or production failure evidence",
+  "sourceFiles": {
+    "apps/web/src/services/planets.ts": "2795a2fabc48e393af1d65e6be2c8cbd1a9549e9cf7a99e7273113c69539333d",
+    "apps/web/src/pages/Planets/Planets.tsx": "3d45194c1256db6785e0ee2e17746a06c4d2a3f686059da2c0211dac8cdd4405",
+    "apps/web/src/pages/Planets/PlanetRecovery.tsx": "a39899f6e05204a9bb634749fb4b2be53d0dd969d0db830a3df98088fa2e3d2a",
+    "apps/web/src/pages/Planets/PlanetRecovery.css": "1b4335f1c31f81d0c25b0bc323698a35de271df6ee15a06312b226e52d0327c9",
+    "apps/web/tests/expeditionHarness.cjs": "11212420307e020e2809155c5d64866750c73cc2fd88b99dd2dab2fd5c5e68f1",
+    "apps/web/tests/planetWorkspace.test.cjs": "393c29349feb1736ea713a56d4b02738c4d1c6b1af6962b684a78aa7d5e35429"
+  },
+  "checks": {
+    "planetTests": {
+      "passed": 46,
+      "total": 46
+    },
+    "webExpeditionTests": {
+      "passed": 115,
+      "total": 115
+    },
+    "webBuild": "passed",
+    "lint": {
+      "errors": 0,
+      "preexistingWarnings": 26
+    },
+    "primaryBundle": "/assets/index-BHk6jdQL.js",
+    "screensInspected": 12,
+    "viewportWidths": [
+      1440,
+      390
+    ],
+    "realModelCalls": 0,
+    "productionWrites": 0,
+    "finalNarrowChange": "After full local build: clear previous failed generation on success. Isolated actual React success-return regression and all 46 planet tests passed; final production bundle rebuild is performed by parent."
+  },
+  "privateLogs": {
+    ".cache\\planet-recovery-web-20261130\\build.log": "a9e485279cb24376f3b72bd86488277d55c650f5cd9cc75491dddca76e702e18",
+    ".cache\\planet-recovery-web-20261130\\lint.log": "16bc94f2d6a7e383c47e28b8e74f539e9aeb847281d684d72f87b0535618ca98",
+    ".cache\\planet-recovery-web-20261130\\tests.log": "ba2772552956d0deae80cb5f4fae4bc81fa59561f1c395e631a4fc7abca6bfb0",
+    ".cache\\planet-recovery-web-20261130\\planet-tests-final.log": "def7d19aafd3d6c824a51cce1614b1c3c0b73510e927153a2cbf1253d18141e5"
+  },
+  "artifacts": {
+    "configuration-action-mobile.png": "998ffe53cfae1255e44d9cf2241128358ffb1fb281639d72db3d45b5ae4b0848",
+    "evidence.json": "3dd800eac268420994fa02b47027ba7ffab2ac741f6552711dcebf1c61c4003c",
+    "login-action-mobile.png": "dbc7163040d852744626e1157bb49b17f02f030f6525f1b62689610ee7d0b013",
+    "network-turbulence-mobile.png": "5e48b16cc974cb77aa36465d53cb8607b868478d50120ed9e35c0a59c564e1a0",
+    "new-search-pending-mobile.png": "6137251f11e5dcdc0af5677adc6caceeb74d93d117f7b0974bb24ae30cd24d9c",
+    "recovery-inputs-mobile.png": "65170361fb52a59db58167e537a2de93e051b3d003faca7214580cd4cd8507f2",
+    "report-failed-inputs-retained-mobile.png": "cdb43a353eefbd5a52e9a199aacaa37dc5ac3c29e01fb9fe77b5d9f20309e957",
+    "report-recorded-desktop.png": "ffed0b75a8028e26ba5666c53a43eb65c3eebd29685cd29f87887ffc96dfbfe9",
+    "report-recorded-mobile.png": "9bfcb1ad13b27a47bd31e74bd4104e55206d17e9f38497ddfe1bc78f47ce2774",
+    "report-restored-desktop.png": "8b2c065af38226f896c5c9ddf11f77749754873b6cae3d4d2a29511d753c4fe5",
+    "routes-evidence.json": "ac3b5ad096230053620fb50296bfa6593455e200d0950b8654732f0f57e47bbd",
+    "sources-recovery-desktop.png": "e94c55574c2181ed2756476089c3460af892bbfb148db943db85924b669d6331",
+    "sources-recovery-mobile.png": "6fe4a05c3d6cd39fd9c535cd4ee4679d5ebea85625c411a2d8cc7bd0f6b4025b",
+    "verify-routes.cjs": "2fa934848d03e862f37857222c02c97ba8884f98904fed32da101899608e5e79",
+    "verify-ui.cjs": "750ee5ad070a16ffb09b48ab07cfc1e1e0d3d5cfb0399567398765636149bccf",
+    "verify-success-return.cjs": "e0a920bf0215f8ab9c2d4935c7e2df4000d2e4471e028b98c47bc5e9ca8009bb",
+    "success-return-evidence.json": "8817f2d2d1050e9ac175a63879e9b2024a9b516d991f580022fe95955ba08486",
+    "success-return-no-stale-failure-mobile.png": "0d7f93c6e9dd0fb243cb74069f812b7cfdb398df3dc3a4dd4cddbc769be0c769"
+  }
+}
