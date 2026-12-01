@@ -93,7 +93,7 @@ app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     timestamp: new Date().toISOString(),
-    version: '4.8.0-arcade-rc1'
+    version: '4.8.1-learning-story-rc1'
   });
 });
 

@@ -10,7 +10,7 @@ class StoryCatalogTest {
 
     @Test fun packagedCatalogIncludesSourcesAndMatchedHighlights() {
         val catalog = parseStoryCatalog(source())
-        assertEquals(5, catalog.version)
+        assertEquals(6, catalog.version)
         assertEquals("world", catalog.scenes.first().id)
         assertEquals("return", catalog.scenes.last().id)
         assertTrue(catalog.scenes.map { it.id }.containsAll(listOf("vessel", "companion")))
@@ -36,12 +36,23 @@ class StoryCatalogTest {
         assertTrue(scenes.none { it.paragraph.contains("重明") })
     }
 
-    @Test fun storyIntroducesTheNamesUsedByTheLoreCatalog() {
+    @Test fun storyFollowsLearningFlowAndKeepsDecorativeLoreInTheGuide() {
         val lore = javaClass.classLoader!!.getResourceAsStream("story/lore.json")!!.bufferedReader().use {
             Json.decodeFromString<List<LoreEntry>>(it.readText())
         }
-        val story = parseStoryCatalog(source()).scenes.joinToString(" ") { it.paragraph }
-        lore.forEach { entry -> assertTrue("Missing story introduction: ${entry.term}", story.contains(entry.term)) }
+        val scenes = parseStoryCatalog(source()).scenes
+        assertEquals(listOf("world", "vessel", "graph", "companion", "practice", "teachback", "review", "transfer", "notes", "planning", "timer", "return"), scenes.map { it.id })
+        assertTrue(lore.map { it.term }.containsAll(listOf("青丘", "朏朏", "扶桑", "若木")))
+        val opening = scenes.dropLast(1).joinToString(" ") { it.paragraph }
+        listOf("青丘", "朏朏", "扶桑", "若木", "月兔").forEach { assertFalse(opening.contains(it)) }
+        assertTrue(scenes.last().paragraph.contains("舱居陈设"))
+        val byId = scenes.associate { it.id to it.paragraph }
+        mapOf("world" to "yíng huán", "vessel" to "chá", "companion" to "xuān", "practice" to "qí yù", "transfer" to "yú", "notes" to "qì", "planning" to "yù", "timer" to "xī").forEach { (id, pronunciation) ->
+            assertTrue("Missing pronunciation in $id", byId.getValue(id).contains(pronunciation))
+        }
+        assertTrue(byId.getValue("teachback").contains("自己的话"))
+        assertTrue(byId.getValue("review").contains("具体句子"))
+        assertTrue(byId.getValue("transfer").contains("已点亮"))
     }
 
     @Test fun emphasisKeepsReadableTextAndHandlesRepeatedOrPartialWords() {

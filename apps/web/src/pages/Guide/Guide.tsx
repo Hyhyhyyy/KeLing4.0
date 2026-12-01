@@ -5,9 +5,10 @@ import { appPath } from '../../services/appPath';
 import { useAppStore } from '../../store/useAppStore';
 import { STORY_SCENES } from '../../services/story';
 import { StoryText } from '../../components/StoryText';
+import { LoreReferences } from '../../components/LoreReferences';
 import './Guide.css';
 
-const GUIDE_ACTIONS = ['游客试用', '返回学习空间', '生成学习星球', '资料来源', '确认保存', '先查看', '预览', '核对', '导入', '导出', '保存', '教翾', '问翾', '开始计时', '结束并保存', '学习记录', '重新生成', '添加任务', 'API Key', '刷新', '退出', '清空'];
+const GUIDE_ACTIONS = ['游客试用', '返回学习空间', '生成学习星球', '知识图谱', '资料来源', '确认保存', '先查看', '预览', '核对', '导入', '导出', '保存', '教翾', '问翾', '先做练习', '新情境', '已点亮', '航记', '学习计时', '结束并保存', '学习记录', '重新生成', '添加任务', 'API Key', '刷新', '退出', '清空'];
 
 const modules: { id: string; title: string; kind: TitleKind; route: string; action: string; steps: string[]; result: string }[] = [
   {
@@ -16,7 +17,7 @@ const modules: { id: string; title: string; kind: TitleKind; route: string; acti
       '输入主题，选择探索语境、目前基础与 6、12 或 18 题；学习目标可留空。',
       '点「生成学习星球」，等待联网检索。创建前查看语义辨析、资料来源与知识星图，点击知识点查看内容。',
       '核对区域和练习，点「确认星球，开始探索」。练习支持单选、多选、判断、填空、排序与简答；简答提交后对照参考答案完成自核。',
-      '学过之后进入「教翾」：先讲解，回应翾追问，再检查复述、解释新情境，回看仍需补讲的地方。查阅讲义会记入本轮记录。',
+      '先做练习查漏，再进入「教翾」：讲清概念、原因和例子，回答追问，检查并纠正翾的复述，再解释新情境。当前知识点通过教学核对才记作「已点亮」，做对题或自核不会直接点亮。仍有疑点就补学再教；查阅讲义会记入本轮记录。',
       '题目需调整时，展开「调整这道练习」，输入反馈并重新生成。外观需调整时，展开「调整星球外观」，追加提示并重新绘制。',
     ],
     result: '完成练习后，把理解保存为航记，把下一步加入学习任务。',
@@ -125,14 +126,14 @@ export default function Guide() {
     <main id="guide-content" className="guide-content" tabIndex={-1}>
       <section className="guide-hero" aria-labelledby="guide-title">
         <div><span className="guide-kicker">翾的同行手册</span><ModuleTitle kind="notes" id="guide-title">瀛寰使用指南</ModuleTitle>
-          <p><StoryText text='循此启程 · 选主题、读资料、做练习，留下所思。' highlights={GUIDE_ACTIONS}/></p>
+          <p><StoryText text='循图而学，切磋而试，教翾而明；以航记留所思，以学习计时记所行。' highlights={GUIDE_ACTIONS}/></p>
           <div className="guide-actions"><a className="guide-primary" href="#guide-start">从这里开始<NavigationArrow direction="down"/></a><Link className="guide-secondary" to={entry}>{entryLabel}<NavigationArrow/></Link></div>
         </div>
         <img className="guide-scroll-art" src={appPath('/stellar/guide_scroll.webp')} width="1536" height="1024" alt="" aria-hidden="true"/>
       </section>
 
       <nav className="guide-index" aria-label="使用指南目录">
-        {[['guide-world', '故事与功能'], ['guide-start', '首次上手'], ['guide-modules', '功能地图'], ['guide-save', '保存与账号'], ['guide-ai', '连接 AI'], ['guide-questions', '常见问题']].map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+        {[['guide-world', '故事与功能'], ['guide-start', '首次上手'], ['guide-modules', '功能地图'], ['guide-save', '保存与账号'], ['guide-ai', '连接 AI'], ['guide-lore', '典籍出处'], ['guide-questions', '常见问题']].map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
       </nav>
 
       <section id="guide-world" className="guide-section" aria-label="瀛寰故事">
@@ -143,7 +144,7 @@ export default function Guide() {
         <ol className="guide-first-steps">
           <li><span className="guide-step-number" aria-hidden="true">01</span><h3>进入学习空间</h3><p><StoryText text='点「游客试用」即可体验。已登录或正在试用时，点「返回学习空间」继续当前内容。' highlights={GUIDE_ACTIONS}/></p><Link to={entry}>{entryLabel}<NavigationArrow/></Link></li>
           <li><span className="guide-step-number" aria-hidden="true">02</span><h3>生成自己的知识星球</h3><p><StoryText text='输入主题，选择语境与题量。联网检索后，先查看知识点关系和资料来源，再确认保存。' highlights={GUIDE_ACTIONS}/></p><Link to="/voyage">打开星槎<NavigationArrow/></Link></li>
-          <li><span className="guide-step-number" aria-hidden="true">03</span><h3>探索、练习、留下理解</h3><p><StoryText text='阅读区域内容，完成练习并查看解析。需要调整时可重新生成单题或调整星球外观，再把理解保存为航记。' highlights={GUIDE_ACTIONS}/></p><a href="#guide-modules">查看操作步骤<NavigationArrow direction="down"/></a></li>
+          <li><span className="guide-step-number" aria-hidden="true">03</span><h3>先试做，再教翾，点亮知识</h3><p><StoryText text='沿知识图谱读讲义，先做练习查漏，再教翾：讲概念与例子，回答追问，纠正复述，解释新情境。通过教学核对才记作已点亮。将理解保存为航记，疑点加入任务，下次用学习计时记录投入。' highlights={GUIDE_ACTIONS}/></p><a href="#guide-modules">查看操作步骤<NavigationArrow direction="down"/></a></li>
         </ol>
         <p className="guide-note">公共模型就绪后即可生成学习星球；二叉树示例无需模型。游客数据刷新或退出后清空，重要航记请先导出。</p>
       </section>
@@ -173,6 +174,7 @@ export default function Guide() {
       </section>
 
       <section className="guide-section" aria-label="翾的随行入口"><SectionTitle kind="ai">右侧翾光球</SectionTitle><p>读完或跳过启航故事后，点击右侧光球即可「问翾」或玩「星际跑酷」；课程、已保存航记和任务的可用资料，也从光球菜单选择。打开面板不会离开当前页面，正在生成的内容会继续处理。</p><p>跑酷中点击跑道，或按空格、↑ 跳过地刺；低空陨石可贴地通过。可以暂停、继续，结束后再跑一局；收起面板或切到后台会暂停。每越过 5 个障碍获得 1 钻石（结晶），每局最多 3、每日最多 10，结束后确认入账；游客奖励只保留在本次试用中。</p></section>
+      <section id="guide-lore" className="guide-section" aria-label="典籍出处"><SectionTitle kind="notes">意象从何而来</SectionTitle><p>学习功能的典籍取意，以及伙伴、仙号与陈设的原文出处，可在这里随时查阅。古籍原意与瀛寰的新编设定分别说明。</p><LoreReferences/></section>
       <section id="guide-questions" className="guide-section guide-faq" aria-labelledby="guide-questions-title" tabIndex={-1}>
         <SectionTitle kind="settings" id="guide-questions-title">卡住时，看这里</SectionTitle>
         {questions.map(item => <details key={item.question}><summary>{item.question}</summary><p>{item.answer}</p></details>)}
