@@ -1,0 +1,1535 @@
+{
+  "release": {
+    "commit_id": "8e8df984c984b5d12a325c14d349617d498d5644",
+    "created_at": "1796127833000",
+    "creator": {
+      "username": "Hy"
+    },
+    "error_logs": [],
+    "online_url": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg",
+    "release_id": "7714310219816340758",
+    "status": "finished",
+    "updated_at": "1796127970000"
+  },
+  "sourceCommit": "aae2bd2cb713a73168c864a6796f6832f2705148",
+  "verifiedTemplateBlobs": 187,
+  "backendBuild": {
+    "version": "4.8.1-learning-story-rc1",
+    "baseCommit": "aae2bd2cb713a73168c864a6796f6832f2705148",
+    "workingTreeSourceHashes": true,
+    "changedSourceFiles": [
+      "apps/server/src/learning/planetEnhancement.ts",
+      "apps/server/src/learning/planetJobs.ts",
+      "apps/server/src/learning/planetReview.ts",
+      "apps/server/src/learning/planets.ts",
+      "apps/server/src/learning/planetVisual.ts",
+      "apps/server/src/learning/planetWork.ts",
+      "apps/server/src/learning/topicResearch.ts",
+      "apps/server/src/learning/visualReferences.ts",
+      "packages/shared/src/planetWork.ts"
+    ],
+    "bundleSha256": "a2c163a95073b74a37f099372a42919e76b009fcb02b1f5aae7d7308e32db03e"
+  },
+  "http": {
+    "checkedAt": "2026-12-01T12:27:46.564262+00:00",
+    "base": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg",
+    "browserValidation": {
+      "status": "not-run",
+      "reason": "This script checks HTTP artifacts only; browser interaction evidence is recorded separately."
+    },
+    "deploymentScope": {
+      "miaodaCanonicalAndLegacyDomains": true,
+      "vercelPreview": "excluded; user paused this deployment"
+    },
+    "health": {
+      "status": "ok",
+      "timestamp": "2026-12-01T12:26:44.587Z",
+      "version": "4.8.1-learning-story-rc1"
+    },
+    "ready": {
+      "status": "ready"
+    },
+    "jobProgressEndpoint": {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "claim": "Unauthenticated nonexistent-job guard only; actual progress transitions require the separately authorized production UI run. No generation request was sent."
+    },
+    "learningProgressGuards": [
+      {
+        "path": "api/learning/v1/study-timer",
+        "status": 401,
+        "authenticatedBehaviorVerifiedSeparately": true
+      },
+      {
+        "path": "api/learning/v1/courses/not-a-real-course/mastery",
+        "status": 401,
+        "authenticatedBehaviorVerifiedSeparately": true
+      }
+    ],
+    "generatedFiles": [
+      {
+        "path": "assets/Agent-BbH5jGaf.css",
+        "status": 200,
+        "bytes": 4922,
+        "sha256": "13e11cc83306bc91a172967f72db76f3ec3d9d881cf8a362b3c2bc44c1662bdd",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "assets/Agent-DlehuOSh.js",
+        "status": 200,
+        "bytes": 9037,
+        "sha256": "1a86743578c0108955fbc0982f32238109c0ed1e3868bdef17cfd2167ac968b5",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/AskAssistantButton-CF57IlH_.js",
+        "status": 200,
+        "bytes": 269,
+        "sha256": "9bca5f447cb909949b61168a9961042b391f97e2f27b0a0a987bebaab1e76d41",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/Auth-DR_NFFpE.css",
+        "status": 200,
+        "bytes": 5133,
+        "sha256": "869361b8c247a5b0dfb82734d24d0f9b422eaab9af3c6f124c28cce72bf631fc",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "assets/Auth-DnJplAsC.js",
+        "status": 200,
+        "bytes": 1028,
+        "sha256": "c01c4d43575e2d5b75bcc616fb5f34f9f234da4af46308d90782b678007d9924",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/CourseArtwork-CBT8f33G.js",
+        "status": 200,
+        "bytes": 538,
+        "sha256": "714970f6bceb9589fd55808f1f57ff558489456f1b7e866762090cb64fc821eb",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/CourseDetail-BnzOfXmS.js",
+        "status": 200,
+        "bytes": 14223,
+        "sha256": "50efff532115b98cbfc825e5abe3c6ea905d9f25959087a6be53b9095df1299d",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/CourseDetail-a3vFc8Ed.css",
+        "status": 200,
+        "bytes": 8698,
+        "sha256": "53edbe33d669ede6983812fbe45e6f045e1821c7b6d2753ef0abfcfa319d7282",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "assets/ExpeditionNotice-BRYFn7kt.js",
+        "status": 200,
+        "bytes": 1234,
+        "sha256": "bd7e6e81e336716c99107dc2c70322d5dfbf9915566af15a48a42ea79d379103",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/ExpeditionPages-CgfjKLg6.js",
+        "status": 200,
+        "bytes": 23324,
+        "sha256": "fddba7c538d3c9d0499dde108e968d04cea22713e9ac8b5fa6acf122110ddb63",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/ExpeditionRun-C6w56xz6.js",
+        "status": 200,
+        "bytes": 16681,
+        "sha256": "72a5c009c8fecdbde786e0f57e08e66771172a2d059f995999c56aff3eb9ee5a",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/Explore--LXsBahP.js",
+        "status": 200,
+        "bytes": 3919,
+        "sha256": "6ef5f3c160f40ef13ebd34b9cf69b1bc00efe87d2af5b8405516fd619dce1347",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/Explore-KOlcEPUZ.css",
+        "status": 200,
+        "bytes": 8446,
+        "sha256": "93d682a892e474efa752b7df9924bd82decf399d5aae992521c051d7f3fe885f",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "assets/Greenhouse-89PF_d51.css",
+        "status": 200,
+        "bytes": 6396,
+        "sha256": "d967a32c2a3657f404fea2d9d28ba6293cfa1a3a39f325509c9f854d36e70bdf",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "assets/Greenhouse-B1zhnER1.js",
+        "status": 200,
+        "bytes": 7247,
+        "sha256": "b71e76265ce5f56c5920a466eb162afc947413bb894522480be91e211c0e4c59",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/Guide-4doE0n_G.css",
+        "status": 200,
+        "bytes": 6377,
+        "sha256": "0529f9c652a9bfb3eb5c900594be9b65a4ca93b0f56eda7e31942c2e44d95ad5",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "assets/Guide-Dhd1ktuk.js",
+        "status": 200,
+        "bytes": 18976,
+        "sha256": "1031649530fa90316dd32d3a8c6027d39df77f2ba754ea766b235095f9697aa3",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/JourneyStudio-CRyQEIw3.js",
+        "status": 200,
+        "bytes": 7236,
+        "sha256": "f3eff46aeeced0e2b6d08d054ada484fd8b8caa7f87c2371eb1665e17b9b77e0",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/KnowledgeGraph-BCnwYw2Z.css",
+        "status": 200,
+        "bytes": 4197,
+        "sha256": "f9a7a2c60ba56fe89da1ff5b029b4ad5413e1dee5f730e769ca248adea84d4cf",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "assets/KnowledgeGraph-BD3UO_05.js",
+        "status": 200,
+        "bytes": 9094,
+        "sha256": "de2e351f01a504305da90c6d48c289ef3657c44d2a4556fb38209cc475632823",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/Login-DeJJ2RhY.js",
+        "status": 200,
+        "bytes": 2633,
+        "sha256": "8926bf6195e91e4528603393b7c6a00a15716941558740fec343f770d41fd7e4",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/LoreReferences-BfCSF_BH.css",
+        "status": 200,
+        "bytes": 858,
+        "sha256": "336895df3dff5c04ee000a489ff3c1073f0695c8ba4cd4af6039acefdd84e97c",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "assets/LoreReferences-CDqQxHRv.js",
+        "status": 200,
+        "bytes": 8333,
+        "sha256": "51413edcea2b7bd2f78f1aec92bdf03fcf5dd0710e0223f70e2caeb714591b8e",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/ModelAccessPanel-C_ydf2rc.js",
+        "status": 200,
+        "bytes": 12993,
+        "sha256": "3cca77dd809b5cd01004f87d1992b3b9fc21a629fab4ebf4196409065b62f442",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/ModelAccessPanel-DFYV40ER.css",
+        "status": 200,
+        "bytes": 5449,
+        "sha256": "5db0338c3736c7e89d850fe55b3ea860fc98a0002c0ff9b8c6a5adf57279559c",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "assets/PlanetTeaching-BHhMqvrl.js",
+        "status": 200,
+        "bytes": 37800,
+        "sha256": "57bb62aea81f1aeaead891b536cbc70b1c4df1ecde1ae8b504945b598ecb48b2",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/PlanetTeaching-BsEMaGId.css",
+        "status": 200,
+        "bytes": 11850,
+        "sha256": "fe25aa1a1d29412bc013f24d4c57d23bff8b10a41c76c68b6fb204f979ba3bd4",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "assets/Planets-B1ZBqH0z.css",
+        "status": 200,
+        "bytes": 24522,
+        "sha256": "a755e53a6ad5616805caf1b55008a3eff8c41f98833246e0d1b527395afb4cbc",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "assets/Planets-DaA4l1r0.js",
+        "status": 200,
+        "bytes": 47975,
+        "sha256": "4dcc86d96998482087cb7df7e7313ec905e682409d57676ec2d62fb650f79ac3",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/Register-B76V83NU.js",
+        "status": 200,
+        "bytes": 3413,
+        "sha256": "ddc95ff7b7e6fa2915d38bbc127120d1c4bc20a83f8d7eb055eb86750919589a",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/SchedulePanel-BefDR5I3.js",
+        "status": 200,
+        "bytes": 16392,
+        "sha256": "e66347838db608553d9ced9336192f4252896b141936e76864319af58a2f8ab0",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/SharedNotebook-DN5kK0OW.css",
+        "status": 200,
+        "bytes": 3445,
+        "sha256": "928e6aa8f3f913e68f6950bd4d197b35ea67d119c7a2f7dc89176b6fdff27f9e",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "assets/SharedNotebook-q5Ajcf0-.js",
+        "status": 200,
+        "bytes": 5811,
+        "sha256": "2b05591b1e689a6de7af64b67d62ceba590c47eace5de94082de350961377fe4",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/StellarAssistant-CTQ7FPxV.css",
+        "status": 200,
+        "bytes": 10404,
+        "sha256": "6c88cfa860bad9788d6e1e0c19d2493dc7f5892f274e8824460518fe86f3a85c",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "assets/StellarAssistant-D1RNFFmi.js",
+        "status": 200,
+        "bytes": 17269,
+        "sha256": "c6ec2ce64ddf880a469e064a8bc8a0c3f27066871ba881e0a7088f1a66ac1892",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/StellarHome-CPVMS410.js",
+        "status": 200,
+        "bytes": 9786,
+        "sha256": "2be2429c5065ff5c77df99b1a59af2696d4dd94ba4ef3e845e52c5a93abad319",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/StellarHome-FL5qWeh3.css",
+        "status": 200,
+        "bytes": 11076,
+        "sha256": "ad1401d29da9248410f07e3f6614964a64272eb4fdf2fe7689192c966c21328c",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "assets/StellarScene-B0xMoXmS.js",
+        "status": 200,
+        "bytes": 3828,
+        "sha256": "bc9d6a5714b8c7bb1d29210b18fdb8c484ca95b45f8a712062bc91c052c1289a",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/StellarScene-DMdcK0w2.css",
+        "status": 200,
+        "bytes": 2700,
+        "sha256": "d5450777eca018a694b76f17f41d2678b3c5125d7a35b21a3999a22932d3cfad",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "assets/StellarSettings-CnoziLUV.css",
+        "status": 200,
+        "bytes": 787,
+        "sha256": "7127333618326bcf8a2b2cec2342f7e2cbc272da9a54edd76f627f400fa1faf2",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "assets/StellarSettings-zZWywIrh.js",
+        "status": 200,
+        "bytes": 2140,
+        "sha256": "b1a1d664583ecd7a4f875a5b2051f34cec3d34241c19d64ee1e2acd045f9cf06",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/StudyReport-DyVXUnZ_.css",
+        "status": 200,
+        "bytes": 5299,
+        "sha256": "e2c04649a74fdc557498bfcfc3e6d21e2539d1a7503294d0a9874d4dfa0f37f0",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "assets/StudyReport-zv3HBToY.js",
+        "status": 200,
+        "bytes": 8570,
+        "sha256": "cbc36135f668bd146c18c6a6392f1a7b3b248f4d435cf5bf004e96f784ce046d",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/StudyTimerPanel-Cp-7rLWg.css",
+        "status": 200,
+        "bytes": 3042,
+        "sha256": "87165962024eb5e45a90cbc3346f4806272715c12e07b62393d17cd9180b4ce0",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "assets/StudyTimerPanel-jE5fgvFM.js",
+        "status": 200,
+        "bytes": 4556,
+        "sha256": "9a2bc82197a5eea6620d5669f7ef1a4f70cb2979b8328bf8d8b7ed0b7c8d34ca",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/Tasks-B-3gjtqC.js",
+        "status": 200,
+        "bytes": 11914,
+        "sha256": "5ca16b0971c69bef64455b73becce84ae995c85107216f82ff30e21415702766",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/Tasks-C9bFkgon.css",
+        "status": 200,
+        "bytes": 6583,
+        "sha256": "367bb84d4528af330ce791aa76cd5f77c001a5c7863fe65a39c548fd9341780d",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "assets/VisualLibrary-BKRlweH-.css",
+        "status": 200,
+        "bytes": 2554,
+        "sha256": "2f1add17febd015ac9acb70705592e851fa7bddebd0ea7e52317f6c356e2c076",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "assets/VisualLibrary-Bexd6z00.js",
+        "status": 200,
+        "bytes": 3946,
+        "sha256": "9539060d59723b62993ceda96f06016b52fcb4880c2926f1c3e007fdc0c6f57f",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/XuanRunner-VQdVHkx1.js",
+        "status": 200,
+        "bytes": 6153,
+        "sha256": "1bf1b454b286d9a236607c23ecd0f1f92168ba7d16a59412d9f2e2027ad4200d",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/assistant-D_h-6E4h.js",
+        "status": 200,
+        "bytes": 784,
+        "sha256": "5ffc30e2fa53398179eba66e7d7c07b46347b69e26ecf4cc2bdffa8ff506f5d7",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/book-open-DthsYxWo.js",
+        "status": 200,
+        "bytes": 461,
+        "sha256": "e4a679df4f620d7b5240cf3b08ad89470bbbc3ae964e1499fa59fa45ffdff568",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/clock-BEiw-S8H.js",
+        "status": 200,
+        "bytes": 346,
+        "sha256": "0141d186574f730fd87cc6ee2234113e14a9a5dec878ec59e889e3b167396a5a",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/courseIdentity-BBLltPCg.js",
+        "status": 200,
+        "bytes": 537,
+        "sha256": "da1be1e8074ad34aa485025d90cd171074c6ab6a456d5f4997ae4761187dff5d",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/createLucideIcon-44rvkwkZ.js",
+        "status": 200,
+        "bytes": 2569,
+        "sha256": "294b88d66409df80863dd0f5bf841fa9659a198a578c20855374b9bcbde1c988",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/expeditionLabels-CXQx2S2B.js",
+        "status": 200,
+        "bytes": 287,
+        "sha256": "462268a09ed931f9cc797c4cc19e8d6283ae3eed1d28c24061053d46eb278edf",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/index-CDPg8h--.js",
+        "status": 200,
+        "bytes": 3987,
+        "sha256": "18a147bed8ef1fb0c1b88a20f2f8b1a4eda4ee8afbcea719be75b40dbb4879d1",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/index-D_-USGCW.css",
+        "status": 200,
+        "bytes": 57712,
+        "sha256": "e907006eff61bf394f457c29077e49518b077c8cf58264aec13c9516dd0a1b03",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "assets/index-xG4Dvg6i.js",
+        "status": 200,
+        "bytes": 470223,
+        "sha256": "e2f348ac7ec1ceda26dd6aa5749697b5fe979ec9dc84fb7e2b5dc810806e18d4",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/journey-Dx3aLYNT.js",
+        "status": 200,
+        "bytes": 2020,
+        "sha256": "dc5c96a614acc84d1a81516f502a4f7d359acdb9c4bc475b29f39dfb8b2caa7e",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/learningProgress-CE4T05R0.js",
+        "status": 200,
+        "bytes": 6639,
+        "sha256": "2ae90d1e478a6cfdaeae73cf48dc7a59eb96f8cc33bc59a0636d0c6bae0d7c9e",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/planetCatalog-CMBjhmo6.js",
+        "status": 200,
+        "bytes": 994,
+        "sha256": "2c3c1a890941b7594b773342f7c7790ab83ffbdfc3e922004113782a3637e915",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/planets-BRjinvLF.js",
+        "status": 200,
+        "bytes": 39390,
+        "sha256": "9c1e89652e6d348b24893bbfe2fdfcc5c35601291b317b011349701e5b1711ea",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/proxy-BhyFYLO_.js",
+        "status": 200,
+        "bytes": 124047,
+        "sha256": "a541c412143b8e3cd5f6399df2ee67e8975f30700c23367ba50f8c9c21125fa3",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/story-CsM0bfhu.js",
+        "status": 200,
+        "bytes": 105,
+        "sha256": "7d07da8e5262bd2bbc1f9ee9b503381eebe1ae80d69a4f89a2fe93cb7018bde9",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/target-BcPqTnd1.js",
+        "status": 200,
+        "bytes": 403,
+        "sha256": "f12cfc664c427c79cbf0268e036a26c3884140b2a54f890f2a18d7582ef4e411",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/useCourseDialogFocus-COkCCvDa.js",
+        "status": 200,
+        "bytes": 1007,
+        "sha256": "ce5e554d9ec7864533ac97543828bdf8862ebd64e522c675ebf4789995861a7d",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/useCoursePlanets-BCi5j9rV.js",
+        "status": 200,
+        "bytes": 5219,
+        "sha256": "894ae2dce14e7ce609e117b9d0488a098b2edb1046e05d1cc9ed431b018be995",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/useCoursePlanets-CvJBMHrH.css",
+        "status": 200,
+        "bytes": 2137,
+        "sha256": "25f8cafd7463194deb680e7c2b5df91a274ce3f02e0b862d59adc7554a5a564f",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "assets/user-BaxWxVOE.js",
+        "status": 200,
+        "bytes": 373,
+        "sha256": "b8cd4e15a097ec680e1f478fc5b536ca8045580bd2130c1734b64ded3d8d639b",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/x-DDSLdCf-.js",
+        "status": 200,
+        "bytes": 611,
+        "sha256": "e9b371781738da7bbb9ff925fdc495d0068edb96f337e4378373453e15024886",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "assets/zap-yiyRe1F4.js",
+        "status": 200,
+        "bytes": 444,
+        "sha256": "0c39c62217311b4e6e83857db2e0918735e141900437b8f44970bea036b9eb3d",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "graph-editor/editor-45BADF5U.css",
+        "status": 200,
+        "bytes": 3267,
+        "sha256": "dc40a22e36ad0f469db053f1047c2645b11f589d9ce4168869094fc4b79eec78",
+        "contentType": "text/css; charset=UTF-8"
+      },
+      {
+        "path": "graph-editor/editor-DHH2ORVL.js",
+        "status": 200,
+        "bytes": 659288,
+        "sha256": "578c962a2dfc69a80064813553ca10a1aa4fadf7886b81e0633d308d28182366",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "graph-editor/index.html",
+        "status": 200,
+        "bytes": 1815,
+        "sha256": "1a29d737bd7c53987997948eb7be545d6f0abef465b8865896bd740f39fb9177",
+        "contentType": "text/html; charset=UTF-8"
+      },
+      {
+        "path": "graph-editor/licenses.json",
+        "status": 200,
+        "bytes": 19058,
+        "sha256": "f8bd2bdeca1a91a826783473ddf853a3ad581404810403c544e13f4e7e822a6a",
+        "contentType": "application/json; charset=UTF-8"
+      },
+      {
+        "path": "graph-editor/manifest.json",
+        "status": 200,
+        "bytes": 619,
+        "sha256": "318a74847174f634abe695453ce7f87e2cf8de0e425d5065c35343acb4236b47",
+        "contentType": "application/json; charset=UTF-8"
+      },
+      {
+        "path": "index.html",
+        "status": 200,
+        "bytes": 2347,
+        "sha256": "44607dd2a28f464f4cd59379b2b2ceeb21d754e0568105bbc801827c9efa96fe",
+        "contentType": "text/html; charset=UTF-8"
+      },
+      {
+        "path": "manifest.webmanifest",
+        "status": 200,
+        "bytes": 734,
+        "sha256": "2917bd3e881cde5fb23ca4d29ff51e5fbf3ea2dce8c0402523682d7a8bc13c80",
+        "contentType": "application/manifest+json"
+      },
+      {
+        "path": "offline-shell.html",
+        "status": 200,
+        "bytes": 2347,
+        "sha256": "44607dd2a28f464f4cd59379b2b2ceeb21d754e0568105bbc801827c9efa96fe",
+        "contentType": "text/html; charset=UTF-8"
+      },
+      {
+        "path": "registerSW.js",
+        "status": 200,
+        "bytes": 451,
+        "sha256": "92e1804e7fb67affca330e755c316905948596013861d7203c0f87db388465cb",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "sw.js",
+        "status": 200,
+        "bytes": 6025,
+        "sha256": "a0b8c8ac58ad3e1937f4fb10c0e0dfd9173bd50f6f7f578844dfd7385e4f1f68",
+        "contentType": "application/javascript; charset=UTF-8"
+      },
+      {
+        "path": "workbox-d45e0c38.js",
+        "status": 200,
+        "bytes": 22061,
+        "sha256": "ef15413b97f1c0db1f16342cbad4a9e61f0b160f372081d61f3a2270e3723557",
+        "contentType": "application/javascript; charset=UTF-8"
+      }
+    ],
+    "graphEditor": [
+      {
+        "file": "editor-DHH2ORVL.js",
+        "bytes": 659288,
+        "sha256": "578c962a2dfc69a80064813553ca10a1aa4fadf7886b81e0633d308d28182366"
+      },
+      {
+        "file": "editor-45BADF5U.css",
+        "bytes": 3267,
+        "sha256": "dc40a22e36ad0f469db053f1047c2645b11f589d9ce4168869094fc4b79eec78"
+      },
+      {
+        "file": "index.html",
+        "bytes": 1815,
+        "sha256": "1a29d737bd7c53987997948eb7be545d6f0abef465b8865896bd740f39fb9177"
+      },
+      {
+        "file": "licenses.json",
+        "bytes": 19058,
+        "sha256": "f8bd2bdeca1a91a826783473ddf853a3ad581404810403c544e13f4e7e822a6a"
+      },
+      {
+        "file": "manifest.json",
+        "bytes": 619,
+        "sha256": "318a74847174f634abe695453ce7f87e2cf8de0e425d5065c35343acb4236b47"
+      }
+    ],
+    "entryScript": "/app/app_17h4dw5jwdg/assets/index-xG4Dvg6i.js",
+    "pwaDelivery": {
+      "offlineShellMatchesEntry": true,
+      "modernEntryDoesNotInjectLegacyRegistrar": true,
+      "indexIsNotPrecached": true,
+      "navigationNetworkOnlyWithOfflineShell": true,
+      "noCustomUpdateGuard": true
+    },
+    "entryCachePolicies": [
+      {
+        "url": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/index.html",
+        "status": 200,
+        "cacheControl": "no-store, no-cache, must-revalidate",
+        "contentType": "text/html; charset=UTF-8",
+        "sha256": "44607dd2a28f464f4cd59379b2b2ceeb21d754e0568105bbc801827c9efa96fe",
+        "recoveryOutsideWorkerScope": false
+      },
+      {
+        "url": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/offline-shell.html",
+        "status": 200,
+        "cacheControl": "no-store, no-cache, must-revalidate",
+        "contentType": "text/html; charset=UTF-8",
+        "sha256": "44607dd2a28f464f4cd59379b2b2ceeb21d754e0568105bbc801827c9efa96fe",
+        "recoveryOutsideWorkerScope": false
+      },
+      {
+        "url": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/sw.js",
+        "status": 200,
+        "cacheControl": "no-store, no-cache, must-revalidate",
+        "contentType": "application/javascript; charset=UTF-8",
+        "sha256": "a0b8c8ac58ad3e1937f4fb10c0e0dfd9173bd50f6f7f578844dfd7385e4f1f68",
+        "recoveryOutsideWorkerScope": false
+      },
+      {
+        "url": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/registerSW.js",
+        "status": 200,
+        "cacheControl": "no-store, no-cache, must-revalidate",
+        "contentType": "application/javascript; charset=UTF-8",
+        "sha256": "92e1804e7fb67affca330e755c316905948596013861d7203c0f87db388465cb",
+        "recoveryOutsideWorkerScope": false
+      },
+      {
+        "url": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/manifest.webmanifest",
+        "status": 200,
+        "cacheControl": "no-store, no-cache, must-revalidate",
+        "contentType": "application/manifest+json",
+        "sha256": "2917bd3e881cde5fb23ca4d29ff51e5fbf3ea2dce8c0402523682d7a8bc13c80",
+        "recoveryOutsideWorkerScope": false
+      },
+      {
+        "url": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/",
+        "status": 200,
+        "cacheControl": "no-store, no-cache, must-revalidate",
+        "contentType": "text/html; charset=UTF-8",
+        "sha256": "44607dd2a28f464f4cd59379b2b2ceeb21d754e0568105bbc801827c9efa96fe",
+        "recoveryOutsideWorkerScope": false
+      },
+      {
+        "url": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/explore",
+        "status": 200,
+        "cacheControl": "no-store, no-cache, must-revalidate",
+        "contentType": "text/html; charset=UTF-8",
+        "sha256": "44607dd2a28f464f4cd59379b2b2ceeb21d754e0568105bbc801827c9efa96fe",
+        "recoveryOutsideWorkerScope": false
+      },
+      {
+        "url": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/guide",
+        "status": 200,
+        "cacheControl": "no-store, no-cache, must-revalidate",
+        "contentType": "text/html; charset=UTF-8",
+        "sha256": "44607dd2a28f464f4cd59379b2b2ceeb21d754e0568105bbc801827c9efa96fe",
+        "recoveryOutsideWorkerScope": false
+      },
+      {
+        "url": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg?release=20261130-yinghuan-rc1",
+        "status": 200,
+        "cacheControl": "no-store, no-cache, must-revalidate",
+        "contentType": "text/html; charset=UTF-8",
+        "sha256": "44607dd2a28f464f4cd59379b2b2ceeb21d754e0568105bbc801827c9efa96fe",
+        "recoveryOutsideWorkerScope": true
+      },
+      {
+        "url": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg/index.html",
+        "status": 200,
+        "cacheControl": "no-store, no-cache, must-revalidate",
+        "contentType": "text/html; charset=UTF-8",
+        "sha256": "44607dd2a28f464f4cd59379b2b2ceeb21d754e0568105bbc801827c9efa96fe",
+        "recoveryOutsideWorkerScope": false
+      },
+      {
+        "url": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg/offline-shell.html",
+        "status": 200,
+        "cacheControl": "no-store, no-cache, must-revalidate",
+        "contentType": "text/html; charset=UTF-8",
+        "sha256": "44607dd2a28f464f4cd59379b2b2ceeb21d754e0568105bbc801827c9efa96fe",
+        "recoveryOutsideWorkerScope": false
+      },
+      {
+        "url": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg/sw.js",
+        "status": 200,
+        "cacheControl": "no-store, no-cache, must-revalidate",
+        "contentType": "application/javascript; charset=UTF-8",
+        "sha256": "a0b8c8ac58ad3e1937f4fb10c0e0dfd9173bd50f6f7f578844dfd7385e4f1f68",
+        "recoveryOutsideWorkerScope": false
+      },
+      {
+        "url": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg/registerSW.js",
+        "status": 200,
+        "cacheControl": "no-store, no-cache, must-revalidate",
+        "contentType": "application/javascript; charset=UTF-8",
+        "sha256": "92e1804e7fb67affca330e755c316905948596013861d7203c0f87db388465cb",
+        "recoveryOutsideWorkerScope": false
+      },
+      {
+        "url": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg/manifest.webmanifest",
+        "status": 200,
+        "cacheControl": "no-store, no-cache, must-revalidate",
+        "contentType": "application/manifest+json",
+        "sha256": "2917bd3e881cde5fb23ca4d29ff51e5fbf3ea2dce8c0402523682d7a8bc13c80",
+        "recoveryOutsideWorkerScope": false
+      },
+      {
+        "url": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg/",
+        "status": 200,
+        "cacheControl": "no-store, no-cache, must-revalidate",
+        "contentType": "text/html; charset=UTF-8",
+        "sha256": "44607dd2a28f464f4cd59379b2b2ceeb21d754e0568105bbc801827c9efa96fe",
+        "recoveryOutsideWorkerScope": false
+      },
+      {
+        "url": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg/explore",
+        "status": 200,
+        "cacheControl": "no-store, no-cache, must-revalidate",
+        "contentType": "text/html; charset=UTF-8",
+        "sha256": "44607dd2a28f464f4cd59379b2b2ceeb21d754e0568105bbc801827c9efa96fe",
+        "recoveryOutsideWorkerScope": false
+      },
+      {
+        "url": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg/guide",
+        "status": 200,
+        "cacheControl": "no-store, no-cache, must-revalidate",
+        "contentType": "text/html; charset=UTF-8",
+        "sha256": "44607dd2a28f464f4cd59379b2b2ceeb21d754e0568105bbc801827c9efa96fe",
+        "recoveryOutsideWorkerScope": false
+      },
+      {
+        "url": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg?release=20261130-yinghuan-rc1",
+        "status": 200,
+        "cacheControl": "no-store, no-cache, must-revalidate",
+        "contentType": "text/html; charset=UTF-8",
+        "sha256": "44607dd2a28f464f4cd59379b2b2ceeb21d754e0568105bbc801827c9efa96fe",
+        "recoveryOutsideWorkerScope": true
+      }
+    ],
+    "recoveryUrls": [
+      "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg?release=20261130-yinghuan-rc1",
+      "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg?release=20261130-yinghuan-rc1"
+    ],
+    "hostVersions": [
+      {
+        "base": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg",
+        "health": {
+          "status": "ok",
+          "timestamp": "2026-12-01T12:27:07.023Z",
+          "version": "4.8.1-learning-story-rc1"
+        },
+        "hashedAssetCacheControl": "public, max-age=3600"
+      },
+      {
+        "base": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg",
+        "health": {
+          "status": "ok",
+          "timestamp": "2026-12-01T12:27:08.137Z",
+          "version": "4.8.1-learning-story-rc1"
+        },
+        "hashedAssetCacheControl": "public, max-age=3600"
+      }
+    ],
+    "publicGuideRoute": {
+      "path": "/guide",
+      "status": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "indexSha256": "44607dd2a28f464f4cd59379b2b2ceeb21d754e0568105bbc801827c9efa96fe",
+      "requestedWithoutAuthentication": true
+    },
+    "reachableChunks": [
+      "assets/Agent-DlehuOSh.js",
+      "assets/AskAssistantButton-CF57IlH_.js",
+      "assets/Auth-DnJplAsC.js",
+      "assets/CourseArtwork-CBT8f33G.js",
+      "assets/CourseDetail-BnzOfXmS.js",
+      "assets/ExpeditionNotice-BRYFn7kt.js",
+      "assets/ExpeditionPages-CgfjKLg6.js",
+      "assets/ExpeditionRun-C6w56xz6.js",
+      "assets/Explore--LXsBahP.js",
+      "assets/Greenhouse-B1zhnER1.js",
+      "assets/Guide-Dhd1ktuk.js",
+      "assets/JourneyStudio-CRyQEIw3.js",
+      "assets/KnowledgeGraph-BD3UO_05.js",
+      "assets/Login-DeJJ2RhY.js",
+      "assets/LoreReferences-CDqQxHRv.js",
+      "assets/ModelAccessPanel-C_ydf2rc.js",
+      "assets/PlanetTeaching-BHhMqvrl.js",
+      "assets/Planets-DaA4l1r0.js",
+      "assets/Register-B76V83NU.js",
+      "assets/SchedulePanel-BefDR5I3.js",
+      "assets/SharedNotebook-q5Ajcf0-.js",
+      "assets/StellarAssistant-D1RNFFmi.js",
+      "assets/StellarHome-CPVMS410.js",
+      "assets/StellarScene-B0xMoXmS.js",
+      "assets/StellarSettings-zZWywIrh.js",
+      "assets/StudyReport-zv3HBToY.js",
+      "assets/StudyTimerPanel-jE5fgvFM.js",
+      "assets/Tasks-B-3gjtqC.js",
+      "assets/VisualLibrary-Bexd6z00.js",
+      "assets/XuanRunner-VQdVHkx1.js",
+      "assets/assistant-D_h-6E4h.js",
+      "assets/book-open-DthsYxWo.js",
+      "assets/clock-BEiw-S8H.js",
+      "assets/courseIdentity-BBLltPCg.js",
+      "assets/createLucideIcon-44rvkwkZ.js",
+      "assets/expeditionLabels-CXQx2S2B.js",
+      "assets/index-CDPg8h--.js",
+      "assets/index-xG4Dvg6i.js",
+      "assets/journey-Dx3aLYNT.js",
+      "assets/learningProgress-CE4T05R0.js",
+      "assets/planetCatalog-CMBjhmo6.js",
+      "assets/planets-BRjinvLF.js",
+      "assets/proxy-BhyFYLO_.js",
+      "assets/story-CsM0bfhu.js",
+      "assets/target-BcPqTnd1.js",
+      "assets/useCourseDialogFocus-COkCCvDa.js",
+      "assets/useCoursePlanets-BCi5j9rV.js",
+      "assets/user-BaxWxVOE.js",
+      "assets/x-DDSLdCf-.js",
+      "assets/zap-yiyRe1F4.js",
+      "graph-editor/editor-DHH2ORVL.js",
+      "registerSW.js",
+      "sw.js"
+    ],
+    "requiredPublicResourceCodePresent": [
+      "xuan_orb.webp",
+      "/arcade/runs",
+      "星际跑酷",
+      "title_mascots.webp",
+      "navigation_arrow.webp",
+      "guide_scroll.webp",
+      "/guide",
+      "title-mascot",
+      "module-title",
+      "STZHONGS.woff2",
+      "4.8.1-learning-story-rc1",
+      "journey_avatars",
+      "journey_frames",
+      "journey_furniture",
+      "story_cockpit",
+      "multiple_choice",
+      "short_answer",
+      "knowledgeGraph",
+      "similarTo",
+      "practiceResearch",
+      "同类练习",
+      "visual_prepare",
+      "visual_reference",
+      "xingcha_icon.webp",
+      "教翾",
+      "teaching-phase-path",
+      "/learning/v1/teachback",
+      "guest-workspace-badge",
+      "planet-work-story",
+      "服务未返回可确认",
+      "/learning/v1/study-timer",
+      "开始学习计时",
+      "点击开启后才记录时长",
+      "暂停计时",
+      "继续计时",
+      "结束并保存",
+      "已点亮",
+      "nodeAssessment",
+      "masteryMode",
+      "翾（xuān）",
+      "module-explanation",
+      "lore-references",
+      "天地有大美而不言"
+    ],
+    "generationSidePanelCodePresent": [
+      "planet-generation-side",
+      "planet-work-detailed",
+      "整理生成结果",
+      "进度记录更新时间：",
+      "本次未执行此环节，不计入已完成数量。",
+      "仅显示服务端已报告的环节状态；环节数量不等于耗时百分比。"
+    ],
+    "substageCatalog": {
+      "count": 36,
+      "exactKeysAndLabelsInReachableCode": {
+        "research_queries": {
+          "step": "research",
+          "label": "整理检索词与指定来源"
+        },
+        "research_search": {
+          "step": "research",
+          "label": "等待联网检索返回"
+        },
+        "research_normalize": {
+          "step": "research",
+          "label": "规范化检索摘录"
+        },
+        "research_fallback": {
+          "step": "research",
+          "label": "补充检索缺失依据"
+        },
+        "research_merge": {
+          "step": "research",
+          "label": "去重并合并来源"
+        },
+        "research_assess": {
+          "step": "research",
+          "label": "检查来源覆盖与锚点"
+        },
+        "compose_request": {
+          "step": "compose",
+          "label": "等待学习内容生成"
+        },
+        "compose_normalize": {
+          "step": "compose",
+          "label": "规范化题目答案字段"
+        },
+        "compose_schema": {
+          "step": "compose",
+          "label": "检查草稿结构与引用"
+        },
+        "compose_quality": {
+          "step": "compose",
+          "label": "核对题量与题型覆盖"
+        },
+        "compose_repair": {
+          "step": "compose",
+          "label": "等待结构修复返回"
+        },
+        "review_input": {
+          "step": "review",
+          "label": "整理待核对内容"
+        },
+        "review_request": {
+          "step": "review",
+          "label": "等待内容审核返回"
+        },
+        "review_validate": {
+          "step": "review",
+          "label": "核验审核格式与逐字证据"
+        },
+        "review_format_repair": {
+          "step": "review",
+          "label": "修复审核返回格式"
+        },
+        "review_repair": {
+          "step": "review",
+          "label": "修订审核指出的内容"
+        },
+        "review_recheck": {
+          "step": "review",
+          "label": "重新审核修订内容"
+        },
+        "visual_prepare_queries": {
+          "step": "visual_prepare",
+          "label": "整理形象检索词"
+        },
+        "visual_prepare_search": {
+          "step": "visual_prepare",
+          "label": "等待形象资料检索"
+        },
+        "visual_prepare_normalize": {
+          "step": "visual_prepare",
+          "label": "规范化形象资料摘录"
+        },
+        "visual_prepare_fallback": {
+          "step": "visual_prepare",
+          "label": "补充检索形象依据"
+        },
+        "visual_prepare_merge": {
+          "step": "visual_prepare",
+          "label": "合并形象来源"
+        },
+        "visual_prepare_assess": {
+          "step": "visual_prepare",
+          "label": "检查形象资料覆盖"
+        },
+        "visual_prepare_design": {
+          "step": "visual_prepare",
+          "label": "等待形象设计返回"
+        },
+        "visual_prepare_validate": {
+          "step": "visual_prepare",
+          "label": "核对设计特征与引用"
+        },
+        "visual_prepare_repair": {
+          "step": "visual_prepare",
+          "label": "修复形象设计依据"
+        },
+        "visual_prepare_references": {
+          "step": "visual_prepare",
+          "label": "选择参考来源页面"
+        },
+        "visual_prepare_page": {
+          "step": "visual_prepare",
+          "label": "读取公开参考页面"
+        },
+        "visual_prepare_candidates": {
+          "step": "visual_prepare",
+          "label": "提取页面图片候选"
+        },
+        "visual_prepare_images": {
+          "step": "visual_prepare",
+          "label": "读取并核验候选图片"
+        },
+        "visual_prepare_prompt": {
+          "step": "visual_prepare",
+          "label": "整理最终绘图提示词"
+        },
+        "artwork_request": {
+          "step": "artwork",
+          "label": "等待绘图服务返回"
+        },
+        "artwork_validate": {
+          "step": "artwork",
+          "label": "核验生成图片链接"
+        },
+        "finalize_schema": {
+          "step": "finalize",
+          "label": "复核最终草稿结构"
+        },
+        "finalize_sign": {
+          "step": "finalize",
+          "label": "计算摘要并签发预览"
+        },
+        "finalize_persist": {
+          "step": "finalize",
+          "label": "保存生成结果记录"
+        }
+      }
+    },
+    "backendBundleProvenance": {
+      "sha256": "a2c163a95073b74a37f099372a42919e76b009fcb02b1f5aae7d7308e32db03e",
+      "verification": "Template Git blob SHA checked before publishing; release commit matched verified template",
+      "templateCommit": "8e8df984c984b5d12a325c14d349617d498d5644"
+    },
+    "storyVerification": {
+      "version": 6,
+      "paragraphs": 12,
+      "exactSourceParagraphsPresentInReachableChunks": [
+        "world",
+        "vessel",
+        "graph",
+        "companion",
+        "practice",
+        "teachback",
+        "review",
+        "transfer",
+        "notes",
+        "planning",
+        "timer",
+        "return"
+      ]
+    },
+    "fontCssHasAppBase": true,
+    "publicResources": [
+      {
+        "path": "stellar/title_mascots.webp",
+        "status": 200,
+        "bytes": 1137664,
+        "sha256": "cb7465ec80df7de393563fe1dc7933fd2867acda31cd8152eb609493b327fd78",
+        "contentType": "image/webp",
+        "signedStorageRedirect": true
+      },
+      {
+        "path": "stellar/navigation_arrow.webp",
+        "status": 200,
+        "bytes": 330320,
+        "sha256": "b722445a6f11afa60081ef6c92cb3a907acd288df5832e839212c65d398b6107",
+        "contentType": "image/webp",
+        "signedStorageRedirect": true
+      },
+      {
+        "path": "fonts/STZHONGS.woff2",
+        "status": 200,
+        "bytes": 6054636,
+        "sha256": "0451629e411c5b66319cd1558adb59eb9e0660fe07c5537ec7356254823a61c5",
+        "contentType": "font/woff2",
+        "signedStorageRedirect": false,
+        "cors": "*",
+        "cacheControl": "public, max-age=86400",
+        "etag": "\"0451629e411c5b66319cd1558adb59eb9e0660fe07c5537ec7356254823a61c5\"",
+        "conditionalGetStatus": 304,
+        "headStatus": 200,
+        "headContentLength": null
+      },
+      {
+        "path": "stellar/guide_scroll.webp",
+        "status": 200,
+        "bytes": 1021720,
+        "sha256": "ddb5f0afe6b4545cc062cd18abc0bce73b18fd2b9ec3094209e290bf56a0f695",
+        "contentType": "image/webp",
+        "signedStorageRedirect": true
+      },
+      {
+        "path": "stellar/subject_planets.webp",
+        "status": 200,
+        "bytes": 1998758,
+        "sha256": "ff467a16d12e48b6ccfd6e6314bc8ad85520ab8e12e3591baa158eb78cedac09",
+        "contentType": "image/webp",
+        "signedStorageRedirect": true
+      },
+      {
+        "path": "stellar/journey_avatars.webp",
+        "status": 200,
+        "bytes": 1496312,
+        "sha256": "821b7a19866a4e6bcaf78d30e4eb53a23d7f943890c955d188a7025ac750f6ae",
+        "contentType": "image/webp",
+        "signedStorageRedirect": true
+      },
+      {
+        "path": "stellar/journey_frames.webp",
+        "status": 200,
+        "bytes": 1340832,
+        "sha256": "f0ae2a4f2574c131a01515af50dcdde2b2d9f3e4cdae08d3096c5a806ab2943e",
+        "contentType": "image/webp",
+        "signedStorageRedirect": true
+      },
+      {
+        "path": "stellar/journey_titles.webp",
+        "status": 200,
+        "bytes": 1048684,
+        "sha256": "12edcd4d4b264ef854038f46893b41fa6bf07223ea4d6e7c831deed3e568e20b",
+        "contentType": "image/webp",
+        "signedStorageRedirect": true
+      },
+      {
+        "path": "stellar/journey_furniture.webp",
+        "status": 200,
+        "bytes": 1548228,
+        "sha256": "9f866b5797ddbda31f3181b453c8fd16745133f07bd4b80a52756d6ca76de4fc",
+        "contentType": "image/webp",
+        "signedStorageRedirect": true
+      },
+      {
+        "path": "stellar/story_cockpit.webp",
+        "status": 200,
+        "bytes": 1060676,
+        "sha256": "aaf6a997fe6ecbfee9e69f509c8e002ee2e5fbc0ceeb55b379bb070a89d8a375",
+        "contentType": "image/webp",
+        "signedStorageRedirect": true
+      },
+      {
+        "path": "stellar/story_cockpit_mobile.webp",
+        "status": 200,
+        "bytes": 981362,
+        "sha256": "e01dd858df3e83d7c7e5e455140f5464d83e25c525a35e0b684097d504c221f3",
+        "contentType": "image/webp",
+        "signedStorageRedirect": true
+      },
+      {
+        "path": "stellar/title_logo.webp",
+        "status": 200,
+        "bytes": 827872,
+        "sha256": "2413f85cfb4a8f66c5045a84ef61a36cd4042930079badb025e751e4f8667a35",
+        "contentType": "image/webp",
+        "signedStorageRedirect": true
+      },
+      {
+        "path": "stellar/app_icon.png",
+        "status": 200,
+        "bytes": 994515,
+        "sha256": "f73cce2e9f251190deab31e6dfc74637426114e9119d1cbf98e1310961ceaa82",
+        "contentType": "image/png",
+        "signedStorageRedirect": true
+      },
+      {
+        "path": "stellar/xingcha_icon.webp",
+        "status": 200,
+        "bytes": 659790,
+        "sha256": "d9b2f2037b31d8af55ba8de629e300ff33f81ecdd3ef14fc70008ec60f150a48",
+        "contentType": "image/webp",
+        "signedStorageRedirect": true
+      },
+      {
+        "path": "stellar/xuan_orb.webp",
+        "status": 200,
+        "bytes": 733048,
+        "sha256": "11013dfa2f82e6b079b6d0b45049cc0acad06be47fb0bf90624c7c1f07bf4d26",
+        "contentType": "image/webp",
+        "signedStorageRedirect": true
+      },
+      {
+        "path": "stellar/runner_meteor.webp",
+        "status": 200,
+        "bytes": 680796,
+        "sha256": "66be338a219ec4f95886e468e9b611d36f8cea021bb41da7a63cff089377df69",
+        "contentType": "image/webp",
+        "signedStorageRedirect": true
+      },
+      {
+        "path": "stellar/runner_spikes.webp",
+        "status": 200,
+        "bytes": 585122,
+        "sha256": "7da527884332cb232dc6530ec45af5052b8a3c19512d150137cb632fb963b8b2",
+        "contentType": "image/webp",
+        "signedStorageRedirect": true
+      }
+    ],
+    "secondaryHostPublicResources": [
+      {
+        "base": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg",
+        "path": "stellar/title_mascots.webp",
+        "status": 200,
+        "bytes": 1137664,
+        "sha256": "cb7465ec80df7de393563fe1dc7933fd2867acda31cd8152eb609493b327fd78",
+        "contentType": "image/webp"
+      },
+      {
+        "base": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg",
+        "path": "stellar/navigation_arrow.webp",
+        "status": 200,
+        "bytes": 330320,
+        "sha256": "b722445a6f11afa60081ef6c92cb3a907acd288df5832e839212c65d398b6107",
+        "contentType": "image/webp"
+      },
+      {
+        "base": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg",
+        "path": "fonts/STZHONGS.woff2",
+        "status": 200,
+        "bytes": 6054636,
+        "sha256": "0451629e411c5b66319cd1558adb59eb9e0660fe07c5537ec7356254823a61c5",
+        "contentType": "font/woff2"
+      },
+      {
+        "base": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg",
+        "path": "stellar/guide_scroll.webp",
+        "status": 200,
+        "bytes": 1021720,
+        "sha256": "ddb5f0afe6b4545cc062cd18abc0bce73b18fd2b9ec3094209e290bf56a0f695",
+        "contentType": "image/webp"
+      },
+      {
+        "base": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg",
+        "path": "stellar/subject_planets.webp",
+        "status": 200,
+        "bytes": 1998758,
+        "sha256": "ff467a16d12e48b6ccfd6e6314bc8ad85520ab8e12e3591baa158eb78cedac09",
+        "contentType": "image/webp"
+      },
+      {
+        "base": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg",
+        "path": "stellar/journey_avatars.webp",
+        "status": 200,
+        "bytes": 1496312,
+        "sha256": "821b7a19866a4e6bcaf78d30e4eb53a23d7f943890c955d188a7025ac750f6ae",
+        "contentType": "image/webp"
+      },
+      {
+        "base": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg",
+        "path": "stellar/journey_frames.webp",
+        "status": 200,
+        "bytes": 1340832,
+        "sha256": "f0ae2a4f2574c131a01515af50dcdde2b2d9f3e4cdae08d3096c5a806ab2943e",
+        "contentType": "image/webp"
+      },
+      {
+        "base": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg",
+        "path": "stellar/journey_titles.webp",
+        "status": 200,
+        "bytes": 1048684,
+        "sha256": "12edcd4d4b264ef854038f46893b41fa6bf07223ea4d6e7c831deed3e568e20b",
+        "contentType": "image/webp"
+      },
+      {
+        "base": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg",
+        "path": "stellar/journey_furniture.webp",
+        "status": 200,
+        "bytes": 1548228,
+        "sha256": "9f866b5797ddbda31f3181b453c8fd16745133f07bd4b80a52756d6ca76de4fc",
+        "contentType": "image/webp"
+      },
+      {
+        "base": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg",
+        "path": "stellar/story_cockpit.webp",
+        "status": 200,
+        "bytes": 1060676,
+        "sha256": "aaf6a997fe6ecbfee9e69f509c8e002ee2e5fbc0ceeb55b379bb070a89d8a375",
+        "contentType": "image/webp"
+      },
+      {
+        "base": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg",
+        "path": "stellar/story_cockpit_mobile.webp",
+        "status": 200,
+        "bytes": 981362,
+        "sha256": "e01dd858df3e83d7c7e5e455140f5464d83e25c525a35e0b684097d504c221f3",
+        "contentType": "image/webp"
+      },
+      {
+        "base": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg",
+        "path": "stellar/title_logo.webp",
+        "status": 200,
+        "bytes": 827872,
+        "sha256": "2413f85cfb4a8f66c5045a84ef61a36cd4042930079badb025e751e4f8667a35",
+        "contentType": "image/webp"
+      },
+      {
+        "base": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg",
+        "path": "stellar/app_icon.png",
+        "status": 200,
+        "bytes": 994515,
+        "sha256": "f73cce2e9f251190deab31e6dfc74637426114e9119d1cbf98e1310961ceaa82",
+        "contentType": "image/png"
+      },
+      {
+        "base": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg",
+        "path": "stellar/xingcha_icon.webp",
+        "status": 200,
+        "bytes": 659790,
+        "sha256": "d9b2f2037b31d8af55ba8de629e300ff33f81ecdd3ef14fc70008ec60f150a48",
+        "contentType": "image/webp"
+      },
+      {
+        "base": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg",
+        "path": "stellar/xuan_orb.webp",
+        "status": 200,
+        "bytes": 733048,
+        "sha256": "11013dfa2f82e6b079b6d0b45049cc0acad06be47fb0bf90624c7c1f07bf4d26",
+        "contentType": "image/webp"
+      },
+      {
+        "base": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg",
+        "path": "stellar/runner_meteor.webp",
+        "status": 200,
+        "bytes": 680796,
+        "sha256": "66be338a219ec4f95886e468e9b611d36f8cea021bb41da7a63cff089377df69",
+        "contentType": "image/webp"
+      },
+      {
+        "base": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg",
+        "path": "stellar/runner_spikes.webp",
+        "status": 200,
+        "bytes": 585122,
+        "sha256": "7da527884332cb232dc6530ec45af5052b8a3c19512d150137cb632fb963b8b2",
+        "contentType": "image/webp"
+      }
+    ],
+    "androidEntrypoints": [
+      {
+        "base": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg",
+        "versionChecks": [
+          {
+            "clientVersionCode": 45,
+            "latestVersionCode": 46,
+            "latestVersionName": "4.8.1-learning-story-rc1",
+            "needUpdate": true,
+            "forceUpdate": false,
+            "fileSize": 89392854,
+            "updateUrl": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/download/android"
+          },
+          {
+            "clientVersionCode": 46,
+            "latestVersionCode": 46,
+            "latestVersionName": "4.8.1-learning-story-rc1",
+            "needUpdate": false,
+            "forceUpdate": false,
+            "fileSize": 89392854,
+            "updateUrl": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/download/android"
+          }
+        ],
+        "directDownload": {
+          "status": 200,
+          "bytes": 89392854,
+          "sha256": "db6c86bea32afcc69573c319ff4128cc57a1c0e5769ae65a8a32571cb270a156",
+          "contentType": "application/vnd.android.package-archive",
+          "redirectCacheControl": "no-store",
+          "verification": "Reused previous complete download hash; this release checks current metadata and redirect headers",
+          "verifiedAt": "2026-12-01T01:38:54.568545+00:00",
+          "evidence": "learning-story-20261201/online-verification.json"
+        },
+        "legacyApiDownload": {
+          "status": 302,
+          "location": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/download/android"
+        }
+      },
+      {
+        "base": "https://ucn5aajxnx7f.feishu.link/app/app_17h4dw5jwdg",
+        "versionChecks": [
+          {
+            "clientVersionCode": 45,
+            "latestVersionCode": 46,
+            "latestVersionName": "4.8.1-learning-story-rc1",
+            "needUpdate": true,
+            "forceUpdate": false,
+            "fileSize": 89392854,
+            "updateUrl": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/download/android"
+          },
+          {
+            "clientVersionCode": 46,
+            "latestVersionCode": 46,
+            "latestVersionName": "4.8.1-learning-story-rc1",
+            "needUpdate": false,
+            "forceUpdate": false,
+            "fileSize": 89392854,
+            "updateUrl": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/download/android"
+          }
+        ],
+        "directDownload": {
+          "status": 200,
+          "bytes": 89392854,
+          "sha256": "db6c86bea32afcc69573c319ff4128cc57a1c0e5769ae65a8a32571cb270a156",
+          "contentType": "application/vnd.android.package-archive",
+          "redirectCacheControl": "no-store",
+          "verification": "Reused previous complete download hash; this release checks current metadata and redirect headers",
+          "verifiedAt": "2026-12-01T01:38:54.568545+00:00",
+          "evidence": "learning-story-20261201/online-verification.json"
+        },
+        "legacyApiDownload": {
+          "status": 302,
+          "location": "https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/download/android"
+        }
+      }
+    ],
+    "sampledImages": [
+      {
+        "path": "stellar/title_logo.png",
+        "status": 200,
+        "bytes": 872877,
+        "sha256": "4a4948386448fd115081bcb59f994a90394b1d5ab8a197c30728bb3e7d0c3fa0",
+        "contentType": "image/png"
+      },
+      {
+        "path": "stellar/expedition_voyage.png",
+        "status": 200,
+        "bytes": 2757065,
+        "sha256": "dc92cef2a5a1d000014a90be7dbcea3a30e4e076a4ad8a41ae181f04fcd5a30f",
+        "contentType": "image/png"
+      },
+      {
+        "path": "stellar/scene_login.png",
+        "status": 200,
+        "bytes": 2398382,
+        "sha256": "3705231ee4f475982fd69d87eb82465fb0a4591f3b6d7af2da564fbbd10bb990",
+        "contentType": "image/png"
+      }
+    ],
+    "resourceVerification": {
+      "canonicalImages": 74,
+      "existingPngs": 60,
+      "existingJpgs": 1,
+      "storedPublicResources": 17,
+      "newResourceFilesCommittedToTemplate": 0
+    },
+    "result": "passed"
+  }
+}
