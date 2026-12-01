@@ -1,0 +1,53 @@
+{
+  "mode": "Full Vite application with intercepted synthetic generation responses; no external AI calls",
+  "checks": [
+    {
+      "width": 390,
+      "layout": {
+        "side": {
+          "x": 16,
+          "y": 672.765625,
+          "width": 358
+        },
+        "form": {
+          "x": 16,
+          "y": -380.828125,
+          "width": 358
+        },
+        "overflow": false
+      },
+      "progressFromResponse": true,
+      "realActivities": true,
+      "completedFailedSkippedDistinct": true,
+      "stopRetainsInput": true,
+      "recoveryVisible": true,
+      "onlyRequestedGenerationPosts": 2,
+      "noNewRevisionNotice": true
+    },
+    {
+      "width": 1440,
+      "layout": {
+        "side": {
+          "x": 799.390625,
+          "y": 280.796875,
+          "width": 588.609375
+        },
+        "form": {
+          "x": 52,
+          "y": 280.796875,
+          "width": 719.390625
+        },
+        "overflow": false
+      },
+      "progressFromResponse": true,
+      "realActivities": true,
+      "completedFailedSkippedDistinct": true,
+      "stopRetainsInput": true,
+      "recoveryVisible": true,
+      "onlyRequestedGenerationPosts": 2,
+      "noNewRevisionNotice": "covered at 390"
+    }
+  ],
+  "errors": [],
+  "result": "passed"
+}
