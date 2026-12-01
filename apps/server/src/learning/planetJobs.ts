@@ -26,7 +26,7 @@ export async function startPlanetWorkJob(db:PrismaClient,operation:(signal:Abort
  });
  const work=(async()=>{let timeout:ReturnType<typeof setTimeout>|undefined;const abort=new AbortController();try{
   const result=await Promise.race([runWithPlanetWork(tracker,()=>operation(abort.signal)),new Promise<never>((_,reject)=>{timeout=setTimeout(()=>{abort.abort();reject(new AIError('TIMEOUT','星球生成超时，请重试',504));},300_000);})]);
-  const progress=tracker.finish(true);await writes;
+  tracker.update('finalize','running','packaging','finalize_persist');const progress=tracker.finish(true);await writes;
   await db.agentRun.updateMany({where:{id:job.id,mode,status:'RUNNING',expiresAt:{gt:new Date()}},data:{status:'SUCCEEDED',result:JSON.stringify({...result as object,progress})}});
  }catch(e){abort.abort();const before=tracker.snapshot(),active=before.steps.filter(step=>step.state==='running'),stage=active.length===1?active[0].id:undefined,safe=publicGenerationError(e,stage),progress=tracker.finish(false);await writes;const error={code:safe.code,error:safe.message,failure:safe.failure,...(diagnosticForJob(e)?{diagnostic:diagnosticForJob(e)}:{})};await db.agentRun.updateMany({where:{id:job.id,mode,status:'RUNNING'},data:{status:'FAILED',error:JSON.stringify(error),result:JSON.stringify({progress})}});}finally{if(timeout)clearTimeout(timeout);}})();
  retain(work.catch(()=>console.error('Could not persist planet generation outcome',job.id)));

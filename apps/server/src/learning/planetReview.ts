@@ -1,3 +1,4 @@
+import { planetSubstage } from './planetWork';
 import {planetQuestionMediaReviewInstructions,questionMediaTextFields} from './questionMedia';
 import { z } from 'zod';
 import type { PlanetDraft,PlanetRegion,PlanetQuestion } from '@keling/shared';
@@ -149,6 +150,7 @@ export async function reviewPlanetContent(draft:PlanetDraft,signal:AbortSignal,s
   if(!selectedReviewer)throw new AIError('NOT_CONFIGURED','内容审核服务尚未连接，未生成可确认星球',503);
   if(scopeQuestionId&&!draft.regions.some(r=>r.questions.some(q=>q.id===scopeQuestionId)))throw new AIError('NOT_FOUND','要审核的练习不存在',404);
   // Keep all learning/evidence/answer fields. Artwork and transport metadata have no role in this audit.
+  planetSubstage('review_input');
   const {subject,level,goal,title,story,regions,research,meaningAnalysis,knowledgeGraph}=draft;
   const reviewInput:PlanetContentReviewDraft=structuredClone({subject,level,goal,title,story,regions,research,meaningAnalysis,knowledgeGraph});
   for(const region of reviewInput.regions)for(const question of region.questions)if(!['single_choice','true_false'].includes(question.kind??'single_choice'))delete question.answerIndex;
@@ -165,14 +167,14 @@ export async function reviewPlanetContent(draft:PlanetDraft,signal:AbortSignal,s
   try{
     if(active.aborted)throw new Error('aborted');
     const interrupted=new Promise<never>((_,reject)=>{abortHandler=()=>reject(new Error('aborted'));active.addEventListener('abort',abortHandler,{once:true});});
-    const invoke=async(formatRepair?:PlanetReviewFormatRepair)=>{attempt=formatRepair?2:1;if(active.aborted)throw new Error('aborted');awaitingProvider=true;const raw=await Promise.race([selectedReviewer(structuredClone(reviewInput),active,scopeQuestionId,formatRepair),interrupted]);awaitingProvider=false;if(active.aborted)throw new Error('aborted');return raw;};
+    const invoke=async(formatRepair?:PlanetReviewFormatRepair)=>{attempt=formatRepair?2:1;if(active.aborted)throw new Error('aborted');awaitingProvider=true;planetSubstage(formatRepair?'review_format_repair':'review_request');const raw=await Promise.race([selectedReviewer(structuredClone(reviewInput),active,scopeQuestionId,formatRepair),interrupted]);awaitingProvider=false;if(active.aborted)throw new Error('aborted');return raw;};
     const raw=await invoke();
-    try{return validateReview(raw,draft,scopeQuestionId);}catch(error){
+    planetSubstage('review_validate');try{return validateReview(raw,draft,scopeQuestionId);}catch(error){
       if(!(error instanceof ReviewValidationError))throw error;
       planetStep('review','running','repairing');
       const previous=structuredClone(raw);
       const repaired=await invoke({previousOutput:structuredClone(previous),validationFeedback:error.validationFeedback});
-      const result=validateReview(repaired,draft,scopeQuestionId);preserveFindings(previous,result,draft,scopeQuestionId);return result;
+      planetSubstage('review_validate');const result=validateReview(repaired,draft,scopeQuestionId);preserveFindings(previous,result,draft,scopeQuestionId);return result;
     }
   }catch(error){
     const phase=attempt===1?'initial':'format-repair';

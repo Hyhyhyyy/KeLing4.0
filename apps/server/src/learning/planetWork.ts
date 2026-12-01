@@ -1,3 +1,4 @@
+import { PLANET_WORK_SUBSTAGES, type PlanetWorkSubstage } from '@keling/shared';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { PlanetWorkKind,PlanetWorkProgress,PlanetWorkStepId,PlanetWorkActivity } from '@keling/shared';
 
@@ -15,14 +16,15 @@ export class PlanetWorkTracker {
   }
   private readonly onChange:(progress:PlanetWorkProgress)=>void;
   snapshot(){return structuredClone(this.value);}
-  update(id:PlanetWorkStepId,state:'running'|'completed'|'failed'|'skipped',activity?:PlanetWorkActivity){
+  update(id:PlanetWorkStepId,state:'running'|'completed'|'failed'|'skipped',activity?:PlanetWorkActivity,substage?:PlanetWorkSubstage){
     if(this.closed)return;
     const step=this.value.steps.find(step=>step.id===id);
     if(!step||step.state==='completed'||step.state==='skipped'||step.state==='failed')return;
-    if(step.state===state&&step.activity===activity)return;
+    if(substage&&PLANET_WORK_SUBSTAGES[substage].step!==id)return;
+    if(step.state===state&&step.activity===(activity??step.activity)&&step.substage===(substage??step.substage))return;
     const at=new Date().toISOString();
     if(!step.startedAt)step.startedAt=at;
-    step.state=state;if(activity)step.activity=activity;
+    step.state=state;if(activity)step.activity=activity;if(substage)step.substage=substage;
     if(state!=='running')step.finishedAt=at;
     this.value.updatedAt=at;this.value.revision++;this.onChange(this.snapshot());
   }
@@ -47,6 +49,7 @@ export class PlanetWorkTracker {
 
 export function runWithPlanetWork<T>(tracker:PlanetWorkTracker,operation:()=>Promise<T>){return context.run(tracker,operation);}
 export function planetStep(id:PlanetWorkStepId,state:'running'|'completed'|'failed'|'skipped',activity?:PlanetWorkActivity){context.getStore()?.update(id,state,activity);}
+export function planetSubstage(substage:PlanetWorkSubstage){context.getStore()?.update(PLANET_WORK_SUBSTAGES[substage].step,'running',undefined,substage);}
 export async function planetWorkStep<T>(id:PlanetWorkStepId,activity:PlanetWorkActivity,operation:()=>Promise<T>){
   planetStep(id,'running',activity);
   const result=await operation();planetStep(id,'completed');return result;

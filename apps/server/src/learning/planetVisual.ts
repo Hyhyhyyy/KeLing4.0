@@ -1,3 +1,4 @@
+import { planetSubstage } from './planetWork';
 import type { PlanetDraft,PlanetResearch } from '@keling/shared';
 import { AIError } from '../ai/catalog';
 import { researchTopic } from './topicResearch';
@@ -49,18 +50,18 @@ export async function preparePlanetVisual(draft:PlanetDraft,instruction:string,s
  if(research.status!=='grounded')throw publicGenerationError({code:research.failure?.code??'VISUAL_RESEARCH_UNAVAILABLE'},'visual_prepare');
  const input:PlanetVisualInput={subject:draft.subject,meaning:draft.meaningAnalysis?.overview||draft.goal,instruction,research,references:[]};
  planetStep('visual_prepare','running','visual_design');
- const activeDesigner=designer;let output=await activeDesigner(input,signal),design:PlanetVisualDesign;
- try{design=validatePlanetVisualDesign(output,research);}catch(error){
+ planetSubstage('visual_prepare_design');const activeDesigner=designer;let output=await activeDesigner(input,signal),design:PlanetVisualDesign;
+ signal.throwIfAborted();planetSubstage('visual_prepare_validate');try{design=validatePlanetVisualDesign(output,research);}catch(error){
   const failure=error instanceof AIError&&error.code==='VISUAL_DESIGN_INVALID'?error:visualFailure('VISUAL_PLAN_INVALID');
-  signal.throwIfAborted();planetStep('visual_prepare','running','repairing');
+  signal.throwIfAborted();planetStep('visual_prepare','running','repairing');planetSubstage('visual_prepare_repair');
   output=await activeDesigner({...input,previousOutput:(JSON.stringify(output)??'null').slice(0,16000),validationFeedback:failure.message+' 请检查mainSubject的mapping、两项从0开始的features索引、这些特征与主体逐字引用sourceId的对应关系，以及source snippet逐字引文。返回完整设计，不改主题、不造引用、不削弱主体形态。'},signal);
-  try{design=validatePlanetVisualDesign(output,research);}catch(finalError){throw finalError instanceof AIError&&finalError.code==='VISUAL_DESIGN_INVALID'?finalError:visualFailure('VISUAL_PLAN_INVALID');}
+  signal.throwIfAborted();planetSubstage('visual_prepare_validate');try{design=validatePlanetVisualDesign(output,research);}catch(finalError){throw finalError instanceof AIError&&finalError.code==='VISUAL_DESIGN_INVALID'?finalError:visualFailure('VISUAL_PLAN_INVALID');}
  }
  signal.throwIfAborted();planetStep('visual_prepare','running','visual_reference');
- const selected=design.referenceSourceIds.map(id=>research.sources.find(s=>s.id===id)!);
+ planetSubstage('visual_prepare_references');const selected=design.referenceSourceIds.map(id=>research.sources.find(s=>s.id===id)!);
  const references=await collectReferences(selected,signal);
  signal.throwIfAborted();planetStep('visual_prepare','running','validating');
- return {prompt:composePlanetVisualPrompt(design,instruction),references,research,design};
+ planetSubstage('visual_prepare_prompt');return {prompt:composePlanetVisualPrompt(design,instruction),references,research,design};
 }
 export type PreparedPlanetVisual=Awaited<ReturnType<typeof preparePlanetVisual>>;
 export function planetVisualContext(draft:PlanetDraft){return JSON.stringify([draft.subject,draft.level,draft.goal,draft.meaningAnalysis?.overview||'']);}

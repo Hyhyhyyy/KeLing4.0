@@ -1,3 +1,4 @@
+import { planetSubstage } from './planetWork';
 import { randomUUID, createHash } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
@@ -40,7 +41,7 @@ let nativeGenerator:NativePlanetGenerator|undefined;
 /** Trusted deployment adapter only; never registered from an HTTP request. */
 export function registerLearningPlanetGenerator(generator:NativePlanetGenerator|undefined){nativeGenerator=generator;}
 export function usesNativePlanetGenerator(raw:unknown){const input=planetGenerationInput.parse(raw);return !!nativeGenerator&&!input.credentials&&(!input.providerId||input.providerId==='miaoda');}
-export async function generateNativePlanet(raw:unknown,userId:string|undefined,signal:AbortSignal){const input=planetGenerationInput.parse(raw);if(!nativeGenerator)throw new AIError('NOT_CONFIGURED','公共模型未连接',503);if(input.model&&input.model!=='miaoda-learning')throw new AIError('MODEL_NOT_ALLOWED','所选公共模型不可用',400);const generator=nativeGenerator,enriched=await groundedInput(input,signal);planetStep('compose','running','drafting');const result=await generator(enriched,signal);if(signal.aborted)throw new AIError('TIMEOUT','星球生成超时，请重试',504);return finishGeneration(result,input,enriched,userId,'miaoda','miaoda-learning',signal,(previous,feedback)=>generator({...enriched,previousOutput:JSON.stringify(previous).slice(0,180000),validationFeedback:feedback.slice(0,20000)},signal));}
+export async function generateNativePlanet(raw:unknown,userId:string|undefined,signal:AbortSignal){const input=planetGenerationInput.parse(raw);if(!nativeGenerator)throw new AIError('NOT_CONFIGURED','公共模型未连接',503);if(input.model&&input.model!=='miaoda-learning')throw new AIError('MODEL_NOT_ALLOWED','所选公共模型不可用',400);const generator=nativeGenerator,enriched=await groundedInput(input,signal);planetStep('compose','running','drafting');planetSubstage('compose_request');const result=await generator(enriched,signal);if(signal.aborted)throw new AIError('TIMEOUT','星球生成超时，请重试',504);return finishGeneration(result,input,enriched,userId,'miaoda','miaoda-learning',signal,(previous,feedback)=>generator({...enriched,previousOutput:JSON.stringify(previous).slice(0,180000),validationFeedback:feedback.slice(0,20000)},signal));}
 /** A repair proposal cannot rewrite already accepted entities or reassign their citations. */
 export function applyTargetedPlanetRepair(draft:PlanetDraft,raw:unknown,issues:PlanetContentIssue[]):PlanetDraft{
  const reject=()=>{throw contentReviewError(issues,'修复结果未准确对应需要修改的题目或知识点，原内容已保留，请补充说明后继续');};
@@ -72,15 +73,16 @@ async function finishGeneration(raw:unknown,input:GenerationInput,enriched:Enhan
  const validate=(value:unknown)=>{
   planetStep('compose','running','validating');
   if(value&&typeof value==='object'&&'topicSupported' in value&&value.topicSupported===false)throw new AIError('RESEARCH_INSUFFICIENT','检索资料尚不能支持这个主题的可靠解释，请补充具体用法、别称或背景；未创建星球',422);
-  const sealed=sealPlanet({...normalizeGeneratedPlanetAnswers(value) as object,artwork:undefined,research:enriched.research},input,userId,providerId,model);
-  try{assertPlanetQuality(sealed.draft,input.questionCount);}catch(error){if(!(error instanceof AIError)||error.code!=='INVALID_PLANET')throw error;throw new PlanetDiagnosticError(error.code,error.message,error.status,reportRejectedPlanet(sealed.draft,error));}
+  planetSubstage('compose_normalize');const normalized=normalizeGeneratedPlanetAnswers(value);planetSubstage('compose_schema');
+  const sealed=sealPlanet({...normalized as object,artwork:undefined,research:enriched.research},input,userId,providerId,model);
+  planetSubstage('compose_quality');try{assertPlanetQuality(sealed.draft,input.questionCount);}catch(error){if(!(error instanceof AIError)||error.code!=='INVALID_PLANET')throw error;throw new PlanetDiagnosticError(error.code,error.message,error.status,reportRejectedPlanet(sealed.draft,error));}
   return sealed.draft;
  };
  let draft:PlanetDraft,structureRepaired=false;
  try{draft=validate(raw);}catch(error){
   if(!(error instanceof AIError)||error.code!=='INVALID_PLANET'||!repair)throw error;
   const detail=error instanceof PlanetDiagnosticError?JSON.stringify(error.diagnostic):error.message;
-  planetStep('compose','running','repairing');structureRepaired=true;raw=await repair(raw,`原返回未通过结构校验：${detail}。保持主题与实际来源，检查字段类型、合法唯一标识、实际sourceIds、无环图谱、区域先修顺序、精确${input.questionCount}题、每区1至6题及至少${input.questionCount===6?3:4}种适用题型。没有顺序依据不要凑排序题。只修复实际缺口，不补造事实。`);draft=validate(raw);
+  planetStep('compose','running','repairing');planetSubstage('compose_repair');structureRepaired=true;raw=await repair(raw,`原返回未通过结构校验：${detail}。保持主题与实际来源，检查字段类型、合法唯一标识、实际sourceIds、无环图谱、区域先修顺序、精确${input.questionCount}题、每区1至6题及至少${input.questionCount===6?3:4}种适用题型。没有顺序依据不要凑排序题。只修复实际缺口，不补造事实。`);draft=validate(raw);
  }
  planetStep('compose','completed');
  // Only preparation overlaps review. Rendering waits for the same content gate as before.
@@ -100,19 +102,19 @@ async function finishGeneration(raw:unknown,input:GenerationInput,enriched:Enhan
    console.warn('PLANET_CONTENT_REVIEW_REJECTED',{issueCodes:[...new Set(review.issues.map(i=>i.code))],issueCount:review.issues.length,structureRepaired,contentRepaired:false});
    if(!repair)throw contentReviewError(review.issues,'生成内容仍有矛盾或依据缺口，未创建星球，请补充资料或重试');
    const feedback='只修复下列审核实际指向的实体，返回完整草稿并保持所有原id、所属区域及来源编号。question只可改指定题的题面/选项/答案/解析/材料等字段；lesson只改指定区域lesson；graphNode只改指定节点title/summary。未指向的题、课文、节点、图谱关系、语境、故事、来源都保持原样。不能删除题目、换编号、移动题目或改写其他题来掩盖问题。规则纠正必须依据已有具体条款，不把审核推测当事实。\n'+review.feedback;
-   planetStep('review','running','repairing');const proposed=await repair(draft,feedback);signal.throwIfAborted();draft=validate(applyTargetedPlanetRepair(draft,proposed,review.issues));prepare();
-   planetStep('review','running','reviewing');review=await reviewPlanetContent(draft,signal,undefined,reviewerOverride);
+   planetStep('review','running','repairing');planetSubstage('review_repair');const proposed=await repair(draft,feedback);signal.throwIfAborted();draft=validate(applyTargetedPlanetRepair(draft,proposed,review.issues));prepare();
+   planetStep('review','running','reviewing');planetSubstage('review_recheck');review=await reviewPlanetContent(draft,signal,undefined,reviewerOverride);
    if(review.issues.length){console.warn('PLANET_CONTENT_REVIEW_REJECTED',{issueCodes:[...new Set(review.issues.map(i=>i.code))],issueCount:review.issues.length,structureRepaired,contentRepaired:true});throw contentReviewError(review.issues,'修复后内容仍有矛盾或依据缺口，未创建星球，请补充资料或重试');}
   }
   planetStep('review','completed');
   let warning;
   if(input.generateArtwork){const prepared=visual?.task,result=await generatePlanetArtwork(draft,signal,'',false,prepared?async()=>{const value=await prepared;if(value.ok===false)throw value.error;return value.value;}:undefined);const {warning:artworkWarning,...artwork}=result;warning=artworkWarning;draft.artwork=artwork;}
-  planetStep('finalize','running','packaging');return {...sealPlanet(draft,input,userId,providerId,model),...(warning?{warnings:[warning]}:{})};
+  planetStep('finalize','running','packaging');planetSubstage('finalize_schema');const sealed=sealPlanet(draft,input,userId,providerId,model,true);return {...sealed,...(warning?{warnings:[warning]}:{})};
  }finally{visual?.abort.abort();}
 }
-function sealPlanet(raw:unknown,input:GenerationInput,userId:string|undefined,providerId:string,model:string){
+function sealPlanet(raw:unknown,input:GenerationInput,userId:string|undefined,providerId:string,model:string,final=false){
  let draft:PlanetDraft;try{if(!raw||typeof raw!=='object'||Array.isArray(raw))throw new Error();draft=validatePlanetDraft({...raw,id:randomUUID(),subject:input.subject,level:input.level,goal:input.goal,reviewStatus:'UNREVIEWED',generatedBy:{providerId,model,at:new Date().toISOString()}});}catch(error){const diagnostic=reportRejectedPlanet(raw,error);throw new PlanetDiagnosticError('INVALID_PLANET','模型生成的区域、题目或先修关系未通过校验，未创建星球。请重试或缩小学科范围',422,diagnostic);}
- const draftToken=jwt.sign({hash:digest(draft),owner:userId||null},requireJwtSecret(),{algorithm:'HS256',audience,issuer:'keling-server',expiresIn:'2h'});return {draft,draftToken};
+ if(final)planetSubstage('finalize_sign');const draftToken=jwt.sign({hash:digest(draft),owner:userId||null},requireJwtSecret(),{algorithm:'HS256',audience,issuer:'keling-server',expiresIn:'2h'});return {draft,draftToken};
 }
 function publicProvider(env:NodeJS.ProcessEnv){return providers(env).find(p=>p.id===env.TRIAL_AI_PROVIDER&&p.configured&&p.chatModels.includes(env.TRIAL_AI_MODEL||'')&&env.TRIAL_AI_ENABLED==='true');}
 export function planetCatalog(userId?:string,env:NodeJS.ProcessEnv=process.env){
@@ -134,7 +136,7 @@ export async function generatePlanet(raw:unknown,userId?:string,signal?:AbortSig
  const input=planetGenerationInput.parse(raw),{provider,model}=select(input,userId,env);
  const enriched=await groundedInput(input,signal);
  const requestJson=async(instructions:string,data:unknown,requestSignal=signal)=>{const result=await generate(provider,model,[{role:'system',content:instructions},{role:'user',content:JSON.stringify(data)}],requestSignal,undefined,8192);if(requestSignal?.aborted)throw new AIError('CANCELLED','已停止生成',409);const clean=provider.key?result.content.split(provider.key).join('[密钥已隐藏]'):result.content;try{return JSON.parse(clean.trim().replace(/^```(?:json)?\s*/,'').replace(/\s*```$/,''));}catch{return clean.slice(0,180000);}};
- planetStep('compose','running','drafting');const rawContent=await requestJson(planetDesignInstructions,enriched);
+ planetStep('compose','running','drafting');planetSubstage('compose_request');const rawContent=await requestJson(planetDesignInstructions,enriched);
  return finishGeneration(rawContent,input,enriched,userId,provider.id,model,signal,(previous,feedback)=>requestJson(planetDesignInstructions,{...enriched,previousOutput:previous,validationFeedback:feedback}),async(draft,reviewSignal,scopeQuestionId,validation)=>requestJson(planetContentReviewInstructions,{draft,scopeQuestionId,...validation},reviewSignal));
 }
 type StoredPlanet={version:1;record:PlanetRecord;confirmRequestId:string;answerRequests:Record<string,{questionId:string;selectedIndex?:number;response?:PlanetResponse;feedback:PlanetFeedback}>;regenerationRequests?:Record<string,string>};
@@ -161,14 +163,14 @@ export async function listPlanets(db:PrismaClient,userId:string){const [notes,co
 export async function getPlanet(db:PrismaClient,userId:string,id:string){return (await ownedRecord(db,userId,id)).stored.record;}
 export const planetRegenerationInput=z.object({kind:z.enum(['question','artwork','similar']),questionId:z.string().min(1).max(100).optional(),instruction:z.string().trim().min(1).max(800),clientRequestId:requestId}).strict().refine(x=>x.kind==='artwork'||!!x.questionId,{message:'请选择练习'});
 export const planetPreviewRegenerationInput=z.object({draft:z.unknown(),draftToken:z.string().min(1).max(3000),kind:z.enum(['question','artwork','similar']),questionId:z.string().min(1).max(100).optional(),instruction:z.string().trim().min(1).max(800),clientRequestId:requestId}).strict();
-function signDraft(draft:PlanetDraft,userId?:string){return {draft,draftToken:jwt.sign({hash:digest(draft),owner:userId||null},requireJwtSecret(),{algorithm:'HS256',audience,issuer:'keling-server',expiresIn:'2h'})};}
+function signDraft(draft:PlanetDraft,userId?:string){planetSubstage('finalize_sign');return {draft,draftToken:jwt.sign({hash:digest(draft),owner:userId||null},requireJwtSecret(),{algorithm:'HS256',audience,issuer:'keling-server',expiresIn:'2h'})};}
 function invalidQuestion(message:string,reason='星球对象格式无效'){return new PlanetDiagnosticError('INVALID_QUESTION',message,422,{stage:'structure',reason});}
 async function appendSimilarQuestions(draft:PlanetDraft,questionId:string,instruction:string,signal:AbortSignal){
  const prepared=await prepareSimilarQuestions(draft,questionId,instruction,signal);
  const fingerprint=(q:{prompt:string;options?:string[]})=>JSON.stringify([normalizePlanetText(q.prompt),(q.options??[]).map(normalizePlanetText)]);
  let feedback='';
  for(let attempt=0;attempt<2;attempt++){
-  if(attempt===0)planetStep('compose','running','drafting');else planetStep('review','running','repairing');
+  if(attempt===0){planetStep('compose','running','drafting');planetSubstage('compose_request');}else{planetStep('review','running','repairing');planetSubstage('review_repair');}
   const raw=await prepared.generate(feedback);
   try{
    if(!raw||typeof raw!=='object'||!('questions'in raw)||!Array.isArray(raw.questions)||raw.questions.length!==2)throw invalidQuestion('相似练习必须恰好包含两道题，已保留原内容','星球内容数量无效');
@@ -208,12 +210,12 @@ async function revisedDraft(draft:PlanetDraft,input:z.infer<typeof planetRegener
   const target=valid.regions.flatMap(r=>r.questions).find(q=>!draft.regions.some(r=>r.questions.some(old=>old.id===q.id)))!;
   let review=await reviewPlanetContent(valid,signal,target.id);
   if(review.issues.length){
-   planetStep('review','running','repairing');
+   planetStep('review','running','repairing');planetSubstage('review_repair');
    const revised=await generateOneQuestion(valid,target.id,input.instruction+'\n内容审核需修复：'+review.feedback,signal);
    const {similarTo:_s,practiceResearch:_p,...question}=revised.question as any;
    for(const region of valid.regions){const at=region.questions.findIndex(q=>q.id===target.id);if(at>=0)region.questions[at]={...question,id:target.id,...(target.similarTo?{similarTo:target.similarTo,practiceResearch:target.practiceResearch}:{})};}
    try{valid=validatePlanetDraft(valid);}catch(error){throw new PlanetDiagnosticError('INVALID_QUESTION','修复后的题目结构无效，已保留原题',422,reportRejectedPlanet(valid,error));}
-   planetStep('review','running','reviewing');review=await reviewPlanetContent(valid,signal,target.id);
+   planetStep('review','running','reviewing');planetSubstage('review_recheck');review=await reviewPlanetContent(valid,signal,target.id);
    if(review.issues.length)throw contentReviewError(review.issues,'新题目仍有矛盾或依据缺口，已保留原题');
   }
   planetStep('review','completed');
@@ -221,13 +223,13 @@ async function revisedDraft(draft:PlanetDraft,input:z.infer<typeof planetRegener
  return valid;
 }
 export async function regeneratePlanetPreview(raw:unknown,userId:string|undefined,signal:AbortSignal){
- const input=planetPreviewRegenerationInput.parse(raw),draft=validatePlanetDraft(input.draft);verifyDraft(draft,input.draftToken,userId);const {draft:_d,draftToken:_t,...request}=input;const change=planetRegenerationInput.parse(request);const next=await revisedDraft(draft,change,signal);planetStep('finalize','running','packaging');return signDraft(next,userId);
+ const input=planetPreviewRegenerationInput.parse(raw),draft=validatePlanetDraft(input.draft);verifyDraft(draft,input.draftToken,userId);const {draft:_d,draftToken:_t,...request}=input;const change=planetRegenerationInput.parse(request);const next=await revisedDraft(draft,change,signal);planetStep('finalize','running','packaging');planetSubstage('finalize_schema');return signDraft(next,userId);
 }
 export async function regenerateStoredPlanet(db:PrismaClient,userId:string,id:string,raw:unknown,signal:AbortSignal){
  const input=planetRegenerationInput.parse(raw),original=(await ownedRecord(db,userId,id)).stored,requestHash=digest(input),prior=original.regenerationRequests?.[input.clientRequestId];
  if(prior){if(prior!==requestHash)throw new AIError('IDEMPOTENCY_CONFLICT','修改编号已用于不同要求',409);return {planet:original.record};}
  const next=await revisedDraft(original.record.draft,input,signal);signal.throwIfAborted();
- planetStep('finalize','running','packaging');
+ planetStep('finalize','running','packaging');planetSubstage('finalize_schema');
  return mutateOwnedTask(db,userId,async tx=>{const {stored}=await ownedRecord(tx,userId,id);const prior=stored.regenerationRequests?.[input.clientRequestId];if(prior){if(prior!==requestHash)throw new AIError('IDEMPOTENCY_CONFLICT','修改编号已用于不同要求',409);return {planet:stored.record};}if(digest(stored.record.draft)!==digest(original.record.draft))throw new AIError('REVISION_CONFLICT','星球内容已在另一处更新，请刷新后再修改',409);
  stored.record.draft=next;if(input.kind==='question'){delete stored.record.progress.answers[input.questionId!];for(const [key,value]of Object.entries(stored.answerRequests))if(value.questionId===input.questionId)delete stored.answerRequests[key];}
  stored.record.progress.completedRegionIds=completedPlanetRegionIds(next,stored.record.progress.answers);stored.record.updatedAt=new Date().toISOString();stored.regenerationRequests={...stored.regenerationRequests,[input.clientRequestId]:requestHash};if(Object.keys(stored.regenerationRequests).length>100)throw new AIError('REGENERATION_LIMIT','此星球的修改记录已达上限',409);await tx.note.update({where:{id},data:{content:JSON.stringify(stored)}});return {planet:stored.record};});

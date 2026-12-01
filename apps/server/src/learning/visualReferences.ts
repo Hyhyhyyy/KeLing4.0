@@ -1,3 +1,4 @@
+import { planetSubstage } from './planetWork';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import { request } from 'node:https';
@@ -101,14 +102,14 @@ export async function collectVisualReferences(sources:readonly SourcePage[],sign
   if(bounded.aborted||pageRequests>=2)break;
   try{
    let page:Fetched;
-   try{pageRequests++;page=await fetcher(source.url,'page',bounded);}catch(error){
+   try{planetSubstage('visual_prepare_page');pageRequests++;page=await fetcher(source.url,'page',bounded);}catch(error){
     const status=error&&typeof error==='object'&&'status'in error?error.status:undefined;
     const original=publicUrl(source.url);
     if(![404,410].includes(Number(status))||pageRequests>=2||original.pathname==='/')throw error;
     // The standard same-origin home entry is fetched as a new real page, never guessed article paths.
     pageRequests++;page=await fetcher(new URL('/',original).href,'page',bounded);
    }
-   const candidates=extractImageCandidates(page.body.toString('utf8'),page.url).slice(0,4);
+   planetSubstage('visual_prepare_candidates');const candidates=extractImageCandidates(page.body.toString('utf8'),page.url).slice(0,4);
    for(let next=0;next<candidates.length&&results.length<2&&!bounded.aborted;){
     const batch:typeof candidates=[];
     while(next<candidates.length&&batch.length<2){
@@ -117,7 +118,7 @@ export async function collectVisualReferences(sources:readonly SourcePage[],sign
     }
     // Independent image checks overlap, but settled results retain the source's original rank.
     // Page fetching stays sequential so a 404/410 can still use the remaining homepage budget.
-    const checked=await Promise.allSettled(batch.map(async candidate=>{
+    planetSubstage('visual_prepare_images');const checked=await Promise.allSettled(batch.map(async candidate=>{
      bounded.throwIfAborted();const image=await fetcher(candidate.url,'image',bounded);
      return {sourceId:source.id,pageUrl:page.url,imageUrl:image.url,alt:candidate.alt};
     }));

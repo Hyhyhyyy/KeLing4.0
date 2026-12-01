@@ -85,7 +85,7 @@ test('network transport pins a verified DNS address and rejects a redirected pri
  const {EventEmitter}=require('node:events'),network=new Module(file,module);network.filename=file;network.paths=module.paths;const lookups=[],requests=[];
  network.require=name=>name==='node:dns/promises'?{lookup:async(host,options)=>{lookups.push({host,options});return[{address:host==='public.example'?'8.8.8.8':'127.0.0.1',family:4}];}}:name==='node:https'?{request:(url,options,callback)=>{
   requests.push({url:url.href,options});const req=new EventEmitter();req.setTimeout=()=>{};req.destroy=()=>{};req.end=()=>{const res=new EventEmitter();res.statusCode=302;res.headers={location:'https://rebind.example/private'};res.destroy=()=>{};callback(res);};return req;
- }}:require(name);
+ }}:name==='./planetWork'?require('../src/learning/planetWork'):require(name);
  network._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,file);
  await assert.rejects(()=>network.exports.fetchPublicReference('https://public.example/image','page',new AbortController().signal),/not public/);
  assert.equal(requests.length,1);assert.deepEqual(lookups.map(x=>x.host),['public.example','rebind.example']);assert.equal(requests[0].options.family,4);assert.equal(requests[0].options.agent,false);

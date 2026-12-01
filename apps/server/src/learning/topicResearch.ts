@@ -1,3 +1,4 @@
+import { planetSubstage } from './planetWork';
 import type { GenerationFailure, PlanetResearch, PlanetSource } from '@keling/shared';
 import { publicGenerationError } from './generationErrors';
 
@@ -51,6 +52,8 @@ export function topicQueries(input:TopicResearchInput):{intent:string;queries:st
 export function topicFallbackQuery(input:TopicResearchInput){const subject=clean(input.subject,80),goal=clean(input.goal,input.recovery?.clarification?60:140),clarification=clean(input.recovery?.clarification,120);return `${subject} ${goal} ${clarification} ${input.purpose==='artwork'?'主要对象 外形 实物照片 原始介绍':'入门指南 基本概念 不同用法 资料原文 实践说明'}`.slice(0,300);}
 
 export async function researchTopic(input:TopicResearchInput,signal:AbortSignal=new AbortController().signal,search:TopicSearchProvider|undefined=provider):Promise<PlanetResearch&{failure?:GenerationFailure}>{
+ const report=(key:'queries'|'search'|'normalize'|'fallback'|'merge'|'assess')=>{signal.throwIfAborted();planetSubstage(`${input.purpose==='artwork'?'visual_prepare':'research'}_${key}`);};
+ report('queries');
  const planned=topicQueries(input),anchors=(input.recovery?.anchorUrls||[]).map(normalizeResearchAnchor);
  if(anchors.some(url=>!url||url.length>300))return {status:'insufficient',intent:planned.intent,sources:[],queries:[],searchedAt:new Date().toISOString()};
  const requested=[...new Set(anchors as string[])];
@@ -65,7 +68,9 @@ export async function researchTopic(input:TopicResearchInput,signal:AbortSignal=
   if(active.aborted){aborted();return;}
   Promise.resolve().then(()=>search(query,active)).then(resolve,reject).finally(()=>active.removeEventListener('abort',aborted));
  });
+ report('search');
  const results=await Promise.allSettled(queries.map(query=>perform(query,searchSignal)));
+ report('normalize');
  signal.throwIfAborted();
  const urls=new Set<string>(),sources:PlanetSource[]=[],ranked:Omit<PlanetSource,'id'>[][]=[],failures:GenerationFailure[]=[];let succeeded=0;
  const ingest=(result:PromiseSettledResult<unknown>)=>{
@@ -78,6 +83,7 @@ export async function researchTopic(input:TopicResearchInput,signal:AbortSignal=
  const terminal=failures.some(item=>['PROVIDER_AUTH','PROVIDER_LIMIT','NOT_CONFIGURED','AUTH_REQUIRED','MODEL_NOT_ALLOWED','UNSUPPORTED_PROVIDER'].includes(item.code));
  const recoverable=succeeded>0||failures.length>0&&failures.every(item=>['NETWORK','TIMEOUT'].includes(item.code));
  if(!requested.length&&uniqueCount()<2&&!terminal&&recoverable&&!totalSignal.aborted){
+  report('fallback');
   const fallback=topicFallbackQuery(input);base.queries.push(fallback);
   (await Promise.allSettled([perform(fallback,AbortSignal.any([totalSignal,AbortSignal.timeout(20000)]))])).forEach(ingest);
   signal.throwIfAborted();
@@ -85,6 +91,7 @@ export async function researchTopic(input:TopicResearchInput,signal:AbortSignal=
  // Preserve every verified anchor before rank interleaving can fill the ten-source budget.
  const anchorRows=requested.map(url=>ranked.flat().find(row=>normalizeResearchAnchor(row.url)===url));
  const anchorMissing=anchorRows.some(row=>!row);
+ report('merge');
  for(const row of anchorRows)if(row&&!urls.has(row.url)){urls.add(row.url);sources.push({...row,id:`s${sources.length+1}`});}
  // Interleave ranks so a full first query cannot crowd out every result from the second intent.
  for(let rank=0;sources.length<10&&ranked.some(rows=>rank<rows.length);rank++){
@@ -94,5 +101,6 @@ export async function researchTopic(input:TopicResearchInput,signal:AbortSignal=
  // A substantial single excerpt is a bounded candidate, never proof of authority or a full-page read.
  const singleCandidate=sources.length===1&&sources[0].snippet.length>=600;
  const summary=anchorMissing?'用户提供的部分链接尚未被本次搜索命中原页面及有效摘录；同站其他页不能代替，未读取或引用未命中的链接。':singleCandidate?'本次只有一条较完整的检索摘录，没有独立交叉来源；摘录长度不代表权威，也不代表已阅读全文。仅围绕该材料能直接支持的有限范围组织课程和材料理解，逐项保留来源身份与不确定性；不足以支撑所选内容时明确拒绝，不能补造第二条来源。':undefined;
+ report('assess');
  return {...base,status:!succeeded?'unavailable':anchorMissing?'insufficient':sources.length>=2||singleCandidate?'grounded':'insufficient',sources,...(summary?{summary}:{}),...(failure?{failure}:{})};
 }
