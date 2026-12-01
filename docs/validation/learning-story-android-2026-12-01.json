@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-01",
+  "versionName": "4.8.1-learning-story-rc1",
+  "versionCode": 46,
+  "storyVersion": 6,
+  "scenes": 12,
+  "loreEntries": 18,
+  "tests": {
+    "tests": 214,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "build": "passed",
+  "lint": "not repeated for copy-only change; prior 4.8.0 full lint passed",
+  "resources": [
+    {
+      "path": "assets/story/scenes.json",
+      "bytes": 22136,
+      "sha256": "9ca7fd21b6623791f5baaa0a3a66700aca0bfacd279acf205600178097d68cd0",
+      "exactCanonicalBytes": true
+    },
+    {
+      "path": "assets/story/lore.json",
+      "bytes": 8621,
+      "sha256": "5e26039511449dc185b9bc78fcdfe4d9cbe7b83eed08c02294c7ce1d6fc9eb1c",
+      "exactCanonicalBytes": true
+    }
+  ],
+  "apk": {
+    "path": "apps/android/app/build/yinghuan-proof/yinghuan-4.8.1-learning-story-rc1.apk",
+    "bytes": 89392854,
+    "sha256": "db6c86bea32afcc69573c319ff4128cc57a1c0e5769ae65a8a32571cb270a156",
+    "certificateSha256": "e7b4d86c7a02fb6bb1d21215c393b347d2d67652e5e45dfbe3a3d6c66b7c67a3"
+  },
+  "limitations": [
+    "No new emulator or physical-device UI run for this text-only release.",
+    "StoryDialog appearance unchanged."
+  ]
+}

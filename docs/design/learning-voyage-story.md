@@ -95,6 +95,8 @@
 
 **息游**：《学记》将修习与退息游习并举。 借学与息相济说明随行跑酷和旅途装扮；游戏奖励、头像、家具及仙号不替代学习证据。
 
+注音复核：[淇奥（汉典）](https://zdic.net/hans/淇奥)、[教学相长（教育部国语辞典简编本）](https://dict.concised.moe.edu.tw/dictView.jsp?ID=22545&la=0&powerMode=1)、[书契（教育部重编国语辞典）](https://dict.revised.moe.edu.tw/dictView.jsp?ID=133212&la=0&powerMode=0)。
+
 ## 对应实现与核对方法
 
 - 正文唯一来源：`packages/shared/src/story-scenes.json`。Web 开场及指南读取同一份 `STORY_SCENES`；Android 的 Gradle 任务将该 JSON 打包为 `story/scenes.json`。两端均用现有段内重点渲染器，不增加源文卡片或画面标题。
