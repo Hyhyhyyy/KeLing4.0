@@ -59,8 +59,8 @@ test('artwork routes sign only the reviewed objects and ignore caller paths', as
       ['xuan_orb', '/1883300757148695.webp', '11013dfa2f82e6b079b6d0b45049cc0acad06be47fb0bf90624c7c1f07bf4d26'],
       ['runner_meteor', '/1883300767615011.webp', '66be338a219ec4f95886e468e9b611d36f8cea021bb41da7a63cff089377df69'],
       ['runner_spikes', '/1883300767616003.webp', '7da527884332cb232dc6530ec45af5052b8a3c19512d150137cb632fb963b8b2'],
-      ['title_logo', '/1883290622934040.webp', '2413f85cfb4a8f66c5045a84ef61a36cd4042930079badb025e751e4f8667a35'],
-      ['app_icon.png', '/1883290619426888.png', 'f73cce2e9f251190deab31e6dfc74637426114e9119d1cbf98e1310961ceaa82'],
+      ['title_logo', '/1883426855133227.webp', '03e10c02f888f4ed74b506e7db2121f87cc46eb4c1dbfd4638b0aae23053e59b'],
+      ['app_icon.png', '/1883426849449034.png', '4f9b678a8823b982da67cddc3bdaa587df9838c44374cc756d86d3d9f5ae8409'],
       ['title_mascots', '/1882830203673659.webp', 'cb7465ec80df7de393563fe1dc7933fd2867acda31cd8152eb609493b327fd78'],
       ['navigation_arrow', '/1882832922057850.webp', 'b722445a6f11afa60081ef6c92cb3a907acd288df5832e839212c65d398b6107'],
       ['guide_scroll', '/1882902547070985.webp', 'ddb5f0afe6b4545cc062cd18abc0bce73b18fd2b9ec3094209e290bf56a0f695'],
@@ -96,9 +96,9 @@ test('Android download signs only the frozen learning state RC2 package and does
     const response = await fetch(origin + '/download/android?path=/private-file', { redirect: 'manual' });
     assert.equal(response.status, 302);
     assert.equal(response.headers.get('cache-control'), 'no-store');
-    assert.equal(response.headers.get('x-content-sha256'), 'db6c86bea32afcc69573c319ff4128cc57a1c0e5769ae65a8a32571cb270a156');
+    assert.equal(response.headers.get('x-content-sha256'), '95fb5b620b7bc617ac54fc37976e2097c37364e381687e3e35f7d3ebab20fdc9');
     assert.equal(response.headers.get('location'), 'https://example.invalid/public-art.webp');
-    assert.deepEqual(calls, [{ method: 'sign', bucket: 'bucket_aadk4xawzf4xg', asset: '/1883335218276395.apk', seconds: 3600 }]);
+    assert.deepEqual(calls, [{ method: 'sign', bucket: 'bucket_aadk4xawzf4xg', asset: '/1883427190161434.apk', seconds: 3600 }]);
   });
 });
 
@@ -177,14 +177,14 @@ test('a failed font download does not prevent a successful retry', async () => {
 
 test('version checks use the verified published APK without a GitHub network dependency', async () => {
   await fixture(async (origin, calls) => {
-    for (const code of [45,46]) {
+    for (const code of [46,47]) {
       const r=await fetch(origin+'/api/app/version?versionCode='+code);
       const value=await r.json();
       assert.equal(r.status,200); assert.equal(value.success,true);
-      assert.equal(value.latestVersion.versionCode,46);
-      assert.equal(value.latestVersion.fileSize,89392854);
-      assert.equal(value.latestVersion.sha256,'db6c86bea32afcc69573c319ff4128cc57a1c0e5769ae65a8a32571cb270a156');
-      assert.equal(value.needUpdate,code<46); assert.equal(value.forceUpdate,false);
+      assert.equal(value.latestVersion.versionCode,47);
+      assert.equal(value.latestVersion.fileSize,89206619);
+      assert.equal(value.latestVersion.sha256,'95fb5b620b7bc617ac54fc37976e2097c37364e381687e3e35f7d3ebab20fdc9');
+      assert.equal(value.needUpdate,code<47); assert.equal(value.forceUpdate,false);
       assert.equal(r.headers.get('cache-control'),'no-store');
     }
     assert.equal(calls.length,0);

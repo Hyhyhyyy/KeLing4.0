@@ -214,7 +214,7 @@ const CourseDetail: React.FC = () => {
 
       <StellarSceneBanner scene="courseDetail" title="课程资料" compact/>
 
-      <StudyTimerPanel courseId={course.id}/><div className="node-mastery-summary"><strong>已点亮 {mastery.value?.mastered??'—'} / {mastery.value?.total??'—'} 个知识点</strong><button className="btn btn-primary" onClick={()=>{setTeachingNode(value=>value||mastery.value?.nodes[0]?.id||'');setTeachingOpen(value=>!value);}}>{teachingOpen?'收起教学':'逐点教翾'}</button></div>{mastery.error&&<p role="alert">{mastery.error}<button onClick={()=>void mastery.refresh()}>重新读取</button></p>}<div hidden={!teachingOpen}><PlanetTeaching showSummary={false} key={course.id} courseId={course.id} planet={linkedPlanet} initialNodeId={teachingNode}/></div><PlanetCourseEntry courseId={course.id} subject={course.name} planets={coursePlanets}/>
+      <StudyTimerPanel courseId={course.id}/><div className="node-mastery-summary"><strong>已点亮 {mastery.value?.mastered??'—'} / {mastery.value?.total??'—'} 个知识点</strong><button className="btn btn-primary" onClick={()=>{setTeachingNode(value=>value||mastery.value?.nodes[0]?.id||'');setTeachingOpen(value=>!value);}}>{teachingOpen?'收起教学':'逐点教星芽'}</button></div>{mastery.error&&<p role="alert">{mastery.error}<button onClick={()=>void mastery.refresh()}>重新读取</button></p>}<div hidden={!teachingOpen}><PlanetTeaching showSummary={false} key={course.id} courseId={course.id} planet={linkedPlanet} initialNodeId={teachingNode}/></div><PlanetCourseEntry courseId={course.id} subject={course.name} planets={coursePlanets}/>
       <div className="exp-page">
         <MaterialsPanel key={course.id+'materials'} courseId={course.id}/>
         <SchedulePanel key={course.id+'schedule'} courseId={course.id}/>
@@ -285,18 +285,18 @@ const CourseDetail: React.FC = () => {
             <GitBranch size={24} />
           </div>
           <div className="action-content">
-            <h4>知识星图</h4>
+            <h4>知识图谱</h4>
 
           </div>
           <NavigationArrow direction="right" className="chevron"/>
         </div>
 
-        <AskAssistantButton className="action-card" source={{ kind: 'course', id: course.id }} prompt="请根据这门课程的现有知识点，梳理概念之间的联系，并建议下一步该复习什么。" label={`带着课程“${course.name}”问翾`}>
+        <AskAssistantButton className="action-card" source={{ kind: 'course', id: course.id }} prompt="请根据这门课程的现有知识点，梳理概念之间的联系，并建议下一步该复习什么。" label={`带着课程“${course.name}”问星芽`}>
           <span className="action-icon" style={{ background: course.themeColor }}>
             <Zap size={24} aria-hidden="true" />
           </span>
           <span className="action-content">
-            <strong>问翾</strong>
+            <strong>问星芽</strong>
 
           </span>
           <NavigationArrow direction="right" className="chevron"/>
@@ -348,7 +348,7 @@ const CourseDetail: React.FC = () => {
                     className="mini-bar"
                     style={{ background: course.themeColor, width: mastery.value?.nodes.find(item=>item.id===node.id)?.status==='mastered'?'100%':'0%' }}
                   />
-                  <span>{mastery.value?.nodes.find(item=>item.id===node.id)?.status==='mastered'?'已点亮':'待教翾'}</span><button className="btn btn-outline small" onClick={()=>{setTeachingNode(node.id);setTeachingOpen(true);}}>教这一点</button>
+                  <span>{mastery.value?.nodes.find(item=>item.id===node.id)?.status==='mastered'?'已点亮':'待教星芽'}</span><button className="btn btn-outline small" onClick={()=>{setTeachingNode(node.id);setTeachingOpen(true);}}>教这一点</button>
                 </div>
               </div>
             ))}

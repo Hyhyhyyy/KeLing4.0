@@ -49,7 +49,7 @@ class GenerationFeedbackTest {
         val remote = readGenerationFailure(payload("CLIENT_NETWORK", "compose"))
         assertEquals("MODEL_FAILED", remote.code); assertEquals("server", remote.origin)
         val local = planetGenerationFailure(IOException(secret))
-        assertEquals("client", local.origin); assertTrue(generationFailureText(local).contains("手机暂时无法连接瀛寰服务"))
+        assertEquals("client", local.origin); assertTrue(generationFailureText(local).contains("手机暂时无法连接课灵服务"))
         assertFalse(generationFailureText(local).contains("模型服务")); assertFalse(generationFailureText(local).contains(secret))
         val upstream = readGenerationFailure(payload("NETWORK", "compose"))
         assertEquals("server", upstream.origin); assertTrue(generationFailureText(upstream).contains("模型服务"))
@@ -58,7 +58,7 @@ class GenerationFeedbackTest {
     @Test fun localWaitTimeoutDoesNotClaimUpstreamTimedOut() = runBlocking {
         val error = try { withTimeout(1) { delay(100) }; error("expected timeout") } catch (e: TimeoutCancellationException) { e }
         val failure = planetGenerationFailure(error)
-        assertEquals("CLIENT_TIMEOUT", failure.code); assertTrue(generationFailureText(failure).contains("手机等待瀛寰服务"))
+        assertEquals("CLIENT_TIMEOUT", failure.code); assertTrue(generationFailureText(failure).contains("手机等待课灵服务"))
         assertNull(failure.stage)
     }
 

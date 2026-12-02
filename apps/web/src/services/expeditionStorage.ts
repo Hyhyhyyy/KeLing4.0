@@ -36,7 +36,7 @@ function openDatabase() {
     };
     request.onsuccess = () => { const db = request.result; db.onversionchange = () => { db.close(); opening = null; }; resolve(db); };
     request.onerror = () => { opening = null; reject(new Error('本机学习存储暂不可用，请检查浏览器存储权限。')); };
-    request.onblocked = () => { opening = null; reject(new Error('本机存储更新被其他页面占用，请关闭其他瀛寰页面后重试。')); };
+    request.onblocked = () => { opening = null; reject(new Error('本机存储更新被其他页面占用，请关闭其他课灵页面后重试。')); };
   });
   return opening;
 }

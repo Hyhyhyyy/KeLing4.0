@@ -102,10 +102,10 @@ class GuestExpedition(private val content: CatalogResponse, private val ensureGu
     override suspend fun base(input: BaseCommand): BaseResponse = mutex.withLock {
         ensure(); val signature = "base:" + expeditionJson.encodeToString(input)
         (previous(input.opId, signature) as? BaseResponse)?.let { return@withLock it.copy(replayed = true) }
-        ExpeditionRules.check(input.expectedRevision == account.revision, "REVISION_CONFLICT", "舱居已有新状态，请刷新后选择")
+        ExpeditionRules.check(input.expectedRevision == account.revision, "REVISION_CONFLICT", "家园已有新状态，请刷新后选择")
         val result = ExpeditionRules.decorate(account, input.action, input.decorationId)
         account = result.first; onAccount(account)
-        val grant = if (result.second > 0) RewardGrant("grant:purchase:${input.decorationId}", "purchase:${input.decorationId}", "PURCHASE", 0, -result.second, "确定性舱居装饰购买", input.decorationId, "expedition-1", clock()).also { grants.add(it) } else null
+        val grant = if (result.second > 0) RewardGrant("grant:purchase:${input.decorationId}", "purchase:${input.decorationId}", "PURCHASE", 0, -result.second, "确定性家园装饰购买", input.decorationId, "expedition-1", clock()).also { grants.add(it) } else null
         BaseResponse(account, grant).also { operations[input.opId] = Saved(signature, it) }
     }
 

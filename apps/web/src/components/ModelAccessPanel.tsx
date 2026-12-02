@@ -129,7 +129,7 @@ function ModelAccessWorkspace({ variant = 'full', title = 'API Key 与模型', i
   async function saveAnswer() {
     if (!answer || !onSaveAnswer || saving || saved) return;
     setSaving(true); setError('');
-    try { await onSaveAnswer(answer); if (mounted.current) { setSaved(true); setNotice(guest ? '已加入航记，刷新或退出清除。' : '已保存到航记。'); } }
+    try { await onSaveAnswer(answer); if (mounted.current) { setSaved(true); setNotice(guest ? '已加入笔记，刷新或退出清除。' : '已保存到笔记。'); } }
     catch { if (mounted.current) setError('保存失败，请重试或复制回答。'); }
     finally { if (mounted.current) setSaving(false); }
   }
@@ -148,7 +148,7 @@ function ModelAccessWorkspace({ variant = 'full', title = 'API Key 与模型', i
     {provider && (provider.endpointRequired || provider.id === 'huawei' || provider.id === 'ark') && <div className="model-access-endpoint">{Boolean(provider.endpoints?.length) && <label>服务地址<SelectFrame><select disabled={Boolean(busy)} value={provider.endpoints?.includes(access.baseUrl) ? access.baseUrl : ''} onChange={event => changeCredentials({ baseUrl: event.target.value })}><option value="">手动填写</option>{provider.endpoints?.map(endpoint => <option key={endpoint} value={endpoint}>{endpoint}</option>)}</select></SelectFrame></label>}<label>官方服务地址{provider.endpointRequired ? '（必填）' : '（可选）'}<input type="url" name="model-base-url" autoComplete="off" spellCheck={false} disabled={Boolean(busy)} value={access.baseUrl} onChange={event => changeCredentials({ baseUrl: event.target.value })} placeholder={provider.endpointHint || 'https://官方服务域名/接口路径…'}/><small>请选择密钥所属区域。</small></label></div>}
     {provider?.id === 'huawei' && <p className="model-access-hint">v1 接口请手动填写模型 ID。</p>}
     {provider?.id === 'ark' && <p className="model-access-hint">无法获取目录时，请填写已开通的模型或接入点 ID。</p>}
-    <p className="model-access-consent">查询模型时，密钥将经瀛寰转发至所选服务商。</p>
+    <p className="model-access-consent">查询模型时，密钥将经课灵转发至所选服务商。</p>
     <div className="model-access-actions"><button type="button" className="model-access-primary" disabled={Boolean(busy) || Boolean(credentialIssue)} onClick={() => void discover()}>{busy === 'discover' ? '正在获取…' : access.fetchedAt ? '刷新模型' : '获取模型'}</button><button type="button" onClick={clearKey}>清除密钥</button>{busy && <button type="button" onClick={() => { stopWaiting(); setNotice('已停止等待，已发送的请求仍可能计费。'); }}>停止等待</button>}</div>
     {credentialIssue && <p className="model-access-hint">{credentialIssue}</p>}
     {error && <p className="model-access-error" role="alert">{error}</p>}{notice && <p className="model-access-notice" role="status">{notice}</p>}
@@ -164,7 +164,7 @@ function ModelAccessWorkspace({ variant = 'full', title = 'API Key 与模型', i
       <p className="model-access-consent">发送问题与所选资料至 {provider?.name || '所选服务商'}，可能计费。</p>
       <button className="model-access-primary" type="submit" disabled={Boolean(busy) || Boolean(credentialIssue) || Boolean(questionIssue) || !question.trim()}>{busy === 'complete' ? '正在生成…' : '发送'}<NavigationArrow/></button>
     </form>}
-    {answer && <article className="model-access-answer" aria-live="polite"><h3>回答 · {providers.find(item => item.id === answer.providerId)?.name || answer.providerId} · {answer.model}</h3><details><summary>问题与资料</summary><p>{answer.question}</p>{answer.context?.map((source, index) => <div key={index}><strong>[资料 {index + 1}] {source.title}</strong><p>{source.text}</p></div>)}</details><p>{answer.answer}</p><small>输入 {answer.usage?.inputTokens ?? '未报告'} / 输出 {answer.usage?.outputTokens ?? '未报告'} tokens · {saved ? (guest ? '已加入本次航记' : '已保存') : '未保存'}</small><div className="model-access-actions"><button type="button" onClick={() => void copyAnswer()}>复制回答与资料</button>{onSaveAnswer && <button type="button" disabled={saving || saved} onClick={() => void saveAnswer()}>{saving ? '正在保存…' : saved ? (guest ? '已加入本次航记' : '已保存') : (guest ? '加入航记' : '保存航记')}</button>}</div></article>}
+    {answer && <article className="model-access-answer" aria-live="polite"><h3>回答 · {providers.find(item => item.id === answer.providerId)?.name || answer.providerId} · {answer.model}</h3><details><summary>问题与资料</summary><p>{answer.question}</p>{answer.context?.map((source, index) => <div key={index}><strong>[资料 {index + 1}] {source.title}</strong><p>{source.text}</p></div>)}</details><p>{answer.answer}</p><small>输入 {answer.usage?.inputTokens ?? '未报告'} / 输出 {answer.usage?.outputTokens ?? '未报告'} tokens · {saved ? (guest ? '已加入本次笔记' : '已保存') : '未保存'}</small><div className="model-access-actions"><button type="button" onClick={() => void copyAnswer()}>复制回答与资料</button>{onSaveAnswer && <button type="button" disabled={saving || saved} onClick={() => void saveAnswer()}>{saving ? '正在保存…' : saved ? (guest ? '已加入本次笔记' : '已保存') : (guest ? '加入笔记' : '保存笔记')}</button>}</div></article>}
     {children && <div className="model-access-footer">{children}</div>}
   </section>;
 }

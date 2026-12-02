@@ -85,8 +85,8 @@ export async function applyAppUpdate(update: AvailableAppUpdate, actions: {
   isGuest: boolean; confirm: (message: string) => boolean; reload: () => void;
 }): Promise<boolean> {
   const message = actions.isGuest
-    ? '请先导出本页重要内容，并保存其他瀛寰页面。更新会刷新页面并清空本次游客数据。继续更新？'
-    : '请先保存本页及其他瀛寰页面的草稿，并结束计时。更新会刷新页面。继续更新？';
+    ? '请先导出本页重要内容，并保存其他课灵页面。更新会刷新页面并清空本次游客数据。继续更新？'
+    : '请先保存本页及其他课灵页面的草稿，并结束计时。更新会刷新页面。继续更新？';
   if (!actions.confirm(message)) return false;
   await update.activate();
   actions.reload();

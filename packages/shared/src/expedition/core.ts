@@ -5,8 +5,8 @@ export const CHAPTER = chapterData as Chapter;
 export const RULES = { version: 'expedition-1', cycleExp: 10, cycleCrystals: 2, dailyCycles: 5, dailyCrystals: 30, reviewDelayMs: 86400000, leaseMs: 120000 } as const;
 export const DECORATIONS: Decoration[] = [
   { id: 'antenna', name: '信号天线', price: 6, description: '陈列本章广播推演记录，不改变知识评价。' },
-  { id: 'archive', name: '航记档案柜', price: 9, description: '展示自己的学习档案，所有航记始终免费可读。' },
-  { id: 'observatory', name: '小型观测台', price: 12, description: '装扮舱居并回看课程航线，不加成知识证据。' },
+  { id: 'archive', name: '星光档案柜', price: 9, description: '展示自己的学习档案，所有笔记始终免费可读。' },
+  { id: 'observatory', name: '小型观测台', price: 12, description: '装扮基地并回看课程航线，不加成知识证据。' },
 ];
 export class ExpeditionError extends Error {
   constructor(public code: string, message: string, public status = 409) { super(message); }

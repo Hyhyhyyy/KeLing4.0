@@ -49,7 +49,7 @@ suspend fun checkAccountService(client: HttpClient, address: String) {
     val base = normalizeEndpoint(address)
     val health = Json.parseToJsonElement(client.get("$base/health").bodyAsText()).jsonObject
     check(health["status"]?.jsonPrimitive?.content == "ok" && health["version"] != null) {
-        "该地址未返回瀛寰服务信息，请核对地址"
+        "该地址未返回课灵服务信息，请核对地址"
     }
     val ready = Json.parseToJsonElement(client.get("$base/ready").bodyAsText()).jsonObject
     check(ready["status"]?.jsonPrimitive?.content == "ready") { "账号数据库暂不可用，请稍后重试" }

@@ -39,15 +39,15 @@ internal object XuanIntroduction { var storyClosed by mutableStateOf(false) }
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             if (!guided) {
                 Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), tonalElevation = 6.dp) {
-                    Text("点翾，问一问或跑一程", Modifier.padding(10.dp), style = MaterialTheme.typography.labelSmall)
+                    Text("点星芽，问一问或跑一程", Modifier.padding(10.dp), style = MaterialTheme.typography.labelSmall)
                 }
                 StellarArt("navigation_arrow", null, Modifier.size(40.dp))
             }
-            StellarArt("xuan_orb", "翾：问翾或跑酷", Modifier.size(60.dp).clickable { menu = true; guided = true; preferences.edit().putBoolean("orb-seen", true).apply() })
+            StellarArt("xuan_orb", "星芽：问星芽或跑酷", Modifier.size(60.dp).clickable { menu = true; guided = true; preferences.edit().putBoolean("orb-seen", true).apply() })
         }
         DropdownMenu(menu, { menu = false }) {
-            DropdownMenuItem(text = { Text("问翾") }, onClick = { menu = false; mode = "ask" })
-            DropdownMenuItem(text = { Text("翾跑酷") }, onClick = { menu = false; mode = "runner" })
+            DropdownMenuItem(text = { Text("问星芽") }, onClick = { menu = false; mode = "ask" })
+            DropdownMenuItem(text = { Text("星芽跑酷") }, onClick = { menu = false; mode = "runner" })
         }
     }
     if (mode.isNotEmpty()) Dialog(onDismissRequest = { mode = "" }, properties = DialogProperties(usePlatformDefaultWidth = false)) {

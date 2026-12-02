@@ -53,7 +53,7 @@ const routes = ['/workspace','/voyage','/start','/planets','/greenhouse','/base'
    await page.evaluate(({route,basePath})=>{history.pushState({},'',basePath+route);dispatchEvent(new PopStateEvent('popstate'));},{route,basePath});
    await page.waitForTimeout(300);
    if(route==='/guide') await page.locator('#guide-world .guide-world-scenes > p').first().waitFor({state:'attached'});
-   const current=await page.evaluate(()=>({url:location.pathname,overflow:document.documentElement.scrollWidth>innerWidth+1,explanation:document.querySelector('.module-explanation')?.textContent||'',text:document.body.innerText.slice(0,150),oldTerms:document.body.innerText.match(/课灵|星芽|重明|航程记录仪|模型航线/g)||[]}));
+   const current=await page.evaluate(()=>({url:location.pathname,overflow:document.documentElement.scrollWidth>innerWidth+1,explanation:document.querySelector('.module-explanation')?.textContent||'',text:document.body.innerText.slice(0,150),oldTerms:document.body.innerText.match(/瀛寰|翾|重明|星槎|航记|舱居/g)||[]}));
    evidence.checks.push({width,route,...current});
    if(route==='/guide') {
     const paragraphs=await page.locator('#guide-world .guide-world-scenes > p').allTextContents();

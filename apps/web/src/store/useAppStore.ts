@@ -234,7 +234,7 @@ export const useAppStore = create<AppState>()(
           const { data } = await noteAPI.getAll();
           if (session === workspaceIdentity() && request === dataRequests.notes) set(state => ({ notes: data.notes || [], dataErrors: { ...state.dataErrors, notes: '' } }));
         } catch {
-          if (session === workspaceIdentity() && request === dataRequests.notes) set(state => ({ dataErrors: { ...state.dataErrors, notes: '航记未能刷新' } }));
+          if (session === workspaceIdentity() && request === dataRequests.notes) set(state => ({ dataErrors: { ...state.dataErrors, notes: '笔记未能刷新' } }));
         }
       },
 
@@ -355,7 +355,7 @@ export const useAppStore = create<AppState>()(
           if (response.data.note) set(state => ({ notes: [response.data.note, ...state.notes.filter(item => item.id !== response.data.note.id)] }));
           await get().loadNotes();
         } catch (error: any) {
-          throw new Error(error.response?.data?.error || '创建航记失败');
+          throw new Error(error.response?.data?.error || '创建笔记失败');
         }
       },
 

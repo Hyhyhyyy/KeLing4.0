@@ -231,14 +231,14 @@ class GuestWorkspace internal constructor(private val suppliedClient: HttpClient
     fun saveNote(noteId: String?, input: WorkspaceNoteInput): NoteData {
         ensureOpen(); require(input.title.trim().length in 1..180 && input.content.isNotBlank() && input.content.length <= 50000)
         val old = noteId?.let { findNote(it) }
-        if (old != null && input.expectedUpdatedAt != old.updatedAt) throw ApiException(409, "航记已变化，请重新打开最新内容")
+        if (old != null && input.expectedUpdatedAt != old.updatedAt) throw ApiException(409, "笔记已变化，请重新打开最新内容")
         val stamp = now(); val note = NoteData(noteId ?: id(), input.title.trim(), input.content,
             sourceType = input.sourceType ?: old?.sourceType ?: "USER_CREATED",
             tags = input.tags?.let { json.encodeToString(it) } ?: old?.tags ?: "[]",
             createdAt = old?.createdAt ?: stamp, updatedAt = stamp)
         notes.removeAll { it.id == note.id }; notes.add(0, note); return note
     }
-    private fun findNote(id: String) = notes.find { it.id == id } ?: throw ApiException(404, "航记不存在")
+    private fun findNote(id: String) = notes.find { it.id == id } ?: throw ApiException(404, "笔记不存在")
     fun deleteNote(id: String) { ensureOpen(); findNote(id); notes.removeAll { it.id == id } }
     fun avatar(index: Int) { ensureOpen(); require(index in 0..8); profile = profile.copy(avatarUrl = "stellar:avatar-$index") }
     fun checkinStatus(): CheckInResponse { ensureOpen(); return CheckInResponse(hasCheckedInToday = checkedDate == LocalDate.now(ZoneId.of("Asia/Shanghai")).toString(), streakDays = profile.streakDays) }

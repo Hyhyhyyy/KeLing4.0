@@ -24,7 +24,7 @@ import kotlinx.coroutines.CancellationException
                 snapshot == null -> Text("未找到旧存档")
                 else -> snapshot?.let { old ->
                     Text(when (old.ownership) { "MATCH" -> "当前账号存档"; "OTHER" -> "其他账号存档 · 只读"; else -> "归属不明 · 只读" })
-                    Text("课程 ${old.courses?.toString() ?: "未知"} · 航记 ${old.notes?.toString() ?: "未知"} · 任务 ${old.tasks?.toString() ?: "未知"}")
+                    Text("课程 ${old.courses?.toString() ?: "未知"} · 笔记 ${old.notes?.toString() ?: "未知"} · 任务 ${old.tasks?.toString() ?: "未知"}")
                     Text("本机存档：等级 ${old.level ?: "未读到"}，结晶 ${old.crystals ?: "未读到"}，能量 ${old.energy ?: "未读到"}")
                 }
             }

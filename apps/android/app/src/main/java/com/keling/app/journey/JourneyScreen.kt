@@ -39,21 +39,21 @@ import java.time.ZoneId
  var error by remember(token){mutableStateOf<String?>(null)}
  var notice by remember(token){mutableStateOf<String?>(null)}
  var slot by remember{mutableIntStateOf(0)}
- var section by remember(initialTab){mutableStateOf(if(initialTab=="base")"舱居" else if(initialTab=="achievements")"成就" else "形象")}
+ var section by remember(initialTab){mutableStateOf(if(initialTab=="base")"家园" else if(initialTab=="achievements")"成就" else "形象")}
  fun refresh(){scope.launch{busy=true;error=null;try{catalog=api.catalog();profile=api.profile();avatarUrl=WorkspaceApi().profile(token).user.avatarUrl}catch(e:CancellationException){throw e}catch(e:Exception){error=e.message?:"读取失败，请重试"}finally{busy=false}}}
  fun save(next:JourneyState,avatarChanged:Boolean=false){if(busy)return;scope.launch{busy=true;error=null;notice=null;try{profile=api.save(next,avatarChanged);if(avatarChanged)avatarUrl="journey:${next.avatarId}";notice=if(token.startsWith("guest-memory:"))"已暂存" else "已保存"}catch(e:CancellationException){throw e}catch(e:Exception){error=e.message?:"保存失败，请重新读取"}finally{busy=false}}}
  LaunchedEffect(token){refresh()}
  StellarTheme { Surface(Modifier.fillMaxSize()) {
   LazyColumn(Modifier.fillMaxSize().padding(horizontal=16.dp),verticalArrangement=Arrangement.spacedBy(14.dp),contentPadding=PaddingValues(vertical=12.dp)) {
-   item { Column { StellarHeading(if(initialTab=="base")"舱居" else "行迹",mascot=7);UsageGuideButton() } }
-   item { Text(readableCopy(if(initialTab=="base") "舱居安梦 · 选择位置，布置已解锁的家具。" else "行迹留痕 · 更换形象，回看成就与记录。")) }
-   item { Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf("形象","舱居","成就").forEach{label->FilterChip(section==label,{section=label},label={Text(label)})};TextButton(onClick=::refresh,enabled=!busy){Text("刷新")}} }
+   item { Column { StellarHeading(if(initialTab=="base")"家园" else "我的",mascot=7);UsageGuideButton() } }
+   item { Text(readableCopy(if(initialTab=="base") "家园安梦 · 选择位置，布置已解锁的家具。" else "我的留痕 · 更换形象，回看成就与记录。")) }
+   item { Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf("形象","家园","成就").forEach{label->FilterChip(section==label,{section=label},label={Text(label)})};TextButton(onClick=::refresh,enabled=!busy){Text("刷新")}} }
    if(busy)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
    error?.let{item{Text(it,color=MaterialTheme.colorScheme.error)}}
    notice?.let{item{Text(it,color=MaterialTheme.colorScheme.primary)}}
    if(profile!=null && catalog!=null) {
     val p=profile!!;val c=catalog!!;val s=p.state
-    item { LoreSources(when(section) { "舱居" -> c.furniture.map { it.name }; "形象" -> (c.avatars + c.frames + c.titles).map { it.name }; else -> c.achievements.map { it.name } }) }
+    item { LoreSources(when(section) { "家园" -> c.furniture.map { it.name }; "形象" -> (c.avatars + c.frames + c.titles).map { it.name }; else -> c.achievements.map { it.name } }) }
     item { Card { Column(Modifier.fillMaxWidth().padding(16.dp),horizontalAlignment=Alignment.CenterHorizontally) {
      Box(Modifier.size(138.dp),contentAlignment=Alignment.Center){
       if(avatarUrl?.startsWith("stellar:avatar-")==true) StellarSprite("avatars",avatarUrl?.substringAfterLast('-')?.toIntOrNull()?:0,"当前形象",Modifier.size(96.dp))
@@ -70,7 +70,7 @@ import java.time.ZoneId
      item{RewardPicker("成就称号","journey_titles",c.titles,p.owned.titleIds,s.titleId,busy,c.achievements,{id->save(s.copy(titleId=id))})}
      item{OutlinedButton(onClick={onNavigate("account_profile")},modifier=Modifier.fillMaxWidth()){Text("账号资料")}}
     }
-    if(section=="舱居") {
+    if(section=="家园") {
      item{Text("选择位置，再布置家具",style=MaterialTheme.typography.bodyMedium)}
      item{Box(Modifier.fillMaxWidth().height(300.dp).background(Color(0xFF123249),RoundedCornerShape(12.dp))){
       StellarArt("expedition_base",null,Modifier.fillMaxSize(),ContentScale.Crop)
@@ -135,7 +135,7 @@ import java.time.ZoneId
     Text("打卡浅绿 · 学习暖金",fontSize=10.sp,lineHeight=14.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
    }
   }
-  Text("本月 ${calendar?.totals?.completedTasks?:0} 项完成 · ${calendar?.totals?.notesCreated?:0} 篇航记",fontSize=12.sp,lineHeight=17.sp)
+  Text("本月 ${calendar?.totals?.completedTasks?:0} 项完成 · ${calendar?.totals?.notesCreated?:0} 篇笔记",fontSize=12.sp,lineHeight=17.sp)
   error?.let{Text(it,color=MaterialTheme.colorScheme.error,fontSize=12.sp,lineHeight=17.sp)}
  }}
 }

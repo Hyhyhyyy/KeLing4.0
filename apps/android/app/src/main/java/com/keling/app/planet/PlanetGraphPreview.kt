@@ -11,14 +11,14 @@ import kotlinx.coroutines.delay
 
 fun planetPreviewGraph(draft: PlanetDraft): GraphDocument? {
     val graph = draft.knowledgeGraph ?: return null
-    require(graph.nodes.size in 1..48 && graph.edges.size <= 96) { "知识星图内容数量异常" }
+    require(graph.nodes.size in 1..48 && graph.edges.size <= 96) { "知识图谱内容数量异常" }
     val ids = graph.nodes.map { it.id }.toSet()
-    require(ids.size == graph.nodes.size && graph.edges.all { it.source in ids && it.target in ids && it.source != it.target && it.kind in setOf("hierarchy", "related") }) { "知识星图关系无效" }
+    require(ids.size == graph.nodes.size && graph.edges.all { it.source in ids && it.target in ids && it.source != it.target && it.kind in setOf("hierarchy", "related") }) { "知识图谱关系无效" }
     val parents = graph.edges.filter { it.kind == "hierarchy" }.groupBy { it.target }
     val visiting = mutableSetOf<String>(); val visited = mutableSetOf<String>()
     fun visit(id: String) {
         if (id in visited) return
-        require(visiting.add(id)) { "知识星图层级不能循环" }
+        require(visiting.add(id)) { "知识图谱层级不能循环" }
         parents[id].orEmpty().forEach { visit(it.source) }
         visiting.remove(id); visited.add(id)
     }
@@ -37,9 +37,9 @@ fun planetPreviewGraph(draft: PlanetDraft): GraphDocument? {
     var loaded by remember(draft.id, draft.knowledgeGraph) { mutableStateOf(false) }
     var refresh by remember(draft.id) { mutableIntStateOf(0) }
     var selected by remember(draft.id, draft.knowledgeGraph) { mutableStateOf<String?>(null) }
-    LaunchedEffect(draft.id, draft.knowledgeGraph, refresh) { delay(15_000); if (!loaded && error == null) error = "知识星图加载较慢，请重试" }
+    LaunchedEffect(draft.id, draft.knowledgeGraph, refresh) { delay(15_000); if (!loaded && error == null) error = "知识图谱加载较慢，请重试" }
     Card { Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        StellarSectionTitle("初始知识星图", motif = 3)
+        StellarSectionTitle("初始知识图谱", motif = 3)
         if (graph != null) {
             Text("${graph.nodes.size} 个知识点 · ${graph.edges.orEmpty().size} 条关系", style = MaterialTheme.typography.bodySmall)
             if (!loaded && error == null) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -56,7 +56,7 @@ fun planetPreviewGraph(draft: PlanetDraft): GraphDocument? {
         }
         error?.let { message ->
             Text(message, color = MaterialTheme.colorScheme.error)
-            if (graph != null) OutlinedButton(onClick = { error = null; loaded = false; refresh++ }) { Text("重新载入知识星图") }
+            if (graph != null) OutlinedButton(onClick = { error = null; loaded = false; refresh++ }) { Text("重新载入知识图谱") }
         }
     } }
 }

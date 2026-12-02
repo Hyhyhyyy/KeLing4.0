@@ -41,8 +41,7 @@ fun StellarHeading(
     compact: Boolean = false
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (text.startsWith("星槎")) StellarArt("xingcha_icon", null, Modifier.size(if (compact) 44.dp else 52.dp))
-        else StellarSprite("title_mascots", mascot, null, Modifier.size(if (compact) 44.dp else 52.dp))
+        StellarSprite("title_mascots", mascot, null, Modifier.size(if (compact) 44.dp else 52.dp))
         Text(text, modifier = Modifier.weight(1f, fill = false).semantics { heading() },
             style = style, color = color, fontWeight = fontWeight, fontSize = fontSize)
     }

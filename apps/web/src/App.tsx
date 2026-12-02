@@ -96,11 +96,11 @@ const TopNav: React.FC = () => {
   const { user, isGuest } = useAppStore();
 
   const navItems = [
-    { path: '/', icon: 0, label: '归港' },
-    { path: '/voyage', icon: 2, label: '星槎' },
+    { path: '/', icon: 0, label: '首页' },
+    { path: '/voyage', icon: 2, label: '远航' },
     { path: '/greenhouse', icon: 4, label: '星图' },
-    { path: '/base', icon: 5, label: '舱居' },
-    { path: '/me', icon: 7, label: '行迹' },
+    { path: '/base', icon: 5, label: '基地' },
+    { path: '/me', icon: 7, label: '我的' },
   ];
   const activeGroup = location.pathname === '/base' || location.pathname.startsWith('/visual-library') ? '/base'
     : ['/greenhouse', '/knowledge-graph', '/notes'].some(path => location.pathname.startsWith(path)) ? '/greenhouse'
@@ -110,8 +110,8 @@ const TopNav: React.FC = () => {
 
   return (
     <header className="top-nav">
-      <button className="nav-brand" aria-label="返回归港首页" onClick={() => navigate('/')}>
-        <img src={appPath("/stellar/title_logo.webp")} alt="瀛寰 YINGHUAN" className="stellar-brand-logo" />
+      <button className="nav-brand" aria-label="返回首页首页" onClick={() => navigate('/')}>
+        <img src={appPath("/stellar/title_logo.webp")} alt="课灵 KELING" className="stellar-brand-logo" />
       </button>
 
       <nav className="nav-links" aria-label="主导航">

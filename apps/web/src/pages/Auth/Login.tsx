@@ -42,7 +42,7 @@ const Login: React.FC = () => {
 
   return (
     <div className="auth-container">
-      <figure className="auth-arrival"><StellarScene scene="login" eager/><figcaption><ModuleTitle kind="home">欢迎归港</ModuleTitle><Link to="/guide">使用指南 <NavigationArrow direction="right"/></Link></figcaption></figure>
+      <figure className="auth-arrival"><StellarScene scene="login" eager/><figcaption><ModuleTitle kind="home">欢迎首页</ModuleTitle><Link to="/guide">使用指南 <NavigationArrow direction="right"/></Link></figcaption></figure>
 
       <motion.div
         className="auth-card"
@@ -52,7 +52,7 @@ const Login: React.FC = () => {
       >
         {/* Logo */}
         <div className="auth-logo">
-          <img className="auth-stellar-logo" src={appPath("/stellar/title_logo.webp")} width="1900" height="828" alt="瀛寰 YINGHUAN" />
+          <img className="auth-stellar-logo" src={appPath("/stellar/title_logo.webp")} width="1900" height="828" alt="课灵 KELING" />
 
         </div>
 

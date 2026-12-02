@@ -177,7 +177,7 @@ private fun NotesHeader(
         // 标题
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             StellarHeading(
-                text = "航记", mascot = 4, compact = true,
+                text = "笔记", mascot = 4, compact = true,
                 style = MaterialTheme.typography.titleLarge,
                 color = EarthBrown,
                 fontWeight = FontWeight.Bold
@@ -270,14 +270,14 @@ private fun AINoteCard(onAskAI: () -> Unit) {
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "AI帮你记航记",
+                    text = "AI帮你记笔记",
                     style = MaterialTheme.typography.titleMedium,
                     color = LavenderPurple,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "AI 航记",
+                    text = "AI 笔记",
                     style = MaterialTheme.typography.bodySmall,
                     color = EarthBrownLight
                 )
@@ -478,7 +478,7 @@ private fun EmptyNotesState(onCreateNote: () -> Unit) {
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.ic_icon),
-                            contentDescription = "航记",
+                            contentDescription = "笔记",
                             modifier = Modifier.size(36.dp)
                         )
                     }
@@ -517,7 +517,7 @@ private fun EmptyNotesState(onCreateNote: () -> Unit) {
                     Text(text = "✏️", color = Color.White, fontSize = 16.sp)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "创建航记",
+                        text = "创建笔记",
                         style = MaterialTheme.typography.labelLarge,
                         color = Color.White,
                         fontWeight = FontWeight.Bold
@@ -559,7 +559,7 @@ private fun NoteEditDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = if (note == null) "新建航记" else "编辑航记",
+                    text = if (note == null) "新建笔记" else "编辑笔记",
                     style = MaterialTheme.typography.headlineSmall,
                     color = EarthBrown,
                     fontWeight = FontWeight.Bold

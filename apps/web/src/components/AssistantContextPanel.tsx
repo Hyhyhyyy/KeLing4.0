@@ -2,7 +2,7 @@ import { SectionTitle } from './ModuleTitle';
 import type { ContextPreview, ContextRef, Source } from '../services/assistant';
 import './AssistantContextPanel.css';
 
-const kinds = { course: '课程', note: '航记', task: '任务' };
+const kinds = { course: '课程', note: '笔记', task: '任务' };
 
 export function AssistantSourceList({ sources }: { sources: Source[] }) {
   return <div className="assistant-source-list">{sources.map((source, index) => <details key={`${source.kind}:${source.id}:${index}`}>

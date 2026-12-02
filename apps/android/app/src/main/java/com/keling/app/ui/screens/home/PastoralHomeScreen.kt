@@ -998,7 +998,7 @@ private fun EnhancedQuickAccessSection(onNavigate: (String) -> Unit) {
         ) {
             EnhancedQuickAccessCard(
                 icon = "🌱",
-                title = "星图",
+                title = "培育温室",
                 subtitle = "探索星球",
                 color = MintGreen,
                 modifier = Modifier.weight(1f),
@@ -1023,7 +1023,7 @@ private fun EnhancedQuickAccessSection(onNavigate: (String) -> Unit) {
         ) {
             EnhancedQuickAccessCard(
                 icon = "👤",
-                title = "行迹",
+                title = "我的",
                 subtitle = "个人中心",
                 color = SkyBlue,
                 modifier = Modifier.weight(1f),
@@ -1032,7 +1032,7 @@ private fun EnhancedQuickAccessSection(onNavigate: (String) -> Unit) {
 
             EnhancedQuickAccessCard(
                 icon = "📝",
-                title = "航记",
+                title = "笔记",
                 subtitle = "知识记录",
                 color = LavenderPurple,
                 modifier = Modifier.weight(1f),
@@ -1898,7 +1898,7 @@ private fun GlassmorphismQuickAccessSection(onNavigate: (String) -> Unit) {
             ) {
                 GlassmorphismQuickAccessCard(
                     iconRes = R.drawable.ic_greenhouse,
-                    title = "星图",
+                    title = "培育温室",
                     subtitle = "探索星球",
                     color = MintGreen,
                     modifier = Modifier.weight(1f),
@@ -1916,7 +1916,7 @@ private fun GlassmorphismQuickAccessSection(onNavigate: (String) -> Unit) {
 
                 GlassmorphismQuickAccessCard(
                     iconRes = R.drawable.ic_profile,
-                    title = "行迹",
+                    title = "我的",
                     subtitle = "个人中心",
                     color = SkyBlue,
                     modifier = Modifier.weight(1f),
@@ -1925,7 +1925,7 @@ private fun GlassmorphismQuickAccessSection(onNavigate: (String) -> Unit) {
 
                 GlassmorphismQuickAccessCard(
                     iconRes = R.drawable.ic_notes,
-                    title = "航记",
+                    title = "笔记",
                     subtitle = "知识记录",
                     color = LavenderPurple,
                     modifier = Modifier.weight(1f),

@@ -1,5 +1,7 @@
 # 游戏美术资源
 
+2026-12-02：应用恢复课灵。当前 `title_logo.webp` 与 `app_icon.png` 已逐字节恢复提交 `a88fd2a` 中的课灵原图，manifest 同步恢复对应摘要；古籍版 Logo／图标原稿及创作记录保留。下文按创作日期记录历史命名，当前界面伙伴显示为星芽。古籍版完整资料见 [单文件归档](../../docs/archive/古籍版完整归档-2026-12-02.md)。
+
 此目录是 Web 与 Android 共用运行素材的唯一版本控制来源：73 张 WebP，以及供浏览器和 Android 启动图标使用的 `app_icon.png`。`manifest.json` 集中记录当前文件、原始 PNG 来源摘要及既有编码记录；提示词与创作来源保留在本目录。
 
 2026-12-01 新增球状翾 `xuan_orb.webp`、陨石 `runner_meteor.webp`、尖刺 `runner_spikes.webp`，用于随行入口和两端跑酷。透明原稿与无损运行图均保留，完整提示词见 [跑酷美术创作记录](arcade-art-provenance.json)。首次引导复用已绘制的 `navigation_arrow.webp`。

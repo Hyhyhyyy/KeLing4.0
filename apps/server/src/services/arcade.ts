@@ -12,7 +12,7 @@ export async function startArcade(db:PrismaClient,userId:string,raw:unknown,now=
  const input=startInput.parse(raw),runId='arc_'+hash(userId+'|'+input.clientRequestId).slice(0,40);
  return transaction(db,async tx=>{await lockAccount(tx,userId,now);const old=await tx.agentRun.findFirst({where:{id:runId,userId,mode}});if(old){if(old.expiresAt<=now)throw new AIError('EXPIRED','这次航行已过期，请开始新一局',409);return JSON.parse(old.result).start;}
  const start={runId,kind:input.kind,seed:randomBytes(4).readUInt32LE(),version:ARCADE_RULES.version,maxTicks:ARCADE_RULES.maxTicks};
- await tx.agentRun.create({data:{id:runId,userId,courseId:'',goal:'翾的星际跑酷',mode,startDate:'',examDate:'',dailyMinutes:0,status:'READY',toolTokenHash:'',expiresAt:new Date(now.getTime()+2*3600000),result:JSON.stringify({start})}});return start;});
+ await tx.agentRun.create({data:{id:runId,userId,courseId:'',goal:'星芽的星际跑酷',mode,startDate:'',examDate:'',dailyMinutes:0,status:'READY',toolTokenHash:'',expiresAt:new Date(now.getTime()+2*3600000),result:JSON.stringify({start})}});return start;});
 }
 export async function finishArcade(db:PrismaClient,userId:string,id:string,raw:unknown,now=new Date()){
  const input=finishInput.parse(raw),requestHash=hash(JSON.stringify(input));

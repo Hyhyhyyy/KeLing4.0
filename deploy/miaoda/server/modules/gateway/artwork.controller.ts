@@ -39,12 +39,12 @@ export class ArtworkController {
 
   @Get('title_logo.webp')
   async titleLogo(@Res() res: Response): Promise<void> {
-    await this.redirectArtwork(res, '/1883290622934040.webp', '2413f85cfb4a8f66c5045a84ef61a36cd4042930079badb025e751e4f8667a35');
+    await this.redirectArtwork(res, '/1883426855133227.webp', '03e10c02f888f4ed74b506e7db2121f87cc46eb4c1dbfd4638b0aae23053e59b');
   }
 
   @Get('app_icon.png')
   async appIcon(@Res() res: Response): Promise<void> {
-    await this.redirectArtwork(res, '/1883290619426888.png', 'f73cce2e9f251190deab31e6dfc74637426114e9119d1cbf98e1310961ceaa82');
+    await this.redirectArtwork(res, '/1883426849449034.png', '4f9b678a8823b982da67cddc3bdaa587df9838c44374cc756d86d3d9f5ae8409');
   }
 
   @Get('title_mascots.webp')

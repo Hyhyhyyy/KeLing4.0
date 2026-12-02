@@ -13,7 +13,7 @@ const PREDEFINED_ACHIEVEMENTS = [
   { id: 'streak_7', name: '周周坚持', description: '连续学习7天', icon: '🌟', category: 'STREAK', rewardEnergy: 150, rewardCrystals: 30, maxProgress: 7 },
   { id: 'streak_30', name: '月度之星', description: '连续学习30天', icon: '💫', category: 'STREAK', rewardEnergy: 500, rewardCrystals: 200, maxProgress: 30 },
   { id: 'knowledge_10', name: '知识收集者', description: '解锁10个知识点', icon: '📚', category: 'EXPLORATION', rewardEnergy: 80, rewardCrystals: 30, maxProgress: 10 },
-  { id: 'notes_5', name: '航记收藏者', description: '创建5篇学习航记', icon: '📝', category: 'LEARNING', rewardEnergy: 100, rewardCrystals: 30, maxProgress: 5 }
+  { id: 'notes_5', name: '笔记收藏者', description: '创建5篇学习笔记', icon: '📝', category: 'LEARNING', rewardEnergy: 100, rewardCrystals: 30, maxProgress: 5 }
 ];
 
 // 初始化成就数据

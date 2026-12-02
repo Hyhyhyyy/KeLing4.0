@@ -97,7 +97,7 @@ import com.keling.app.ui.components.*
                     }
                 } } }
                 item { OutlinedTextField(state.message, session::editMessage, Modifier.fillMaxWidth(), label = { Text("问题 · ${state.message.length}/4000") }, minLines = 3, maxLines = 8) }
-                item { Text(com.keling.app.ui.components.readableCopy("将经瀛寰转发 Key、问题与资料给所选厂商，可能产生费用。"), style = MaterialTheme.typography.bodySmall) }
+                item { Text(com.keling.app.ui.components.readableCopy("将经课灵转发 Key、问题与资料给所选厂商，可能产生费用。"), style = MaterialTheme.typography.bodySmall) }
                 state.error?.let { error -> item { Text(error, color = MaterialTheme.colorScheme.error) } }
                 item {
                     if (state.busy) { LinearProgressIndicator(Modifier.fillMaxWidth()); Text(state.operation); TextButton(onClick = session::cancel) { Text("取消等待") }; Text("取消后厂商仍可能计费。", style = MaterialTheme.typography.labelSmall) }
@@ -108,7 +108,7 @@ import com.keling.app.ui.components.*
                     Text(state.answeredQuestion, style = MaterialTheme.typography.bodySmall)
                     SelectionContainer { Text(answer.answer) }
                     Text("输入 ${answer.usage.inputTokens ?: "未报告"} / 输出 ${answer.usage.outputTokens ?: "未报告"} tokens", style = MaterialTheme.typography.labelSmall)
-                    onSaveToTrialNote?.let { save -> OutlinedButton(onClick = { save(state.answeredQuestion, "模型：${answer.model}\n\n${answer.answer}"); close() }, modifier = Modifier.fillMaxWidth()) { Text("保存航记") } }
+                    onSaveToTrialNote?.let { save -> OutlinedButton(onClick = { save(state.answeredQuestion, "模型：${answer.model}\n\n${answer.answer}"); close() }, modifier = Modifier.fillMaxWidth()) { Text("保存笔记") } }
                     onCreateTrialTask?.let { create -> OutlinedButton(onClick = { create(state.answeredQuestion, answer.answer); close() }, modifier = Modifier.fillMaxWidth()) { Text("创建任务") } }
                     if (onSaveToTrialNote == null && onCreateTrialTask == null) {
                         OutlinedButton(onClick = { clipboard.setText(AnnotatedString(answer.answer)); copied = true }) { Text("复制回复") }

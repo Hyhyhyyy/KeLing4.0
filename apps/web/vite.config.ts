@@ -24,16 +24,16 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['stellar/app_icon.png'],
       manifest: {
-        name: '瀛寰',
-        short_name: '瀛寰',
-        description: '与 AI 伙伴翾探索感兴趣的主题，整理资料、练习讲解，并记录自己的航程。',
+        name: '课灵',
+        short_name: '课灵',
+        description: '与 AI 伙伴星芽探索感兴趣的主题，整理资料、练习讲解，并记录自己的航程。',
         theme_color: '#14263D',
         background_color: '#FFF6DF',
         display: 'standalone',
         orientation: 'any',
         scope: publicBase,
         start_url: publicBase,
-        icons: [{ src: 'stellar/app_icon.png?v=yinghuan-20261130', sizes: '1254x1254', type: 'image/png', purpose: 'any' }],
+        icons: [{ src: 'stellar/app_icon.png?v=keling-4.9', sizes: '1254x1254', type: 'image/png', purpose: 'any' }],
         categories: ['education', 'productivity'],
         shortcuts: [
           {
@@ -41,7 +41,7 @@ export default defineConfig({
             short_name: '星图',
             description: '查看课程与知识星球，整理知识联系。',
             url: publicBase + 'greenhouse',
-            icons: [{ src: 'stellar/app_icon.png?v=yinghuan-20261130', sizes: '1254x1254' }]
+            icons: [{ src: 'stellar/app_icon.png?v=keling-4.9', sizes: '1254x1254' }]
           }
         ]
       },

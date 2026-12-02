@@ -181,7 +181,7 @@ fun RegisterScreen(
         ) {
             Spacer(modifier = Modifier.height(16.dp))
 
-            StellarArt("scene_register", "瀛寰注册页：准备启程的星槎座舱", Modifier.fillMaxWidth().aspectRatio(3f).clip(RoundedCornerShape(20.dp)), androidx.compose.ui.layout.ContentScale.Crop)
+            StellarArt("scene_register", "课灵注册页：准备启程的星舰座舱", Modifier.fillMaxWidth().aspectRatio(3f).clip(RoundedCornerShape(20.dp)), androidx.compose.ui.layout.ContentScale.Crop)
 
             Spacer(modifier = Modifier.height(16.dp))
 

@@ -278,8 +278,8 @@ const Profile: React.FC = () => {
           <NavigationArrow direction="right" className="chevron"/>
         </div>
         <div className="menu-item" onClick={() => navigate('/notes')}>
-          <img src={notesIcon} alt="航记" className="menu-icon-img" />
-          <span>航记</span>
+          <img src={notesIcon} alt="笔记" className="menu-icon-img" />
+          <span>笔记</span>
           <NavigationArrow direction="right" className="chevron"/>
         </div>
         <div className="menu-item" onClick={() => navigate('/settings')}>

@@ -10,7 +10,7 @@ import { planetWorkCurrentText } from './planetWorkText';
 const titles:Record<PlanetWorkKind,string>={planet:'正在生成学习星球',artwork:'正在重新绘制星球',question:'正在重新生成这道练习',similar:'正在检索并生成同类练习'};
 const labels:Record<PlanetWorkStepId,string>={research:'检索资料',compose:'组织学习内容',review:'检查内容与结构',visual_prepare:'准备形象资料',artwork:'绘制星球形象',finalize:'保存生成内容'};
 const stateLabels={pending:'待开始',running:'进行中',completed:'已完成',failed:'未完成',skipped:'已跳过'};
-const stories=['星海很远，先把眼前的问题问清楚。','把问题带上船，也把资料的来处留下。','像连接航路一样，试着找到概念之间的联系。','翾在舱内陪你，下一站由你决定。'];
+const stories=['星海很远，先把眼前的问题问清楚。','把问题带上船，也把资料的来处留下。','像连接航路一样，试着找到概念之间的联系。','星芽在舱内陪你，下一站由你决定。'];
 
 const workDetails:Record<PlanetWorkStepId,string>={research:'查找主题相关资料，整理来源与语境。',compose:'组织区域讲义、知识点关系和探索练习。',review:'检查内容结构、引用与疑点；需要时修订后再核对。',visual_prepare:'整理主题的形象线索，准备绘图所需的参考。',artwork:'根据本次主题与形象资料绘制星球。',finalize:'整理本次生成结果，准备预览；确认保存后才加入课程。'};
 
@@ -36,7 +36,7 @@ export function PlanetWork({kind,progress,detailed=false}:{kind:PlanetWorkKind;p
   const running=steps?.filter(step=>step.state==='running')||[];
   const status=running.length?running.map(step=>planetWorkCurrentText(step)||labels[step.id]).join(' · '):failed?'本次生成尚未完成':steps?.every(step=>step.state==='completed'||step.state==='skipped')?'本次生成准备已结束':'正在连接生成服务';
   return <section ref={panel} className={`planet-work${detailed?' planet-work-detailed':''}`} data-active={active} data-motion={motionReduced?'reduce':undefined} aria-label={titles[kind]}>
-    <div className="planet-work-heading"><div className="planet-work-orbit" aria-hidden="true"><span/><img src={appPath('/stellar/mascot_welcome.webp')} alt=""/></div><div><span className="planet-work-eyebrow">翾的准备台</span><h3>{titles[kind]}</h3><p role="status" aria-live="polite">{running.length?running.map(step=><span key={step.id}>{planetWorkCurrentText(step)||labels[step.id]}</span>):status}</p></div></div>
+    <div className="planet-work-heading"><div className="planet-work-orbit" aria-hidden="true"><span/><img src={appPath('/stellar/mascot_welcome.webp')} alt=""/></div><div><span className="planet-work-eyebrow">星芽的准备台</span><h3>{titles[kind]}</h3><p role="status" aria-live="polite">{running.length?running.map(step=><span key={step.id}>{planetWorkCurrentText(step)||labels[step.id]}</span>):status}</p></div></div>
     <div className="planet-work-meter" role="progressbar" aria-label="已完成环节" aria-valuemin={steps?0:undefined} aria-valuemax={steps?.length} aria-valuenow={steps?completed:undefined} aria-valuetext={steps?`已完成 ${completed} / ${steps.length} 个环节`:'等待生成进度'}>
       {steps?steps.map(step=><span key={step.id} data-state={step.state}/>):<span className="planet-work-indeterminate"/>}
     </div>

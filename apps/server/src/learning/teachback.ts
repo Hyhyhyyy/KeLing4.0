@@ -44,7 +44,7 @@ export function teachbackSnapshot(draft: PlanetDraft, regionId: string) {
 }
 
 function teachingNodeSnapshot(course:{id:string;name:string},node:LearningNodeContent,draft?:PlanetDraft,regionId?:string){
-  if(!node.description.trim())throw new AIError('TEACHBACK_NODE_CONTENT_REQUIRED','请先为这个知识点补充内容或可靠依据，再教翾',409);
+  if(!node.description.trim())throw new AIError('TEACHBACK_NODE_CONTENT_REQUIRED','请先为这个知识点补充内容或可靠依据，再教星芽',409);
   const region=draft?.regions.find(value=>value.id===regionId),sources=draft?.research?.sources||[];
   const context:TeachbackContext={level:draft?.level||'自选基础',goal:draft?.goal||'理解并迁移当前知识点',...(draft?.meaningAnalysis?{meaning:draft.meaningAnalysis}:{})};
   const planetLessons=draft?.regions.map(value=>`${value.title}\n${value.lesson}`).join('\n\n');
@@ -163,7 +163,7 @@ export class TeachbackService {
     const session: TeachbackSession = { id, planetId,courseId,...(node?{nodeId:node.id}:{}), regionId:selectedRegionId, subject: snapshot.subject, regionTitle: snapshot.regionTitle, version: 1, round: 1, phase: 'explain', status: 'READY', sourceStatus: origin === 'preview' ? 'SNAPSHOT' : 'CURRENT', source: snapshot.source, turns: [], createdAt: now, updatedAt: now, maxRounds: TEACHBACK_MAX_ROUNDS };
     const stored: Stored = { schema: 1, session, context: snapshot.context, origin, startHash, requestHashes: {}, actions: {} };
     try {
-      await this.db.agentRun.create({ data: { id, userId, courseId, goal: '教翾：' + snapshot.subject, mode: MODE, startDate: '', examDate: '', dailyMinutes: 0, status: 'READY', result: JSON.stringify(stored), toolTokenHash: token ? hash(token) : '', expiresAt: new Date(Date.now() + 86400_000) } });
+      await this.db.agentRun.create({ data: { id, userId, courseId, goal: '教星芽：' + snapshot.subject, mode: MODE, startDate: '', examDate: '', dailyMinutes: 0, status: 'READY', result: JSON.stringify(stored), toolTokenHash: token ? hash(token) : '', expiresAt: new Date(Date.now() + 86400_000) } });
     } catch (error) {
       if ((error as { code?: string })?.code !== 'P2002') throw error;
       const concurrent = await this.db.agentRun.findFirst({ where: { id, mode: MODE, userId } });
@@ -246,7 +246,7 @@ export class TeachbackService {
         (next.validationFailures??={})[turnId]=error.diagnostic;
         console.warn({event:'TEACHBACK_RESPONSE_REJECTED',sessionId:next.session.id,turnId,...error.diagnostic});
       }
-      active.error = { code, message: error instanceof TeachbackValidationError ? error.message : code === 'TEACHBACK_STALE_SOURCE' ? '讲义已改变，旧档案可回看，请建立新档案' : '翾这次未能完成回应，原讲解已保留，可重新发送' };
+      active.error = { code, message: error instanceof TeachbackValidationError ? error.message : code === 'TEACHBACK_STALE_SOURCE' ? '讲义已改变，旧档案可回看，请建立新档案' : '星芽这次未能完成回应，原讲解已保留，可重新发送' };
       active.completedAt = new Date().toISOString(); next.session.status = 'READY'; this.bump(next); await this.cas(row, next);
     } finally { if (timer) clearTimeout(timer); controllers.delete(turnId); }
   }
@@ -263,7 +263,7 @@ export class TeachbackService {
     } else {
       if ((await this.present(stored, access)).sourceStatus === 'STALE') throw new AIError('TEACHBACK_STALE_SOURCE', '讲义已改变，旧档案可回看，请建立新档案', 409);
       if (stored.session.status !== 'READY' || stored.session.phase !== 'review') throw conflict();
-      if (stored.session.round >= TEACHBACK_MAX_ROUNDS) throw new AIError('TEACHBACK_LIMIT', '本档案已完成三轮回看，可另建档案继续教翾', 409);
+      if (stored.session.round >= TEACHBACK_MAX_ROUNDS) throw new AIError('TEACHBACK_LIMIT', '本档案已完成三轮回看，可另建档案继续教星芽', 409);
       stored.session.round++; stored.session.phase = 'explain';
     }
     stored.actions[input.clientRequestId] = kind; this.bump(stored);

@@ -15,7 +15,7 @@ export function trialConfig(env: NodeJS.ProcessEnv = process.env) {
   const configured = publicChatModel(env), model = configured?.model || '';
   const available = !!configured;
   return { ai: { available, model: available ? model : null,
-    reason: available ? '公共试用模型已启用；发送时才会调用模型。' : '公共模型尚未启用。你可以填写自己的 API Key，或先体验课程、任务和航记。' } };
+    reason: available ? '公共试用模型已启用；发送时才会调用模型。' : '公共模型尚未启用。你可以填写自己的 API Key，或先体验课程、任务和笔记。' } };
 }
 export async function completeTrial(raw: unknown, signal?: AbortSignal, generate: typeof complete = complete, env: NodeJS.ProcessEnv = process.env) {
   const input = temporaryQuestion.parse(raw);

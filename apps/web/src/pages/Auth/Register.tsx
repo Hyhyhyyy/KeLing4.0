@@ -69,7 +69,7 @@ const Register: React.FC = () => {
       >
         {/* Logo */}
         <div className="auth-logo">
-          <img className="auth-stellar-logo" src={appPath("/stellar/title_logo.webp")} width="1900" height="828" alt="瀛寰 YINGHUAN" />
+          <img className="auth-stellar-logo" src={appPath("/stellar/title_logo.webp")} width="1900" height="828" alt="课灵 KELING" />
 
         </div>
 

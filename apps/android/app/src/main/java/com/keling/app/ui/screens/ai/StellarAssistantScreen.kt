@@ -69,9 +69,9 @@ fun StellarAssistantScreen(accountId: String, token: String, onBack: () -> Unit,
             }
             LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
                 item { Row(verticalAlignment = Alignment.CenterVertically) {
-                    StellarHeading("翾 · AI 伙伴", mascot = 1, modifier = Modifier.weight(1f))
+                    StellarHeading("星芽 · AI 伙伴", mascot = 1, modifier = Modifier.weight(1f))
                 } }
-                item { Text(com.keling.app.ui.components.readableCopy("与翾问答 · 解惑论知。AI 回答仍需核对。")) }
+                item { Text(com.keling.app.ui.components.readableCopy("向星芽提问，讨论学习中的疑问。AI 回答仍需核对。")) }
                 state.error?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
                 state.notice?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.primary) } }
                 item { OutlinedButton(onClick = { showKeyPanel = true }, modifier = Modifier.fillMaxWidth()) { Text("配置模型") } }
@@ -84,9 +84,9 @@ fun StellarAssistantScreen(accountId: String, token: String, onBack: () -> Unit,
                         StellarSelect("学习方式", scenario, listOf("CONCEPT_EXPLAIN" to "概念讲解", "QUICK_PLAN" to "学习规划", "WEAKNESS_DIAGNOSE" to "薄弱诊断", "PRACTICE_SESSION" to "逐题练习", "REVIEW_SESSION" to "复习回顾", "CASUAL_CHAT" to "自由问答")) { scenario = it }
                         TextButton(onClick = { advanced = !advanced }) { Text(if (advanced) "收起资料设置" else "资料设置") }
                         if (advanced && state.contextRef == null) {
-                            Row(verticalAlignment = Alignment.CenterVertically) { Switch(checked = includeContext, onCheckedChange = { includeContext = it }); Text("允许发送课程与航记摘录", Modifier.padding(start = 8.dp)) }
+                            Row(verticalAlignment = Alignment.CenterVertically) { Switch(checked = includeContext, onCheckedChange = { includeContext = it }); Text("允许发送课程与笔记摘录", Modifier.padding(start = 8.dp)) }
                             if (includeContext) {
-                                Text(com.keling.app.ui.components.readableCopy("检索最近 24 个知识点与 12 篇航记，最多附带 6 条"), style = MaterialTheme.typography.bodySmall)
+                                Text(com.keling.app.ui.components.readableCopy("检索最近 24 个知识点与 12 篇笔记，最多附带 6 条"), style = MaterialTheme.typography.bodySmall)
                                 Row(verticalAlignment = Alignment.CenterVertically) { Switch(checked = vector, onCheckedChange = { vector = it }); Text("按含义查找资料（增加模型用量）", Modifier.padding(start = 8.dp)) }
                                 if (vector) {
                                     StellarSelect("资料检索服务", embeddingProvider, state.providers.filter { it.configured && it.embeddingModels.isNotEmpty() }.map { it.id to it.name }) { embeddingProvider = it; embeddingModel = state.providers.find { p -> p.id == it }?.embeddingModels?.firstOrNull().orEmpty() }
@@ -108,7 +108,7 @@ fun StellarAssistantScreen(accountId: String, token: String, onBack: () -> Unit,
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) { Column(Modifier.fillMaxWidth().padding(16.dp)) { Text("我", style = MaterialTheme.typography.labelSmall); SelectionContainer { Text(turn.userText) } } }
                         Card { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("瀛寰 · ${turn.modelId}", style = MaterialTheme.typography.labelSmall)
+                            Text("课灵 · ${turn.modelId}", style = MaterialTheme.typography.labelSmall)
                             SelectionContainer { Text(turn.assistantText.ifBlank { if (turn.status == "RUNNING") "正在思考…" else turn.error }) }
                             var sources by remember(turn.id) { mutableStateOf(false) }
                             TextButton(onClick = { sources = !sources }) { Text(if (sources) "收起来源与用量" else "来源与用量") }
@@ -117,12 +117,12 @@ fun StellarAssistantScreen(accountId: String, token: String, onBack: () -> Unit,
                                 turn.sources.forEachIndexed { index, source -> AssistantSourceDetail(source, index) }
                                 Text("输入 ${turn.usage.inputTokens ?: "未报告"} / 输出 ${turn.usage.outputTokens ?: "未报告"} tokens", style = MaterialTheme.typography.bodySmall)
                             }
-                            if (turn.status == "SUCCEEDED") OutlinedButton(onClick = { vm.saveNote(turn.id) }, enabled = !state.busy) { Text("保存航记") }
+                            if (turn.status == "SUCCEEDED") OutlinedButton(onClick = { vm.saveNote(turn.id) }, enabled = !state.busy) { Text("保存笔记") }
                             if (turn.status in setOf("FAILED", "CANCELLED")) TextButton(onClick = { vm.editPrompt(turn.userText) }) { Text("重新编辑问题") }
                         } }
                     }
                 }
-                item { Row { TextButton(onClick = onPlanning) { Text("探索计划") }; TextButton(onClick = onNotebook) { Text("航记") } } }
+                item { Row { TextButton(onClick = onPlanning) { Text("探索计划") }; TextButton(onClick = onNotebook) { Text("笔记") } } }
             }
             Surface(shadowElevation = 4.dp) { Column(Modifier.padding(12.dp)) {
                 if (!modelReady) Text("请先配置可用模型", style = MaterialTheme.typography.labelSmall)
@@ -138,7 +138,7 @@ fun StellarAssistantScreen(accountId: String, token: String, onBack: () -> Unit,
         if (history) AlertDialog(onDismissRequest = { history = false }, title = { Text("会话") }, text = {
             LazyColumn(Modifier.heightIn(max = 420.dp)) { item { TextButton(onClick = { vm.newConversation(); history = false }) { Text("＋ 新建对话") } }; items(state.sessions, key = { it.id }) { s -> TextButton(onClick = { vm.open(s.id); history = false }) { Text("${s.title}\n${s.modelId}") } } }
         }, confirmButton = { TextButton(onClick = { history = false }) { Text("关闭") } })
-        if (confirmDelete) AlertDialog(onDismissRequest = { confirmDelete = false }, title = { Text("删除会话？") }, text = { Text(if (guest != null) "删除会话，已保存航记保留。" else "两端同步删除，已保存航记保留。") }, confirmButton = { TextButton(onClick = { confirmDelete = false; vm.remove() }) { Text("删除") } }, dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("取消") } })
+        if (confirmDelete) AlertDialog(onDismissRequest = { confirmDelete = false }, title = { Text("删除会话？") }, text = { Text(if (guest != null) "删除会话，已保存笔记保留。" else "两端同步删除，已保存笔记保留。") }, confirmButton = { TextButton(onClick = { confirmDelete = false; vm.remove() }) { Text("删除") } }, dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("取消") } })
         if (showKeyPanel) ModelAccessPanel(initialMessage = input, initialContext = state.preview?.sources.orEmpty().take(3).map { TrialContext(it.title, it.text) }, onClose = { showKeyPanel = false; vm.refresh() }, sharedSession = guest?.modelAccess)
     } }
 }

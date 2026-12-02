@@ -251,7 +251,7 @@ class ExpeditionViewModel(context: Context, private val token: String, private v
                 "BASE" -> {
                     val result = api.base(requireNotNull(op.base)); val latest = if (result.replayed) api.rewards().account else result.account
                     persist { it.copy(account = latest, grants = (it.grants + listOfNotNull(result.grant)).distinctBy { grant -> grant.id }, pending = it.pending.filterNot { saved -> saved.opId == op.opId }) }
-                    mutable.update { it.copy(notice = "舱居装饰已更新") }
+                    mutable.update { it.copy(notice = "家园装饰已更新") }
                 }
                 else -> error("不支持的本机操作版本，原队列已保留")
             }

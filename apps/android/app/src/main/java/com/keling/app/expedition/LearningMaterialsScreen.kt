@@ -130,8 +130,8 @@ import kotlinx.serialization.json.*
                 aiAnswer?.let { answer -> SelectionContainer { Text(answer.answer) }
                     answer.sources.forEach { source -> Text("来源：${source["title"]?.jsonPrimitive?.content.orEmpty()} · ${source["text"]?.jsonPrimitive?.content.orEmpty().take(350)}", style = MaterialTheme.typography.bodySmall) }
                     Button(onClick = { action { api.saveTutorNote(requireNotNull(courseId), answeredQuestion, answer); answerSaved = true } },
-                        enabled = !busy && !answerSaved, modifier = Modifier.fillMaxWidth()) { Text(if (answerSaved) "已保存为航记" else "保存为课程航记") }
-                    if (answerSaved && onNotebook != null) OutlinedButton(onClick = onNotebook, modifier = Modifier.fillMaxWidth()) { Text("查看航记") }
+                        enabled = !busy && !answerSaved, modifier = Modifier.fillMaxWidth()) { Text(if (answerSaved) "已保存为笔记" else "保存为课程笔记") }
+                    if (answerSaved && onNotebook != null) OutlinedButton(onClick = onNotebook, modifier = Modifier.fillMaxWidth()) { Text("查看笔记") }
                 }
             } } }
         }

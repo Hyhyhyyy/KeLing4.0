@@ -13,23 +13,13 @@
   "assets": [
     {
       "name": "app_icon.png",
-      "source": "sources/yinghuan_app_icon.png",
-      "sourceSha256": "f73cce2e9f251190deab31e6dfc74637426114e9119d1cbf98e1310961ceaa82",
-      "sha256": "f73cce2e9f251190deab31e6dfc74637426114e9119d1cbf98e1310961ceaa82",
-      "bytes": 994515,
+      "bytes": 755011,
+      "sha256": "4f9b678a8823b982da67cddc3bdaa587df9838c44374cc756d86d3d9f5ae8409",
       "width": 1254,
       "height": 1254,
-      "rgbRms": 0,
-      "originalSource": {
-        "type": "built-in image_gen",
-        "date": "2026-11-30",
-        "provenance": "yinghuan-brand-provenance.json"
-      },
-      "encoding": {
-        "format": "original PNG",
-        "pillow": "12.3.0",
-        "pixelExact": true
-      }
+      "source": "app_icon.png",
+      "sourceSha256": "4f9b678a8823b982da67cddc3bdaa587df9838c44374cc756d86d3d9f5ae8409",
+      "rgbRms": 0
     },
     {
       "name": "avatars.webp",
@@ -738,23 +728,13 @@
     },
     {
       "name": "title_logo.webp",
-      "source": "sources/yinghuan_title_logo.png",
-      "sourceSha256": "7c1f162b0fdd65ee3969dce3c69c047e50e612d93e4e856447fc0e830b80628f",
-      "sha256": "2413f85cfb4a8f66c5045a84ef61a36cd4042930079badb025e751e4f8667a35",
-      "bytes": 827872,
-      "width": 1900,
-      "height": 828,
-      "rgbRms": 0,
-      "originalSource": {
-        "type": "built-in image_gen",
-        "date": "2026-11-30",
-        "provenance": "yinghuan-brand-provenance.json"
-      },
-      "encoding": {
-        "format": "WebP lossless",
-        "pillow": "12.3.0",
-        "pixelExact": true
-      }
+      "source": "title_logo.png",
+      "sourceSha256": "4a4948386448fd115081bcb59f994a90394b1d5ab8a197c30728bb3e7d0c3fa0",
+      "sha256": "03e10c02f888f4ed74b506e7db2121f87cc46eb4c1dbfd4638b0aae23053e59b",
+      "bytes": 234386,
+      "width": 1774,
+      "height": 887,
+      "rgbRms": 1.8436
     },
     {
       "name": "title_mascots.webp",

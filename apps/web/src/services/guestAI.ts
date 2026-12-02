@@ -47,7 +47,7 @@ function candidates():Source[]{
 async function preview(raw:Record<string,unknown>):Promise<ContextPreview>{
   const scope=getGuestSessionId(),w=getGuestWorkspace(),ref={kind:raw.kind,id:raw.id} as ContextRef;let title='',sources:Source[]=[];const warnings:string[]=[];
   if(ref.kind==='note'){
-    const note=w.notes.find(n=>n.id===ref.id);if(!note)fail('航记已删除，请重新选择资料','CONTEXT_NOT_FOUND',404);
+    const note=w.notes.find(n=>n.id===ref.id);if(!note)fail('笔记已删除，请重新选择资料','CONTEXT_NOT_FOUND',404);
     title=note.title;sources=[{id:note.id,kind:'note',title,text:note.content.slice(0,6000),truncated:note.content.length>6000,updatedAt:date(note)}];
   }else if(ref.kind==='task'){
     const task=w.tasks.find(t=>t.id===ref.id);if(!task)fail('任务已删除，请重新选择资料','CONTEXT_NOT_FOUND',404);
@@ -105,7 +105,7 @@ async function startRun(data:Record<string,unknown>){
   const w=getGuestWorkspace(),course=w.courses.find(c=>c.id===data.courseId&&!c.isArchived);if(!course)fail('请先选择课程');
   const available=[...w.nodes.filter(n=>n.courseId===course.id).map(n=>({id:'kg:'+n.id,title:n.name,text:n.description.slice(0,1800),kind:'knowledge',updatedAt:date(n)})),...w.notes.filter(n=>n.title.includes(course.name)||n.relatedNodeIds.some(id=>w.nodes.some(k=>k.id===id&&k.courseId===course.id))).map(n=>({id:'note:'+n.id,title:n.title,text:n.content.slice(0,1800),kind:'note',updatedAt:date(n)})),...guestMaterialContext(course.id).map(source=>({...source,id:'material:'+source.id}))];
   const terms=Array.from(new Set(String(data.goal).toLowerCase().match(/[a-z0-9]+|[\u4e00-\u9fff]/g)||[]));
-  const sources=available.map(s=>({s,score:terms.filter(t=>(s.title+s.text).toLowerCase().includes(t)).length})).sort((a,b)=>b.score-a.score).slice(0,8).map(x=>x.s);if(!sources.length)fail('请先为课程导入资料、添加知识点或关联航记');
+  const sources=available.map(s=>({s,score:terms.filter(t=>(s.title+s.text).toLowerCase().includes(t)).length})).sort((a,b)=>b.score-a.score).slice(0,8).map(x=>x.s);if(!sources.length)fail('请先为课程导入资料、添加知识点或关联笔记');
   const providers=(await catalog()).providers;
   if(scope!==getGuestSessionId())fail('游客空间已结束','CANCELLED',409);
   const c=providers.find(p=>p.configured&&p.chatModels.length&&p.id===useModelAccess.getState().providerId)||providers.find(p=>p.configured&&p.chatModels.length);if(!c)fail('请先填写 API Key 和聊天模型','NOT_CONFIGURED');

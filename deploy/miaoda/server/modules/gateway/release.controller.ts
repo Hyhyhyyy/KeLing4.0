@@ -3,12 +3,12 @@ import type { Response } from 'express';
 
 // Frozen after uploading the reviewed APK; full download SHA-256 is checked during deployment.
 export const currentAndroidRelease = {
-  versionCode: 46,
-  versionName: '4.8.1-learning-story-rc1',
+  versionCode: 47,
+  versionName: '4.9.0-keling-rc1',
   updateUrl: 'https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/download/android',
-  updateLog: '开场先讲探索主题、整理星图、练习与教翾、记录航程的学习流程；典籍意象融入十二段故事，使用指南可随时回看。',
-  fileSize: 89392854,
-  sha256: 'db6c86bea32afcc69573c319ff4128cc57a1c0e5769ae65a8a32571cb270a156',
+  updateLog: '恢复课灵名称、星芽伙伴和原版图标；保留完整学习流程、跑酷与真实生成子阶段。',
+  fileSize: 89206619,
+  sha256: '95fb5b620b7bc617ac54fc37976e2097c37364e381687e3e35f7d3ebab20fdc9',
 };
 
 @Controller('api/app')

@@ -232,7 +232,7 @@ fun LoadingScreen() {
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "瀛寰",
+                text = "课灵",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = EarthBrown
@@ -354,7 +354,7 @@ fun MainAppContent(authViewModel: AuthViewModel, viewModel: AppViewModel, onRetr
         AlertDialog(
             onDismissRequest = { showExitDialog = false },
             title = { Text("退出应用") },
-            text = { Text("确定要退出瀛寰吗？") },
+            text = { Text("确定要退出课灵吗？") },
             confirmButton = {
                 TextButton(onClick = {
                     showExitDialog = false
@@ -659,11 +659,11 @@ private fun KeLingBottomNavigation(
     onNavigate: (String) -> Unit
 ) {
     val items = listOf(
-        BottomNavItem("home", "星槎", "🪵"),
+        BottomNavItem("home", "远航", "🚀"),
         BottomNavItem("star_map", "星图", "🪐"),
-        BottomNavItem("base", "舱居", "🛰️"),
-        BottomNavItem("profile", "行迹", "👤"),
-        BottomNavItem("account_profile", "账号", "🪪"),
+        BottomNavItem("base", "基地", "🛰️"),
+        BottomNavItem("profile", "我的", "👤"),
+        BottomNavItem("account_profile", "资料", "🪪"),
         BottomNavItem("settings", "设置", "⚙"),
         BottomNavItem("dashboard", "总览", "🌌")
     )
@@ -715,8 +715,7 @@ private fun BottomNavItemView(
             .widthIn(min = 64.dp).padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (item.screen == "home") com.keling.app.ui.components.StellarArt("xingcha_icon", item.label, Modifier.size(28.dp))
-        else com.keling.app.ui.components.StellarSprite("modules", when(item.screen) { "star_map", "greenhouse" -> 4; "base" -> 3; "profile" -> 8; "account_profile" -> 5; "settings" -> 7; "dashboard" -> 0; "ai" -> 1; else -> 6 }, item.label, Modifier.size(28.dp))
+        com.keling.app.ui.components.StellarSprite("modules", when(item.screen) { "home" -> 2; "star_map", "greenhouse" -> 4; "base" -> 3; "profile" -> 8; "account_profile" -> 5; "settings" -> 7; "dashboard" -> 0; "ai" -> 1; else -> 6 }, item.label, Modifier.size(28.dp))
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = item.label,
@@ -1003,7 +1002,7 @@ private fun AIEngineCard(
             // 文字信息
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "翾与你同行",
+                    text = "星芽与你同行",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = EarthBrown
@@ -1130,7 +1129,7 @@ private fun QuickEntryGrid(onNavigate: (String) -> Unit) {
     ) {
         QuickEntryButton(
             icon = "🌱",
-            label = "星图",
+            label = "培育温室",
             color = MossGreen,
             onClick = { onNavigate("greenhouse") }
         )
@@ -1957,7 +1956,7 @@ fun GreenhouseScreen(
             // 顶部导航
             item {
                 KeLingTopBar(
-                    title = "星图",
+                    title = "培育温室",
                     onBack = onBack,
                     action = {
                         TextButton(onClick = {
@@ -2301,10 +2300,10 @@ fun GreenhouseCourseScreen(
                     Text("暂不展示", color = EarthBrownLight)
                 }
             },
-            title = { Text("生成知识星图？", color = EarthBrown, fontWeight = FontWeight.Bold) },
+            title = { Text("生成知识图谱？", color = EarthBrown, fontWeight = FontWeight.Bold) },
             text = {
                 Text(
-                    text = "暂无知识星图",
+                    text = "暂无知识图谱",
                     color = EarthBrownLight
                 )
             }
@@ -2325,7 +2324,7 @@ fun GreenhouseCourseScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
             item {
-                KeLingTopBar(title = "星图", onBack = onBack)
+                KeLingTopBar(title = "培育温室", onBack = onBack)
             }
 
             // 星球成长概览
@@ -2409,7 +2408,7 @@ fun GreenhouseCourseScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "知识星图",
+                                    text = "知识图谱",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = EarthBrown
@@ -2479,7 +2478,7 @@ fun GreenhouseCourseScreen(
 
                             Spacer(modifier = Modifier.height(Spacing.md))
                             KeLingButton(
-                                text = if (nodeCount > 0) "查看完整知识星图" else "请翾协助整理知识点",
+                                text = if (nodeCount > 0) "查看完整知识图谱" else "请星芽协助整理知识点",
                                 onClick = {
                                     if (nodeCount > 0) {
                                         viewModel.navigateTo("knowledge_graph")
@@ -2499,20 +2498,20 @@ fun GreenhouseCourseScreen(
                     ) {
                         Column {
                             Text(
-                                text = "还没有形成知识星图",
+                                text = "还没有形成知识图谱",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = EarthBrown
                             )
                             Spacer(modifier = Modifier.height(Spacing.xs))
                             Text(
-                                text = com.keling.app.ui.components.readableCopy("还没有知识星图？可以请翾协助整理，再由你核对。"),
+                                text = com.keling.app.ui.components.readableCopy("还没有知识图谱？可以请星芽协助整理，再由你核对。"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = EarthBrownLight
                             )
                             Spacer(modifier = Modifier.height(Spacing.md))
                             KeLingButton(
-                                text = "请翾协助整理知识星图",
+                                text = "请星芽协助整理知识图谱",
                                 onClick = { showGraphChoiceDialog = true },
                                 color = StellarOrange,
                                 size = ButtonSize.Small
@@ -2985,7 +2984,7 @@ fun TaskDetailScreen(
                                     color = EarthBrown
                                 )
                                 Text(
-                                    text = "问问翾",
+                                    text = "问问星芽",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = EarthBrownLight
                                 )
@@ -3585,7 +3584,7 @@ fun KnowledgeGraphScreen(
             }
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = course?.name ?: "知识星图",
+                text = course?.name ?: "知识图谱",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Black,
                 color = EarthBrown
@@ -3922,7 +3921,7 @@ fun AIScreen(
             // 标题和状态
             Column {
                 Text(
-                    text = "翾 · AI 伙伴",
+                    text = "星芽 · AI 伙伴",
                     style = MaterialTheme.typography.headlineMedium,
                     color = EarthBrown
                 )
@@ -4039,13 +4038,13 @@ fun AIScreen(
                 shape = MaterialTheme.shapes.large
             ) {
                 val courseName = viewModel.courses.value.firstOrNull { it.id == kgPreviewCourseId }?.name
-                    ?: "知识星图"
+                    ?: "知识图谱"
 
                 val limited = kgPreviewNodes.take(8)
 
                 Column(modifier = Modifier.padding(12.dp)) {
                     Text(
-                        text = "知识星图已更新（${courseName}）",
+                        text = "知识图谱已更新（${courseName}）",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Black,
                         color = EarthBrown

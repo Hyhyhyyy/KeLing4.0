@@ -50,7 +50,7 @@ export class AgentService {
     const matches=materialSources(materials,input.goal,12);
     const imported=matches.length?matches:materialSources(materials,'',12);
     const sources:Source[]=[...imported,...nodes.map(n=>({id:'kg:'+n.id,title:n.name,text:n.description.slice(0,1800)})),...related.slice(0,20).map(n=>({id:'note:'+n.id,title:n.title,text:n.content.slice(0,1800)}))];
-    if(!sources.length)throw new Error('请先为课程导入资料、添加知识点或关联航记，计划必须有真实资料依据');
+    if(!sources.length)throw new Error('请先为课程导入资料、添加知识点或关联笔记，计划必须有真实资料依据');
     const token=randomBytes(32).toString('hex');
     const run=await this.db.agentRun.create({data:{userId,...input,startDate,sources:JSON.stringify(sources.map(({id,title})=>({id,title}))),toolTokenHash:hash(token),expiresAt:new Date(Date.now()+(planningProvider()==='Miaoda'?180_000:120_000))}});
     return {run,token,input,startDate,courseName:course.name};

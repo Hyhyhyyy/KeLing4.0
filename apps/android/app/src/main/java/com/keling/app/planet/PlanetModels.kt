@@ -77,7 +77,7 @@ fun answerPlanetQuestion(record: PlanetRecord, questionId: String, response: Pla
             if (response.selfReview == true) require(previous?.evaluation == "self_review" && previous.text == text) { "请先提交本次回答，再对照参考自核" }
             false
         }
-        else -> throw IllegalArgumentException("此题型需要更新瀛寰后再作答")
+        else -> throw IllegalArgumentException("此题型需要更新课灵后再作答")
     }
     val stamp = Instant.now().toString()
     val selfReview = question.kind == "short_answer"

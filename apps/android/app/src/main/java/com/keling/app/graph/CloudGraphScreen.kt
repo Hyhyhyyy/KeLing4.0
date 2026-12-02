@@ -44,7 +44,7 @@ import kotlinx.coroutines.launch
     StellarTheme { Surface(Modifier.fillMaxSize()) { Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(8.dp)) {
             IconButton(onClick = ::back) { StellarArrow(direction = StellarArrowDirection.Left, description = "返回") }
-            StellarHeading("知识星图", mascot = 3, modifier = Modifier.weight(1f), compact = true)
+            StellarHeading("知识图谱", mascot = 3, modifier = Modifier.weight(1f), compact = true)
         }
         if (teachingNodeId == null) Row(Modifier.padding(horizontal = 8.dp)) {
             TextButton(onClick = { editing = null; editorOpen = true }, enabled = !busy && document != null) { Text("新建知识点") }
@@ -63,7 +63,7 @@ import kotlinx.coroutines.launch
                     if (token.startsWith("guest-memory:") && planet == null) Text("游客节点教学请从已生成的学习星球进入")
                     TeachbackNodePanel(teachback, courseId, node, planet, null, !busy && (!token.startsWith("guest-memory:") || planet != null)) { learning.refreshMastery(courseId) }
                 }
-                TextButton(onClick = { teachingNodeId = null; learning.refreshMastery(courseId) }) { Text("返回知识星图") }
+                TextButton(onClick = { teachingNodeId = null; learning.refreshMastery(courseId) }) { Text("返回知识图谱") }
             }
         } else document?.let { doc -> SharedGraphCanvas(courseId, projectGraphMastery(doc, mastery), canvasRevision, Modifier.weight(1f).fillMaxWidth(), masteryMode = "teachback", onTeach = { teachingNodeId = it },
             onSelect = { selectedId = it }, onEdit = ::edit, onDirty = { dirty = it }, onError = { error = it }, onSave = { positions ->

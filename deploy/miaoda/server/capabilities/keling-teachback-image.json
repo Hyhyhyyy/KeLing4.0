@@ -2,7 +2,7 @@
   "id":"keling-teachback-image",
   "pluginKey":"@official-plugins/ai-image-to-json",
   "pluginVersion":"1.0.18",
-  "name":"瀛寰教学附件图像读取",
+  "name":"课灵教学附件图像读取",
   "description":"实际辨认图片文字、图示关系与不确定处，保留可预览的提取记录",
   "paramsSchema":{"type":"object","properties":{"images":{"type":"array","format":"plugin-image-url","description":"本会话拥有的一张PNG或JPEG，由FileService生成的临时签名URL","items":{"type":"string"}}},"required":["images"]},
   "formValue":{

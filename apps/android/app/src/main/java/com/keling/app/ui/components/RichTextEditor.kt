@@ -697,7 +697,7 @@ fun CategorySelector(
 ) {
     Column {
         Text(
-            text = "航记分类",
+            text = "笔记分类",
             style = MaterialTheme.typography.labelMedium,
             color = EarthBrown,
             fontWeight = FontWeight.Bold

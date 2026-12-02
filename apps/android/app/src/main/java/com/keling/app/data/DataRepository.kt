@@ -815,7 +815,7 @@ class NoteAttachmentRepository(private val store: DataStore<Preferences>) {
             try {
                 json.decodeFromString<Map<String, List<NoteAttachment>>>(data)
             } catch (e: kotlinx.serialization.SerializationException) {
-                throw IllegalStateException("航记附件索引读取失败，已保留原始数据", e)
+                throw IllegalStateException("笔记附件索引读取失败，已保留原始数据", e)
             }
         }
     }

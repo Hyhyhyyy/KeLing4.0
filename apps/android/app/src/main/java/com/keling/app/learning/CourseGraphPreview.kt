@@ -24,10 +24,10 @@ import com.keling.app.ui.components.StellarEmptyState
         error = null
         try { document = api.load(courseId) }
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
-        catch (_: Exception) { error = "当前知识星图暂未读取，请重试" }
+        catch (_: Exception) { error = "当前知识图谱暂未读取，请重试" }
     }
     Card { Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        StellarHeading("知识星图", mascot = 3, compact = true, style = MaterialTheme.typography.titleMedium)
+        StellarHeading("知识图谱", mascot = 3, compact = true, style = MaterialTheme.typography.titleMedium)
         if (document == null && error == null) LinearProgressIndicator(Modifier.fillMaxWidth())
         document?.let { current ->
             if (current.nodes.isEmpty()) StellarEmptyState("还没有知识点，编辑星图即可添加", mascot = 3)
