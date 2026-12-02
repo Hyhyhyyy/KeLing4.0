@@ -1,0 +1,28 @@
+{
+  "versionName": "4.9.0-keling-rc1",
+  "versionCode": 47,
+  "sourcePath": "apps/android/app/build/keling-proof/keling-4.9.0-keling-rc1.apk",
+  "sha256": "df9d88be61ee42adb2648cc73d434fe804abab96b938b9467f547e007d39bf74",
+  "bytes": 89206619,
+  "storyVersion": 7,
+  "scenes": 4,
+  "loreEntries": 0,
+  "canonicalResourcesVerified": true,
+  "applicationLabel": "课灵",
+  "signatureSHA256": "e7b4d86c7a02fb6bb1d21215c393b347d2d67652e5e45dfbe3a3d6c66b7c67a3",
+  "deviceValidation": "Not run in this copy-only pass",
+  "graphAssetsForbiddenTermsChecked": [
+    "assets/graph-editor/editor-6D2EUME2.js",
+    "assets/graph-editor/index.html"
+  ],
+  "tests": {
+    "tests": 213,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "graphTests": {
+    "tests": 9,
+    "failures": 0
+  }
+}

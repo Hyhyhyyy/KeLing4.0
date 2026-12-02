@@ -1,0 +1,493 @@
+{
+  "date": "2026-12-02T01:45:49.934Z",
+  "base": "http://127.0.0.1:4178",
+  "checks": [
+    {
+      "width": 1440,
+      "scene": 0,
+      "id": "world",
+      "label": "启航故事，第 1 幕，共 4 幕",
+      "paragraph": "我是星芽。这里是课灵。每一门学科，都有一片值得探索的天地。那些暂时没弄懂的问题，就是我们接下来要去的地方。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 4,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": []
+    },
+    {
+      "width": 1440,
+      "largeText": true,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "focusWrapBack": true
+    },
+    {
+      "width": 1440,
+      "focusWrapForward": true
+    },
+    {
+      "width": 1440,
+      "scene": 1,
+      "id": "companion",
+      "label": "启航故事，第 2 幕，共 4 幕",
+      "paragraph": "远处，是数学的几何群山、英语的书页城堡、历史的文明遗迹……每一个问题，都会成为新的坐标。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 1,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": []
+    },
+    {
+      "width": 1440,
+      "scene": 2,
+      "id": "vessel",
+      "label": "启航故事，第 3 幕，共 4 幕",
+      "paragraph": "写下你想学的学科，再告诉我你的起点和目标。新的知识星球上，学习区域逐一点亮，第一条航线等待启程。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 3,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": []
+    },
+    {
+      "width": 1440,
+      "scene": 3,
+      "id": "return",
+      "label": "启航故事，第 4 幕，共 4 幕",
+      "paragraph": "让我们一起一步一步探索这个知识星球的每一方寸文明！▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 1,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": []
+    },
+    {
+      "width": 1440,
+      "focusRestored": true
+    },
+    {
+      "width": 1440,
+      "route": "/workspace",
+      "url": "/workspace",
+      "overflow": false,
+      "explanation": "继续课程，查看待办与笔记。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\nLv. 1\n0\n继续课程，查看待办与笔记。\n欢迎首页，\n游客探索者\n今天想从哪里继续？\n选择探索主题\n启航故事\n01 知识星球\n02 笔记\n03 学习计时\n0\n本次课程\n0\n待完成任务\n0\n笔记\n0\n累计学习分钟\n今日签到\n\n连续签到 0 天\n\n记录今",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/voyage",
+      "url": "/voyage",
+      "overflow": false,
+      "explanation": "选择主题，开启学习星球。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\nLv. 1\n0\n选择主题，开启学习星球。\n远航 · 你的学习星球\n生成学习星球\n从一个感兴趣的主题出发\n\n输入想探索的主题，开启一颗学习星球。\n\n选择主题，生成学习星球\n全部课程资料\n体验二叉树示例\n选择新的学习主题\n游客模式\n\n星芽在这里。随时问我，",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/start",
+      "url": "/start",
+      "overflow": false,
+      "explanation": "输入主题，核对预览与来源，再确认保存。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\nLv. 1\n0\n输入主题，核对预览与来源，再确认保存。\n把见闻带回来\n回看序章\n星图\n\n生成未完成，服务未返回可确认的具体原因。请稍后重试。\n\n想探索的主题\n天文学\n英语\n奶龙学\n中国古代史\n探索语境\n自动识别\n学科与科普\n网络文化与流行语\n练习数量\n",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/planets",
+      "url": "/planets",
+      "overflow": false,
+      "explanation": "读资料、做练习，把理解讲给星芽。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\nLv. 1\n0\n读资料、做练习，把理解讲给星芽。\n远航 · 你的学习星球\n生成学习星球\n从一个感兴趣的主题出发\n\n输入想探索的主题，开启一颗学习星球。\n\n选择主题，生成学习星球\n全部课程资料\n体验二叉树示例\n选择新的学习主题\n游客模式\n\n星芽在这里。随",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/greenhouse",
+      "url": "/greenhouse",
+      "overflow": false,
+      "explanation": "整理课程与资料，查看知识点关系。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\nLv. 1\n0\n整理课程与资料，查看知识点关系。\n知识星球\n生成学习星球\n添加课程\n星图\n还没有课程或知识星球\n选择主题，选择主题，开始学习\n游客模式\n\n星芽在这里。随时问我，也可在等待时玩一局跑酷。\n\n知道了\n星芽",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/base",
+      "url": "/base",
+      "overflow": false,
+      "explanation": "完成成就，解锁家具，随心布置。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\nLv. 1\n0\n完成成就，解锁家具，随心布置。\n基地\n重新读取\n旅人形象\n基地\n探索成就\n学习我的\n游客探索者的轨道居所\n0 / 10 件已陈列\n01\n02\n03\n04\n05\n06\n07\n08\n09\n10\n成就家具收藏\n\n完成成就后解锁家具，选择家具即",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/me",
+      "url": "/me",
+      "overflow": false,
+      "explanation": "回看学习记录，补记线下见闻。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\nLv. 1\n0\n回看学习记录，补记线下见闻。\n我的\n我的与装扮\n定制个人形象\n布置基地空间\n探索成就\n计时与任务\n体验偏好\n故事文字详略\n轻量\n标准\n减少动效\n手动记录线下学习\n学习内容\n关联课程\n不关联课程\n学习时长（分钟）\n笔记\n保存记录\n自述记录",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/notes",
+      "url": "/notes",
+      "overflow": false,
+      "explanation": "写下所思，导入资料，导出珍藏。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\nLv. 1\n0\n写下所思，导入资料，导出珍藏。\nVOYAGE NOTES\n笔记 · 本次试用\n＋ 新笔记\n刷新列表\n\n暂无笔记，落笔记新知。\n\n标题\n正文\n0/50000 字符\n\n先保存，再带着笔记问星芽。\n\n保存\n导入 MD / TXT\n导出草稿\n游",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/ai",
+      "url": "/workspace",
+      "overflow": false,
+      "explanation": "继续课程，查看待办与笔记。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\nLv. 1\n0\n继续课程，查看待办与笔记。\n欢迎首页，\n游客探索者\n今天想从哪里继续？\n选择探索主题\n启航故事\n01 知识星球\n02 笔记\n03 学习计时\n0\n本次课程\n0\n待完成任务\n0\n笔记\n0\n累计学习分钟\n今日签到\n\n连续签到 0 天\n\n记录今",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/agent",
+      "url": "/agent",
+      "overflow": false,
+      "explanation": "拆解目标，预览安排，再添加任务。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\nLv. 1\n0\n拆解目标，预览安排，再添加任务。\n学习计划\n正在连接\n使用自己的 API Key\n模型请求未完成，请重试。 重试\n学习目标\n课程\n选择课程\n学习目标\n目标日期\n每日时长（分钟）\n规划方式\n学习计划\n学习复盘\n开始规划\n\n确认计划后加入任",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/tasks",
+      "url": "/tasks",
+      "overflow": false,
+      "explanation": "开始计时，结束后保存学习时长。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\nLv. 1\n0\n开始计时，结束后保存学习时长。\n任务 · 安排与计时\n专注任务\n0\n待完成\n0\n进行中\n0\n今日完成\n无关联课程的任务，计入这颗星球\n选择课程\n学习计时器\n\n学习计时：点击开启后才记录时长，线下自学也可使用。\n\n开始学习计时\n全部\n待处",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/profile",
+      "url": "/profile",
+      "overflow": false,
+      "explanation": "换上头像、头像框与称号。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\nLv. 1\n0\n换上头像、头像框与称号。\n旅人形象\n重新读取\n旅人形象\n基地\n探索成就\n学习我的\n游客探索者\n\n星际探索者\n\n0 / 10 项探索成就\n昵称\n保存昵称\n旅人形象 · 10款\n头像星环 · 10款\n成就称号 · 10款\n星芽领航员\n已装备",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/achievements",
+      "url": "/achievements",
+      "overflow": false,
+      "explanation": "完成学习目标，解锁装扮与家具。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\nLv. 1\n0\n完成学习目标，解锁装扮与家具。\n探索成就\n重新读取\n旅人形象\n基地\n探索成就\n学习我的\n0 / 10 项成就已点亮\n\n每一项成就，解锁一套头像框、称号和家具。\n\n布置基地空间\n启航探索者\n\n创建第一颗知识星球\n\n0 / 1\n家具 · 萌",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/settings",
+      "url": "/settings",
+      "overflow": false,
+      "explanation": "连接模型，查看指南，管理账号。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\nLv. 1\n0\n连接模型，查看指南，管理账号。\n设置\n空间设置\nAPI Key 与模型配置\n仅本机内存\n\n密钥仅存本次内存，刷新或退出清除。\n\n服务响应格式暂不受支持，可核对模型与接口协议后重试。重试\nAPI Key（服务商密钥）\n显示\n服务商\n请选择",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/study-report",
+      "url": "/study-report",
+      "overflow": false,
+      "explanation": "查看时长与进展，再定下一程。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\nLv. 1\n0\n查看时长与进展，再定下一程。\n返回\n探索回顾\n刷新记录\n学习记录\n近 7 天任务记录\n\n11/25 09:46 — 12/02 09:46 · 北京时间\n\n0\n分钟\n任务历史自述时长\n0\n项\n近 7 天完成\n0\n天\n连续签到\n累计记录\n",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/voyage/sync",
+      "url": "/voyage/sync",
+      "overflow": false,
+      "explanation": "查看待同步内容，冲突时先导出草稿。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\nLv. 1\n0\n查看待同步内容，冲突时先导出草稿。\n草稿与同步\n\n游客草稿在刷新、关闭或退出后清空。\n\n立即同步\n导出草稿\n待同步操作（0）\n\n暂无待同步操作。\n\n本机作答草稿\n游客模式\n\n星芽在这里。随时问我，也可在等待时玩一局跑酷。\n\n知道了\n星芽",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/voyage/evidence",
+      "url": "/voyage/evidence",
+      "overflow": false,
+      "explanation": "回看作答、反馈与学习记录。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\nLv. 1\n0\n回看作答、反馈与学习记录。\n学习记录与依据\n探索回顾\n暂无学习记录与依据\n继续学习星球查看二叉树示例与历史记录\n全部奖励记录\n\n暂无奖励记录。\n\n游客模式\n\n星芽在这里。随时问我，也可在等待时玩一局跑酷。\n\n知道了\n星芽\n问星芽\n收起\n",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "route": "/guide",
+      "url": "/guide",
+      "overflow": false,
+      "explanation": "",
+      "text": "跳到使用指南\n课灵介绍\n返回学习空间\n星芽的同行手册\n课灵使用指南\n\n沿知识图谱学习，先做练习，再教星芽；保存笔记，用学习计时记录投入。\n\n从这里开始\n返回学习空间\n故事与功能\n首次上手\n功能地图\n保存与账号\n连接 AI\n常见问题\n\n我是星芽。这里是课灵。每一门学科，都有一片值得探索的天地。那些暂时",
+      "oldTerms": []
+    },
+    {
+      "width": 1440,
+      "guideSharesStory": true
+    },
+    {
+      "width": 390,
+      "scene": 0,
+      "id": "world",
+      "label": "启航故事，第 1 幕，共 4 幕",
+      "paragraph": "我是星芽。这里是课灵。每一门学科，都有一片值得探索的天地。那些暂时没弄懂的问题，就是我们接下来要去的地方。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 4,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": []
+    },
+    {
+      "width": 390,
+      "largeText": true,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "focusWrapBack": true
+    },
+    {
+      "width": 390,
+      "focusWrapForward": true
+    },
+    {
+      "width": 390,
+      "scene": 1,
+      "id": "companion",
+      "label": "启航故事，第 2 幕，共 4 幕",
+      "paragraph": "远处，是数学的几何群山、英语的书页城堡、历史的文明遗迹……每一个问题，都会成为新的坐标。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 1,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": []
+    },
+    {
+      "width": 390,
+      "scene": 2,
+      "id": "vessel",
+      "label": "启航故事，第 3 幕，共 4 幕",
+      "paragraph": "写下你想学的学科，再告诉我你的起点和目标。新的知识星球上，学习区域逐一点亮，第一条航线等待启程。▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 3,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": []
+    },
+    {
+      "width": 390,
+      "scene": 3,
+      "id": "return",
+      "label": "启航故事，第 4 幕，共 4 幕",
+      "paragraph": "让我们一起一步一步探索这个知识星球的每一方寸文明！▌",
+      "singleParagraph": true,
+      "noExtraStoryContent": true,
+      "strong": 1,
+      "overflow": false,
+      "paragraphMatchesSource": true,
+      "sourceCorrect": true,
+      "pronunciations": []
+    },
+    {
+      "width": 390,
+      "focusRestored": true
+    },
+    {
+      "width": 390,
+      "route": "/workspace",
+      "url": "/workspace",
+      "overflow": false,
+      "explanation": "继续课程，查看待办与笔记。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\n继续课程，查看待办与笔记。\n欢迎首页，\n游客探索者\n今天想从哪里继续？\n选择探索主题\n启航故事\n01 知识星球\n02 笔记\n03 学习计时\n0\n本次课程\n0\n待完成任务\n0\n笔记\n0\n累计学习分钟\n今日签到\n\n连续签到 0 天\n\n记录今日签到\n2026",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/voyage",
+      "url": "/voyage",
+      "overflow": false,
+      "explanation": "选择主题，开启学习星球。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\n选择主题，开启学习星球。\n远航 · 你的学习星球\n生成学习星球\n从一个感兴趣的主题出发\n\n输入想探索的主题，开启一颗学习星球。\n\n选择主题，生成学习星球\n全部课程资料\n体验二叉树示例\n选择新的学习主题\n游客模式\n\n星芽在这里。随时问我，也可在等待时玩一",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/start",
+      "url": "/start",
+      "overflow": false,
+      "explanation": "输入主题，核对预览与来源，再确认保存。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\n输入主题，核对预览与来源，再确认保存。\n把见闻带回来\n回看序章\n星图\n\n生成未完成，服务未返回可确认的具体原因。请稍后重试。\n\n想探索的主题\n天文学\n英语\n奶龙学\n中国古代史\n探索语境\n自动识别\n学科与科普\n网络文化与流行语\n练习数量\n6 题 · 轻量",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/planets",
+      "url": "/planets",
+      "overflow": false,
+      "explanation": "读资料、做练习，把理解讲给星芽。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\n读资料、做练习，把理解讲给星芽。\n远航 · 你的学习星球\n生成学习星球\n从一个感兴趣的主题出发\n\n输入想探索的主题，开启一颗学习星球。\n\n选择主题，生成学习星球\n全部课程资料\n体验二叉树示例\n选择新的学习主题\n游客模式\n\n星芽在这里。随时问我，也可在等",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/greenhouse",
+      "url": "/greenhouse",
+      "overflow": false,
+      "explanation": "整理课程与资料，查看知识点关系。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\n整理课程与资料，查看知识点关系。\n知识星球\n生成学习星球\n添加课程\n星图\n还没有课程或知识星球\n选择主题，选择主题，开始学习\n游客模式\n\n星芽在这里。随时问我，也可在等待时玩一局跑酷。\n\n知道了\n星芽",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/base",
+      "url": "/base",
+      "overflow": false,
+      "explanation": "完成成就，解锁家具，随心布置。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\n完成成就，解锁家具，随心布置。\n基地\n重新读取\n旅人形象\n基地\n探索成就\n学习我的\n游客探索者的轨道居所\n0 / 10 件已陈列\n01\n02\n03\n04\n05\n06\n07\n08\n09\n10\n成就家具收藏\n\n完成成就后解锁家具，选择家具即可摆放到基地的空",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/me",
+      "url": "/me",
+      "overflow": false,
+      "explanation": "回看学习记录，补记线下见闻。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\n回看学习记录，补记线下见闻。\n我的\n我的与装扮\n定制个人形象\n布置基地空间\n探索成就\n计时与任务\n体验偏好\n故事文字详略\n轻量\n标准\n减少动效\n手动记录线下学习\n学习内容\n关联课程\n不关联课程\n学习时长（分钟）\n笔记\n保存记录\n自述记录\n\n还没有手动添",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/notes",
+      "url": "/notes",
+      "overflow": false,
+      "explanation": "写下所思，导入资料，导出珍藏。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\n写下所思，导入资料，导出珍藏。\nVOYAGE NOTES\n笔记 · 本次试用\n＋ 新笔记\n刷新列表\n\n暂无笔记，落笔记新知。\n\n标题\n正文\n0/50000 字符\n\n先保存，再带着笔记问星芽。\n\n保存\n导入 MD / TXT\n导出草稿\n游客模式\n\n星芽在",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/ai",
+      "url": "/workspace",
+      "overflow": false,
+      "explanation": "继续课程，查看待办与笔记。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\n继续课程，查看待办与笔记。\n欢迎首页，\n游客探索者\n今天想从哪里继续？\n选择探索主题\n启航故事\n01 知识星球\n02 笔记\n03 学习计时\n0\n本次课程\n0\n待完成任务\n0\n笔记\n0\n累计学习分钟\n今日签到\n\n连续签到 0 天\n\n记录今日签到\n2026",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/agent",
+      "url": "/agent",
+      "overflow": false,
+      "explanation": "拆解目标，预览安排，再添加任务。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\n拆解目标，预览安排，再添加任务。\n学习计划\n正在连接\n使用自己的 API Key\n模型请求未完成，请重试。 重试\n学习目标\n课程\n选择课程\n学习目标\n目标日期\n每日时长（分钟）\n规划方式\n学习计划\n学习复盘\n开始规划\n\n确认计划后加入任务。\n\n添加课程",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/tasks",
+      "url": "/tasks",
+      "overflow": false,
+      "explanation": "开始计时，结束后保存学习时长。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\n开始计时，结束后保存学习时长。\n任务 · 安排与计时\n专注任务\n0\n待完成\n0\n进行中\n0\n今日完成\n无关联课程的任务，计入这颗星球\n选择课程\n学习计时器\n\n学习计时：点击开启后才记录时长，线下自学也可使用。\n\n开始学习计时\n全部\n待处理\n进行中\n已完",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/profile",
+      "url": "/profile",
+      "overflow": false,
+      "explanation": "换上头像、头像框与称号。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\n换上头像、头像框与称号。\n旅人形象\n重新读取\n旅人形象\n基地\n探索成就\n学习我的\n游客探索者\n\n星际探索者\n\n0 / 10 项探索成就\n昵称\n保存昵称\n旅人形象 · 10款\n头像星环 · 10款\n成就称号 · 10款\n星芽领航员\n已装备\n赤狐探索者\n装",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/achievements",
+      "url": "/achievements",
+      "overflow": false,
+      "explanation": "完成学习目标，解锁装扮与家具。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\n完成学习目标，解锁装扮与家具。\n探索成就\n重新读取\n旅人形象\n基地\n探索成就\n学习我的\n0 / 10 项成就已点亮\n\n每一项成就，解锁一套头像框、称号和家具。\n\n布置基地空间\n启航探索者\n\n创建第一颗知识星球\n\n0 / 1\n家具 · 萌芽台灯\n行动新星",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/settings",
+      "url": "/settings",
+      "overflow": false,
+      "explanation": "连接模型，查看指南，管理账号。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\n连接模型，查看指南，管理账号。\n设置\n空间设置\nAPI Key 与模型配置\n仅本机内存\n\n密钥仅存本次内存，刷新或退出清除。\n\n服务响应格式暂不受支持，可核对模型与接口协议后重试。重试\nAPI Key（服务商密钥）\n显示\n服务商\n请选择服务商\n密钥未验",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/study-report",
+      "url": "/study-report",
+      "overflow": false,
+      "explanation": "查看时长与进展，再定下一程。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\n查看时长与进展，再定下一程。\n返回\n探索回顾\n刷新记录\n学习记录\n近 7 天任务记录\n\n11/25 09:46 — 12/02 09:46 · 北京时间\n\n0\n分钟\n任务历史自述时长\n0\n项\n近 7 天完成\n0\n天\n连续签到\n累计记录\n课程累计计时时长",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/voyage/sync",
+      "url": "/voyage/sync",
+      "overflow": false,
+      "explanation": "查看待同步内容，冲突时先导出草稿。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\n查看待同步内容，冲突时先导出草稿。\n草稿与同步\n\n游客草稿在刷新、关闭或退出后清空。\n\n立即同步\n导出草稿\n待同步操作（0）\n\n暂无待同步操作。\n\n本机作答草稿\n游客模式\n\n星芽在这里。随时问我，也可在等待时玩一局跑酷。\n\n知道了\n星芽\n问星芽\n收起\n",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/voyage/evidence",
+      "url": "/voyage/evidence",
+      "overflow": false,
+      "explanation": "回看作答、反馈与学习记录。",
+      "text": "首页\n远航\n星图\n基地\n我的\n配置 AI\n同步\n回看作答、反馈与学习记录。\n学习记录与依据\n探索回顾\n暂无学习记录与依据\n继续学习星球查看二叉树示例与历史记录\n全部奖励记录\n\n暂无奖励记录。\n\n游客模式\n\n星芽在这里。随时问我，也可在等待时玩一局跑酷。\n\n知道了\n星芽\n问星芽\n收起\n本次会话\n临时问",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "route": "/guide",
+      "url": "/guide",
+      "overflow": false,
+      "explanation": "",
+      "text": "跳到使用指南\n课灵介绍\n返回学习空间\n星芽的同行手册\n课灵使用指南\n\n沿知识图谱学习，先做练习，再教星芽；保存笔记，用学习计时记录投入。\n\n从这里开始\n返回学习空间\n故事与功能\n首次上手\n功能地图\n保存与账号\n连接 AI\n常见问题\n\n我是星芽。这里是课灵。每一门学科，都有一片值得探索的天地。那些暂时",
+      "oldTerms": []
+    },
+    {
+      "width": 390,
+      "guideSharesStory": true
+    },
+    {
+      "typingMode": true,
+      "singleParagraph": true
+    },
+    {
+      "typingMode": true,
+      "fullTextButtonWorks": true
+    }
+  ],
+  "errors": []
+}

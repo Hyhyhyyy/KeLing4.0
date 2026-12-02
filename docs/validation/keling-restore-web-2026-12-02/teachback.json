@@ -1,0 +1,19 @@
+{
+  "kind": "Chromium isolated real teaching component with synthetic HTTP faults",
+  "checks": [
+    {
+      "outage": false,
+      "posts": 1,
+      "gets": 2,
+      "replyVisible": true,
+      "draftClearedOnlyAfterSuccess": true
+    },
+    {
+      "outage": true,
+      "posts": 1,
+      "gets": 4,
+      "replyVisible": true,
+      "draftClearedOnlyAfterSuccess": true
+    }
+  ]
+}
