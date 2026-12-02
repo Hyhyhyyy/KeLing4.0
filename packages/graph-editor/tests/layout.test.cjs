@@ -41,7 +41,7 @@ test('a preview or older host never presents a historical score as teaching evid
 test('the evidence projection distinguishes mastered and unmastered points even in a read-only graph',()=>{
  const p=api.validateGraphInput({...input([{...node('a'),masteryLevel:1},node('b')]),masteryMode:'teachback',readOnly:true});
  assert.equal(api.nodeMasteryPresentation(p.nodes[0],p.masteryMode).label,'已点亮');
- assert.equal(api.nodeMasteryPresentation(p.nodes[1],p.masteryMode).label,'待教翾');
+ assert.equal(api.nodeMasteryPresentation(p.nodes[1],p.masteryMode).label,'待教星芽');
  assert.equal(p.nodes.filter(n=>api.nodeMasteryPresentation(n,p.masteryMode).mastered).length,1);
 });
 test('fractional, malformed or out-of-range historical scores cannot light a point',()=>{

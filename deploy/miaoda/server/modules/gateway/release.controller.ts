@@ -8,7 +8,7 @@ export const currentAndroidRelease = {
   updateUrl: 'https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/download/android',
   updateLog: '恢复课灵名称、星芽伙伴和原版图标；保留完整学习流程、跑酷与真实生成子阶段。',
   fileSize: 89206619,
-  sha256: '95fb5b620b7bc617ac54fc37976e2097c37364e381687e3e35f7d3ebab20fdc9',
+  sha256: 'df9d88be61ee42adb2648cc73d434fe804abab96b938b9467f547e007d39bf74',
 };
 
 @Controller('api/app')
