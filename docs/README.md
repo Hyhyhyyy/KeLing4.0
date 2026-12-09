@@ -1,5 +1,9 @@
 # 项目文档
 
+## 2026-12-09 后台创建星球已上线
+
+Web与服务端 **4.11.0-generation-rc1** 已发布：提交后显示创建中占位，离开页面仍继续，账号重开恢复记录，成功后服务端自动保存；失败在原卡重试。Android code49本地包完成，线上下载仍准确保留旧code47，勿降级。[发布验证](validation/planet-generation-release-2026-12-09.md) · [HTTP证据](validation/planet-generation-deployment-2026-12-09.json)。
+
 ## 2026-12-09 星球笔记与计时已上线
 
 Web与服务端 **4.10.0-planet-notes-rc1** 已发布：错题、相关星芽对话自动归入星球笔记，笔记与计时仅在星球内操作，首页显示累计时长，日历标记签到。Android新版code48本地包已完成，平台存储写入锁尚未解除，在线下载准确保留旧版4.9/code47，勿降级。[发布验证](validation/planet-notebook-release-2026-12-09.md) · [HTTP证据](validation/planet-notebook-deployment-2026-12-09.json)。
