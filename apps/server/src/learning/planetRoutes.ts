@@ -1,3 +1,4 @@
+import { planetNotebook,appendNotebook,importNotebook } from './planetNotebook';
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { ZodError } from 'zod';
@@ -27,5 +28,8 @@ export function planetRouter(db:PrismaClient){const router=Router();
  router.post('/confirm',async(req,res)=>{try{res.json({planet:await confirmPlanet(db,(req as AuthRequest).userId!,req.body)});}catch(e){failure(res,e);}});
  router.get('/:id',async(req,res)=>{try{res.json({planet:await getPlanet(db,(req as AuthRequest).userId!,String(req.params.id))});}catch(e){failure(res,e);}});
  router.post('/:id/answers',async(req,res)=>{try{res.json(await submitPlanetAnswer(db,(req as AuthRequest).userId!,String(req.params.id),req.body));}catch(e){failure(res,e);}});
+ router.get('/:id/notebook',async(req,res)=>{res.setHeader('Cache-Control','no-store');try{res.json(await planetNotebook(db,(req as AuthRequest).userId!,String(req.params.id)));}catch(e){failure(res,e);}});
+ router.post('/:id/notebook/events',async(req,res)=>{try{res.json(await appendNotebook(db,(req as AuthRequest).userId!,String(req.params.id),req.body));}catch(e){failure(res,e);}});
+ router.post('/:id/notebook/import',async(req,res)=>{try{res.json(await importNotebook(db,(req as AuthRequest).userId!,String(req.params.id),req.body));}catch(e){failure(res,e);}});
  return router;
 }

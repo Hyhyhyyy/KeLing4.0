@@ -56,7 +56,7 @@ import kotlinx.coroutines.launch
         val mastery = learningState.mastery[courseId]
         if (teachingNodeId != null) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                StudyTimerPanel(learning, courseId)
+                Text("学习计时请返回对应星球操作")
                 CourseMasterySummary(mastery, learningState.masteryErrors[courseId]) { learning.refreshMastery(courseId) }
                 val node = mastery?.nodes?.find { it.id == teachingNodeId }
                 if (node != null) {

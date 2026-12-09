@@ -55,6 +55,13 @@ class PlanetApi(private val token: String, private val client: HttpClient = Keli
         require(report.status == "recorded" && report.id.isNotBlank()) { "记录尚未确认保存，请重试" }
         return report
     }
+    suspend fun importNotebook(id:String,note:NoteData):PlanetNotebook {
+        guest?.let { it.learningPlanets.rememberNotebook(id,PlanetNotebookEntry("legacy:${note.id}","supplement",note.title,note.content,java.time.Instant.now().toString()));return it.learningPlanets.notebook(id) }
+        return client.post(url("/$id/notebook/import")){auth();contentType(ContentType.Application.Json);setBody(buildJsonObject{put("noteId",note.id)})}.body()
+    }
+    suspend fun saveTutorNotebook(id:String,event:PlanetNotebookEvent) { if(guest == null) notebookEvent(id,event) else guest!!.learningPlanets.rememberNotebook(id,PlanetNotebookEntry(event.id,event.kind ?: "dialogue",event.title,event.content,java.time.Instant.now().toString())) }
+    suspend fun notebook(id: String): PlanetNotebook = guest?.learningPlanets?.notebook(id) ?: client.get(url("/$id/notebook")) { auth() }.body()
+    suspend fun notebookEvent(id: String, event: PlanetNotebookEvent): PlanetNotebook = client.post(url("/$id/notebook/events")) { auth(); contentType(ContentType.Application.Json); setBody(event) }.body()
     suspend fun catalog(): PlanetCatalog = client.get(url("/catalog")) { auth() }.body()
     suspend fun tutorCatalog(): PlanetCatalog = client.get("$baseUrl/trial/workspace/catalog").body()
     suspend fun tutor(draft: PlanetDraft, region: PlanetRegion, question: PlanetQuestion, message: String, history: List<PlanetTutorTurn>, providerId: String, model: String, credentials: AccessCredentials? = null): TrialAnswer {

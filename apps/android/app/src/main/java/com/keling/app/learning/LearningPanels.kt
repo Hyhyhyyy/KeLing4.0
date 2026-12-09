@@ -10,10 +10,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.keling.app.ui.components.*
 import kotlinx.coroutines.delay
 
-@Composable fun StudyTimerPanel(vm: LearningViewModel, courseId: String?, taskId: String? = null) {
+@Composable fun StudyTimerPanel(vm: LearningViewModel, courseId: String?, taskId: String? = null, legacyRecovery: Boolean = false) {
     val state by vm.state.collectAsStateWithLifecycle()
     val timer = state.timer
     val active = timer?.status in setOf("RUNNING", "PAUSED")
+    if (courseId == null) return
+    if (active && timer?.courseId != courseId) {
+        Text(if(legacyRecovery) "存在旧版未关联星球的计时，可结束保存后开始本星球学习。" else "${timer?.courseName}正在计时，请回到该星球暂停或结束记录。")
+        if(legacyRecovery) TextButton(onClick={vm.action("stop")},enabled=!state.busy){Text("结束并保留旧版计时")}
+        return
+    }
     var now by remember { mutableLongStateOf(monotonicMillis()) }
     LaunchedEffect(timer?.id, timer?.status) { now = monotonicMillis(); while(timer?.status == "RUNNING") { delay(1000); now = monotonicMillis() } }
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {

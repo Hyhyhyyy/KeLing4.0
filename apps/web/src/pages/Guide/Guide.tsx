@@ -19,7 +19,7 @@ const modules: { id: string; title: string; kind: TitleKind; route: string; acti
       '先做练习查漏，再进入「教星芽」：讲清概念、原因和例子，回答追问，检查并纠正星芽的复述，再解释新情境。当前知识点通过教学核对才记作「已点亮」，做对题或自核不会直接点亮。仍有疑点就补学再教；查阅讲义会记入本轮记录。',
       '题目需调整时，展开「调整这道练习」，输入反馈并重新生成。外观需调整时，展开「调整星球外观」，追加提示并重新绘制。',
     ],
-    result: '完成练习后，把理解保存为笔记，把下一步加入学习任务。',
+    result: '完成练习后，查看自动整理的星球笔记，把下一步加入学习任务。',
   },
   {
     id: 'courses', title: '星图 · 整理课程资料', kind: 'courses', route: '/greenhouse', action: '打开星图',
@@ -36,10 +36,10 @@ const modules: { id: string; title: string; kind: TitleKind; route: string; acti
     steps: [
       '点击右侧星芽光球，再选「问星芽」。当前页面可用的课程、笔记和任务资料也在光球菜单中选择。',
       '核对将要附带的资料与问题，按需要刷新或移除资料；使用临时问答时也可编辑摘录，再点「发送」。',
-      '阅读回答并核查来源；有用的内容点「保存笔记」或「加入笔记」，再到笔记页整理。',
+      '阅读回答并核查来源；星球内发起的相关对话会自动同步到对应星球笔记。',
       '要追问导入原文，在课程详情的「课程资料」中勾选资料，展开「资料 AI 问答」，先预览引用片段，同意发送后再提问。',
     ],
-    result: 'AI 回答需要核查。临时问答的回答不会自动成为笔记，发送前请确认所选服务商与资料范围。',
+    result: 'AI 回答需要核查。星球内发起的临时问答会自动整理进对应笔记，发送前请确认所选服务商与资料范围。',
   },
   {
     id: 'planning', title: '学习计划 · 把目标变成任务', kind: 'voyage', route: '/agent', action: '打开学习计划',
@@ -57,27 +57,19 @@ const modules: { id: string; title: string; kind: TitleKind; route: string; acti
       '在课程详情展开「安排学习目标 · 规则排程」，填写开始与截止日期、每日时长、可用时段和休息时间。',
       '游客先勾选同意向课灵排程服务发送时段与任务信息，再点「计算预览」。此步骤不需要 AI 模型。',
       '检查新增任务、已有任务与尚未安排的内容。排不下时，增加可用时间或延后截止；修改条件后重新预览。',
-      '确认时间合适后点「添加任务」，再进入「任务与学习计时器」执行。',
+      '确认时间合适后点「添加任务」，再进入「学习任务」执行。',
     ],
     result: '预览不会写入任务。规则排程需要连接课灵服务，时间按北京时间安排。',
   },
   {
-    id: 'tasks', title: '任务 · 学习计时器', kind: 'tasks', route: '/tasks', action: '打开任务与学习计时器',
-    steps: [
-      '从远航的「任务与学习计时器」进入，或在首页点「全部任务」。可创建任务，也可查看已确认的学习计划。',
-      '先选择课程，点「开始学习计时」才记录学习时长；线下自学、离开页面后也可继续。',
-      '点「暂停计时」暂歇，点「继续计时」接续；结束时点「结束并保存」。同一账号只有一段进行中的计时，可跨端恢复。',
-    ],
-    result: '计时时长进入日历，余秒保留累计。未计时完成任务只记录任务。游客计时限当前页面会话，刷新或退出会清空。',
+    id: 'tasks', title: '星球学习计时', kind: 'tasks', route: '/planets', action: '进入星球计时',
+    steps: ['进入学习星球，点击「开始学习计时」。计时始终归属于这颗星球。','在同一星球内暂停、继续或结束并保存；换端登录同一账号后仍可恢复。','首页签到处显示累计总学习时长，日历用勾号标记已签到日期。任务页只管理任务，不再直接计时。'],
+    result: '只在对应星球内操作计时；完成任务不会凭空增加时长。',
   },
   {
-    id: 'notes', title: '笔记 · 留下自己的理解', kind: 'notes', route: '/notes', action: '打开笔记',
-    steps: [
-      '首页点「资料与笔记」，再点「新笔记」，填写标题与正文后点「保存」。',
-      '已有文件可用「导入 MD / TXT」，上限 200 KB；导入到编辑区后仍需点「保存」。',
-      '修改已保存笔记后，先保存，再从右侧星芽光球选择这篇笔记。临时草稿或保存失败时，可先点「导出草稿」保留 Markdown 文件。',
-    ],
-    result: '笔记列表可搜索标题和正文。游客笔记只留在本次试用中，重要内容请及时导出。',
+    id: 'notes', title: '星球笔记 · 自动留下学习过程', kind: 'notes', route: '/planets', action: '选择星球查看笔记',
+    steps: ['进入对应知识星球，展开「智能学习笔记」。错题、教星芽过程及在星球内发起的星芽对话自动整理到这里。','查看题目、自己的作答、参考解析和对话；可补充理解或纠错，导出本星球笔记。','同步失败时保留待保存记录，在本星球内重试。历史笔记可在星球内导入，原文保留。'],
+    result: '每颗星球有独立笔记，游客内容只保留在本次试用中。',
   },
   {
     id: 'base', title: '基地空间 · 回看成长', kind: 'settings', route: '/base', action: '打开基地空间',
@@ -143,7 +135,7 @@ export default function Guide() {
         <ol className="guide-first-steps">
           <li><span className="guide-step-number" aria-hidden="true">01</span><h3>进入学习空间</h3><p><StoryText text='点「游客试用」即可体验。已登录或正在试用时，点「返回学习空间」继续当前内容。' highlights={GUIDE_ACTIONS}/></p><Link to={entry}>{entryLabel}<NavigationArrow/></Link></li>
           <li><span className="guide-step-number" aria-hidden="true">02</span><h3>生成自己的知识星球</h3><p><StoryText text='输入主题，选择语境与题量。联网检索后，先查看知识点关系和资料来源，再确认保存。' highlights={GUIDE_ACTIONS}/></p><Link to="/voyage">打开远航<NavigationArrow/></Link></li>
-          <li><span className="guide-step-number" aria-hidden="true">03</span><h3>先试做，再教星芽，点亮知识</h3><p><StoryText text='沿知识图谱读讲义，先做练习查漏，再教星芽：讲概念与例子，回答追问，纠正复述，解释新情境。通过教学核对才记作已点亮。将理解保存为笔记，疑点加入任务，下次用学习计时记录投入。' highlights={GUIDE_ACTIONS}/></p><a href="#guide-modules">查看操作步骤<NavigationArrow direction="down"/></a></li>
+          <li><span className="guide-step-number" aria-hidden="true">03</span><h3>先试做，再教星芽，点亮知识</h3><p><StoryText text='沿知识图谱读讲义，先做练习查漏，再教星芽：讲概念与例子，回答追问，纠正复述，解释新情境。通过教学核对才记作已点亮。在星球笔记补充理解，疑点加入任务，下次用学习计时记录投入。' highlights={GUIDE_ACTIONS}/></p><a href="#guide-modules">查看操作步骤<NavigationArrow direction="down"/></a></li>
         </ol>
         <p className="guide-note">公共模型就绪后即可生成学习星球；二叉树示例无需模型。游客数据刷新或退出后清空，重要笔记请先导出。</p>
       </section>
@@ -159,7 +151,7 @@ export default function Guide() {
 
       <section id="guide-save" className="guide-section" aria-labelledby="guide-save-title" tabIndex={-1}>
         <SectionTitle kind="profile" id="guide-save-title">怎样留下学习成果</SectionTitle>
-        <div className="guide-save-grid"><article><h3>游客 · 随时体验</h3><p><StoryText text='无需账号，课程、笔记、任务与练习保留在本次试用中。站内打开指南再返回，不会重开试用；刷新、关闭或退出会清空。' highlights={GUIDE_ACTIONS}/></p><p><StoryText text='需要保留文字，先到笔记页「导出草稿」；作答草稿可在「同步」页导出。' highlights={GUIDE_ACTIONS}/></p></article>
+        <div className="guide-save-grid"><article><h3>游客 · 随时体验</h3><p><StoryText text='无需账号，课程、笔记、任务与练习保留在本次试用中。站内打开指南再返回，不会重开试用；刷新、关闭或退出会清空。' highlights={GUIDE_ACTIONS}/></p><p><StoryText text='需要保留文字，先到对应星球「导出本星球笔记」；作答草稿可在「同步」页导出。' highlights={GUIDE_ACTIONS}/></p></article>
           <article><h3>账号 · 接着学习</h3><p><StoryText text='登录同一账号，可在网页和手机读取已保存的课程、任务与笔记。看到「已保存」或同步成功后，再换设备继续。' highlights={GUIDE_ACTIONS}/></p><p><StoryText text='游客记录不会自动转入账号。未保存的编辑和待同步草稿，请先处理；账号计时可换端继续。' highlights={GUIDE_ACTIONS}/></p><Link to="/login">账号登录<NavigationArrow/></Link></article></div>
       </section>
 
@@ -168,7 +160,7 @@ export default function Guide() {
         <ol className="guide-ai-steps"><li><strong>打开「问星芽」的「临时问答」。</strong>在同一面板选择服务商，粘贴 API Key；需要时填写服务地址与所属区域。</li>
           <li><strong>获取并选择聊天模型。</strong>点「获取模型」，再选模型；服务商未提供目录时，可填写已开通的模型 ID。</li>
           <li><strong>发一个简短问题。</strong>核对发送范围与可能产生的费用，点「发送」；真正收到回答后，再继续带资料提问。</li></ol>
-        <p><StoryText text='星球生成、学习会话、资料辅导与学习计划默认使用公共模型。自己的 API Key 只保存在当前内存，离开配置面板、刷新或退出后可能需要重新填写。回答需自行核查；想保留时请点「保存笔记」。' highlights={GUIDE_ACTIONS}/></p>
+        <p><StoryText text='星球生成、学习会话、资料辅导与学习计划默认使用公共模型。自己的 API Key 只保存在当前内存，离开配置面板、刷新或退出后可能需要重新填写。回答需自行核查；请到对应星球查看自动笔记。' highlights={GUIDE_ACTIONS}/></p>
         <div className="guide-actions"><a href="#guide-module-planning">查看计划说明<NavigationArrow direction="up"/></a></div>
       </section>
 

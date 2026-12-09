@@ -10,9 +10,9 @@ import {
 import { useAppStore } from '../../store/useAppStore';
 import type { TaskType, TaskStatus } from '../../types';
 import AskAssistantButton from '../../components/AskAssistantButton';
-import { studyTimer } from '../../services/learningProgress';
+
 import { useStudyTimer } from '../../services/useLearningProgress';
-import { StudyTimerPanel } from '../../components/StudyTimerPanel';
+
 import './Tasks.css';
 import '../../components/Journey.css';
 
@@ -47,7 +47,7 @@ const Tasks: React.FC = () => {
     estimatedMinutes: 25,
   });
   const timer=useStudyTimer(),activeTimer=timer.session?.status!=='STOPPED'?timer.session?.taskId:null,running=timer.session?.status==='RUNNING';
-  const [timerCourse,setTimerCourse]=useState('');
+
   const [busy, setBusy] = useState(false);
   const busyLock = useRef(false);
   const [error, setError] = useState('');
@@ -71,23 +71,15 @@ const Tasks: React.FC = () => {
   };
 
   const handleStartTask = async (taskId: string) => {
-    await perform(async () => {
-      const task=tasks.find(item=>item.id===taskId),courseId=task?.courseId||timerCourse;
-      if(!courseId)throw new Error('请先选择这次学习的课程。');
-      if(timer.session?.taskId===taskId&&timer.session.status==='PAUSED')await studyTimer.action('resume');
-      else await studyTimer.start(courseId,taskId);
-      if(task?.status!=='IN_PROGRESS')await updateTask(taskId,{status:'IN_PROGRESS'});
-    });
+    await perform(async () => { await updateTask(taskId,{status:'IN_PROGRESS'}); });
   };
   const handleCompleteTask = async (taskId: string) => {
     await perform(async () => {
-      if(timer.session?.taskId===taskId&&timer.session.status!=='STOPPED')await studyTimer.action('stop');
       await completeTask(taskId,0);await loadCourses();
     });
   };
   const handleDeleteTask = async (taskId: string) => {
     if(confirm('确定要删除这个任务吗？'))await perform(async()=>{
-      if(timer.session?.taskId===taskId&&timer.session.status!=='STOPPED')await studyTimer.action('stop');
       await deleteTask(taskId);
     });
   };
@@ -133,7 +125,7 @@ const Tasks: React.FC = () => {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
       >
-        <ModuleTitle kind="tasks">任务 · 安排与计时</ModuleTitle>
+        <ModuleTitle kind="tasks">任务 · 学习安排</ModuleTitle>
 
       </motion.div>
 
@@ -161,8 +153,6 @@ const Tasks: React.FC = () => {
         </div>
       </motion.div>
 
-      <label className="teaching-node-select">无关联课程的任务，计入这颗星球<SelectFrame><select value={timerCourse} onChange={event=>setTimerCourse(event.target.value)}><option value="">选择课程</option>{courses.map(course=><option key={course.id} value={course.id}>{course.name}</option>)}</select></SelectFrame></label>
-      <StudyTimerPanel courseId={timerCourse}/>
 
       {/* 筛选标签 */}
       <div className="filter-tabs">
@@ -248,8 +238,8 @@ const Tasks: React.FC = () => {
                           disabled={busy||timer.busy}
                           className="action-btn start"
                           onClick={() => handleStartTask(task.id)}
-                          title={activeTimer === task.id && timer.session?.status === 'PAUSED' ? '继续计时' : '开始学习计时'}
-                          aria-label={`${activeTimer === task.id && timer.session?.status === 'PAUSED' ? '继续计时' : '开始学习计时'}：${task.title}`}
+                          title={'开始任务'}
+                          aria-label={`${'开始任务'}：${task.title}`}
                         >
                           <Play size={16} />
                         </button>

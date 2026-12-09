@@ -30,7 +30,7 @@ const Tasks = lazy(() => import('./pages/Tasks/Tasks'));
 const Profile = lazy(() => import('./pages/Profile/JourneyStudio'));
 const JourneyHome = lazy(() => import('./pages/Profile/JourneyStudio').then(m=>({default:()=> <m.default mode="home"/>})));
 const JourneyAchievements = lazy(() => import('./pages/Profile/JourneyStudio').then(m=>({default:()=> <m.default mode="achievements"/>})));
-const Notes = lazy(() => import('./pages/Notes/SharedNotebook'));
+const Notes = lazy(() => import('./pages/Planets/Planets').then(module=>({default:module.PlanetHub})));
 
 const Settings = lazy(() => import('./pages/Settings/StellarSettings'));
 const StudyReport = lazy(() => import('./pages/StudyReport/StudyReport'));

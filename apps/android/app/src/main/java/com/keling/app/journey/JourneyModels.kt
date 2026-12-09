@@ -40,3 +40,5 @@ internal fun journeyPatchPayload(next:JourneyState,avatarChanged:Boolean=false):
  put("titleId",next.titleId?.let{JsonPrimitive(it)}?:JsonNull)
  put("furnitureSlots",JsonArray(next.furnitureSlots.map{it?.let{JsonPrimitive(it)}?:JsonNull}))
 }
+
+fun journeyDayLabel(day:Int,checkedIn:Boolean):String = day.toString() + if(checkedIn) "✓" else ""

@@ -108,7 +108,6 @@ import com.keling.app.ui.components.*
                     Text(state.answeredQuestion, style = MaterialTheme.typography.bodySmall)
                     SelectionContainer { Text(answer.answer) }
                     Text("输入 ${answer.usage.inputTokens ?: "未报告"} / 输出 ${answer.usage.outputTokens ?: "未报告"} tokens", style = MaterialTheme.typography.labelSmall)
-                    onSaveToTrialNote?.let { save -> OutlinedButton(onClick = { save(state.answeredQuestion, "模型：${answer.model}\n\n${answer.answer}"); close() }, modifier = Modifier.fillMaxWidth()) { Text("保存笔记") } }
                     onCreateTrialTask?.let { create -> OutlinedButton(onClick = { create(state.answeredQuestion, answer.answer); close() }, modifier = Modifier.fillMaxWidth()) { Text("创建任务") } }
                     if (onSaveToTrialNote == null && onCreateTrialTask == null) {
                         OutlinedButton(onClick = { clipboard.setText(AnnotatedString(answer.answer)); copied = true }) { Text("复制回复") }

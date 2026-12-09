@@ -5,6 +5,8 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class JourneyRulesTest {
+ @Test fun calendarCheckinMarkerIsIndependentOfStudyTime(){assertEquals("9✓",journeyDayLabel(9,true));assertEquals("9",journeyDayLabel(9,false))}
+
  private val catalog=Json{ignoreUnknownKeys=true}.decodeFromString<JourneyCatalog>(javaClass.classLoader!!.getResourceAsStream("journey/catalog.json")!!.bufferedReader().use{it.readText()})
  private fun profile(minutes:Int=0)=JourneyRules.profile(catalog,JourneyState(),mapOf("studyMinutes" to minutes))
  @Test fun catalogsHaveTenMatchingAchievementRewards(){

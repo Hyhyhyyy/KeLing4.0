@@ -148,9 +148,12 @@ class PlanetSimilarTutorTest {
 
     @Test fun tutorFailurePreservesInputAndRetryAddsOnlyActualResponse() = runBlocking {
         var fail = true
+        var notebookFail = true
+        val notebookBodies=mutableListOf<String>()
         val client = createApiHttpClient(MockEngine) { engine { addHandler { request ->
             when {
                 request.url.encodedPath.endsWith("/catalog") -> respond("""{"providers":[{"id":"public","name":"测试公共模型","chatModels":["model"]}]}""", HttpStatusCode.OK, headers)
+                request.url.encodedPath.endsWith("/notebook/events") -> { notebookBodies.add((request.body as TextContent).text); if(notebookFail) respond("{}",HttpStatusCode.ServiceUnavailable,headers) else respond("""{"planetId":"p","courseId":"c","title":"学习笔记","entries":[],"updatedAt":"2026-12-09T00:00:00Z"}""", HttpStatusCode.OK, headers) }
                 fail -> respond("""{"error":"服务不可用"}""", HttpStatusCode.ServiceUnavailable, headers)
                 else -> respond("""{"answer":"先看这个词出现的场景。","model":"model"}""", HttpStatusCode.OK, headers)
             }
@@ -166,7 +169,9 @@ class PlanetSimilarTutorTest {
             fail = false; controller.send("base", false, "public", "model")
             withTimeout(5000) { controller.state.first { it.conversations["base"]?.busy == false } }
             val succeeded = controller.state.value.conversations.getValue("base")
-            assertEquals("", succeeded.input); assertNull(succeeded.error)
+            assertEquals("", succeeded.input); assertNotNull(succeeded.error)
+            notebookFail=false;controller.syncNotebook();controller.syncNotebook()
+            assertEquals(2,notebookBodies.size);assertEquals(notebookBodies[0],notebookBodies[1])
             assertEquals("先看这个词出现的场景。", succeeded.turns.single().answer)
         } finally { controller.close(); access.close(); client.close() }
     }

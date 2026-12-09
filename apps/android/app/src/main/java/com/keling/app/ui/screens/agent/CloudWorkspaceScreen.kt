@@ -118,10 +118,6 @@ fun CloudWorkspaceScreen(accountId: String, token: String, learning: LearningVie
                 state.error?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
                 state.notice?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.primary) } }
                 if (tab == "notes") fileMessage?.let { message -> item { Text(message) } }
-                if (tab == "tasks" || focus != null || (tab != "greenhouse" && learningState.timer?.status in setOf("RUNNING", "PAUSED"))) item {
-                    if (focus?.courseId == null) StellarSelect("学习课程", focusCourseId.orEmpty(), state.courses.map { it.id to it.name }, !learningState.busy) { focusCourseId = it }
-                    StudyTimerPanel(learning, focus?.courseId ?: focusCourseId, focus?.id)
-                }
                 complete?.let { task -> item {
                     Card { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("确认完成：${task.title}", style = MaterialTheme.typography.titleLarge)
@@ -181,7 +177,7 @@ fun CloudWorkspaceScreen(accountId: String, token: String, learning: LearningVie
                             }
                         }
                         CourseMasterySummary(learningState.mastery[course.id], learningState.masteryErrors[course.id]) { learning.refreshMastery(course.id) }
-                        StudyTimerPanel(learning, course.id)
+                        Text("进入对应知识星球记录学习时长")
                         if (learningPlanet != null) OutlinedButton(onClick = { onNavigate("planet:${learningPlanet.id}") }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("查看学习星球") }
                         else if (course.code != "AI_PLANET") OutlinedButton(onClick = { planetCourseId = course.id; planetDraft = course.planetStyleIndex; planetPickerOpen = true }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("更换星球形象") }
                         OutlinedButton(onClick = { onNavigate("cloud_graph:${course.id}") }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("知识图谱") }
@@ -232,16 +228,8 @@ fun CloudWorkspaceScreen(accountId: String, token: String, learning: LearningVie
                     item { OutlinedButton(onClick = { onNavigate("report") }, modifier = Modifier.fillMaxWidth()) { Text("查看学习报告") } }
                 }
                 if (tab == "notes") {
-                    item { StellarSceneCard("scene_archive", "笔记", "") }
-                    item { Row(verticalAlignment = Alignment.CenterVertically) { StellarSectionTitle("全部笔记", motif = 2, modifier = Modifier.weight(1f)); Button(onClick = { editNote(null) }) { Text("新建") } } }
-                    item { OutlinedButton(onClick = { importNote.launch(arrayOf("text/plain", "text/markdown")) }, enabled = !state.busy && !fileBusy) { Text("导入 TXT / MD") } }
-                    item { OutlinedTextField(value = search, onValueChange = { search = it }, label = { Text("搜索标题或正文") }, modifier = Modifier.fillMaxWidth()) }
-                    items(state.notes.filter { it.title.contains(search, true) || it.content.contains(search, true) }, key = { it.id }) { note -> Card { Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                        Text(note.title, style = MaterialTheme.typography.titleMedium); SelectionContainer { Text(note.content.take(600), Modifier.padding(vertical = 8.dp)) }
-                        Row { TextButton(onClick = { editNote(note) }, enabled = !state.busy) { Text("查看 / 编辑") }; TextButton(onClick = { deleteNote = note }, enabled = !state.busy) { Text("删除") }; TextButton(onClick = { exportingNote = note; exportNote.launch(note.title.replace(Regex("[^\\p{L}\\p{N}_-]"), "_").take(80) + ".txt") }, enabled = !state.busy && !fileBusy) { Text("导出") } }
-                        TextButton(onClick = { onAskAssistant(AssistantContextRef("note", note.id), "请基于这篇已保存的笔记解释核心概念，指出值得核实的地方，并用一个问题检查我的理解。") }, enabled = !state.busy && !edit) { Text("问星芽") }
-                    } } }
-                    if (state.notes.isEmpty()) item { StellarEmptyState("还没有笔记，点击新建开始记录", mascot = 4) }
+                    item { Text("智能学习笔记已归入各个星球。进入星球查看错题、星芽对话和历史笔记。") }
+                    item { Button(onClick = { onNavigate("planet") }) { Text("选择知识星球") } }
                 }
                 if (tab == "profile") {
                     item { StellarSceneCard("scene_profile", "账号资料", "") }

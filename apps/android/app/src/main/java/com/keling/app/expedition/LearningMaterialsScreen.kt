@@ -41,6 +41,18 @@ import kotlinx.serialization.json.*
     var aiAnswer by remember { mutableStateOf<MaterialTutorAnswer?>(null) }
     var answeredQuestion by remember { mutableStateOf("") }
     var answerSaved by remember { mutableStateOf(false) }
+    var notebookRetry by remember { mutableIntStateOf(0) }
+    var notebookError by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(aiAnswer,notebookRetry) {
+        val answer=aiAnswer ?: return@LaunchedEffect
+        try {
+            val planets=com.keling.app.planet.PlanetApi(token)
+            val planet=planets.list().planets.firstOrNull{it.courseId==courseId} ?: run { notebookError="此课程尚未生成星球，回答保留在当前页面";return@LaunchedEffect }
+            val key=java.util.UUID.nameUUIDFromBytes((planet.id+answeredQuestion+answer.answer).toByteArray()).toString()
+            planets.saveTutorNotebook(planet.id,com.keling.app.planet.PlanetNotebookEvent(key,"资料问答","我：$answeredQuestion\n星芽：${answer.answer}"));answerSaved=true;notebookError=null
+        } catch(e:kotlinx.coroutines.CancellationException){throw e}catch(_:Exception){notebookError="笔记同步失败，回答保留在当前页面"}
+    }
+
     var useOwnModel by remember { mutableStateOf(false) }
     var publicProvider by remember { mutableStateOf<ModelProvider?>(null) }
     var modelLoading by remember { mutableStateOf(true) }
@@ -129,9 +141,9 @@ import kotlinx.serialization.json.*
                 if (asking) TextButton(onClick = { operation?.cancel(); notice = "已取消等待，问题已保留" }) { Text("取消等待") }
                 aiAnswer?.let { answer -> SelectionContainer { Text(answer.answer) }
                     answer.sources.forEach { source -> Text("来源：${source["title"]?.jsonPrimitive?.content.orEmpty()} · ${source["text"]?.jsonPrimitive?.content.orEmpty().take(350)}", style = MaterialTheme.typography.bodySmall) }
-                    Button(onClick = { action { api.saveTutorNote(requireNotNull(courseId), answeredQuestion, answer); answerSaved = true } },
-                        enabled = !busy && !answerSaved, modifier = Modifier.fillMaxWidth()) { Text(if (answerSaved) "已保存为笔记" else "保存为课程笔记") }
-                    if (answerSaved && onNotebook != null) OutlinedButton(onClick = onNotebook, modifier = Modifier.fillMaxWidth()) { Text("查看笔记") }
+                    Text(if(answerSaved) "已自动同步到对应星球笔记" else notebookError ?: "回答已保留，正在同步星球笔记")
+                    if(notebookError!=null) TextButton(onClick={notebookRetry++}){Text("重试同步")}
+
                 }
             } } }
         }

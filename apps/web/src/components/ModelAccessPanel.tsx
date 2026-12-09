@@ -1,3 +1,4 @@
+import {currentNotebookPlanet,recordPlanetDialogue} from '../services/planetNotebook';
 import { NavigationArrow, SelectFrame } from './NavigationArrow';
 import { SectionTitle } from './ModuleTitle';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -109,6 +110,7 @@ function ModelAccessWorkspace({ variant = 'full', title = 'API Key 与模型', i
     if (busy || credentialIssue || questionIssue || !question.trim()) return;
     const revision = access.revision; const current = ++requestId.current;
     const credentials = { providerId: access.providerId, apiKey: access.apiKey, baseUrl: access.baseUrl };
+    const notebookPlanet=currentNotebookPlanet(),notebookId=crypto.randomUUID();
     const submitted = question; const abort = new AbortController(); pending.current = abort;
     setBusy('complete'); setError(''); setNotice('');
     try {
@@ -117,7 +119,8 @@ function ModelAccessWorkspace({ variant = 'full', title = 'API Key 与模型', i
       const redact = (value: string) => value.replaceAll(credentials.apiKey, '[API Key 已隐藏]');
       const result = { ...data, question: redact(submitted), providerId: credentials.providerId, context: selectedContext.map(source => ({ title: redact(source.title), text: redact(source.text) })) };
       setAnswer(result); setSaved(false); onAnswer?.(result);
-      setNotice('回答已返回，尚未保存。');
+      setNotice('回答已返回。');
+      if(notebookPlanet)void recordPlanetDialogue(notebookPlanet,notebookId,'与星芽的临时学习对话','我：'+result.question+'\n星芽：'+result.answer).then(()=>setNotice('已同步到本星球学习笔记。')).catch(()=>setNotice('笔记同步失败，请保留本次回答。'));
     } catch (reason) { if (!abort.signal.aborted && current === requestId.current && revision === useModelAccess.getState().revision) setError(modelAccessError(reason)); }
     finally { if (!abort.signal.aborted && current === requestId.current) setBusy(null); }
   }

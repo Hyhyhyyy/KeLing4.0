@@ -72,8 +72,22 @@ class AssistantViewModel(private val token: String, private val api: AssistantAp
         mutable.value.conversation?.session?.id?.let { openInternal(it, generation) }
         update(generation) { it.copy(polling = true) }
     }
+    private val notebookCourses=mutableMapOf<String,String>()
+    private val notebookSaved=mutableSetOf<String>()
+    private suspend fun syncNotebook(data:AssistantConversation) {
+        for(turn in data.turns.filter{it.status=="SUCCEEDED" && it.id !in notebookSaved}) {
+            val courseId=notebookCourses[turn.id] ?: continue
+            try {
+                val planets=com.keling.app.planet.PlanetApi(token)
+                val planet=planets.list().planets.firstOrNull{it.courseId==courseId} ?: continue
+                planets.saveTutorNotebook(planet.id,com.keling.app.planet.PlanetNotebookEvent("assistant:${turn.id}","问星芽","我：${turn.userText}\n星芽：${turn.assistantText}"))
+                notebookSaved.add(turn.id)
+            } catch(e:CancellationException){throw e}catch(_:Exception){mutable.update{it.copy(notice="回答已保留，星球笔记同步待重试")}}
+        }
+    }
     private suspend fun openInternal(id: String, generation: Long) {
         val data = api.get(token, id)
+        syncNotebook(data)
         update(generation) { it.copy(conversation = data, polling = true) }
     }
     private fun resetSelection() {
@@ -159,7 +173,7 @@ class AssistantViewModel(private val token: String, private val api: AssistantAp
             pendingSession = id
             pendingContext = context
         }
-        try { api.send(token, id, message, pendingId, context) }
+        try { val receipt=api.send(token, id, message, pendingId, context); if(context?.kind=="course") notebookCourses[receipt.id]=context.id }
         catch (e: ApiException) {
             if (context != null && e.statusCode in listOf(404, 409)) {
                 update(generation) { it.copy(preview = null, previewError = if (e.statusCode == 409)
@@ -182,6 +196,7 @@ class AssistantViewModel(private val token: String, private val api: AssistantAp
         if (before.busy || !before.polling) return
         try {
             val data = api.get(token, id)
+            syncNotebook(data)
             if (generation == epoch) mutable.update {
                 if (it.conversation?.session?.id == id && !it.busy) it.copy(conversation = data) else it
             }

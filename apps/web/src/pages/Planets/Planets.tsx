@@ -1,3 +1,5 @@
+import {setNotebookPlanet} from '../../services/planetNotebook';
+import { PlanetNotebook } from './PlanetNotebook';
 import { PlanetQuestionMaterials } from './PlanetQuestionMaterials';
 import { CourseGraphView } from '../../components/CourseGraphView';
 import { StudyTimerPanel } from '../../components/StudyTimerPanel';
@@ -24,11 +26,11 @@ import { useModelAccess } from '../../services/modelAccess';
 import { seedGuestSample } from '../../services/guestData';
 import { planetAPI, planetError, planetFailure, emptyRecoveryFields, recoveryFromFields, recoveryFieldsFromInput, type RecoveryFields } from '../../services/planets';
 import type { PlanetGeneration, PlanetProvider, PlanetRecord, PlanetReportContext, PlanetGenerationReport } from '../../services/planets';
-import { noteAPI, taskAPI } from '../../services/api';
+import { taskAPI } from '../../services/api';
 import { PlanetResearch } from './PlanetResearch';
 import { PlanetGraphPreview } from './PlanetGraphPreview';
 import { PlanetPractice, type PracticeRecord } from './PlanetPractice';
-import { describeResponse } from './practiceAnswers';
+
 import './Planets.css';
 
 export function PlanetStart() {
@@ -73,10 +75,11 @@ export function PlanetHub(){
 }
 
 export function PlanetExplore(){
- const {id=''}=useParams(),{loadNotes,loadTasks}=useAppStore(),[query]=useSearchParams();
+ const {id=''}=useParams(),{loadTasks}=useAppStore(),[query]=useSearchParams();
+ useEffect(()=>{setNotebookPlanet(id);return()=>setNotebookPlanet(undefined);},[id]);
  const requestedStage:PlanetLearningStage=query.get('stage')==='teach'?'teach':'learn';
  const [learningVisits,setLearningVisits]=useState<Record<string,number>>({});
- const [planet,setPlanet]=useState<PlanetRecord|null>(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[region,setRegion]=useState(0),[question,setQuestion]=useState(0),[busy,setBusy]=useState(false),[retry,setRetry]=useState(0),[practice,setPractice]=useState<PracticeRecord|null>(null);
+ const [planet,setPlanet]=useState<PlanetRecord|null>(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[region,setRegion]=useState(0),[question,setQuestion]=useState(0),[busy,setBusy]=useState(false),[retry,setRetry]=useState(0),[,setPractice]=useState<PracticeRecord|null>(null);
  useEffect(()=>{let alive=true;setPlanet(null);setStage(requestedStage);setError('');void planetAPI.get(id).then(p=>{if(alive){setPlanet(p);setRegion(Math.max(0,p.draft.regions.findIndex(r=>!p.progress.completedRegionIds.includes(r.id))));setQuestion(0);setPractice(null);}}).catch(e=>{if(alive)setError(planetError(e));});return()=>{alive=false;};},[id,retry,requestedStage]);
  useEffect(()=>{let alive=true;const refresh=()=>void planetAPI.get(id).then(value=>{if(alive)setPlanet(value);}).catch(()=>undefined);window.addEventListener('focus',refresh);return()=>{alive=false;window.removeEventListener('focus',refresh);};},[id]);
  const [stage,setStage]=useState<PlanetLearningStage>(requestedStage);
@@ -92,17 +95,10 @@ export function PlanetExplore(){
   if(region+1<planet.draft.regions.length)switchRegion(region+1);
   else setNotice('本次探索已记录。可以回看各区域，或保存下一次的学习目标。');
  }
- async function save(kind:'note'|'task'){
+ async function save(){
   if(!planet||!r||busy)return;setBusy(true);setError('');
   try{
-   if(kind==='note'){
-    const answer=practice?`本次练习：${practice.question.prompt}\n我的回答：${describeResponse(practice.question,practice.response)}\n参考解析：${practice.feedback.explanation}${practice.feedback.referenceAnswer?'\n参考答案：'+practice.feedback.referenceAnswer:''}\n\n`:'';
-    const sources=(practice?.question.practiceResearch??planet.draft.research)?.sources.map(s=>`${s.title}：${s.url}`).join('\n');
-    await noteAPI.create({title:`笔记：${r.title}`,content:`${planet.draft.subject}\n\n${r.lesson}\n\n${answer}下一次探索：${r.objectives.join('；')}${sources?'\n\n参考资料\n'+sources:''}\n\nAI 生成学习内容，需结合资料核对。`,sourceType:'AI_GENERATED',tags:['课灵笔记',planet.draft.subject]});
-    await loadNotes();setNotice('已保存到笔记。');
-   }else{
     await taskAPI.create({title:`继续探索：${r.title}`,description:r.objectives.join('\n'),courseId:planet.courseId,type:'DEEP_EXPLORATION',estimatedMinutes:r.estimatedMinutes,rewards:{energy:0,crystals:0,exp:0}});await loadTasks();setNotice('已加入学习任务。');
-   }
   }catch(e){setError(planetError(e));}finally{setBusy(false);}
  }
  return <div className="planet-page">
@@ -110,11 +106,11 @@ export function PlanetExplore(){
   {notice&&<p role="status" className="planet-notice">{notice}</p>}
   {!planet||!r||!q?!error&&<p role="status">正在进入星球…</p>:<>
    <header className="planet-heading"><ModuleTitle kind="voyage">{planet.draft.title}</ModuleTitle><Link to="/planets">返回星图 <NavigationArrow direction="left"/></Link></header>
-   <StudyTimerPanel courseId={planet.courseId}/><PlanetLearningPath stage={stage} disabled={busy} onSelect={selectStage}/>
+   <StudyTimerPanel courseId={planet.courseId}/><PlanetNotebook key={planet.id} planetId={planet.id}/><PlanetLearningPath stage={stage} disabled={busy} onSelect={selectStage}/>
    <div className="planet-stage" hidden={stage!=='learn'}><section className="planet-panel planet-preview-hero"><PlanetArtwork draft={planet.draft} size={130}/><div><p>{planet.draft.story}</p><strong>已探索 {planet.progress.completedRegionIds.length} / {planet.draft.regions.length} 个区域</strong><p className="planet-fine">AI 生成练习 · 参考答案尚未人工审核</p><PlanetRegenerate kind="artwork" busy={busy} setBusy={setBusy} setError={setError} onRegenerate={async(instruction,requestId,signal,onProgress)=>{setPlanet(await planetAPI.regenerate(planet.id,'artwork',instruction,requestId,undefined,signal,onProgress));}}/></div></section>
    <PlanetResearch draft={planet.draft}/><CourseGraphView courseId={planet.courseId} active={stage==='learn'}/></div>
    <nav className="planet-region-nav" aria-label="知识区域">{planet.draft.regions.map((item,i)=><button disabled={busy||item.prerequisiteIds.some(key=>!planet.progress.completedRegionIds.includes(key))} aria-current={region===i?'step':undefined} onClick={()=>switchRegion(i)} key={item.id}>{i+1}. {item.title}{planet.progress.completedRegionIds.includes(item.id)?' · 已探索':item.prerequisiteIds.some(key=>!planet.progress.completedRegionIds.includes(key))?' · 待解锁':''}</button>)}</nav>
-   <div className="planet-stage" hidden={stage!=='learn'}><article className="planet-panel"><ModuleTitle as="h2" kind="ai" className="learning-section-title">{r.title}</ModuleTitle><p>{r.description}</p><div className="planet-lesson">{r.lesson}</div><ul>{r.objectives.map(o=><li key={o}>{o}</li>)}</ul><div className="planet-actions"><button disabled={busy} onClick={()=>void save('note')}>保存笔记</button><button disabled={busy} onClick={()=>void save('task')}>加入下次任务</button><Link to={`/greenhouse/${planet.courseId}`}>课程资料</Link></div>{r.questions.some(item=>item.practiceResearch)&&<details className="planet-fragment-sources"><summary>同类练习资料</summary>{r.questions.filter(item=>item.practiceResearch).map(item=><div key={item.id}><h4>{item.prompt}</h4><QuestionSources draft={planet.draft} ids={item.sourceIds} research={item.practiceResearch}/></div>)}</details>}<div className="planet-actions"><button className="planet-primary" disabled={busy} onClick={()=>setStage('practice')}>开始本区练习 <NavigationArrow/></button><button disabled={busy} onClick={()=>selectStage('teach')}>下一站：教星芽 <NavigationArrow/></button></div></article></div><div className="planet-stage planet-practice-stage" hidden={stage!=='practice'}>
+   <div className="planet-stage" hidden={stage!=='learn'}><article className="planet-panel"><ModuleTitle as="h2" kind="ai" className="learning-section-title">{r.title}</ModuleTitle><p>{r.description}</p><div className="planet-lesson">{r.lesson}</div><ul>{r.objectives.map(o=><li key={o}>{o}</li>)}</ul><div className="planet-actions"><button disabled={busy} onClick={()=>void save()}>加入下次任务</button><Link to={`/greenhouse/${planet.courseId}`}>课程资料</Link></div>{r.questions.some(item=>item.practiceResearch)&&<details className="planet-fragment-sources"><summary>同类练习资料</summary>{r.questions.filter(item=>item.practiceResearch).map(item=><div key={item.id}><h4>{item.prompt}</h4><QuestionSources draft={planet.draft} ids={item.sourceIds} research={item.practiceResearch}/></div>)}</details>}<div className="planet-actions"><button className="planet-primary" disabled={busy} onClick={()=>setStage('practice')}>开始本区练习 <NavigationArrow/></button><button disabled={busy} onClick={()=>selectStage('teach')}>下一站：教星芽 <NavigationArrow/></button></div></article></div><div className="planet-stage planet-practice-stage" hidden={stage!=='practice'}>
    <PlanetPractice key={planet.id+':'+r.id+':'+q.id} planet={planet} regionIndex={region} questionIndex={question} busy={busy} setBusy={setBusy} setError={setError} onPlanet={value=>{setPlanet(value);setPractice(null);}} onNext={nextQuestion} onQuestion={switchQuestion} onResponse={setPractice}/>{planet.progress.completedRegionIds.includes(r.id)&&<aside className="teaching-invitation"><TitleMascot kind="ai"/><div><strong>这一站，轮到你当老师</strong><p>把刚才的理解讲给星芽听。</p></div><button className="planet-primary" disabled={busy} onClick={()=>selectStage('teach')}>教星芽 <NavigationArrow/></button></aside>}</div><div className="planet-stage" hidden={stage!=='teach'}><PlanetTeaching key={planet.id+':'+r.id} planet={planet} regionIndex={region} learningVisit={learningVisits[r.id]||0}/></div>
   </>}
  </div>;

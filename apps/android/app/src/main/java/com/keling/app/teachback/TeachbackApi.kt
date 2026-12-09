@@ -48,6 +48,9 @@ class TeachbackApi(private val token: String, private val client: HttpClient = K
         if (guest == null) return session
         session.source.node?.let { source -> guestSources[session.id] = source; if (!guestNodeIsCurrent(source)) return session.copy(sourceStatus = "STALE") }
         guest?.rememberNodeEvidence(session)
+        guest?.learningPlanets?.list()?.firstOrNull { it.id == session.planetId || it.courseId == session.courseId }?.let { planet ->
+            session.turns.forEach { turn -> guest?.learningPlanets?.rememberNotebook(planet.id,PlanetNotebookEntry(turn.id,"teachback",session.regionTitle,"我：${turn.studentText}\n星芽：${turn.assistant?.reflection.orEmpty()}\n${turn.assistant?.question.orEmpty()}",turn.createdAt)) }
+        }
         return session
     }
     private fun requireCurrentGuestNode(id: String) { guestSources[id]?.let { if (!guestNodeIsCurrent(it)) throw ApiException(409,"知识点已变化，请新建教学档案","TEACHBACK_STALE_SOURCE") } }

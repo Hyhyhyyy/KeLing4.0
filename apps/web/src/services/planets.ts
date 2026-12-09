@@ -210,7 +210,7 @@ export const planetAPI = {
   },
   async answer(id:string,questionId:string,value:number|PlanetResponse,clientRequestId:string):Promise<{planet:PlanetRecord;feedback:PlanetFeedback}>{
     const response=typeof value==='number'?{selectedIndex:value}:value;
-    if(!getGuestSessionId())return request('/'+encodeURIComponent(id)+'/answers',{questionId,...response,clientRequestId});
+    if(!getGuestSessionId()){const result=await request<{planet:PlanetRecord;feedback:PlanetFeedback}>('/'+encodeURIComponent(id)+'/answers',{questionId,...response,clientRequestId});window.dispatchEvent(new Event('keling:learning-changed'));return result;}
     const identity=scope(),fingerprint=JSON.stringify([id,questionId,response]);
     const stored=guestPlanets.get(id);
     if(!stored||!getGuestWorkspace().courses.some(c=>c.id===stored.courseId&&!c.isArchived))throw new Error('这颗星球已不在当前学习空间。');
@@ -218,7 +218,7 @@ export const planetAPI = {
     const previous=guestAnswers.get(clientRequestId);
     if(previous){if(previous.fingerprint!==fingerprint)throw new Error('提交请求已用于另一条回答。');return structuredClone(previous.result);}
     const result=answerPlanetQuestion(p.draft,p.progress,questionId,response);p.progress=result.progress;p.updatedAt=new Date().toISOString();guestPlanets.set(id,p);
-    const output={planet:structuredClone(p),feedback:result.feedback};guestAnswers.set(clientRequestId,{fingerprint,result:structuredClone(output)});return output;
+    const output={planet:structuredClone(p),feedback:result.feedback};guestAnswers.set(clientRequestId,{fingerprint,result:structuredClone(output)});window.dispatchEvent(new Event('keling:learning-changed'));return output;
   },
 };
 
@@ -230,3 +230,5 @@ export async function getGuestPlanetTeachingPreview(id: string): Promise<PlanetG
   if (!draftToken) throw new Error('本次星球预览已过期，请重新打开学习星球。');
   return {draft:structuredClone(planet.draft),draftToken};
 }
+
+export function guestPlanetAnswerReceipts(id:string){return [...guestAnswers.entries()].filter(([,entry])=>entry.result.planet.id===id).map(([requestId,entry])=>({requestId,questionId:JSON.parse(entry.fingerprint)[1] as string,...structuredClone(entry.result)}));}

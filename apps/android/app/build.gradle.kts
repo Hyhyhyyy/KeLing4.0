@@ -99,9 +99,9 @@ android {
         targetSdk = 34
 
         // 版本号，每次更新应用要+1
-        versionCode = 47
+        versionCode = 48
         // 版本名称，用户看到的版本
-        versionName = "4.9.0-keling-rc1"
+        versionName = "4.10.0-planet-notes-rc1"
         buildConfigField("String", "API_BASE_URL", "\"${apiBaseUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
 
         // 启用矢量图支持，这样图标可以缩放不失真

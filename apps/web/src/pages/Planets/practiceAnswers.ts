@@ -34,3 +34,9 @@ export function describeResponse(question: PlanetQuestion, response: PlanetRespo
 export function sourceUrl(value: string): string | undefined {
   try { const u=new URL(value);return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password?u.href:undefined; } catch { return undefined; }
 }
+
+export function notebookReferenceAnswer(question:PlanetQuestion):string{
+ if(question.kind==='fill_blank')return (question.acceptedAnswers||[]).join('；');
+ if(question.kind==='multiple_choice'||question.kind==='ordering')return (question.answerIndices||[]).map(index=>question.options[index]).join(question.kind==='ordering'?' → ':'；');
+ return question.referenceAnswer||question.options[question.answerIndex]||'见解析';
+}

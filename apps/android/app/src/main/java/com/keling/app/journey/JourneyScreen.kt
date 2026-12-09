@@ -115,24 +115,25 @@ import java.time.ZoneId
  val context=LocalContext.current;val api=remember(token){JourneyApi(token,context.applicationContext)};val scope=rememberCoroutineScope()
  var month by remember{mutableStateOf(YearMonth.now(ZoneId.of("Asia/Shanghai")))}
  var checkedToday by remember(token){mutableStateOf(false)}
+ var totalMinutes by remember(token){mutableIntStateOf(0)}
  var calendar by remember(token){mutableStateOf<JourneyCalendar?>(null)};var error by remember{mutableStateOf<String?>(null)};var busy by remember{mutableStateOf(false)}
- suspend fun read(){try{calendar=api.calendar(month.toString());checkedToday=WorkspaceApi().checkinStatus(token).hasCheckedInToday;error=null}catch(e:CancellationException){throw e}catch(e:Exception){error="日历读取失败"}}
- LaunchedEffect(token,month,refreshKey){read()}
+ suspend fun read(){try{calendar=api.calendar(month.toString());totalMinutes=WorkspaceApi().profile(token).user.totalStudyMinutes;checkedToday=WorkspaceApi().checkinStatus(token).hasCheckedInToday;error=null}catch(e:CancellationException){throw e}catch(e:Exception){error="日历读取失败"}}
+ LaunchedEffect(token,month,refreshKey){while(true){read();kotlinx.coroutines.delay(30000)}}
  Card{Column(Modifier.fillMaxWidth().padding(10.dp)){
   Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
    Column(Modifier.width(102.dp),horizontalAlignment=Alignment.CenterHorizontally){
     StellarArt("mascot_mentor",null,Modifier.size(70.dp));Text("日常打卡",style=MaterialTheme.typography.titleSmall)
     Button(onClick={scope.launch{busy=true;try{WorkspaceApi().checkin(token);read()}catch(e:CancellationException){throw e}catch(e:Exception){error=e.message?:"打卡失败"}finally{busy=false}}},enabled=!busy&&calendar!=null&&!checkedToday,contentPadding=PaddingValues(8.dp)){Text(if(checkedToday)"今日已打卡" else "打卡",fontSize=13.sp,lineHeight=18.sp)}
-    Text("${calendar?.totals?.studyMinutes?:0} 分钟",fontSize=12.sp,lineHeight=17.sp)
+    Text("累计 ${totalMinutes} 分钟",fontSize=12.sp,lineHeight=17.sp)
    }
    Column(Modifier.weight(1f)){
     Row(verticalAlignment=Alignment.CenterVertically){IconButton(onClick={month=month.minusMonths(1)},modifier=Modifier.size(32.dp)){StellarArrow(Modifier.size(28.dp),StellarArrowDirection.Left)};Text("${month.year}.${month.monthValue}",Modifier.weight(1f),textAlign=TextAlign.Center,fontSize=13.sp,lineHeight=18.sp);IconButton(onClick={month=month.plusMonths(1)},modifier=Modifier.size(32.dp)){StellarArrow(Modifier.size(28.dp))}}
     Row{listOf("一","二","三","四","五","六","日").forEach{Text(it,Modifier.weight(1f),textAlign=TextAlign.Center,fontSize=11.sp,lineHeight=15.sp)}}
     val start=month.atDay(1).dayOfWeek.value-1
     (0..5).forEach{row->Row{(0..6).forEach{col->val day=row*7+col-start+1;val record=calendar?.days?.firstOrNull{it.date==month.atDay(day.coerceIn(1,month.lengthOfMonth())).toString()};val visible=day in 1..month.lengthOfMonth()
-      Box(Modifier.weight(1f).height(22.dp).padding(1.dp).background(if(visible&&record?.checkedIn==true)Color(0xFFD5EDE1) else Color.Transparent,RoundedCornerShape(4.dp)),contentAlignment=Alignment.Center){Text(if(visible)day.toString() else "",fontSize=11.sp,lineHeight=15.sp,color=if(visible&&(record?.studyMinutes?:0)>0)Color(0xFF9A5C1B) else MaterialTheme.colorScheme.onSurface)}
+      Box(Modifier.weight(1f).height(22.dp).padding(1.dp).background(if(visible&&record?.checkedIn==true)Color(0xFFD5EDE1) else Color.Transparent,RoundedCornerShape(4.dp)),contentAlignment=Alignment.Center){Text(if(visible) journeyDayLabel(day,record?.checkedIn==true) else "",fontSize=11.sp,lineHeight=15.sp,color=if(visible&&(record?.studyMinutes?:0)>0)Color(0xFF9A5C1B) else MaterialTheme.colorScheme.onSurface)}
     }}}
-    Text("打卡浅绿 · 学习暖金",fontSize=10.sp,lineHeight=14.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+    Text("✓ 已签到 · 学习暖金",fontSize=10.sp,lineHeight=14.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
    }
   }
   Text("本月 ${calendar?.totals?.completedTasks?:0} 项完成 · ${calendar?.totals?.notesCreated?:0} 篇笔记",fontSize=12.sp,lineHeight=17.sp)

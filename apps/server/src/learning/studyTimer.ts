@@ -1,3 +1,4 @@
+import { listPlanets } from './planets';
 import { createHash } from 'node:crypto';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { z } from 'zod';
@@ -38,7 +39,7 @@ export class StudyTimerService{
  constructor(private db:PrismaClient,private clock:()=>Date=()=>new Date()){}
  private present(stored:Stored,now:Date):StudyTimerResponse{return {session:{...stored.session,elapsedMs:studyTimerElapsed(stored.session,now.getTime()),asOf:now.toISOString()},serverNow:now.toISOString()};}
  async current(userId:string):Promise<StudyTimerResponse>{const now=this.clock(),row=await this.db.agentRun.findFirst({where:{mode:MODE,userId:owner(userId),status:{in:['RUNNING','PAUSED']}},orderBy:{createdAt:'desc'}});return row?this.present(decode(row.result),now):{session:null,serverNow:now.toISOString()};}
- async start(userId:string,raw:unknown):Promise<StudyTimerResponse>{const input=startSchema.parse(raw);return mutateOwnedTask(this.db,userId,async tx=>{
+ async start(userId:string,raw:unknown):Promise<StudyTimerResponse>{const input=startSchema.parse(raw);if(!(await listPlanets(this.db,userId)).some(p=>p.courseId===input.courseId))throw new AIError('PLANET_REQUIRED','请在对应星球内开始学习计时',400);return mutateOwnedTask(this.db,userId,async tx=>{
   const now=this.clock(),sessionId='st_'+digest([userId,input.clientRequestId]).slice(0,40),startHash=digest(input),previous=await tx.agentRun.findFirst({where:{id:sessionId,mode:MODE,userId:owner(userId)}});
   if(previous){const stored=decode(previous.result);if(stored.startHash!==startHash)throw conflict();return this.present(stored,now);}
   if(await tx.agentRun.findFirst({where:{mode:MODE,userId:owner(userId),status:{in:['RUNNING','PAUSED']}}}))throw new AIError('TIMER_ACTIVE','已有学习计时，请恢复或停止当前计时后再开始',409);

@@ -1,3 +1,4 @@
+import {currentNotebookPlanet,recordPlanetDialogue} from '../../services/planetNotebook';
 import { NavigationArrow, SelectFrame } from '../../components/NavigationArrow';
 import { ModuleTitle, SectionTitle } from '../../components/ModuleTitle';
 import { useEffect, useRef, useState } from 'react';
@@ -10,9 +11,9 @@ import AssistantContextPanel, { AssistantSourceList } from '../../components/Ass
 import { useAppStore } from '../../store/useAppStore';
 import { StellarScene } from '../../components/StellarScene';
 import ModelAccessPanel from '../../components/ModelAccessPanel';
-import { formatModelAccessAnswer, useModelAccess } from '../../services/modelAccess';
+import { useModelAccess } from '../../services/modelAccess';
 import type { ModelAccessContext } from '../../services/modelAccess';
-import { noteAPI } from '../../services/api';
+
 import './StellarAssistant.css';
 import { isGuestSession } from '../../services/guestSession';
 
@@ -34,11 +35,7 @@ function AssistantModes({ personal, ...workspace }: { accountId?: string; launch
   const [contextPreview, setContextPreview] = useState<ModelAccessContext[]>([]);
   return <div className="assistant-mode-shell"><nav className="assistant-mode-bar" aria-label="AI 使用方式"><button type="button" aria-pressed={mode === 'shared'} onClick={() => setMode('shared')}>{guest ? '本次会话' : '学习会话'}</button><button type="button" aria-pressed={mode === 'personal'} onClick={() => setMode('personal')}>临时问答</button></nav>
     <div hidden={mode !== 'shared'}>{guest && <details className="assistant-personal-mode"><summary>使用自己的 API Key</summary><ModelAccessPanel variant="configuration" scopeKey={`account:${workspace.accountId}`} title="API Key 与模型"/></details>}<AssistantWorkspace {...workspace} onContextPreview={setContextPreview}/></div>
-    {mode === 'personal' && <div className="assistant-personal-mode"><ModelAccessPanel title="API Key 与模型" scopeKey={`account:${workspace.accountId || 'signed-out'}`} initialMessage={workspace.launch?.prompt} context={contextPreview} onSaveAnswer={async result => {
-      const content = formatModelAccessAnswer(result);
-      if (content.length > 50000) throw new Error('Temporary answer is too long for one note');
-      await noteAPI.create({ title: `临时 AI · ${result.question || result.model}`.slice(0, 180), content, sourceType: 'AI_GENERATED', tags: ['自带 Key', result.model] });
-    }}/></div>}
+    {mode === 'personal' && <div className="assistant-personal-mode"><ModelAccessPanel title="API Key 与模型" scopeKey={`account:${workspace.accountId || 'signed-out'}`} initialMessage={workspace.launch?.prompt} context={contextPreview}/></div>}
   </div>;
 }
 
@@ -63,6 +60,9 @@ function AssistantWorkspace({ accountId, launch, entryRequested, onContextPrevie
   const previewRequest = useRef(0); const previewAbort = useRef<AbortController | null>(null);
   const launchKey = useRef(launch?.key);
   const sendKey = useRef<{ id: string; text: string; session: string; context: string } | null>(null);
+  const notebookTargets=useRef(new Map<string,string>());
+  const notebookSaved=useRef(new Set<string>());
+  useEffect(()=>{for(const turn of turns){const planetId=notebookTargets.current.get(turn.id);if(planetId&&turn.status==='SUCCEEDED'&&!notebookSaved.current.has(turn.id)){notebookSaved.current.add(turn.id);void recordPlanetDialogue(planetId,turn.id,'与星芽的学习对话','我：'+turn.userText+'\n星芽：'+turn.assistantText).catch(()=>{notebookSaved.current.delete(turn.id);setNotice('学习笔记同步失败，对话已保留，请重新连接重试。');});}}},[turns]);
   const selectedId = selected?.id;
   const provider = providers.find(p => p.id === form.providerId);
   const embeddingProvider = providers.find(p => p.id === form.embeddingProviderId);
@@ -125,6 +125,7 @@ function AssistantWorkspace({ accountId, launch, entryRequested, onContextPrevie
   async function act(fn: () => Promise<void>) { if (busy) return; const v = version.current; setBusy(true); setError(''); try { await fn(); } catch (e) { if (mounted.current && v === version.current) setError(assistantError(e)); } finally { if (mounted.current) setBusy(false); } }
   async function send() {
     const text = input.trim(); if (!text || busy || running || sendBlockedReason) return;
+    const notebookPlanet=currentNotebookPlanet();
     const v = version.current;
     const context = contextRef && preview ? { ...contextRef, fingerprint: preview.fingerprint } : undefined;
     const contextKey = JSON.stringify(context || null);
@@ -132,7 +133,7 @@ function AssistantWorkspace({ accountId, launch, entryRequested, onContextPrevie
       let s = selected;
       if (!s) { s = (await assistant.create({ ...form, includeContext: context ? false : form.includeContext, title: text.slice(0, 80) })).data.session; if (!mounted.current || v !== version.current) return; setSelected(s); }
       if (!sendKey.current || sendKey.current.text !== text || sendKey.current.session !== s.id || sendKey.current.context !== contextKey) sendKey.current = { id: crypto.randomUUID(), text, session: s.id, context: contextKey };
-      try { await assistant.send(s.id, text, sendKey.current.id, context); }
+      try { const result=await assistant.send(s.id, text, sendKey.current.id, context); if(notebookPlanet&&typeof result.data?.id==='string')notebookTargets.current.set(result.data.id,notebookPlanet); }
       catch (e) {
         if (!mounted.current || v !== version.current) return;
         const code = assistantErrorCode(e);
@@ -175,7 +176,7 @@ function AssistantWorkspace({ accountId, launch, entryRequested, onContextPrevie
       {contextRef && <AssistantContextPanel source={contextRef} preview={preview} loading={previewLoading} error={previewError} disabled={busy || running} onRefresh={refreshContext} onRemove={() => { clearContext(); setForm(f => ({ ...f, includeContext: false })); setNotice('资料已移除，问题已保留。'); }}/>}
       <div className={`stellar-turns${contextRef && !turns.length ? ' context-only' : ''}`} aria-live="polite">
         {!turns.length && !contextRef && <div className="conversation-empty"><StellarScene scene="lab" decorative/><div className="conversation-invitation"><h3>今天想理解什么？</h3><div className="quick-prompts">{['用例子解释二叉树遍历', '帮我设计一次 25 分钟复习', '用一道题检查我对导数的理解'].map(p => <button key={p} onClick={() => setInput(p)}>{p}</button>)}</div></div></div>}
-        {turns.map(t => <article className="stellar-turn" key={t.id}><div className="user-bubble"><small>我</small><p>{t.userText}</p></div><div className="assistant-bubble"><small>星芽 · {t.modelId}</small><p>{t.assistantText || (t.status === 'RUNNING' ? '正在生成…' : t.error)}</p>{(t.sources.length > 0 || t.status === 'SUCCEEDED') && <details><summary>资料与用量</summary>{t.sources.length ? <AssistantSourceList sources={t.sources}/> : <p>无引用资料</p>}<p>输入 {t.usage.inputTokens ?? '未报告'} / 输出 {t.usage.outputTokens ?? '未报告'} tokens</p></details>}{t.status === 'SUCCEEDED' && <button disabled={busy} onClick={() => void act(async () => { await assistant.saveNote(t.id); setNotice(guest ? '已加入笔记，刷新或退出清除。' : '已保存到笔记。'); })}>{guest ? '加入本次笔记' : '保存笔记'}</button>}{t.status === 'FAILED' && <button onClick={() => setInput(t.userText)}>编辑问题</button>}</div></article>)}
+        {turns.map(t => <article className="stellar-turn" key={t.id}><div className="user-bubble"><small>我</small><p>{t.userText}</p></div><div className="assistant-bubble"><small>星芽 · {t.modelId}</small><p>{t.assistantText || (t.status === 'RUNNING' ? '正在生成…' : t.error)}</p>{(t.sources.length > 0 || t.status === 'SUCCEEDED') && <details><summary>资料与用量</summary>{t.sources.length ? <AssistantSourceList sources={t.sources}/> : <p>无引用资料</p>}<p>输入 {t.usage.inputTokens ?? '未报告'} / 输出 {t.usage.outputTokens ?? '未报告'} tokens</p></details>}{t.status === 'FAILED' && <button onClick={() => setInput(t.userText)}>编辑问题</button>}</div></article>)}
       </div><form className="stellar-composer" onSubmit={e => { e.preventDefault(); void send(); }}><label htmlFor="assistant-input">你的问题</label><textarea id="assistant-input" name="question" autoComplete="off" disabled={busy} aria-describedby="assistant-send-help" value={input} onChange={e => setInput(e.target.value)} maxLength={6000} rows={3} placeholder="输入问题；Ctrl / ⌘ + Enter 发送" onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void send(); } }} /><p id="assistant-send-help" className="stellar-muted" role="status">{sendBlockedReason || '发送问题与会话资料至模型服务商，可能计费。'}</p><div><small>{input.length}/6000 · AI 回答请核实</small>{running && selected ? <button type="button" disabled={busy} onClick={() => void act(async () => { await assistant.cancel(selected.id); setRefresh(x => x + 1); })}>停止生成</button> : <button className="stellar-primary" disabled={busy || !input.trim() || Boolean(sendBlockedReason)}>{busy ? '正在提交…' : '发送'}<NavigationArrow/></button>}</div></form>
     </section></div>
   </div>;

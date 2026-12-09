@@ -48,6 +48,9 @@ class PlanetTutorController(private val api: PlanetApi, private val access: Mode
     private val requests = mutableMapOf<String, String>()
     private var catalogJob: Job? = null
     private var closed = false
+    private val notebookPending=linkedMapOf<String,Pair<String,PlanetNotebookEvent>>()
+    suspend fun syncNotebook() { for((id,item) in notebookPending.toMap()) { api.saveTutorNotebook(item.first,item.second);notebookPending.remove(id) } }
+
     private fun update(block: (PlanetTutorState) -> PlanetTutorState) { if (!closed) mutable.update(block) }
     private fun conversation(id: String) = mutable.value.conversations[id] ?: PlanetTutorConversation()
     private fun updateConversation(id: String, block: (PlanetTutorConversation) -> PlanetTutorConversation) = update { it.copy(conversations = it.conversations + (id to block(it.conversations[id] ?: PlanetTutorConversation()))) }
@@ -82,6 +85,11 @@ class PlanetTutorController(private val api: PlanetApi, private val access: Mode
                 val result = api.tutor(current, region, question, pending.input, pending.turns, if (ownModel) config.providerId else providerId, if (ownModel) config.model else model, credentials)
                 require(draft()?.regions?.any { r -> r.questions.any { it.id == id } } == true) { "题目已变化，请重新打开问星芽" }
                 if (requests[id] == requestId) updateConversation(id) { it.copy(input = if (it.input == pending.input) "" else it.input, turns = it.turns + PlanetTutorTurn(pending.input, result.answer, result.model)) }
+                notebookPending[requestId]=current.id to PlanetNotebookEvent(requestId,"问星芽 · ${region.title}","我：${pending.input}\n星芽：${result.answer}")
+                try { syncNotebook() }
+                catch(e:CancellationException){throw e}
+                catch(_:Exception){updateConversation(id){it.copy(error="回答已收到，笔记同步失败；请保留本次对话")}}
+
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) { if (requests[id] == requestId) updateConversation(id) { it.copy(error = when {
                 e is IllegalArgumentException -> e.message ?: "请检查问题和模型设置"
@@ -93,5 +101,5 @@ class PlanetTutorController(private val api: PlanetApi, private val access: Mode
         }
     }
     fun cancel(id: String) { requests.remove(id); jobs.remove(id)?.cancel(); updateConversation(id) { it.copy(busy = false) } }
-    fun close() { closed = true; catalogJob?.cancel(); jobs.values.forEach { it.cancel() }; jobs.clear(); requests.clear(); mutable.value = PlanetTutorState() }
+    fun close() { notebookPending.clear(); closed = true; catalogJob?.cancel(); jobs.values.forEach { it.cancel() }; jobs.clear(); requests.clear(); mutable.value = PlanetTutorState() }
 }

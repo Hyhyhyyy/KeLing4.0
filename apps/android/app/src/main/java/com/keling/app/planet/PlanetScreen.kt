@@ -60,7 +60,7 @@ private enum class PlanetPhase(val label: String, val mascot: Int) { LEARN("学�
             StellarArt("title_logo", "课灵", Modifier.width(108.dp).height(48.dp))
             Spacer(Modifier.weight(1f))
             TextButton(onClick = { vm.overview(); story = false }, enabled = !state.busy) { Text("培育温室") }
-            TextButton(onClick = { onNavigate("notes") }) { Text("笔记") }
+
             TextButton(onClick = vm::refresh, enabled = !state.busy) { Text("刷新") }
         }
         if ((state.loading || state.busy) && state.generationKind == null) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -83,7 +83,8 @@ private enum class PlanetPhase(val label: String, val mascot: Int) { LEARN("学�
                             StellarLearningTab(item.label, item.mascot, phase == item, !state.busy, Modifier.weight(1f)) { if (item == PlanetPhase.LEARN && (vm.teachback.state.value.context == "${planet.id}:$regionId" || vm.teachback.state.value.context.startsWith("${planet.courseId}:node:"))) vm.teachback.markNotesViewed(); phase = item }
                         }
                     } }
-                    item { StudyTimerPanel(learning, planet.courseId) }
+                    item { StudyTimerPanel(learning, planet.courseId, legacyRecovery = learningState.timer?.courseId?.let { id -> state.planets.none { it.courseId == id } } == true) }
+                    item { PlanetNotebookPanel(vm, planet, guest) }
                     if (phase == PlanetPhase.LEARN) {
                     item { PlanetHero(planet.draft, !state.busy) { vm.regenerate("artwork", null, it) } }
                     item { CourseMasterySummary(learningState.mastery[planet.courseId], learningState.masteryErrors[planet.courseId]) { learning.refreshMastery(planet.courseId) } }
@@ -134,8 +135,8 @@ private enum class PlanetPhase(val label: String, val mascot: Int) { LEARN("学�
                         }
                         item { Card { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             StellarHeading("笔记 · 笔记", mascot = 4, compact = true, style = MaterialTheme.typography.titleMedium)
-                            OutlinedTextField(reflection, { reflection = it.take(4000) }, label = { Text("这次弄明白了什么，还有什么想继续查证？") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
-                            Button(onClick = { vm.saveJournal(region, reflection) }, enabled = !state.busy && reflection.isNotBlank()) { Text("保存发现") }
+                            Text("错题与星芽对话自动整理到本星球的智能学习笔记。")
+
                             OutlinedButton(onClick = { vm.schedule(region) }, enabled = !state.busy) { Text("安排下一次探索") }
                             TextButton(onClick = { onNavigate("tasks") }) { Text("查看学习任务") }
                         } } }

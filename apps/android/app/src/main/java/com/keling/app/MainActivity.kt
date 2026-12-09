@@ -577,10 +577,10 @@ fun MainAppContent(authViewModel: AuthViewModel, viewModel: AppViewModel, onRetr
                         viewModel.navigateTo("greenhouse_course")
                     }
                 )
-                "offline_tasks" -> PastoralTasksScreen(
-                    viewModel = viewModel,
-                    onBack = { viewModel.navigateTo("home") }
-                )
+                "offline_tasks" -> Column(Modifier.padding(16.dp)) {
+                    Text("学习任务与计时已归入知识星球，历史数据仍保留。")
+                    Button(onClick={viewModel.navigateTo("planet")}){Text("选择知识星球")}
+                }
                 "task_detail" -> TaskDetailScreen(
                     viewModel = viewModel,
                     onBack = {
@@ -613,11 +613,10 @@ fun MainAppContent(authViewModel: AuthViewModel, viewModel: AppViewModel, onRetr
                     onNavigateToAchievements = { viewModel.navigateTo("achievements") },
                     onLogout = { if (guest != null) onGuestExit() else authViewModel.logout(); viewModel.clearAllData() }
                 )
-                "offline_notes" -> PastoralNotesScreen(
-                    viewModel = viewModel,
-                    onBack = { viewModel.navigateTo("home") },
-                    onAskAI = { viewModel.navigateTo("ai") }
-                )
+                "offline_notes" -> Column(Modifier.padding(16.dp)) {
+                    Text("笔记已归入知识星球，旧版本地笔记数据仍保留。")
+                    Button(onClick={viewModel.navigateTo("planet")}){Text("选择知识星球")}
+                }
                 else -> PastoralHomeScreen(
                     viewModel = viewModel,
                     onNavigate = { screen ->

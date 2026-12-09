@@ -1,0 +1,9 @@
+{
+  "version": "4.10.0-planet-notes-rc1",
+  "versionCode": 48,
+  "bytes": 89955010,
+  "sha256": "cc0f5d3fca88ed8f334f536e775ba5eb7d5345eac7e8c0284b15ebec8a56ea42",
+  "tests": 214.0,
+  "failures": 0.0,
+  "errors": 0.0
+}

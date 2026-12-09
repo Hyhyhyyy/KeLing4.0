@@ -1,3 +1,4 @@
+import {currentNotebookPlanet,recordPlanetDialogue} from '../../services/planetNotebook';
 import { useEffect, useRef, useState } from 'react';
 import type { PlanetDraft, PlanetQuestion, PlanetRegion } from '@keling/shared';
 import { requestAI } from '../../services/aiJobs';
@@ -22,13 +23,14 @@ export function PlanetHint({draft,region,question}:{draft:PlanetDraft;region:Pla
  async function send(){
   if(busy||!message.trim()||!selection)return;
   const controller=new AbortController();abort.current=controller;setBusy(true);setError('');
+  const notebookPlanet=currentNotebookPlanet(),notebookId=crypto.randomUUID();
   const questionText=message.trim(),[providerId,model]=selection.split('\n');
   try{
    const result=await requestAI<{answer:string}>('/trial/workspace/chat',{
     ...(selection==='byok'?{providerId:access.providerId,model:access.model,credentials:{providerId:access.providerId,apiKey:access.apiKey,baseUrl:access.baseUrl}}:{providerId,model}),
     scenario:'CASUAL_CHAT',retrievalMode:'selected',history:history.slice(-6).map(turn=>({...turn,content:turn.content.slice(0,3500)})),...planetHintContext(draft,region,question,questionText),
    },controller.signal);
-   if(!controller.signal.aborted){if(!result.answer?.trim())throw new Error('星芽未返回提示，请重试。');setHistory(value=>[...value,{role:'user',content:questionText},{role:'assistant',content:result.answer}]);setMessage('');}
+   if(!controller.signal.aborted){if(!result.answer?.trim())throw new Error('星芽未返回提示，请重试。');setHistory(value=>[...value,{role:'user',content:questionText},{role:'assistant',content:result.answer}]);setMessage('');if(notebookPlanet)void recordPlanetDialogue(notebookPlanet,notebookId,question.prompt,'我：'+questionText+'\n星芽：'+result.answer).catch(()=>setError('回答已收到，学习笔记同步失败，请保留本次对话。'));}
   }catch(e){if(!controller.signal.aborted)setError(assistantError(e));}
   finally{if(abort.current===controller){abort.current=null;setBusy(false);}}
  }

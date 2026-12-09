@@ -91,6 +91,9 @@ fun answerPlanetQuestion(record: PlanetRecord, questionId: String, response: Pla
 class GuestPlanetStore(private val ensureOpen: () -> Unit) {
     private var reportSessionKey: String? = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
     fun reportKey(): String { ensureOpen(); return checkNotNull(reportSessionKey) { "游客会话已结束" } }
+    private val notebookEntries = mutableMapOf<String,LinkedHashMap<String,PlanetNotebookEntry>>()
+    fun rememberNotebook(planetId:String,entry:PlanetNotebookEntry) { ensureOpen();get(planetId);notebookEntries.getOrPut(planetId){linkedMapOf()}[entry.id]=entry }
+    fun notebook(planetId:String):PlanetNotebook { val p=get(planetId);return PlanetNotebook(p.id,p.courseId,p.draft.subject,notebookEntries[p.id]?.values?.toList().orEmpty(),p.updatedAt) }
     private val records = linkedMapOf<String, PlanetRecord>()
     private val draftTokens = mutableMapOf<String, String>()
     private val rawDrafts = mutableMapOf<String, JsonObject>()
@@ -123,7 +126,7 @@ class GuestPlanetStore(private val ensureOpen: () -> Unit) {
     fun answer(id: String, questionId: String, response: PlanetResponse, requestId: String): PlanetAnswerResult {
         ensureOpen(); val signature = "$id/$questionId/$response"
         receipts[requestId]?.let { require(it.first == signature) { "请求编号冲突" }; return it.second }
-        return answerPlanetQuestion(get(id), questionId, response).also { records[id] = it.planet; receipts[requestId] = signature to it }
+        return answerPlanetQuestion(get(id), questionId, response).also { records[id] = it.planet; planetMistakes(it.planet).filter { e -> e.id == "mistake:$questionId" }.forEach { e -> rememberNotebook(id,e.copy(id="${e.id}:$requestId")) }; receipts[requestId] = signature to it }
     }
-    fun clear() { records.clear(); receipts.clear(); draftTokens.clear(); rawDrafts.clear(); reportSessionKey = null }
+    fun clear() { notebookEntries.clear(); records.clear(); receipts.clear(); draftTokens.clear(); rawDrafts.clear(); reportSessionKey = null }
 }

@@ -1,4 +1,4 @@
-import { StudyTimerPanel } from '../../components/StudyTimerPanel';
+
 import { PlanetTeaching } from '../Planets/PlanetTeaching';
 import { useCourseMastery } from '../../services/useLearningProgress';
 import { learningChanged,studyDurationLabel } from '../../services/learningProgress';
@@ -214,7 +214,7 @@ const CourseDetail: React.FC = () => {
 
       <StellarSceneBanner scene="courseDetail" title="课程资料" compact/>
 
-      <StudyTimerPanel courseId={course.id}/><div className="node-mastery-summary"><strong>已点亮 {mastery.value?.mastered??'—'} / {mastery.value?.total??'—'} 个知识点</strong><button className="btn btn-primary" onClick={()=>{setTeachingNode(value=>value||mastery.value?.nodes[0]?.id||'');setTeachingOpen(value=>!value);}}>{teachingOpen?'收起教学':'逐点教星芽'}</button></div>{mastery.error&&<p role="alert">{mastery.error}<button onClick={()=>void mastery.refresh()}>重新读取</button></p>}<div hidden={!teachingOpen}><PlanetTeaching showSummary={false} key={course.id} courseId={course.id} planet={linkedPlanet} initialNodeId={teachingNode}/></div><PlanetCourseEntry courseId={course.id} subject={course.name} planets={coursePlanets}/>
+      <div className="node-mastery-summary"><strong>已点亮 {mastery.value?.mastered??'—'} / {mastery.value?.total??'—'} 个知识点</strong><button className="btn btn-primary" onClick={()=>{setTeachingNode(value=>value||mastery.value?.nodes[0]?.id||'');setTeachingOpen(value=>!value);}}>{teachingOpen?'收起教学':'逐点教星芽'}</button></div>{mastery.error&&<p role="alert">{mastery.error}<button onClick={()=>void mastery.refresh()}>重新读取</button></p>}<div hidden={!teachingOpen}><PlanetTeaching showSummary={false} key={course.id} courseId={course.id} planet={linkedPlanet} initialNodeId={teachingNode}/></div><PlanetCourseEntry courseId={course.id} subject={course.name} planets={coursePlanets}/>
       <div className="exp-page">
         <MaterialsPanel key={course.id+'materials'} courseId={course.id}/>
         <SchedulePanel key={course.id+'schedule'} courseId={course.id}/>
