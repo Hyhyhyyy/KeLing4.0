@@ -4,7 +4,7 @@
 
 [打开课灵](https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg) · [使用指南](https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/guide) · [Android 下载](https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/download/android)
 
-当前线上为 **4.11.0-generation-rc1**，AgentArts 已启用并完成真实课程资料调用；本轮学习流程整合的实现与发布状态见[集成记录](docs/validation/planning-integration-2026-12-09.md)。Android 4.11/code49 已本地构建，平台在线下载仍为4.9/code47，不能将本地包称为已上线。
+当前线上为 **4.12.0-planning-rc1**，AgentArts 已启用并完成真实课程资料调用；本轮学习流程整合的实现与发布状态见[集成记录](docs/validation/planning-integration-2026-12-09.md)。Android 4.12/code50 已本地构建，平台在线下载仍为4.9/code47，不能将本地包称为已上线。
 
 ## 学习流程
 
@@ -38,7 +38,7 @@ deploy/               部署配置
 docs/                 当前文档、设计依据与历史归档
 ```
 
-`assets/stellar` 统一维护两端共用的 69 张 WebP 和一张 PNG 启动图标，网页与 Android 打包副本由构建生成。早期原 PNG 可从 Git 提交 `9583827` 追溯，新绘资源保留独立原稿和提示词记录。详见[资源维护说明](assets/stellar/README.md)。
+`assets/stellar` 统一维护两端共用的 73 张 WebP 和一张 PNG 启动图标，网页与 Android 打包副本由构建生成。早期原 PNG 可从 Git 提交 `9583827` 追溯，新绘资源保留独立原稿和提示词记录。详见[资源维护说明](assets/stellar/README.md)。
 
 ## 本地运行
 

@@ -1,6 +1,6 @@
 # 课灵学习规划整合
 
-2026-12-09，目标版本4.12.0-planning-rc1 / Android code50。本文先记录实施范围，构建与发布结果在完成后补充，不将本地修改称为上线。
+2026-12-09，目标版本4.12.0-planning-rc1 / Android code50。Web与共享服务已上线，Android仅本地安装包完成；两者发布状态分别记录。
 
 ## 产品关系
 
@@ -16,4 +16,18 @@
 
 ## 验证与发布
 
-实施中，最终结果待补充。上一轮AgentArts真实调用成功与尚缺的华为控制台画面证据见[启用验收](agentarts-activation-2026-12-09.md)。
+本地验证：npm run check通过（仓库链接、74幅资源、2份字体、lint、Web与服务端构建）；Web原有24+118项通过；真实React/Chromium合成接口专项覆盖URL选课、复盘模式、表单与结果归属隔离及失效课程。Android最终216项通过并成功构建，未做真机画面验收。
+
+服务端完整测试自然结束：311项中310项通过，唯一失败是新增计时测试数据的起止时间不一致；修正测试数据后，同一专项1/1通过。完整首轮退出码为1，不能写成完整套件曾一次全绿。无其他失败，生产代码构建通过。
+
+Android本地包：apps/android/app/build/keling-proof/keling-4.12.0-planning-rc1.apk，88,344,090字节，SHA256 419c1047f4ba798b39543d00f0bbf52f2e8da19e660b6b011766b80d172a833a。在线下载仍准确保留旧code47，未上传本地新包。
+
+源提交dcee9a06917674b58e4c4093a282b07b5ac480e0已推送GitHub main与开发分支；Web与服务端发布7717303501030263820已finished，无错误；模板提交73a0febac803ff8a797832924752693c4f842c70，线上health返回4.12.0-planning-rc1。上一轮AgentArts真实调用成功与尚缺的华为控制台画面证据见[启用验收](agentarts-activation-2026-12-09.md)。
+
+## 上线后验证
+
+线上真实API调用成功，运行编号0a29962b-776f-4222-8021-c31e1636bf2f，提供方AgentArts，返回一条20分钟任务，来源/日期/时长再次通过validatePlan。该独立验收课程没有学习记录，工作流明确说明仅根据课程资料规划，没有虚构掌握或计时数据。未确认写入任务。详见[脱敏调用证据](planning-integration-live-2026-12-09.json)。
+
+公开入口与历史域名health/readiness检查通过，81个生成文件及17个公共资源的完整SHA-256核对通过；不变的Android47仅复核元数据与下载跳转，完整APK摘要沿用本日先前验证，不冒称本轮重新下载。真实账号网页画面、华为控制台模型节点与Android真机验收仍未补做。
+
+静态部署与HTTP证据：[核验JSON](planning-integration-deployment-2026-12-09.json)。

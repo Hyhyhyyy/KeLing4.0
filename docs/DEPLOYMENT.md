@@ -8,7 +8,7 @@
 - API：上述地址加 `/api`。
 - Android 安装包：上述地址加 `/download/android`，每次请求生成新的文件存储下载地址。
 
-Android 4.1.2-ai-rc3 / versionCode 30 默认连接同一服务；原账号沿用原数据库。当前更新、缓存、完整 APK 下载与功能证据见[RC3 交付](validation/demo-ai-rc3-2026-11-27.md)。本次没有购买域名或服务器，不将当前网络验证扩大为所有地区长期可用的保证。
+Android使用同一共享服务与原账号。Web/API当前4.12，Android code50本地包完成，在线下载仍准确保留旧code47；实际发布、验证和限制见[整合记录](validation/planning-integration-2026-12-09.md)。
 
 妙搭官方模板注册学科生成、资料问答与学习计划三个公共模型能力，规划于2026-12-09明确设置 `PLANNING_PROVIDER=agentarts`，当前选择 AgentArts；地址与入站密钥仅服务端配置，context 使用 inline。真实调用与画面验收边界见[启用记录](validation/agentarts-activation-2026-12-09.md)。长请求返回任务编号，客户端轮询结果，再由用户确认保存。独立运行 Express API 时不会凭空获得妙搭原生能力，需要按适配说明接入或配置其他有效提供方；不能把公开部署的成功套用于未配置的本地服务。默认向量模型未启用，当前资料检索不宣称向量语义检索已验证。
 

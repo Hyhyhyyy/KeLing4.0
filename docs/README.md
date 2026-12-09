@@ -1,5 +1,9 @@
 # 项目文档
 
+## 2026-12-09 统一学习规划已上线
+
+Web与共享服务 **4.12.0-planning-rc1** 已发布。星球/课程可直接进入计划与复盘，规划参考课程资料、掌握情况、智能笔记和学习时长；确认后进入原任务列表并返回课程学习。华为AgentArts是课灵后台能力。旧世界观资料已移出GitHub当前分支，本地留档。Android code50本地包完成，在线仍为code47。[整合与验证](validation/planning-integration-2026-12-09.md)。
+
 ## 2026-12-09 AgentArts 学习计划启用
 
 线上规划已明确切至 AgentArts，并完成真实课程资料 API 成功验证；正式账号网页画面与华为控制台调用链对应仍需补齐。未变更应用源码及 Android。[验收记录](validation/agentarts-activation-2026-12-09.md)。
