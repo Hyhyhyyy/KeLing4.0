@@ -1,5 +1,9 @@
 # 课灵：多端 AI 学习系统总设计
 
+## 2026-12-09 AgentArts 学习计划启用
+
+线上规划已明确切至 AgentArts，并完成真实课程资料 API 成功验证；正式账号网页画面与华为控制台调用链对应仍需补齐。未变更应用源码及 Android。[验收记录](validation/agentarts-activation-2026-12-09.md)。
+
 ## 2026-12-09 后台创建星球已上线
 
 Web与服务端 **4.11.0-generation-rc1** 已发布：提交后显示创建中占位，离开页面仍继续，账号重开恢复记录，成功后服务端自动保存；失败在原卡重试。Android code49本地包完成，线上下载仍准确保留旧code47，勿降级。[发布验证](validation/planet-generation-release-2026-12-09.md) · [HTTP证据](validation/planet-generation-deployment-2026-12-09.json)。
