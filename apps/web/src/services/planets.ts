@@ -95,7 +95,7 @@ function readReport(value:unknown):PlanetGenerationReport {
   if(x.recovery&&(!(typeof x.recovery==='object')||!('clarification' in x.recovery)||typeof x.recovery.clarification!=='string'||!('anchorUrls'in x.recovery)||!Array.isArray(x.recovery.anchorUrls)||!x.recovery.anchorUrls.every(url=>typeof url==='string')))throw new Error('待探索记录中的补充资料无法读取。');
   return {...reportContext(x as unknown as PlanetReportContext),id:x.id,status:'recorded',createdAt:x.createdAt,failure:readGenerationFailure({failure:x.failure})};
 }
-async function request<T>(path: string, body?: unknown, signal?: AbortSignal, extraHeaders: Record<string,string> = {}): Promise<T> {
+export async function planetRequest<T>(path: string, body?: unknown, signal?: AbortSignal, extraHeaders: Record<string,string> = {}): Promise<T> {
   const identity = scope(), guest = getGuestSessionId(), token = guest ? null : localStorage.getItem('token');
   let response: Response;
   try { response = await fetch(base + path, { method: body === undefined ? 'GET' : 'POST', headers: { ...hostingHeaders(), ...extraHeaders, 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, credentials: hostingCredentials, cache: 'no-store', redirect: 'error', signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(120000)]) : AbortSignal.timeout(120000), ...(body === undefined ? {} : { body: JSON.stringify(body) }) }); }
@@ -123,33 +123,33 @@ async function regeneration(path:string,body:unknown,signal?:AbortSignal,onProgr
  const identity=scope(),deadline=AbortSignal.timeout(600000),active=signal?AbortSignal.any([signal,deadline]):deadline;
  try{
   const report=progressReporter(onProgress);
-  let result=await request<GenerationJob|PlanetGeneration|{planet:PlanetRecord}>(path,body,active);report(result);
-  if('jobId' in result){const {jobId,jobToken}=result;while('status' in result&&result.status==='RUNNING'){await waitForPoll(active);assertScope(identity);result=await request<GenerationJob>('/generation-jobs/'+encodeURIComponent(jobId),undefined,active,jobToken?{'X-Planet-Job-Token':jobToken}:{});report(result);}if('status' in result&&result.status==='FAILED')throw failureError(result);}
+  let result=await planetRequest<GenerationJob|PlanetGeneration|{planet:PlanetRecord}>(path,body,active);report(result);
+  if('jobId' in result){const {jobId,jobToken}=result;while('status' in result&&result.status==='RUNNING'){await waitForPoll(active);assertScope(identity);result=await planetRequest<GenerationJob>('/generation-jobs/'+encodeURIComponent(jobId),undefined,active,jobToken?{'X-Planet-Job-Token':jobToken}:{});report(result);}if('status' in result&&result.status==='FAILED')throw failureError(result);}
   assertScope(identity);return {...result,warnings:readGenerationWarnings(result)};
  }catch(error){if(deadline.aborted&&!signal?.aborted)throw clientTimeoutError();throw error;}
 }
 export const planetAPI = {
-  catalog: (signal?: AbortSignal) => request<{ providers: PlanetProvider[] }>('/catalog', undefined, signal),
+  catalog: (signal?: AbortSignal) => planetRequest<{ providers: PlanetProvider[] }>('/catalog', undefined, signal),
   async generationReports(signal?:AbortSignal):Promise<PlanetGenerationReport[]> {
-    const result=await request<{reports:unknown[]}>('/generation-reports',undefined,signal,reportHeaders());
+    const result=await planetRequest<{reports:unknown[]}>('/generation-reports',undefined,signal,reportHeaders());
     if(!Array.isArray(result.reports))throw new Error('待探索记录无法读取，请重新读取。');
     return result.reports.map(readReport);
   },
   async reportGeneration(input:PlanetReportContext,failure:GenerationFailure,clientRequestId:string,signal?:AbortSignal):Promise<PlanetGenerationReport> {
     const safe=readGenerationFailure({failure});
-    const result=await request<{report:unknown}>('/generation-reports',{...reportContext(input),clientRequestId,failure:{code:safe.code,...(safe.stage?{stage:safe.stage}:{}),...(safe.reasons?{reasons:safe.reasons}:{})}},signal,reportHeaders());
+    const result=await planetRequest<{report:unknown}>('/generation-reports',{...reportContext(input),clientRequestId,failure:{code:safe.code,...(safe.stage?{stage:safe.stage}:{}),...(safe.reasons?{reasons:safe.reasons}:{})}},signal,reportHeaders());
     return readReport(result.report);
   },
   async generate(input: PlanetInput, signal?: AbortSignal, onProgress?:PlanetProgressListener):Promise<PlanetGeneration> {
     const identity=scope(),deadline=AbortSignal.timeout(600000),active=signal?AbortSignal.any([signal,deadline]):deadline;
     try {
       const report=progressReporter(onProgress);
-      let result=await request<PlanetGeneration|GenerationJob>('/generate',{...input,...(input.recovery?{recovery:normalizePlanetRecovery(input.recovery)}:{})},active);report(result);
+      let result=await planetRequest<PlanetGeneration|GenerationJob>('/generate',{...input,...(input.recovery?{recovery:normalizePlanetRecovery(input.recovery)}:{})},active);report(result);
       if('jobId' in result){
         const {jobId,jobToken}=result;
         while('status' in result&&result.status==='RUNNING'){
           await waitForPoll(active);assertScope(identity);
-          result=await request<GenerationJob>('/generation-jobs/'+encodeURIComponent(jobId),undefined,active,jobToken?{'X-Planet-Job-Token':jobToken}:{});report(result);
+          result=await planetRequest<GenerationJob>('/generation-jobs/'+encodeURIComponent(jobId),undefined,active,jobToken?{'X-Planet-Job-Token':jobToken}:{});report(result);
         }
         if('status' in result&&result.status==='FAILED')throw failureError(result);
       }
@@ -177,14 +177,14 @@ export const planetAPI = {
   async list(): Promise<PlanetRecord[]> {
     const identity=scope();
     if(pendingList?.scope===identity)return pendingList.promise;
-    const promise=(async()=>{if(getGuestSessionId()){const w=getGuestWorkspace();return structuredClone([...guestPlanets.values()].filter(p=>w.courses.some(c=>c.id===p.courseId&&!c.isArchived)));}return(await request<{planets:PlanetRecord[]}>('')).planets;})();
+    const promise=(async()=>{if(getGuestSessionId()){const w=getGuestWorkspace();return structuredClone([...guestPlanets.values()].filter(p=>w.courses.some(c=>c.id===p.courseId&&!c.isArchived)));}return(await planetRequest<{planets:PlanetRecord[]}>('')).planets;})();
     const entry={scope:identity,promise};pendingList=entry;
     try{return await promise;}finally{if(pendingList===entry)pendingList=undefined;}
   },
-  async get(id: string): Promise<PlanetRecord> { if (getGuestSessionId()) { const p=guestPlanets.get(id);if(!p||!getGuestWorkspace().courses.some(c=>c.id===p.courseId&&!c.isArchived))throw new Error('这颗星球已不在当前学习空间。');return structuredClone(p); } return (await request<{planet:PlanetRecord}>('/'+encodeURIComponent(id))).planet; },
+  async get(id: string): Promise<PlanetRecord> { if (getGuestSessionId()) { const p=guestPlanets.get(id);if(!p||!getGuestWorkspace().courses.some(c=>c.id===p.courseId&&!c.isArchived))throw new Error('这颗星球已不在当前学习空间。');return structuredClone(p); } return (await planetRequest<{planet:PlanetRecord}>('/'+encodeURIComponent(id))).planet; },
   async confirm(generation: PlanetGeneration, clientRequestId: string): Promise<PlanetRecord> {
     const draft=validatePlanetDraft(generation.draft);
-    if (!getGuestSessionId()) {const result=await request<{planet:PlanetRecord}>('/confirm',{draft:generation.draft,draftToken:generation.draftToken,clientRequestId});notifyPlanetChanges();return result.planet;}
+    if (!getGuestSessionId()) {const result=await planetRequest<{planet:PlanetRecord}>('/confirm',{draft:generation.draft,draftToken:generation.draftToken,clientRequestId});notifyPlanetChanges();return result.planet;}
     const fingerprint=JSON.stringify({draft:generation.draft,draftToken:generation.draftToken}), previous=guestConfirmations.get(clientRequestId), pending=pendingConfirmations.get(clientRequestId);
     if(previous){if(previous.fingerprint!==fingerprint)throw new Error('确认请求已用于另一颗星球。');return this.get(previous.planetId);}
     if(pending){if(pending.fingerprint!==fingerprint)throw new Error('确认请求已用于另一颗星球。');return pending.promise;}
@@ -210,7 +210,7 @@ export const planetAPI = {
   },
   async answer(id:string,questionId:string,value:number|PlanetResponse,clientRequestId:string):Promise<{planet:PlanetRecord;feedback:PlanetFeedback}>{
     const response=typeof value==='number'?{selectedIndex:value}:value;
-    if(!getGuestSessionId()){const result=await request<{planet:PlanetRecord;feedback:PlanetFeedback}>('/'+encodeURIComponent(id)+'/answers',{questionId,...response,clientRequestId});window.dispatchEvent(new Event('keling:learning-changed'));return result;}
+    if(!getGuestSessionId()){const result=await planetRequest<{planet:PlanetRecord;feedback:PlanetFeedback}>('/'+encodeURIComponent(id)+'/answers',{questionId,...response,clientRequestId});window.dispatchEvent(new Event('keling:learning-changed'));return result;}
     const identity=scope(),fingerprint=JSON.stringify([id,questionId,response]);
     const stored=guestPlanets.get(id);
     if(!stored||!getGuestWorkspace().courses.some(c=>c.id===stored.courseId&&!c.isArchived))throw new Error('这颗星球已不在当前学习空间。');

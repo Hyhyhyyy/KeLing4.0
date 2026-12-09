@@ -143,9 +143,9 @@ type StoredPlanet={version:1;record:PlanetRecord;confirmRequestId:string;answerR
 function parseRecord(content:string):StoredPlanet{try{const x=JSON.parse(content) as StoredPlanet;if(x.version!==1||!x.record?.progress?.answers)throw new Error();x.record.draft=validatePlanetDraft(x.record.draft);return x;}catch{throw new AIError('INVALID_PLANET_RECORD','星球记录格式异常，请保留当前页面并联系维护者',409);}}
 function verifyDraft(draft:PlanetDraft,token:string,userId:string|undefined){try{const claims=jwt.verify(token,requireJwtSecret(),{algorithms:['HS256'],audience,issuer:'keling-server'}) as {hash:string;owner:string|null};if(claims.hash!==digest(draft)||(claims.owner&&claims.owner!==userId))throw new Error();}catch{throw new AIError('DRAFT_EXPIRED','生成预览已过期、被修改或属于其他账号，请重新生成',409);}}
 async function ownedRecord(db:Prisma.TransactionClient|PrismaClient,userId:string,id:string){const note=await db.note.findFirst({where:{id,userId,sourceType:PLANET_NOTE_TYPE}});if(!note)throw new AIError('NOT_FOUND','学习星球不存在',404);const stored=parseRecord(note.content);if(!await db.course.findFirst({where:{id:stored.record.courseId,userId,isArchived:false},select:{id:true}}))throw new AIError('NOT_FOUND','星球课程已删除或归档',404);return {note,stored};}
-export async function confirmPlanet(db:PrismaClient,userId:string,raw:unknown){
+export async function confirmPlanet(db:PrismaClient,userId:string,raw:unknown,transaction?:Prisma.TransactionClient){
  const input=planetConfirmationInput.parse(raw);let draft:PlanetDraft;try{draft=validatePlanetDraft(input.draft);}catch{throw new AIError('INVALID_PLANET','星球预览格式不正确',400);}verifyDraft(draft,input.draftToken,userId);
- return mutateOwnedTask(db,userId,async tx=>{
+ const operation=async(tx:Prisma.TransactionClient)=>{
   const existing=await tx.note.findFirst({where:{id:draft.id,userId,sourceType:PLANET_NOTE_TYPE}});
   if(existing){const stored=parseRecord(existing.content);if(digest(stored.record.draft)!==digest(draft))throw new AIError('IDEMPOTENCY_CONFLICT','该星球编号已用于不同内容',409);return (await ownedRecord(tx,userId,draft.id)).stored.record;}
   const reused=await tx.note.findMany({where:{userId,sourceType:PLANET_NOTE_TYPE},select:{content:true}});if(reused.some(n=>parseRecord(n.content).confirmRequestId===input.clientRequestId))throw new AIError('IDEMPOTENCY_CONFLICT','确认编号已用于其他星球',409);
@@ -157,7 +157,8 @@ export async function confirmPlanet(db:PrismaClient,userId:string,raw:unknown){
   const at=new Date().toISOString(),record:PlanetRecord={id:draft.id,courseId:course.id,draft,progress:emptyPlanetProgress(),createdAt:at,updatedAt:at};
   const stored:StoredPlanet={version:1,record,confirmRequestId:input.clientRequestId,answerRequests:{}};
   await tx.note.create({data:{id:record.id,userId,title:draft.title,content:JSON.stringify(stored),sourceType:PLANET_NOTE_TYPE,relatedNodeIds:'[]',tags:'[]'}});return record;
- });
+ };
+ return transaction?operation(transaction):mutateOwnedTask(db,userId,operation);
 }
 export async function listPlanets(db:PrismaClient,userId:string){const [notes,courses]=await Promise.all([db.note.findMany({where:{userId,sourceType:PLANET_NOTE_TYPE},orderBy:{updatedAt:'desc'}}),db.course.findMany({where:{userId,isArchived:false},select:{id:true}})]);const ids=new Set(courses.map(c=>c.id));return notes.map(n=>parseRecord(n.content).record).filter(r=>ids.has(r.courseId));}
 export async function getPlanet(db:PrismaClient,userId:string,id:string){return (await ownedRecord(db,userId,id)).stored.record;}

@@ -27,7 +27,7 @@ module.exports = function harness() {
   let fetcher = () => { throw new Error('Unexpected external network request'); };
   const context = { module: {exports}, exports, require, process, crypto: globalThis.crypto, structuredClone, performance, TextEncoder, TextDecoder, Date, URL,
     URLSearchParams, Buffer, btoa, AbortController, AbortSignal, DOMException, setTimeout, clearTimeout, setInterval, clearInterval, console,
-    window: { localStorage, dispatchEvent() {} }, CustomEvent: class { constructor(type,init){this.type=type;this.detail=init?.detail;} }, localStorage, indexedDB: new IDBFactory(), fetch: (...args) => fetcher(...args), Response, Request, Headers };
+    window: { localStorage, dispatchEvent() {} }, Event, CustomEvent: class { constructor(type,init){this.type=type;this.detail=init?.detail;} }, localStorage, indexedDB: new IDBFactory(), fetch: (...args) => fetcher(...args), Response, Request, Headers };
   vm.runInNewContext(output, context);
   const api = context.module.exports;
   return { ...api, context, setFetch: fn => { fetcher = fn; },

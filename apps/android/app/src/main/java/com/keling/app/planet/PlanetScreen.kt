@@ -215,13 +215,14 @@ private enum class PlanetPhase(val label: String, val mascot: Int) { LEARN("学�
                             }
                         }
                         StellarActionButton(if (state.busy) "请稍候…" else "生成探索星球", { vm.generate(subject, level, goal, ownModel, providerId, model, contextMode, questionCount, generateArtwork) }, Modifier.fillMaxWidth(), !state.busy && !state.reportBusy && subject.isNotBlank())
-                        if (!guest) Text("确认后保存到账号", style = MaterialTheme.typography.bodySmall)
+                        if (!guest) Text("提交后加入星图，后台生成完成自动保存到账号", style = MaterialTheme.typography.bodySmall)
                     } } }
                     if (state.reports.isNotEmpty()) {
                         item { StellarSectionTitle("待探索记录", motif = 4) }
                         items(state.reports, key = { "report:${it.id}" }) { report -> PlanetReportCard(report, !state.busy && !state.reportBusy) { vm.restoreReport(report) } }
                     }
                     if (state.generationFailure == null) state.reportError?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
+                    items(state.creations.filter{it.status!="SUCCEEDED"},key={"creation:"+it.id}) { PlanetCreationCard(it){vm.retryCreation(it)} }
                     items(state.planets, key = { it.id }) { planet -> Card(onClick = { if (!state.busy) vm.open(planet.id) }) {
                         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             GeneratedPlanetArt(planet.draft, Modifier.size(80.dp), null)

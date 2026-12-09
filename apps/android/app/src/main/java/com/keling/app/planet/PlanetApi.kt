@@ -38,6 +38,7 @@ private fun decodePlanetResponse(raw: JsonObject): PlanetGenerationResponse {
 private fun signedPlanetBody(body: JsonElement, rawDraft: JsonObject?): JsonObject = if (rawDraft == null) body.jsonObject else JsonObject(body.jsonObject + ("draft" to rawDraft))
 
 class PlanetApi(private val token: String, private val client: HttpClient = KelingHttpClient.client, private val baseUrl: String = ApiConfig.actualBaseUrl) {
+    private val creationSecret = java.util.UUID.randomUUID().toString().replace("-","")+java.util.UUID.randomUUID().toString().replace("-","")
     private val guest get() = GuestWorkspaces.find(token)
     private fun url(path: String = "") = "$baseUrl/learning/v1/planets$path"
     private fun HttpRequestBuilder.auth() { if (!token.startsWith("guest-memory:")) bearerAuth(token) }
@@ -76,6 +77,13 @@ class PlanetApi(private val token: String, private val client: HttpClient = Keli
         require(result.answer.isNotBlank()) { "星芽没有返回内容，请重试" }
         return result
     }
+    suspend fun create(input: GeneratePlanetInput, requestId:String, retryId:String?=null): PlanetCreation {
+        guest?.ensureOpen()
+        val body=signedPlanetJson.encodeToJsonElement(GeneratePlanetInput.serializer(),input).jsonObject
+        return client.post(url(if(retryId==null) "/creations" else "/creations/$retryId/retry")){auth();if(guest!=null)header("X-Planet-Job-Token",creationSecret);contentType(ContentType.Application.Json);setBody(JsonObject(body+("clientRequestId" to JsonPrimitive(requestId))))}.body()
+    }
+    suspend fun creations():List<PlanetCreation> = if(guest!=null) emptyList() else client.get(url("/creations")){auth()}.body<PlanetCreations>().creations
+    suspend fun creation(id:String,secret:String?):PlanetCreation = client.get(url("/creations/$id")){auth();secret?.let{header("X-Planet-Job-Token",it)}}.body()
     suspend fun generate(input: GeneratePlanetInput, onProgress: (PlanetWorkProgress) -> Unit = {}): GeneratedPlanet {
         require(input.subject.trim().length in 1..80 && input.level.trim().length in 1..80 && input.goal.length <= 300) { "请缩短学科、基础或学习目标" }
         require(input.contextMode in listOf("auto", "general", "internet_culture") && input.questionCount in listOf(6, 12, 18)) { "请选择有效语境和题量" }

@@ -27,8 +27,9 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 
 @Composable
-fun CloudWorkspaceScreen(accountId: String, token: String, learning: LearningViewModel, initialTab: String = "home", onNavigate: (String) -> Unit,
+fun CloudWorkspaceScreen(accountId: String, token: String, learning: LearningViewModel, initialTab: String = "home", planetViewModel: com.keling.app.planet.PlanetViewModel? = null, onNavigate: (String) -> Unit,
     onAskAssistant: (AssistantContextRef, String) -> Unit) {
+    val creationState = planetViewModel?.state?.collectAsStateWithLifecycle()?.value
     val guest = com.keling.app.network.GuestWorkspaces.find(token)
     val vm: WorkspaceViewModel = viewModel(key = "workspace-$accountId-${token.hashCode()}", factory = object : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST") override fun <T : ViewModel> create(modelClass: Class<T>): T = WorkspaceViewModel(token) as T
@@ -38,6 +39,7 @@ fun CloudWorkspaceScreen(accountId: String, token: String, learning: LearningVie
     LaunchedEffect(state.courses.map { it.id }) { learning.watchCourses(state.courses.map { it.id }) }
     LaunchedEffect(learningState.timer?.id, learningState.timer?.version, learningState.timer?.elapsedMs?.div(15000)) { if (learningState.loaded) vm.refresh() }
     var tab by rememberSaveable { mutableStateOf(initialTab) }
+    LaunchedEffect(creationState?.planets?.map{it.id}) { vm.refresh() }
     LaunchedEffect(initialTab) { tab = initialTab; vm.refresh() }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(vm, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { vm.refresh() } }
@@ -114,6 +116,8 @@ fun CloudWorkspaceScreen(accountId: String, token: String, learning: LearningVie
                 listOf("home" to "总览", "greenhouse" to "课程", "tasks" to "任务", "notes" to "笔记", "profile" to "账号").forEach { (id, label) -> Tab(selected = tab == id, onClick = { tab = id }, text = { Text(label) }) }
             }
             LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp), state = pageScroll, verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 12.dp)) {
+        if(tab=="greenhouse" || tab=="home") items(creationState?.creations.orEmpty().filter{it.status!="SUCCEEDED"}, key={"creation:"+it.id}) { com.keling.app.planet.PlanetCreationCard(it){planetViewModel?.retryCreation(it)} }
+
                 item { StellarHeading(when (tab) { "greenhouse" -> "星图 · 课程"; "tasks" -> "任务与计时"; "notes" -> "笔记 · 笔记"; "profile" -> "账号资料"; "report" -> "学习报告"; "achievements" -> "学习成就"; else -> "学习总览" }, mascot = when (tab) { "greenhouse" -> 3; "tasks" -> 5; "notes" -> 4; "profile" -> 7; else -> 0 }) }
                 state.error?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
                 state.notice?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.primary) } }

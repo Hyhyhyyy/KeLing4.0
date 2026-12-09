@@ -1,0 +1,14 @@
+{
+  "result": "passed",
+  "checks": [
+    "placeholder before POST response",
+    "no entry link",
+    "leave and return",
+    "reload restores server job",
+    "failed card retry same id",
+    "success refreshes courses",
+    "account isolation"
+  ],
+  "kind": "real React Chromium, synthetic API",
+  "errors": []
+}

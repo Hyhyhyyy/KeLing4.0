@@ -1,3 +1,4 @@
+import {CreatingPlanets} from '../Planets/CreatingPlanets';
 import { studyDurationLabel } from '../../services/learningProgress';
 import { NavigationArrow } from '../../components/NavigationArrow';
 import { ModuleTitle, SectionTitle } from '../../components/ModuleTitle';
@@ -73,7 +74,7 @@ const Greenhouse: React.FC = () => {
   };
 
   return (
-    <div className="greenhouse-page">
+    <div className="greenhouse-page"><CreatingPlanets/>
       {/* 页面标题 */}
       <motion.div
         className="page-header"

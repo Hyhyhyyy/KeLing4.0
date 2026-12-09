@@ -8,7 +8,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import java.util.UUID
 
-data class PlanetUiState(val planets: List<PlanetRecord> = emptyList(), val providers: List<PlanetProvider> = emptyList(), val current: PlanetRecord? = null, val generated: GeneratedPlanet? = null, val busy: Boolean = false, val loading: Boolean = true, val error: String? = null, val notice: String? = null, val feedback: Map<String, PlanetFeedback> = emptyMap(), val catalogError: String? = null, val generationKind: String? = null, val generationProgress: PlanetWorkProgress? = null, val generationFailure: GenerationFailure? = null, val generationWarnings: List<GenerationFailure> = emptyList(),
+data class PlanetUiState(val creations: List<PlanetCreation> = emptyList(), val planets: List<PlanetRecord> = emptyList(), val providers: List<PlanetProvider> = emptyList(), val current: PlanetRecord? = null, val generated: GeneratedPlanet? = null, val busy: Boolean = false, val loading: Boolean = true, val error: String? = null, val notice: String? = null, val feedback: Map<String, PlanetFeedback> = emptyMap(), val catalogError: String? = null, val generationKind: String? = null, val generationProgress: PlanetWorkProgress? = null, val generationFailure: GenerationFailure? = null, val generationWarnings: List<GenerationFailure> = emptyList(),
     val generationAttempt: PlanetGenerationAttempt? = null, val recoveryForm: PlanetRecoveryForm = PlanetRecoveryForm(),
     val reports: List<PlanetGenerationReport> = emptyList(), val reportBusy: Boolean = false, val reportError: String? = null,
     val recordedReport: PlanetGenerationReport? = null, val formRestore: PlanetFormRestore? = null)
@@ -28,7 +28,28 @@ class PlanetViewModel(val token: String, private val api: PlanetApi = PlanetApi(
     private val reportReceipts = mutableMapOf<PlanetGenerationReportInput, String>()
     private var reportJob: Job? = null
     private var restoreRevision = 0L
-    init { refresh() }
+    private val creationRequests=mutableMapOf<String,String>()
+    private var creationRetryId:String?=null
+    private var replacedCreationId:String?=null
+    init { refresh(); viewModelScope.launch { while(isActive){ delay(2500); try { pollCreations() } catch(e:CancellationException){throw e}catch(_:Exception){} } } }
+    private suspend fun pollCreations(){
+        val creations=if(guestWorkspace==null) api.creations() else mutable.value.creations.map { if(it.status=="RUNNING") api.creation(it.id,it.jobToken).copy(jobToken=it.jobToken) else it }
+        val resolved=creations.map { item ->
+            if(item.status=="SUCCEEDED" && item.planet==null && item.draft!=null && item.draftToken!=null && guestWorkspace!=null){
+                item.copy(planet=api.confirm(GeneratedPlanet(item.draft,item.draftToken),"creation-${item.id}"))
+            } else item
+        }
+        update{it.copy(creations=resolved)}
+        if(resolved.any{it.status=="SUCCEEDED" && it.planet?.id !in mutable.value.planets.map{p->p.id}}){val planets=api.list().planets;update{it.copy(planets=planets)}}
+    }
+    fun retryCreation(item:PlanetCreation){
+        replacedCreationId=item.id
+        creationRetryId=if(guestWorkspace==null)item.id else null
+        val input=item.input ?: GeneratePlanetInput(item.subject)
+        update{it.copy(recoveryForm=PlanetRecoveryForm.from(input.recovery))}
+        generate(input.subject,input.level,input.goal,access.state.value.apiKey.isNotBlank() && access.state.value.providerId==input.providerId,input.providerId.orEmpty(),input.model.orEmpty(),input.contextMode,input.questionCount,input.generateArtwork)
+    }
+
     private fun update(block: (PlanetUiState) -> PlanetUiState) { if (!closed) mutable.update(block) }
     private fun action(generationKind: String? = null, block: suspend () -> Unit) {
         if (closed || mutable.value.busy || mutable.value.reportBusy) return
@@ -63,6 +84,7 @@ class PlanetViewModel(val token: String, private val api: PlanetApi = PlanetApi(
         else -> "请求未完成，输入仍保留，请检查网络后重试"
     }
     fun refresh() = action {
+        pollCreations()
         val planets = api.list(); update { before -> before.copy(planets = planets.planets, current = before.current?.let { p -> planets.planets.find { it.id == p.id } }) }
         try { val catalog = api.catalog(); update { it.copy(providers = catalog.providers, catalogError = null) } }
         catch (e: CancellationException) { throw e } catch (_: Exception) { update { it.copy(catalogError = "暂时无法读取模型目录，可配置自己的模型") } }
@@ -86,11 +108,16 @@ class PlanetViewModel(val token: String, private val api: PlanetApi = PlanetApi(
             val failure = generationFailure("NOT_CONFIGURED")
             throw ApiException(400, generationFailureText(failure), failure.code, failure)
         }
-        val result = api.generate(GeneratePlanetInput(attempt.subject, attempt.level, attempt.goal,
+        val creationKey=attempt.toString()+recovery.toString()+creationRetryId.orEmpty()
+        val requestId=creationRequests.getOrPut(creationKey){UUID.randomUUID().toString()}
+        val result = api.create(GeneratePlanetInput(attempt.subject, attempt.level, attempt.goal,
             if (attempt.ownModel) accessState.model else attempt.model.ifBlank { null },
             if (attempt.ownModel) accessState.providerId else attempt.providerId.ifBlank { null },
-            if (attempt.ownModel) AccessCredentials(accessState.providerId, accessState.apiKey, accessState.baseUrl.ifBlank { null }) else null, attempt.contextMode, attempt.questionCount, attempt.generateArtwork, recovery)) { progress(version, it) }
-        draftRequestId = UUID.randomUUID().toString(); update { it.copy(generated = result, current = null, generationWarnings = result.warnings) }
+            if (attempt.ownModel) AccessCredentials(accessState.providerId, accessState.apiKey, accessState.baseUrl.ifBlank { null }) else null, attempt.contextMode, attempt.questionCount, attempt.generateArtwork, recovery), requestId,creationRetryId)
+        creationRequests.remove(creationKey)
+        creationRetryId=null
+        update { it.copy(generated = null, current = null, creations = listOf(result)+it.creations.filterNot{old->old.id==result.id || old.id==replacedCreationId}, notice="星球创建中，可离开页面，后台会继续生成。") }
+        replacedCreationId=null
         }
     }
     fun editRecovery(value: PlanetRecoveryForm) {

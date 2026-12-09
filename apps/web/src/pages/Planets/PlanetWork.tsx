@@ -12,7 +12,7 @@ const labels:Record<PlanetWorkStepId,string>={research:'检索资料',compose:'�
 const stateLabels={pending:'待开始',running:'进行中',completed:'已完成',failed:'未完成',skipped:'已跳过'};
 const stories=['星海很远，先把眼前的问题问清楚。','把问题带上船，也把资料的来处留下。','像连接航路一样，试着找到概念之间的联系。','星芽在舱内陪你，下一站由你决定。'];
 
-const workDetails:Record<PlanetWorkStepId,string>={research:'查找主题相关资料，整理来源与语境。',compose:'组织区域讲义、知识点关系和探索练习。',review:'检查内容结构、引用与疑点；需要时修订后再核对。',visual_prepare:'整理主题的形象线索，准备绘图所需的参考。',artwork:'根据本次主题与形象资料绘制星球。',finalize:'整理本次生成结果，准备预览；确认保存后才加入课程。'};
+const workDetails:Record<PlanetWorkStepId,string>={research:'查找主题相关资料，整理来源与语境。',compose:'组织区域讲义、知识点关系和探索练习。',review:'检查内容结构、引用与疑点；需要时修订后再核对。',visual_prepare:'整理主题的形象线索，准备绘图所需的参考。',artwork:'根据本次主题与形象资料绘制星球。',finalize:'整理并保存生成内容；完成后可从星图进入。'};
 
 export function PlanetWork({kind,progress,detailed=false}:{kind:PlanetWorkKind;progress?:PlanetWorkProgress;detailed?:boolean}) {
   const panel=useRef<HTMLElement>(null);

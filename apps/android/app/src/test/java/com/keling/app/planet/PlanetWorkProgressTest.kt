@@ -123,7 +123,7 @@ class PlanetWorkProgressTest {
         val client = createApiHttpClient(MockEngine) { engine { addHandler { request ->
             val path = request.url.encodedPath
             when {
-                path.endsWith("/generate") -> respond(job("planet", 0, "running").toString(), HttpStatusCode.Accepted, headers)
+                path.endsWith("/creations") && request.method == HttpMethod.Post -> respond("""{"id":"creating","status":"RUNNING","subject":"主题"}""", HttpStatusCode.Accepted, headers)
                 path.endsWith("/catalog") -> respond("{\"providers\":[]}", HttpStatusCode.OK, headers)
                 path.endsWith("/p1") -> respond(json.encodeToString(PlanetEnvelope.serializer(), PlanetEnvelope(record)), HttpStatusCode.OK, headers)
                 else -> respond("{\"planets\":[]}", HttpStatusCode.OK, headers)
@@ -134,10 +134,11 @@ class PlanetWorkProgressTest {
             withTimeout(3000) { vm.state.first { !it.busy } }
             assertNull(vm.state.value.generationKind)
             vm.generate("主题", "入门", "", false, "public", "fixture")
-            withTimeout(3000) { vm.state.first { it.generationProgress != null } }
-            assertTrue(vm.state.value.busy)
+            withTimeout(3000) { vm.state.first { it.creations.isNotEmpty() && !it.busy } }
+            assertEquals("RUNNING",vm.state.value.creations.single().status)
             vm.cancelGeneration()
             assertFalse(vm.state.value.busy); assertNull(vm.state.value.generationProgress); assertNull(vm.state.value.generationKind)
+            assertEquals("creating",vm.state.value.creations.single().id)
             vm.open("p1")
             withTimeout(3000) { vm.state.first { it.current != null && !it.busy } }
             assertNull(vm.state.value.generationKind); assertEquals(record, vm.state.value.current)

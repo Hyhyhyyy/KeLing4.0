@@ -104,9 +104,9 @@ class PlanetRecoveryTest {
         val client = createApiHttpClient(MockEngine) { engine { addHandler { request ->
             val path = request.url.encodedPath
             when {
-                path.endsWith("/generate") -> {
+                path.endsWith("/creations") && request.method == HttpMethod.Post -> {
                     generatedInputs += Json.parseToJsonElement((request.body as TextContent).text).jsonObject
-                    respond("""{"status":"FAILED","code":"RESEARCH_INSUFFICIENT"}""", HttpStatusCode.Accepted, headers)
+                    respond("""{"status":"FAILED","code":"RESEARCH_INSUFFICIENT"}""", HttpStatusCode.UnprocessableEntity, headers)
                 }
                 path.endsWith("/generation-reports") && request.method == HttpMethod.Post -> {
                     posts++; receipts += Json.parseToJsonElement((request.body as TextContent).text).jsonObject["clientRequestId"]!!.jsonPrimitive.content

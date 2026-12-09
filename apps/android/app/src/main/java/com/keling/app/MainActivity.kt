@@ -518,7 +518,7 @@ fun MainAppContent(authViewModel: AuthViewModel, viewModel: AppViewModel, onRetr
                 "greenhouse", "tasks", "notes", "account_profile", "dashboard", "cloud_workspace", "report" -> {
                     assistantAccount?.let { session ->
                         com.keling.app.ui.screens.agent.CloudWorkspaceScreen(session.userId, session.token, learningVm!!,
-                            initialTab = when (currentScreen) { "cloud_workspace" -> "notes"; "account_profile" -> "profile"; "dashboard" -> "home"; else -> currentScreen },
+                            planetViewModel = planetVm, initialTab = when (currentScreen) { "cloud_workspace" -> "notes"; "account_profile" -> "profile"; "dashboard" -> "home"; else -> currentScreen },
                             onNavigate = { target ->
                                 if (target.startsWith("planet:")) {
                                     planetVm?.open(target.substringAfter(':')); viewModel.navigateTo("planet")
