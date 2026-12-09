@@ -99,9 +99,9 @@ android {
         targetSdk = 34
 
         // 版本号，每次更新应用要+1
-        versionCode = 49
+        versionCode = 50
         // 版本名称，用户看到的版本
-        versionName = "4.11.0-generation-rc1"
+        versionName = "4.12.0-planning-rc1"
         buildConfigField("String", "API_BASE_URL", "\"${apiBaseUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
 
         // 启用矢量图支持，这样图标可以缩放不失真

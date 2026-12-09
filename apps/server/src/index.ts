@@ -93,7 +93,7 @@ app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     timestamp: new Date().toISOString(),
-    version: '4.11.0-generation-rc1'
+    version: '4.12.0-planning-rc1'
   });
 });
 

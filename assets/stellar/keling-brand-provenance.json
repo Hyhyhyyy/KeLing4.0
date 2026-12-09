@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-02",
+  "sourceCommit": "a88fd2a",
+  "method": "Restored existing KeLing logo and icon without pixel edits",
+  "outputs": [
+    {
+      "path": "title_logo.webp",
+      "sha256": "03e10c02f888f4ed74b506e7db2121f87cc46eb4c1dbfd4638b0aae23053e59b",
+      "bytes": 234386
+    },
+    {
+      "path": "app_icon.png",
+      "sha256": "4f9b678a8823b982da67cddc3bdaa587df9838c44374cc756d86d3d9f5ae8409",
+      "bytes": 755011
+    }
+  ]
+}

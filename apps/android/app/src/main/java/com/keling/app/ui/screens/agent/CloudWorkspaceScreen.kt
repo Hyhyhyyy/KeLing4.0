@@ -182,6 +182,8 @@ fun CloudWorkspaceScreen(accountId: String, token: String, learning: LearningVie
                         }
                         CourseMasterySummary(learningState.mastery[course.id], learningState.masteryErrors[course.id]) { learning.refreshMastery(course.id) }
                         Text("进入对应知识星球记录学习时长")
+                        OutlinedButton(onClick = { onNavigate("cloud_plan:${course.id}") }) { Text("星芽帮我安排学习") }
+                        TextButton(onClick = { onNavigate("cloud_review:${course.id}") }) { Text("根据学习记录复盘") }
                         if (learningPlanet != null) OutlinedButton(onClick = { onNavigate("planet:${learningPlanet.id}") }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("查看学习星球") }
                         else if (course.code != "AI_PLANET") OutlinedButton(onClick = { planetCourseId = course.id; planetDraft = course.planetStyleIndex; planetPickerOpen = true }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("更换星球形象") }
                         OutlinedButton(onClick = { onNavigate("cloud_graph:${course.id}") }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("知识图谱") }

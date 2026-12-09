@@ -1,12 +1,12 @@
 # 游戏美术资源
 
-2026-12-02：应用恢复课灵。当前 `title_logo.webp` 与 `app_icon.png` 已逐字节恢复提交 `a88fd2a` 中的课灵原图，manifest 同步恢复对应摘要；古籍版 Logo／图标原稿及创作记录保留。下文按创作日期记录历史命名，当前界面伙伴显示为星芽。古籍版完整资料见 [单文件归档](../../docs/archive/古籍版完整归档-2026-12-02.md)。
+2026-12-02：应用恢复课灵。当前 `title_logo.webp` 与 `app_icon.png` 已逐字节恢复提交 `a88fd2a` 中的课灵原图，manifest 同步恢复对应摘要；古籍版 Logo／图标原稿及创作记录保留。下文按创作日期记录历史命名，当前界面伙伴显示为星芽。古籍版完整资料见 旧版资料（已移出当前源码树）。
 
 此目录是 Web 与 Android 共用运行素材的唯一版本控制来源：73 张 WebP，以及供浏览器和 Android 启动图标使用的 `app_icon.png`。`manifest.json` 集中记录当前文件、原始 PNG 来源摘要及既有编码记录；提示词与创作来源保留在本目录。
 
-2026-12-01 新增球状翾 `xuan_orb.webp`、陨石 `runner_meteor.webp`、尖刺 `runner_spikes.webp`，用于随行入口和两端跑酷。透明原稿与无损运行图均保留，完整提示词见 [跑酷美术创作记录](arcade-art-provenance.json)。首次引导复用已绘制的 `navigation_arrow.webp`。
+2026-12-01 新增球状星芽 `xuan_orb.webp`、陨石 `runner_meteor.webp`、尖刺 `runner_spikes.webp`，用于随行入口和两端跑酷。透明原稿与无损运行图均保留，完整提示词见 [跑酷美术创作记录](arcade-art-provenance.json)。首次引导复用已绘制的 `navigation_arrow.webp`。
 
-星槎独立图标 `xingcha_icon.webp` 取木筏渡天河的意象，供两端星槎导航与标题共用；原图集其余格保留。原稿为 `sources/xingcha_icon.png`，完整提示词、引用素材和编码校验见 [创作记录](xingcha-icon-provenance.json)。
+星舰独立图标 `xingcha_icon.webp` 取木筏渡天河的意象，供两端星舰导航与标题共用；原图集其余格保留。原稿为 `sources/xingcha_icon.png`，完整提示词、引用素材和编码校验见 [创作记录](xingcha-icon-provenance.json)。
 
 - `npm run assets:sync`：从本目录复制 Web 的 `apps/web/public/stellar`，该副本不提交；网页开发和构建会自动执行。同步操作不重建清单。
 - Android 由 Gradle 从本目录生成打包资源及启动图标，无需维护另一套 `optimizedAssets`，普通构建不依赖 Python。
@@ -52,8 +52,3 @@ python scripts/prepare-stellar-art.py ../keling-stellar-originals/assets/stellar
 ## 2026-11-27 个人空间与故事座舱
 
 journey_avatars、journey_frames、journey_titles、journey_furniture 各为 5×2 透明图集，分别包含 10 项。桌面故事直接复用当前演示稿座舱背景，手机使用独立纵向适配。原稿位于 sources，完整提示词与摘要见 [创作记录](journey-art-provenance.json)。全部六幅运行 WebP 与原稿 RGBA 像素逐一一致。共享成就与格位定义在 packages/shared/src/journey-catalog.json，奖励依据实际记录解锁，100h 对应累计记录 6000 分钟。
-
-
-## 2026-11-30 瀛寰品牌素材
-
-用户确认的横版字标替换 `title_logo.webp`；由同一标识适配的方形星槎徽标替换 `app_icon.png`。保留原机械鸟、嫩芽、场景与全部图集。新原稿分别为 `sources/yinghuan_title_logo.png`（1900×828）与 `sources/yinghuan_app_icon.png`（1254×1254），由内置 image_gen 生成。运行标题采用无损 WebP，图标保留 PNG；两者均检查 RGBA 像素与原稿完全一致。提示词、旧清单摘要与来源见 [瀛寰创作记录](yinghuan-brand-provenance.json)。Web 自动同步，Android Gradle 生成打包副本；不维护第二套源图。

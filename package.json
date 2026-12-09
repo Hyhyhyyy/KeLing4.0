@@ -1,6 +1,6 @@
 {
   "name": "keling-monorepo",
-  "version": "4.11.0-generation-rc1",
+  "version": "4.12.0-planning-rc1",
   "private": true,
   "description": "课灵 - 与星芽同行的多端探索应用",
   "workspaces": [

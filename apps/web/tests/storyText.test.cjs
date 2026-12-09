@@ -11,13 +11,13 @@ vm.runInNewContext(built.outputFiles[0].text, context);
 const { StoryText } = context.module.exports;
 const render = (text, highlights) => renderToStaticMarkup(React.createElement(StoryText, { text, highlights }));
 test('overlapping phrases prefer longest at same position and preserve repeated text', () => {
-  assert.equal(render('星槎载着星槎远行', ['星', '星槎', '星槎', '']), '<strong class="story-emphasis">星槎</strong>载着<strong class="story-emphasis">星槎</strong>远行');
+  assert.equal(render('星芽载着星芽远行', ['星', '星芽', '星芽', '']), '<strong class="story-emphasis">星芽</strong>载着<strong class="story-emphasis">星芽</strong>远行');
 });
 test('source HTML is escaped and regexp characters are literal', () => {
   assert.equal(render('<script>x</script> a+b', ['a+b']), '&lt;script&gt;x&lt;/script&gt; <strong class="story-emphasis">a+b</strong>');
 });
 test('typing partial phrases and unmatched text preserve every character', () => {
-  assert.equal(render('登上星', ['星槎']), '登上星');
-  assert.equal(render('', ['星槎']), '');
-  assert.equal(render('瀛寰', []), '瀛寰');
+  assert.equal(render('登上星', ['星芽']), '登上星');
+  assert.equal(render('', ['星芽']), '');
+  assert.equal(render('课灵', []), '课灵');
 });

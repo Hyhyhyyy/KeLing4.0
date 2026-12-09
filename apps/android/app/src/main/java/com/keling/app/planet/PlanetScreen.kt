@@ -139,6 +139,10 @@ private enum class PlanetPhase(val label: String, val mascot: Int) { LEARN("学�
 
                             OutlinedButton(onClick = { vm.schedule(region) }, enabled = !state.busy) { Text("安排下一次探索") }
                             TextButton(onClick = { onNavigate("tasks") }) { Text("查看学习任务") }
+                            planet.courseId?.let { courseId ->
+                                OutlinedButton(onClick = { onNavigate("cloud_plan:$courseId") }) { Text("星芽帮我安排学习") }
+                                TextButton(onClick = { onNavigate("cloud_review:$courseId") }) { Text("复盘本星球学习") }
+                            }
                         } } }
                         item { StellarActionButton("换我教星芽", { phase = PlanetPhase.TEACH }, Modifier.fillMaxWidth(), !state.busy) }
                         } else {

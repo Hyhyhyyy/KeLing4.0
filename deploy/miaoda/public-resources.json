@@ -146,26 +146,74 @@
     {
       "route": "/stellar/title_logo.webp",
       "storageBucket": "bucket_aadk4xawzf4xg",
-      "storagePath": "/1883290622934040.webp",
-      "sha256": "2413f85cfb4a8f66c5045a84ef61a36cd4042930079badb025e751e4f8667a35",
-      "bytes": 827872,
+      "storagePath": "/1883426855133227.webp",
+      "sha256": "03e10c02f888f4ed74b506e7db2121f87cc46eb4c1dbfd4638b0aae23053e59b",
+      "bytes": 234386,
       "sourcePath": "assets/stellar/title_logo.webp",
-      "provenancePath": "assets/stellar/yinghuan-brand-provenance.json",
+      "provenancePath": "assets/stellar/keling-brand-provenance.json",
       "contentType": "image/webp",
       "delivery": "signed-redirect",
-      "provenanceSha256": "c29780ab5037390af63ac35e5595c27bf52080606fe88fbf2d03c54b76f41975"
+      "provenanceSha256": "f959f2b09afca8c67b21ad74b03cf46e30bc8cd65dcb0ce5bf82f54bc533f1c5"
     },
     {
       "route": "/stellar/app_icon.png",
       "storageBucket": "bucket_aadk4xawzf4xg",
-      "storagePath": "/1883290619426888.png",
-      "sha256": "f73cce2e9f251190deab31e6dfc74637426114e9119d1cbf98e1310961ceaa82",
-      "bytes": 994515,
+      "storagePath": "/1883426849449034.png",
+      "sha256": "4f9b678a8823b982da67cddc3bdaa587df9838c44374cc756d86d3d9f5ae8409",
+      "bytes": 755011,
       "sourcePath": "assets/stellar/app_icon.png",
-      "provenancePath": "assets/stellar/yinghuan-brand-provenance.json",
+      "provenancePath": "assets/stellar/keling-brand-provenance.json",
       "contentType": "image/png",
       "delivery": "signed-redirect",
-      "provenanceSha256": "c29780ab5037390af63ac35e5595c27bf52080606fe88fbf2d03c54b76f41975"
+      "provenanceSha256": "f959f2b09afca8c67b21ad74b03cf46e30bc8cd65dcb0ce5bf82f54bc533f1c5"
+    },
+    {
+      "route": "/stellar/xingcha_icon.webp",
+      "storageBucket": "bucket_aadk4xawzf4xg",
+      "storagePath": "/1883297758887968.webp",
+      "sha256": "d9b2f2037b31d8af55ba8de629e300ff33f81ecdd3ef14fc70008ec60f150a48",
+      "bytes": 659790,
+      "sourcePath": "assets/stellar/xingcha_icon.webp",
+      "provenancePath": "assets/stellar/xingcha-icon-provenance.json",
+      "contentType": "image/webp",
+      "delivery": "signed-redirect",
+      "provenanceSha256": "c8310d767e9b0be05cef260fbd9ad346a3ddd214aa6e6012c29bd1a6290c5700"
+    },
+    {
+      "route": "/stellar/xuan_orb.webp",
+      "storageBucket": "bucket_aadk4xawzf4xg",
+      "storagePath": "/1883300757148695.webp",
+      "sha256": "11013dfa2f82e6b079b6d0b45049cc0acad06be47fb0bf90624c7c1f07bf4d26",
+      "bytes": 733048,
+      "sourcePath": "assets/stellar/xuan_orb.webp",
+      "provenancePath": "assets/stellar/arcade-art-provenance.json",
+      "contentType": "image/webp",
+      "delivery": "signed-redirect",
+      "provenanceSha256": "9e170f497e24f6ac995c6f89b805bb9f86da0a7e7068c3bb9a29ce7b45142187"
+    },
+    {
+      "route": "/stellar/runner_meteor.webp",
+      "storageBucket": "bucket_aadk4xawzf4xg",
+      "storagePath": "/1883300767615011.webp",
+      "sha256": "66be338a219ec4f95886e468e9b611d36f8cea021bb41da7a63cff089377df69",
+      "bytes": 680796,
+      "sourcePath": "assets/stellar/runner_meteor.webp",
+      "provenancePath": "assets/stellar/arcade-art-provenance.json",
+      "contentType": "image/webp",
+      "delivery": "signed-redirect",
+      "provenanceSha256": "9e170f497e24f6ac995c6f89b805bb9f86da0a7e7068c3bb9a29ce7b45142187"
+    },
+    {
+      "route": "/stellar/runner_spikes.webp",
+      "storageBucket": "bucket_aadk4xawzf4xg",
+      "storagePath": "/1883300767616003.webp",
+      "sha256": "7da527884332cb232dc6530ec45af5052b8a3c19512d150137cb632fb963b8b2",
+      "bytes": 585122,
+      "sourcePath": "assets/stellar/runner_spikes.webp",
+      "provenancePath": "assets/stellar/arcade-art-provenance.json",
+      "contentType": "image/webp",
+      "delivery": "signed-redirect",
+      "provenanceSha256": "9e170f497e24f6ac995c6f89b805bb9f86da0a7e7068c3bb9a29ce7b45142187"
     }
   ]
 }

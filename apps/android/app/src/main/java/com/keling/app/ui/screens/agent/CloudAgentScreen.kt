@@ -37,10 +37,10 @@ private fun statusLabel(status: String) = when (status) {
 }
 
 @Composable
-fun CloudAgentScreen(accountId: String, token: String, onBack: () -> Unit) {
+fun CloudAgentScreen(accountId: String, token: String, initialCourseId: String = "", initialReview: Boolean = false, onStudy: (String) -> Unit = {}, onBack: () -> Unit) {
     val guest = com.keling.app.network.GuestWorkspaces.find(token)
     var showKeyPanel by remember { mutableStateOf(false) }
-    val model: AgentViewModel = viewModel(key = "cloud-agent-$accountId-${token.hashCode()}", factory = remember(token) {
+    val model: AgentViewModel = viewModel(key = "cloud-agent-$accountId-${token.hashCode()}-$initialCourseId", factory = remember(token) {
         object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T = AgentViewModel(token) as T
@@ -57,7 +57,9 @@ fun CloudAgentScreen(accountId: String, token: String, onBack: () -> Unit) {
     var goal by rememberSaveable { mutableStateOf("") }
     var date by rememberSaveable { mutableStateOf(LocalDate.now(ZoneId.of("Asia/Shanghai")).plusDays(7).toString()) }
     var minutes by rememberSaveable { mutableStateOf("60") }
-    var review by rememberSaveable { mutableStateOf(false) }
+    var review by rememberSaveable(initialCourseId, initialReview) { mutableStateOf(initialReview) }
+    var appliedCourse by remember(initialCourseId) { mutableStateOf(false) }
+    LaunchedEffect(initialCourseId, state.busy, state.courses) { if (!appliedCourse && !state.busy && state.courses.any { it.id == initialCourseId }) { appliedCourse = true; model.selectCourse(initialCourseId) } }
     var courseMenu by remember { mutableStateOf(false) }
     var showMaterials by rememberSaveable { mutableStateOf(false) }
     var courseName by rememberSaveable { mutableStateOf("") }
@@ -74,9 +76,10 @@ fun CloudAgentScreen(accountId: String, token: String, onBack: () -> Unit) {
         if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             item {
-                StellarHeading("智学工作台", mascot = 2)
+                StellarHeading("星芽学习计划", mascot = 2)
+                Text("依据课程资料安排任务，结合学习记录复盘，再回到星球查漏补缺。")
                 StellarSceneCard("scene_planning", "学习规划", "")
-                Text(state.status?.let { if (it.configured) "${it.provider} 已配置" else "规划服务未配置" } ?: "正在连接服务…", style = MaterialTheme.typography.labelLarge)
+                Text(state.status?.let { if (it.configured) "规划服务 · ${it.provider}" else "规划服务未配置" } ?: "正在连接服务…", style = MaterialTheme.typography.labelLarge)
             }
             if (guest != null) item { OutlinedButton(onClick = { showKeyPanel = true }, modifier = Modifier.fillMaxWidth()) { Text("配置模型") } }
             state.error?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
@@ -147,7 +150,7 @@ fun CloudAgentScreen(accountId: String, token: String, onBack: () -> Unit) {
                     run.events.forEach { event -> Text("• ${event.name} · ${event.status}", style = MaterialTheme.typography.bodySmall) }
                 }
             }
-            item { HorizontalDivider(); StellarSectionTitle("学习任务", motif = 2) }
+            item { HorizontalDivider(); StellarSectionTitle("学习任务", motif = 2); if (state.courseId.isNotBlank()) TextButton(onClick = { onStudy(state.courseId) }) { Text("回到课程学习") } }
             val visibleTasks = state.tasks.filter { state.courseId.isBlank() || it.courseId == state.courseId }
             if (visibleTasks.isEmpty()) item { Text("暂无任务") }
             items(visibleTasks, key = { "task-${it.id}" }) { task ->

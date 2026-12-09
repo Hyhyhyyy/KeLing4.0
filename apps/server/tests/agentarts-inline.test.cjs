@@ -33,6 +33,13 @@ test('inline retrieves scoped real records, sends review status and confirms onl
     const note = await db.note.create({ data: { userId: owner, title: '独特的遍历笔记', content: 'INLINE_NOTE_MARKER', sourceType: 'USER_CREATED', relatedNodeIds: JSON.stringify([node.id]) } });
     await db.note.create({ data: { userId: stranger, title: course.name, content: 'STRANGER_NOTE_SECRET', sourceType: 'USER_CREATED' } });
     await db.task.create({ data: { userId: owner, courseId: other.id, title: 'OTHER_TASK_SECRET', description: 'Other course fixture', type: 'EXERCISE' } });
+    const {attachPlanet}=require('./planetFixture.cjs');
+    const {appendNotebook}=require('../src/learning/planetNotebook');
+    const planet=await attachPlanet(db,owner,course), otherPlanet=await attachPlanet(db,owner,other);
+    await require('../src/learning/planets').submitPlanetAnswer(db,owner,planet.id,{questionId:'q1',selectedIndex:1,clientRequestId:randomUUID()});
+    await appendNotebook(db,owner,planet.id,{id:'planning-dialogue',title:'复习疑问',content:'SCOPED_DIALOGUE'});
+    await appendNotebook(db,owner,otherPlanet.id,{id:'other-dialogue',title:'其他',content:'OTHER_NOTE_SECRET'});
+    for(const [courseId,elapsedMs] of [[course.id,120000],[other.id,900000]])await db.studyRecord.create({data:{userId:owner,courseId,type:'TIMED_LEARNING',durationMinutes:elapsedMs/60000,notes:JSON.stringify({schema:1,timerId:courseId,day:today(),startedAt:new Date(Date.parse(today()+'T00:00:00Z')-elapsedMs).toISOString(),endedAt:today()+'T00:00:00.000Z',elapsedMs})}});
     outputSource = 'note:' + note.id;
     global.fetch = async (url, options) => {
       requests++;
@@ -49,11 +56,19 @@ test('inline retrieves scoped real records, sends review status and confirms onl
       assert.ok(context.sources.some(s => s.id === 'note:' + note.id && s.text === 'INLINE_NOTE_MARKER'));
       assert.ok(context.sources.some(s => s.id === 'kg:' + node.id));
       assert.ok(!inputs.context.includes('SECRET'));
+      assert.equal(context.learning.courseId,course.id);
+      assert.equal(context.learning.study.elapsedMinutes,2);
+      assert.ok(context.learning.notebook.some(e=>e.kind==='mistake'&&e.content.includes('我的答案')));
+      assert.ok(context.learning.notebook.some(e=>e.content==='SCOPED_DIALOGUE'));
+      assert.ok(context.learning.mastery.nodes.every(n=>n.id===node.id));
+      assert.ok(!context.sources.some(s=>s.text==='SCOPED_DIALOGUE'));
       if (inputs.mode === 'review') assert.ok(context.tasks.some(t => t.title === '遍历练习' && t.status === 'COMPLETED' && t.actualMinutes === 25));
       else assert.deepEqual(context.tasks, []);
       const plan = { summary: '模拟响应用于验证接入，不是模型效果证据', tasks: [{ title: '遍历练习', description: '使用已检索笔记', date: inputs.startDate, minutes: 30, sourceIds: [outputSource] }] };
       return new Response('data: ' + JSON.stringify({ event: 'summary_response', content: JSON.stringify(plan) }) + '\n\ndata: {"event":"end"}\n\n');
     };
+    const debugLearning=await require('../src/agentarts/learningContext').planningLearningContext(db,owner,course.id);
+    assert.equal(debugLearning.study.elapsedMinutes,2);
     const svc = new AgentService(db);
     const input = { courseId: course.id, goal: '复习二叉树', examDate: today(), dailyMinutes: 30, mode: 'plan' };
     const plan = await svc.run(owner, input);

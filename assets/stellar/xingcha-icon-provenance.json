@@ -20,6 +20,6 @@
       "sha256": "cb7465ec80df7de393563fe1dc7933fd2867acda31cd8152eb609493b327fd78"
     }
   ],
-  "prompt": "Use case: logo-brand. Asset type: a single production transparent pixel-art UI icon for the 星槎 (star raft) module of the Chinese cyber-classical space app 瀛寰. The attached image is ONLY a style and palette reference, not an edit target: match its friendly chunky pixel-art dark navy outlines, warm ivory, mint/teal, small golden highlights. Draw ONE unmistakable ancient Chinese wooden raft traveling upon a short crescent ribbon of the Milky Way: a compact vessel formed from 3–4 warm wood logs bound together, an elegantly upturned branch at the prow, a very small jade-green curved sail, one golden four-point star above, subtle cyan glowing circuitry in the wooden raft and a tiny cyan energy wake. Ancient floating timber 槎 meets a gentle futuristic space vessel; NOT a modern rocket, compass, planet icon, cruise ship or pirate boat. No mascot or face. Composition centered, readable silhouette filling about 82% of a square canvas, three-quarter view, simplified enough for 40–72 pixel display, crisp deliberately stepped pixel edges, restrained detail, no typography, no Chinese text, no badge or border, no large halo, no scene background, no shadows outside the icon, no grid, no variants. Genuine transparent alpha background; preserve open space between details. Deliver one finished square icon.\n",
-  "usage": "Star-raft module icon in Web and Android navigation/headings; other atlas cells unchanged."
+  "usage": "Legacy asset retained for existing resource routes; current KeLing navigation uses its original title atlas.",
+  "promptSourceCommit": "bb17c9c"
 }

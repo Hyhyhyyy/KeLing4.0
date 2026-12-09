@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { SelectFrame } from '../../components/NavigationArrow';
 import { ModuleTitle, SectionTitle, TitleMascot } from '../../components/ModuleTitle';
 import { StellarSceneBanner } from '../../components/StellarScene';
@@ -232,6 +233,7 @@ const Tasks: React.FC = () => {
 
                     {/* 操作按钮 */}
                     <div className="task-actions">
+                      {course&&<><Link className="action-btn" to={`/greenhouse/${encodeURIComponent(course.id)}`}>回到课程学习</Link><Link className="action-btn" to={`/agent?courseId=${encodeURIComponent(course.id)}&mode=review`}>复盘</Link></>}
                       <AskAssistantButton source={{ kind: 'task', id: task.id }} prompt="请根据这项任务，帮我拆解可以执行的学习步骤，解释可能的难点，并给出开始第一步的方法。" disabled={busy||timer.busy} label={`带着任务“${task.title}”问星芽`}>问星芽</AskAssistantButton>
                       {(task.status === 'PENDING' || (task.status === 'IN_PROGRESS' && (activeTimer !== task.id || !running))) && (
                         <button

@@ -1,4 +1,0 @@
-
-    versionCode=45 minSdk=26 targetSdk=34
-    versionName=4.8.0-arcade-rc1
-

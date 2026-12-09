@@ -492,6 +492,16 @@ fun MainAppContent(authViewModel: AuthViewModel, viewModel: AppViewModel, onRetr
                 assistantAccount?.let { session -> com.keling.app.expedition.LearningMaterialsScreen(session.token, currentScreen.substringAfter(':'), onNotebook = { viewModel.navigateTo("notes") }) {
                     viewModel.navigateTo(if (currentScreen.startsWith("planet_materials:")) "planet" else "greenhouse")
                 } }
+            } else if (currentScreen.startsWith("cloud_plan:") || currentScreen.startsWith("cloud_review:")) {
+                assistantAccount?.let { session ->
+                    com.keling.app.ui.screens.agent.CloudAgentScreen(session.userId, session.token,
+                        initialCourseId = currentScreen.substringAfter(':'), initialReview = currentScreen.startsWith("cloud_review:"),
+                        onStudy = { courseId ->
+                            val planet = planetVm?.state?.value?.planets?.find { it.courseId == courseId }
+                            if (planet != null) { planetVm?.open(planet.id); viewModel.navigateTo("planet") }
+                            else viewModel.navigateTo("cloud_graph:$courseId")
+                        }, onBack = { viewModel.navigateTo("greenhouse") })
+                }
             } else when (currentScreen) {
                 "home", "star_map", "planet" -> {
                     planetVm?.let { model -> com.keling.app.planet.PlanetScreen(model, guest != null, learningVm!!) { target ->
@@ -553,7 +563,7 @@ fun MainAppContent(authViewModel: AuthViewModel, viewModel: AppViewModel, onRetr
                 }
                 "cloud_agent" -> {
                     assistantAccount?.let { session ->
-                        com.keling.app.ui.screens.agent.CloudAgentScreen(session.userId, session.token) {
+                        com.keling.app.ui.screens.agent.CloudAgentScreen(session.userId, session.token, onStudy = { courseId -> viewModel.navigateTo("cloud_graph:$courseId") }) {
                             viewModel.navigateTo("ai")
                         }
                     }
