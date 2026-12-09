@@ -38,6 +38,6 @@ export default function Explore() {
       <section className="explore-companion"><StellarScene scene="companion"/><div><SectionTitle kind="home">星芽，你的 AI 学习伙伴</SectionTitle><Link to="/explore/art">查看图鉴 <NavigationArrow direction="right"/></Link></div></section>
       <section className="explore-devices"><div><SectionTitle kind="home">同一片星空，适合不同的屏幕</SectionTitle></div><article><StellarScene scene="webWorkspace" decorative/><h3>网页 · 展开思路</h3><p>整理资料与笔记</p></article><article><StellarScene scene="mobileRover" decorative/><h3>手机端 · 随身专注</h3><p>随时记录与专注</p></article></section>
     </main>
-    <footer className="explore-footer"><span>课灵 · 让知识在你的星球上生长</span><a href={ANDROID_DOWNLOAD_URL}>下载 Android 版 <NavigationArrow direction="right"/></a><Link to="/explore/art">视觉图鉴 <NavigationArrow direction="right"/></Link></footer>
+    <footer className="explore-footer"><span>课灵 · 让知识在你的星球上生长</span><span>Android 4.10 暂未提供在线下载，已安装新版请勿降级。</span><a href={ANDROID_DOWNLOAD_URL}>下载旧版 Android 4.9 <NavigationArrow direction="right"/></a><Link to="/explore/art">视觉图鉴 <NavigationArrow direction="right"/></Link></footer>
   </div>;
 }
