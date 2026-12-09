@@ -1,0 +1,268 @@
+{
+  "appId": "app_17h4dw5jwdg",
+  "date": "2026-12-09",
+  "status": "cloud-deletion-complete-local-backups-retained",
+  "quotaBytes": 536870912,
+  "beforeBytes": 2658212912,
+  "reclaimBytes": 2545516561,
+  "expectedRemainingBytes": 112696351,
+  "keepApk": "/1883429379606571.apk",
+  "backupRoot": "C:/Users/lenovo/Documents/ChatGPT/课灵/archives/miaoda-apk-20261209",
+  "candidates": [
+    {
+      "file_name": "keling-4.9.0-keling-rc1.apk",
+      "path": "/1883427190161434.apk",
+      "size_bytes": 89206619
+    },
+    {
+      "file_name": "yinghuan-4.8.1-learning-story-rc1.apk",
+      "path": "/1883335218276395.apk",
+      "size_bytes": 89392854
+    },
+    {
+      "file_name": "yinghuan-4.8.0-arcade-rc1.apk",
+      "path": "/1883301647305764.apk",
+      "size_bytes": 89604029
+    },
+    {
+      "file_name": "yinghuan-4.7.2-story-rc1.apk",
+      "path": "/1883297997033544.apk",
+      "size_bytes": 88581469
+    },
+    {
+      "file_name": "yinghuan-4.7.2-story-rc1.apk",
+      "path": "/1883297390762160.apk",
+      "size_bytes": 87394323
+    },
+    {
+      "file_name": "yinghuan-4.7.1-story-rc1.apk",
+      "path": "/1883295521592408.apk",
+      "size_bytes": 87012814
+    },
+    {
+      "file_name": "yinghuan-4.7.1-story-rc1.apk",
+      "path": "/1883294788808776.apk",
+      "size_bytes": 86690133
+    },
+    {
+      "file_name": "yinghuan-4.7.0-rc1.apk",
+      "path": "/1883291825474567.apk",
+      "size_bytes": 87363514
+    },
+    {
+      "file_name": "yinghuan-4.7.0-rc1.apk",
+      "path": "/1883291098027159.apk",
+      "size_bytes": 86658235
+    },
+    {
+      "file_name": "keling-4.6.3-visual-rc1.apk",
+      "path": "/1883250358253587.apk",
+      "size_bytes": 85589731
+    },
+    {
+      "file_name": "keling-4.6.2-recovery-rc1.apk",
+      "path": "/1883245547398288.apk",
+      "size_bytes": 86289814
+    },
+    {
+      "file_name": "keling-4.6.1-media-rc2.apk",
+      "path": "/1883216548666403.apk",
+      "size_bytes": 85536483
+    },
+    {
+      "file_name": "keling-4.6.0-media-rc1.apk",
+      "path": "/1883214076879936.apk",
+      "size_bytes": 85536483
+    },
+    {
+      "file_name": "keling-4.5.1-learning-rc2.apk",
+      "path": "/1883206678566003.apk",
+      "size_bytes": 86064545
+    },
+    {
+      "file_name": "keling-4.5.1-learning-rc2.apk",
+      "path": "/1883205330478167.apk",
+      "size_bytes": 85429991
+    },
+    {
+      "file_name": "keling-4.5.0-learning-rc1.apk",
+      "path": "/1883202994464808.apk",
+      "size_bytes": 86325027
+    },
+    {
+      "file_name": "keling-4.4.0-teachback-rc1.apk",
+      "path": "/1883169949397031.apk",
+      "size_bytes": 86081299
+    },
+    {
+      "file_name": "keling-4.4.0-teachback-rc1.apk",
+      "path": "/1883166835302569.apk",
+      "size_bytes": 85457910
+    },
+    {
+      "file_name": "keling-4.3.2-progress-rc1.apk",
+      "path": "/1883111334116376.apk",
+      "size_bytes": 85236835
+    },
+    {
+      "file_name": "keling-4.3.1-research-rc2.apk",
+      "path": "/1883094348066903.apk",
+      "size_bytes": 85758314
+    },
+    {
+      "file_name": "keling-4.3.1-research-rc2.apk",
+      "path": "/1883091415819399.apk",
+      "size_bytes": 85717175
+    },
+    {
+      "file_name": "keling-4.3.0-research-rc1.apk",
+      "path": "/1883082580628636.apk",
+      "size_bytes": 85166975
+    },
+    {
+      "file_name": "keling-4.2.0-journey-rc1.apk",
+      "path": "/1883007034146820.apk",
+      "size_bytes": 85638827
+    },
+    {
+      "file_name": "KeLing-ICT-4.1.2-ai-rc3-debug.apk",
+      "path": "/1882982391923819.apk",
+      "size_bytes": 77490365
+    },
+    {
+      "file_name": "KeLing-ICT-4.1.1-graph-rc2-debug.apk",
+      "path": "/1882980283768928.apk",
+      "size_bytes": 78331402
+    },
+    {
+      "file_name": "KeLing-ICT-4.1.0-planet-rc1-debug.apk",
+      "path": "/1882973904512106.apk",
+      "size_bytes": 77653430
+    },
+    {
+      "file_name": "KeLing-ICT-4.1.0-planet-rc1-debug.apk",
+      "path": "/1882973247931641.apk",
+      "size_bytes": 77183846
+    },
+    {
+      "file_name": "KeLing-ICT-4.0.6-defense-rc7-debug.apk",
+      "path": "/1882921847399499.apk",
+      "size_bytes": 75419281
+    },
+    {
+      "file_name": "KeLing-ICT-4.0.5-defense-rc6-debug.apk",
+      "path": "/1882912753614059.apk",
+      "size_bytes": 75027748
+    },
+    {
+      "file_name": "KeLing-ICT-4.0.4-direct-cloud-debug.apk",
+      "path": "/1880566431897687.apk",
+      "size_bytes": 92677090
+    }
+  ],
+  "keep": [
+    {
+      "file_name": "keling-4.9.0-keling-rc1.apk",
+      "path": "/1883429379606571.apk",
+      "size_bytes": 89206619
+    },
+    {
+      "file_name": "app_icon.png",
+      "path": "/1883426849449034.png",
+      "size_bytes": 755011
+    },
+    {
+      "file_name": "title_logo.webp",
+      "path": "/1883426855133227.webp",
+      "size_bytes": 234386
+    },
+    {
+      "file_name": "runner_spikes.webp",
+      "path": "/1883300767616003.webp",
+      "size_bytes": 585122
+    },
+    {
+      "file_name": "runner_meteor.webp",
+      "path": "/1883300767615011.webp",
+      "size_bytes": 680796
+    },
+    {
+      "file_name": "xuan_orb.webp",
+      "path": "/1883300757148695.webp",
+      "size_bytes": 733048
+    },
+    {
+      "file_name": "xingcha_icon.webp",
+      "path": "/1883297758887968.webp",
+      "size_bytes": 659790
+    },
+    {
+      "file_name": "app_icon.png",
+      "path": "/1883290619426888.png",
+      "size_bytes": 994515
+    },
+    {
+      "file_name": "title_logo.webp",
+      "path": "/1883290622934040.webp",
+      "size_bytes": 827872
+    },
+    {
+      "file_name": "story_cockpit_mobile.webp",
+      "path": "/1883007023178804.webp",
+      "size_bytes": 981362
+    },
+    {
+      "file_name": "story_cockpit.webp",
+      "path": "/1883007023176708.webp",
+      "size_bytes": 1060676
+    },
+    {
+      "file_name": "journey_furniture.webp",
+      "path": "/1883007013951496.webp",
+      "size_bytes": 1548228
+    },
+    {
+      "file_name": "journey_titles.webp",
+      "path": "/1883006990377047.webp",
+      "size_bytes": 1048684
+    },
+    {
+      "file_name": "journey_frames.webp",
+      "path": "/1883006937943079.webp",
+      "size_bytes": 1340832
+    },
+    {
+      "file_name": "journey_avatars.webp",
+      "path": "/1883006906073152.webp",
+      "size_bytes": 1496312
+    },
+    {
+      "file_name": "subject_planets.webp",
+      "path": "/1882973251214384.webp",
+      "size_bytes": 1998758
+    },
+    {
+      "file_name": "guide_scroll.webp",
+      "path": "/1882902547070985.webp",
+      "size_bytes": 1021720
+    },
+    {
+      "file_name": "STZHONGS.woff2",
+      "path": "/1882832924311610.woff2",
+      "size_bytes": 6054636
+    },
+    {
+      "file_name": "navigation_arrow.webp",
+      "path": "/1882832922057850.webp",
+      "size_bytes": 330320
+    },
+    {
+      "file_name": "title_mascots.webp",
+      "path": "/1882830203673659.webp",
+      "size_bytes": 1137664
+    }
+  ],
+  "actualRemainingBytes": 112696351,
+  "remainingFiles": 20,
+  "writeStatus": "Blocked after one retry; platform says resumes next day"
+}
