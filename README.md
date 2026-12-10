@@ -1,10 +1,14 @@
 # 课灵 · KeLing
 
-课灵把主题星球、知识图谱、练习、教星芽、智能笔记与学习计划连接成同一个学习过程。华为 AgentArts 是学习规划与复盘的后台能力，继续使用课灵的账号、课程、学习记录和任务。
+**课灵：以华为 AgentArts 工作流连接学习规划与复盘的多端 AI 学习应用。** AgentArts依据课程资料与学习记录生成计划，确认后进入课灵任务，再返回知识星球完成学习、练习与教星芽。知识图谱、智能笔记和学习计时为这个过程提供上下文。
 
 [打开课灵](https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg) · [使用指南](https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/guide) · [Android 下载](https://ucn5aajxnx7f.feishuapp.com/app/app_17h4dw5jwdg/download/android)
 
 当前线上为 **4.12.0-planning-rc1**，AgentArts 已启用并完成真实课程资料调用；本轮学习流程整合的实现与发布状态见[集成记录](docs/validation/planning-integration-2026-12-09.md)。Android 4.12/code50 已本地构建，平台在线下载仍为4.9/code47，不能将本地包称为已上线。
+
+## 华为能力与参赛展示
+
+优先展示 AgentArts 的真实规划、课程依据、任务执行与学习复盘，再展示知识星球生成和其他功能。当前华为能力已接入规划与复盘；星球生成迁入 AgentArts 尚为接入方案，不能称为已经实现。[展示顺序与星球生成方案](docs/defense/agentarts-first-2026-12-10.md)。
 
 ## 学习流程
 
