@@ -78,7 +78,7 @@ function AssistantWorkspace({ accountId, launch, entryRequested, onContextPrevie
     const abort = new AbortController(); let alive = true;
     void Promise.all([assistant.catalog(abort.signal), assistant.sessions(abort.signal)]).then(([catalog, list]) => {
       if (!alive) return; setProviders(catalog.data.providers); setSessions(list.data.sessions);
-      setForm(f => { if (f.providerId && catalog.data.providers.some(p => p.id === f.providerId && p.chatModels.includes(f.modelId))) return f; const p = catalog.data.providers.find(x => ['miaoda','public'].includes(x.id) && x.configured && x.chatModels.length) || catalog.data.providers.find(x => x.configured && x.chatModels.length) || catalog.data.providers[0]; return { ...f, providerId: p?.id || '', modelId: p?.chatModels[0] || '' }; });
+      setForm(f => { if (f.providerId && catalog.data.providers.some(p => p.id === f.providerId && p.chatModels.includes(f.modelId))) return f; const p = catalog.data.providers.find(x => ['agentarts','miaoda','public'].includes(x.id) && x.configured && x.chatModels.length) || catalog.data.providers.find(x => x.configured && x.chatModels.length) || catalog.data.providers[0]; return { ...f, providerId: p?.id || '', modelId: p?.chatModels[0] || '' }; });
     }).catch(e => { if (alive) setError(assistantError(e)); });
     return () => { alive = false; abort.abort(); };
   }, [accountId, refresh, accessRevision]);

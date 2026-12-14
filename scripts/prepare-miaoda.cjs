@@ -2,11 +2,20 @@
 const fs=require('node:fs'), path=require('node:path'), crypto=require('node:crypto');
 const root=path.resolve(__dirname,'..');
 const esbuild=require(require.resolve('esbuild',{paths:[path.join(root,'apps/web')]}));
+function copyDirectory(source, destination) {
+ fs.mkdirSync(destination,{recursive:true});
+ for(const entry of fs.readdirSync(source,{withFileTypes:true})){
+  const from=path.join(source,entry.name),to=path.join(destination,entry.name);
+  if(entry.isDirectory())copyDirectory(from,to);
+  else if(entry.isFile())fs.copyFileSync(from,to);
+  else throw new Error('Unexpected package entry: '+entry.name);
+ }
+}
 async function packagePdfWorker(output){
  // Worker dependencies are not reachable from the platform's main.js tracer.
  // Keep unpdf's dynamic pdfjs import beside the worker in the copied vendor tree.
  const unpdfRoot=path.dirname(path.dirname(require.resolve('unpdf',{paths:[path.join(root,'apps/server')]})));
- fs.cpSync(unpdfRoot,path.join(output,'pdf-runtime'),{recursive:true});
+ copyDirectory(unpdfRoot,path.join(output,'pdf-runtime'));
  await esbuild.build({entryPoints:[path.join(root,'apps/server/src/learning/pdfWorker.ts')],outfile:path.join(output,'pdfWorker.js'),bundle:true,platform:'node',format:'cjs',target:'node22',sourcemap:false,
   plugins:[{name:'pdf-worker-runtime',setup(build){build.onResolve({filter:/^unpdf$/},()=>({path:'./pdf-runtime/dist/index.cjs',external:true}));}}]});
 }
@@ -18,7 +27,7 @@ async function main(){
  await packagePdfWorker(output);
  const schema=fs.readFileSync(path.join(root,'apps/server/prisma/schema.postgresql.prisma'),'utf8').replace('provider = "prisma-client-js"','provider = "prisma-client-js"\n  engineType = "client"');
  fs.writeFileSync(path.join(output,'schema.prisma'),schema);
- fs.cpSync(path.join(root,'apps/web/dist'),path.join(output,'web'),{recursive:true});
+ copyDirectory(path.join(root,'apps/web/dist'),path.join(output,'web'));
  const files={};
  function hashTree(dir){for(const file of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,file.name);if(file.isDirectory())hashTree(p);else files[path.relative(root,p).replaceAll('\\','/')]=crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');}}
  for(const dir of ['apps/server/src','apps/web/src','packages/shared/src','packages/graph-editor/src'])hashTree(path.join(root,dir));

@@ -1,3 +1,4 @@
+import { taskContext } from '../agentarts/capabilities';
 import { createHash, randomBytes } from 'node:crypto';
 import { Router } from 'express';
 import { PrismaClient } from '@prisma/client';
@@ -13,11 +14,11 @@ export async function startAiJob(db: PrismaClient, userId: string | undefined, w
   const jobToken = randomBytes(32).toString('hex'), userKey = owner(userId, jobToken);
   await db.agentRun.deleteMany({ where: { mode, createdAt: { lt: new Date(Date.now() - 86400000) } } });
   if (await db.agentRun.count({ where: { mode, userId: userKey, status: 'RUNNING', expiresAt: { gt: new Date() } } }) >= 2) throw new AIError('RATE_LIMITED', '已有回答正在生成，请先查看进度', 429);
-  const job = await db.agentRun.create({ data: { userId: userKey, courseId: '', goal: '妙搭公共模型生成', mode, startDate: '', examDate: '', dailyMinutes: 0, toolTokenHash: hash(jobToken), expiresAt: new Date(Date.now() + 180000) } });
+  const job = await db.agentRun.create({ data: { userId: userKey, courseId: '', goal: '公共模型生成', mode, startDate: '', examDate: '', dailyMinutes: 0, toolTokenHash: hash(jobToken), expiresAt: new Date(Date.now() + 180000) } });
   const pending = (async () => {
     const controller = new AbortController(); let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      const result = await Promise.race([work(controller.signal), new Promise<never>((_, reject) => { timer = setTimeout(() => { controller.abort(); reject(new AIError('TIMEOUT', '模型生成超时，请重试', 504)); }, 180000); })]);
+      const result = await Promise.race([taskContext.run(job.id,()=>work(controller.signal)), new Promise<never>((_, reject) => { timer = setTimeout(() => { controller.abort(); reject(new AIError('TIMEOUT', '模型生成超时，请重试', 504)); }, 180000); })]);
       const encoded = JSON.stringify(result);
       if (!encoded || encoded.length > 200000) throw new AIError('INVALID_RESPONSE', '模型结果超出本次范围，请缩小问题后重试');
       await db.agentRun.updateMany({ where: { id: job.id, mode, status: 'RUNNING', expiresAt: { gt: new Date() } }, data: { status: 'SUCCEEDED', result: encoded } });

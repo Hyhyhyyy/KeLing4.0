@@ -1,3 +1,4 @@
+import { enabled, taskContext } from '../agentarts/capabilities';
 import { createHash, createHmac, randomUUID } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { PrismaClient,Prisma } from '@prisma/client';
@@ -221,8 +222,8 @@ export class TeachbackService {
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const bridge = nativeAiBridge();
-      if (this.generate === generateTeachback && (!bridge || !access.userId && !bridge.publicEnabled)) throw new AIError('NOT_CONFIGURED', '当前公共模型尚未开放教学回应', 503);
-      const raw = await Promise.race([this.generate(input, controller.signal), new Promise<never>((_, reject) => { timer = setTimeout(() => { controller.abort(); reject(new AIError('TIMEOUT', '教学回应超时')); }, REQUEST_MS); })]);
+      if (this.generate === generateTeachback && (enabled('teach') ? !access.userId && process.env.AGENTARTS_TEACH_PUBLIC!=='true' : !bridge || !access.userId && !bridge.publicEnabled)) throw new AIError('NOT_CONFIGURED', '当前公共模型尚未开放教学回应', 503);
+      const raw = await Promise.race([taskContext.run(turnId,()=>this.generate(input, controller.signal)), new Promise<never>((_, reject) => { timer = setTimeout(() => { controller.abort(); reject(new AIError('TIMEOUT', '教学回应超时')); }, REQUEST_MS); })]);
       const assistant = validateTeachbackOutput(raw, input);
       const row = await this.load(stored.session.id, access), next = decode(row), active = next.session.turns.find(turn => turn.id === turnId);
       if (controller.signal.aborted || !active || active.status !== 'RUNNING' || next.session.status !== 'RUNNING') return;

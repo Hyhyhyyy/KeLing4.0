@@ -1,3 +1,4 @@
+import { completeWorkflow, workflowModel, workflow } from '../agentarts/capabilities';
 import { AIError, Provider } from './catalog';
 import { completeNativeAi } from './native';
 
@@ -38,6 +39,10 @@ export async function requestJson(p: Provider, path: string, body: unknown, sign
 const count = (x: unknown) => typeof x === 'number' && Number.isSafeInteger(x) && x >= 0 ? x : undefined;
 export async function complete(p: Provider, model: string, messages: Message[], signal?: AbortSignal, transport: Transport = fetch, maxOutputTokens = 2048, purpose?: 'study-plan') {
   if (!Number.isInteger(maxOutputTokens) || maxOutputTokens < 256 || maxOutputTokens > 8192) throw new AIError('VALIDATION', '输出长度配置无效', 400);
+  if (p.id==='agentarts' && p.protocol==='native') {
+    if(model!==workflowModel('chat')) throw new AIError('MODEL_NOT_ALLOWED','请刷新模型列表',400);
+    return completeWorkflow('chat',messages,maxOutputTokens,signal);
+  }
   if (p.protocol === 'native') return completeNativeAi(model, messages, maxOutputTokens, signal, purpose);
   const system = messages.filter(x => x.role === 'system').map(x => x.content).join('\n');
   const turns = messages.filter(x => x.role !== 'system');
@@ -65,10 +70,13 @@ export async function complete(p: Provider, model: string, messages: Message[], 
   return { content, usage };
 }
 export async function embed(p: Provider, model: string, texts: string[], signal?: AbortSignal, transport: Transport = fetch): Promise<number[][]> {
-  if (p.protocol === 'native') throw new AIError('UNSUPPORTED', '公共文本模型未提供向量检索能力，请选择已启用的向量模型', 400);
+  const huawei=p.id==='agentarts-embedding' && p.protocol==='native';
+  if(huawei && model!==workflowModel('embedding')) throw new AIError('MODEL_NOT_ALLOWED','向量模型未获授权',400);
+  if (!huawei && p.protocol === 'native') throw new AIError('UNSUPPORTED', '公共文本模型未提供向量检索能力，请选择已启用的向量模型', 400);
   if (p.protocol === 'anthropic') throw new AIError('UNSUPPORTED', 'Claude 原生协议不提供向量模型', 400);
   if (!texts.length || texts.length > 40 || texts.some(x => x.length > 8000)) throw new AIError('EMBEDDING_LIMIT', '向量请求超出批次限制', 400);
-  const data = p.protocol === 'gemini'
+  const data = huawei ? await workflow('embedding',{texts},signal??new AbortController().signal) as {data:unknown}
+    : p.protocol === 'gemini'
     ? await requestJson(p, '/models/' + encodeURIComponent(model) + ':batchEmbedContents', { requests: texts.map(text => ({ model: 'models/' + model, content: { parts: [{ text }] } })) }, signal, transport)
     : await requestJson(p, '/embeddings', { model, input: texts, encoding_format: 'float' }, signal, transport);
   let vectors: number[][];

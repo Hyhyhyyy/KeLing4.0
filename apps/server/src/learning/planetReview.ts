@@ -1,3 +1,4 @@
+import { enabled, workflow } from '../agentarts/capabilities';
 import { planetSubstage } from './planetWork';
 import {planetQuestionMediaReviewInstructions,questionMediaTextFields} from './questionMedia';
 import { z } from 'zod';
@@ -146,7 +147,9 @@ function preserveFindings(previous:unknown,result:PlanetContentReviewResult,draf
 
 /** One format-only retry shares the original deadline and never silently bypasses evidence checks. */
 export async function reviewPlanetContent(draft:PlanetDraft,signal:AbortSignal,scopeQuestionId?:string,overrideReviewer?:PlanetContentReviewer):Promise<PlanetContentReviewResult>{
-  const selectedReviewer=overrideReviewer??reviewer;
+  const selectedReviewer:PlanetContentReviewer|undefined=overrideReviewer??(enabled('review')
+    ?(draft,active,scopeQuestionId,formatRepair)=>workflow('review',{draft,scopeQuestionId,formatRepair,instructions:planetContentReviewInstructions},active)
+    :reviewer);
   if(!selectedReviewer)throw new AIError('NOT_CONFIGURED','内容审核服务尚未连接，未生成可确认星球',503);
   if(scopeQuestionId&&!draft.regions.some(r=>r.questions.some(q=>q.id===scopeQuestionId)))throw new AIError('NOT_FOUND','要审核的练习不存在',404);
   // Keep all learning/evidence/answer fields. Artwork and transport metadata have no role in this audit.

@@ -1,3 +1,5 @@
+import { enabled, workflow, workflowModel } from '../agentarts/capabilities';
+import { fetchPublicReference } from './visualReferences';
 import { planetSubstage } from './planetWork';
 import {planetQuestionMediaInstructions} from './questionMedia';
 import {normalizeGeneratedQuestionAnswers} from './planetGeneratedOutput';
@@ -10,12 +12,20 @@ import { publicGenerationError } from './generationErrors';
 export type EnhancedPlanetInput={subject:string;level:string;goal:string;contextMode:'auto'|'general'|'internet_culture';questionCount:6|12|18;research:PlanetResearch;recovery?:PlanetRecoveryContext};
 export type QuestionGenerationInput=EnhancedPlanetInput&{lesson:string;question:PlanetQuestion;instruction:string};
 type QuestionGenerator=(input:QuestionGenerationInput,signal:AbortSignal)=>Promise<unknown>;
+async function drawAgentArtwork(prompt:string,signal:AbortSignal,referenceImages:string[]=[]) {
+ const result=await workflow('artwork',{prompt,referenceImages},signal) as {url?:unknown};
+ const hosts=process.env.AGENTARTS_ARTWORK_HOSTS?.split(',').map(v=>v.trim().toLowerCase());
+ if(typeof result.url!=='string'||!hosts?.includes(new URL(result.url).hostname))throw new AIError('INVALID_RESPONSE','绘图来源未授权');
+ const checked=await fetchPublicReference(result.url,'image',signal);
+ if(!hosts.includes(new URL(checked.url).hostname))throw new AIError('INVALID_RESPONSE','绘图地址异常');
+ return checked.url;
+}
 type ArtworkGenerator=(prompt:string,signal:AbortSignal,referenceImages?:string[])=>Promise<string>;
 let questionGenerator:QuestionGenerator|undefined,similarQuestionsGenerator:QuestionGenerator|undefined,artworkGenerator:ArtworkGenerator|undefined;
 export function registerLearningQuestionGenerator(generator:QuestionGenerator|undefined){questionGenerator=generator;}
 export function registerLearningSimilarQuestionsGenerator(generator:QuestionGenerator|undefined){similarQuestionsGenerator=generator;}
 export function registerPlanetArtworkGenerator(generator:ArtworkGenerator|undefined){artworkGenerator=generator;}
-export function canGeneratePlanetArtwork(){return !!artworkGenerator;}
+export function canGeneratePlanetArtwork(){return enabled('artwork')||!!artworkGenerator;}
 export async function groundedInput(input:Omit<EnhancedPlanetInput,'research'>,signal:AbortSignal=new AbortController().signal):Promise<EnhancedPlanetInput>{
  const research=await planetWorkStep('research','searching',()=>researchTopic(input,signal));
  if(research.status!=='grounded')throw publicGenerationError({code:research.failure?.code??(research.status==='unavailable'?'RESEARCH_UNAVAILABLE':'RESEARCH_INSUFFICIENT')},'research');
@@ -41,7 +51,8 @@ export function assertPlanetQuality(draft:PlanetDraft,count:number){
  if(qs.some(q=>['single_choice','multiple_choice'].includes(q.kind??'single_choice')&&q.options.length<4))throw new AIError('INVALID_PLANET','选择题选项不完整，未保存，请重试',422);
 }
 export async function generateOneQuestion(draft:PlanetDraft,questionId:string,instruction:string,signal:AbortSignal){
- if(!questionGenerator)throw new AIError('NOT_CONFIGURED','单题重生服务尚未连接',503);
+ const generate:QuestionGenerator|undefined=enabled('question')?(data,active)=>workflow('question',data,active):questionGenerator;
+ if(!generate)throw new AIError('NOT_CONFIGURED','单题重生服务尚未连接',503);
  const region=draft.regions.find(r=>r.questions.some(q=>q.id===questionId)),question=region?.questions.find(q=>q.id===questionId);
  if(!region||!question)throw new AIError('NOT_FOUND','要修改的题目不存在',404);
  const base={subject:draft.subject,level:draft.level,goal:draft.goal+'；题目改进：'+instruction,contextMode:'auto' as const,questionCount:12 as const};
@@ -50,21 +61,22 @@ export async function generateOneQuestion(draft:PlanetDraft,questionId:string,in
  const input=evidence?.status==='grounded'?{...base,research:evidence}:await groundedInput(base,signal);
  if(evidence?.status==='grounded')planetStep('research','completed','reusing_evidence');
  planetStep('compose','running','drafting');planetSubstage('compose_request');
- return {question:normalizeGeneratedQuestionAnswers(await questionGenerator({...input,lesson:region.lesson,question,instruction},signal)),research:input.research};
+ return {question:normalizeGeneratedQuestionAnswers(await generate({...input,lesson:region.lesson,question,instruction},signal)),research:input.research};
 }
 /** Fresh research for optional practice; source IDs remain local to the generated questions. */
 export async function prepareSimilarQuestions(draft:PlanetDraft,questionId:string,instruction:string,signal:AbortSignal){
- if(!similarQuestionsGenerator)throw new AIError('NOT_CONFIGURED','相似碎片搜索尚未连接',503);
+ const generator:QuestionGenerator|undefined=enabled('similar')?(data,active)=>workflow('similar',data,active):similarQuestionsGenerator;
+ if(!generator)throw new AIError('NOT_CONFIGURED','相似碎片搜索尚未连接',503);
  const region=draft.regions.find(r=>r.questions.some(q=>q.id===questionId)),question=region?.questions.find(q=>q.id===questionId);
  if(!region||!question)throw new AIError('NOT_FOUND','要搜索的练习不存在',404);
  if(region.questions.length>28)throw new AIError('PRACTICE_LIMIT','这个区域的补充练习已满，请先完成已有碎片',409);
  const input=await groundedInput({subject:draft.subject,level:draft.level,goal:('相似练习的知识依据：'+question.prompt).slice(0,300),contextMode:'auto',questionCount:6},signal);
- const generator=similarQuestionsGenerator;
  return {research:input.research,question,regionId:region.id,generate:(feedback='')=>generator({...input,lesson:region.lesson,question,instruction:instruction+(feedback?'\n修复上一组练习：'+feedback.slice(0,10000):'')},signal)};
 }
 export async function generatePlanetArtwork(draft:PlanetDraft,signal:AbortSignal,instruction='',required=false,prepared?:()=>Promise<PreparedPlanetVisual>):Promise<PlanetArtwork&{warning?:GenerationFailure}>{
  let prompt='',stage:PlanetWorkStepId='visual_prepare';
- if(!artworkGenerator){const error=publicGenerationError({code:'NOT_CONFIGURED'},'artwork');if(required)throw error;planetStep('visual_prepare','skipped','unavailable');planetStep('artwork','skipped','unavailable');return {status:'fallback',prompt,warning:error.failure};}
- try{const bounded=AbortSignal.any([signal,AbortSignal.timeout(120000)]),visual=prepared?await prepared():await preparePlanetVisual(draft,instruction,bounded);bounded.throwIfAborted();planetStep('visual_prepare','completed');prompt=visual.prompt;stage='artwork';planetStep('artwork','running','rendering');planetSubstage('artwork_request');let timer:ReturnType<typeof setTimeout>|undefined;const url=await Promise.race([artworkGenerator(prompt,bounded,visual.references.map(r=>r.imageUrl)),new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(publicGenerationError({code:'TIMEOUT'},'artwork')),90000);})]).finally(()=>{if(timer)clearTimeout(timer);});signal.throwIfAborted();planetSubstage('artwork_validate');let u:URL;try{u=new URL(url);if(u.protocol!=='https:'||u.username||u.password||!u.hostname.includes('.')||u.hostname.includes(':')||/^\d+(\.\d+)*$/.test(u.hostname)||/localhost|\.local$|\.internal$/.test(u.hostname))throw new Error();}catch{throw publicGenerationError({code:'INVALID_RESPONSE'},'artwork');}planetStep('artwork','completed');return {status:'generated',url,prompt,provider:visual.references.length?'miaoda-image/grounded-reference':'miaoda-image/grounded-text',generatedAt:new Date().toISOString()};}
+ const draw=enabled('artwork')?drawAgentArtwork:artworkGenerator;
+ if(!draw){const error=publicGenerationError({code:'NOT_CONFIGURED'},'artwork');if(required)throw error;planetStep('visual_prepare','skipped','unavailable');planetStep('artwork','skipped','unavailable');return {status:'fallback',prompt,warning:error.failure};}
+ try{const bounded=AbortSignal.any([signal,AbortSignal.timeout(120000)]),visual=prepared?await prepared():await preparePlanetVisual(draft,instruction,bounded);bounded.throwIfAborted();planetStep('visual_prepare','completed');prompt=visual.prompt;stage='artwork';planetStep('artwork','running','rendering');planetSubstage('artwork_request');let timer:ReturnType<typeof setTimeout>|undefined;const url=await Promise.race([draw(prompt,bounded,visual.references.map(r=>r.imageUrl)),new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(publicGenerationError({code:'TIMEOUT'},'artwork')),90000);})]).finally(()=>{if(timer)clearTimeout(timer);});signal.throwIfAborted();planetSubstage('artwork_validate');let u:URL;try{u=new URL(url);if(u.protocol!=='https:'||u.username||u.password||!u.hostname.includes('.')||u.hostname.includes(':')||/^\d+(\.\d+)*$/.test(u.hostname)||/localhost|\.local$|\.internal$/.test(u.hostname))throw new Error();}catch{throw publicGenerationError({code:'INVALID_RESPONSE'},'artwork');}planetStep('artwork','completed');return {status:'generated',url,prompt,provider:enabled('artwork')?'agentarts/'+workflowModel('artwork'):visual.references.length?'miaoda-image/grounded-reference':'miaoda-image/grounded-text',generatedAt:new Date().toISOString()};}
  catch(error){signal.throwIfAborted();const safe=publicGenerationError(error,stage,'ARTWORK_FAILED');if(required)throw safe;planetStep('visual_prepare','skipped','unavailable');planetStep('artwork','skipped','unavailable');return {status:'fallback',prompt,warning:safe.failure};}
 }

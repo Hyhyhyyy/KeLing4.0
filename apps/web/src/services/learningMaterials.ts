@@ -101,7 +101,10 @@ export async function askMaterialTutor(scope: ExpeditionScope, courseId: string,
   } else if (access) {
     answer = (await modelAccess.complete(access.credentials, access.model, question, sources.map((source, index) => ({ title: `[S${index + 1}] ${source.title}`.slice(0, 120), text: source.text })), signal)).answer;
   } else {
-    const result = await requestAI<{ answer: string }>('/trial/workspace/chat', { providerId: 'public', model: 'miaoda-chat', message: question, scenario: 'CONCEPT_EXPLAIN', history: [], retrievalMode: 'selected', sources: sources.map((source, index) => ({ id: source.spanId, kind: 'material', title: `[S${index + 1}] ${source.title}`, text: source.text, updatedAt: source.materialVersionId })) }, signal);
+    const {providers}=await requestAI<{providers:{id:string;configured:boolean;chatModels:string[]}[]}>('/trial/workspace/catalog',undefined,signal);
+    const model=providers.find(p=>p.id==='public'&&p.configured)?.chatModels[0];
+    if(!model)throw new Error('公共模型尚未开放');
+    const result = await requestAI<{ answer: string }>('/trial/workspace/chat', { providerId: 'public', model, message: question, scenario: 'CONCEPT_EXPLAIN', history: [], retrievalMode: 'selected', sources: sources.map((source, index) => ({ id: source.spanId, kind: 'material', title: `[S${index + 1}] ${source.title}`, text: source.text, updatedAt: source.materialVersionId })) }, signal);
     answer = result.answer;
   }
   checkLearningScope(scope); await assertTutorSourcesCurrent(scope, courseId, used);

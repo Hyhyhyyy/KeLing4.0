@@ -1,3 +1,4 @@
+import { enabled, workflow, workflowModel, configured } from '../agentarts/capabilities';
 import { planetSubstage } from './planetWork';
 import { randomUUID, createHash } from 'node:crypto';
 import jwt from 'jsonwebtoken';
@@ -40,8 +41,11 @@ export type NativePlanetGenerator=(input:NativePlanetInput,signal:AbortSignal)=>
 let nativeGenerator:NativePlanetGenerator|undefined;
 /** Trusted deployment adapter only; never registered from an HTTP request. */
 export function registerLearningPlanetGenerator(generator:NativePlanetGenerator|undefined){nativeGenerator=generator;}
-export function usesNativePlanetGenerator(raw:unknown){const input=planetGenerationInput.parse(raw);return !!nativeGenerator&&!input.credentials&&(!input.providerId||input.providerId==='miaoda');}
-export async function generateNativePlanet(raw:unknown,userId:string|undefined,signal:AbortSignal){const input=planetGenerationInput.parse(raw);if(!nativeGenerator)throw new AIError('NOT_CONFIGURED','公共模型未连接',503);if(input.model&&input.model!=='miaoda-learning')throw new AIError('MODEL_NOT_ALLOWED','所选公共模型不可用',400);const generator=nativeGenerator,enriched=await groundedInput(input,signal);planetStep('compose','running','drafting');planetSubstage('compose_request');const result=await generator(enriched,signal);if(signal.aborted)throw new AIError('TIMEOUT','星球生成超时，请重试',504);return finishGeneration(result,input,enriched,userId,'miaoda','miaoda-learning',signal,(previous,feedback)=>generator({...enriched,previousOutput:JSON.stringify(previous).slice(0,180000),validationFeedback:feedback.slice(0,20000)},signal));}
+export function usesNativePlanetGenerator(raw:unknown){const input=planetGenerationInput.parse(raw);return !input.credentials&&(enabled('planet')?(!input.providerId||input.providerId==='agentarts'):!!nativeGenerator&&(!input.providerId||input.providerId==='miaoda'));}
+export async function generateNativePlanet(raw:unknown,userId:string|undefined,signal:AbortSignal){const input=planetGenerationInput.parse(raw);const huawei=enabled('planet');
+ const generator:NativePlanetGenerator|undefined=huawei?(data,active)=>workflow('planet',{input:data,instructions:planetDesignInstructions},active):nativeGenerator;
+ const model=huawei?workflowModel('planet'):'miaoda-learning';
+ if(!generator)throw new AIError('NOT_CONFIGURED','公共模型未连接',503);if(input.model&&input.model!==model)throw new AIError('MODEL_NOT_ALLOWED','所选公共模型不可用',400);const enriched=await groundedInput(input,signal);planetStep('compose','running','drafting');planetSubstage('compose_request');const result=await generator(enriched,signal);if(signal.aborted)throw new AIError('TIMEOUT','星球生成超时，请重试',504);return finishGeneration(result,input,enriched,userId,huawei?'agentarts':'miaoda',model,signal,(previous,feedback)=>generator({...enriched,previousOutput:JSON.stringify(previous).slice(0,180000),validationFeedback:feedback.slice(0,20000)},signal));}
 /** A repair proposal cannot rewrite already accepted entities or reassign their citations. */
 export function applyTargetedPlanetRepair(draft:PlanetDraft,raw:unknown,issues:PlanetContentIssue[]):PlanetDraft{
  const reject=()=>{throw contentReviewError(issues,'修复结果未准确对应需要修改的题目或知识点，原内容已保留，请补充说明后继续');};
@@ -119,7 +123,7 @@ function sealPlanet(raw:unknown,input:GenerationInput,userId:string|undefined,pr
 function publicProvider(env:NodeJS.ProcessEnv){return providers(env).find(p=>p.id===env.TRIAL_AI_PROVIDER&&p.configured&&p.chatModels.includes(env.TRIAL_AI_MODEL||'')&&env.TRIAL_AI_ENABLED==='true');}
 export function planetCatalog(userId?:string,env:NodeJS.ProcessEnv=process.env){
  const list: {id:string;name:string;configured:boolean;chatModels:string[]}[]=userId?providers(env).filter(p=>p.protocol!=='native'&&p.configured&&p.chatModels.length).map(p=>({id:p.id,name:p.name,configured:true,chatModels:p.chatModels})):[];
- const p=publicProvider(env);if(p)list.unshift({id:'public',name:`公共模型 · ${p.name}`,configured:true,chatModels:[env.TRIAL_AI_MODEL!]});if(nativeGenerator)list.unshift({id:'miaoda',name:'课灵公共模型',configured:true,chatModels:['miaoda-learning']});return {providers:list};
+ const p=publicProvider(env);if(p)list.unshift({id:'public',name:`公共模型 · ${p.name}`,configured:true,chatModels:[env.TRIAL_AI_MODEL!]});if(enabled('planet'))list.unshift({id:'agentarts',name:'华为云 AgentArts',configured:configured('planet'),chatModels:[workflowModel('planet')]});else if(nativeGenerator)list.unshift({id:'miaoda',name:'课灵公共模型',configured:true,chatModels:['miaoda-learning']});return {providers:list};
 }
 function select(input:GenerationInput,userId:string|undefined,env:NodeJS.ProcessEnv):{provider:Provider;model:string}{
  if(input.credentials){if(!input.model)throw new AIError('VALIDATION','请先选择聊天模型',400);return {provider:credentialProvider(input.credentials,env),model:input.model};}
@@ -133,7 +137,9 @@ function select(input:GenerationInput,userId:string|undefined,env:NodeJS.Process
  return {provider:p,model:env.TRIAL_AI_MODEL!};
 }
 export async function generatePlanet(raw:unknown,userId?:string,signal?:AbortSignal,generate:typeof complete=complete,env:NodeJS.ProcessEnv=process.env){
- const input=planetGenerationInput.parse(raw),{provider,model}=select(input,userId,env);
+ const input=planetGenerationInput.parse(raw);
+ if(enabled('planet')&&!input.credentials&&input.providerId==='miaoda')throw new AIError('MODEL_NOT_ALLOWED','公共模型已更新，请刷新页面并重新选择',400);
+ const {provider,model}=select(input,userId,env);
  const enriched=await groundedInput(input,signal);
  const requestJson=async(instructions:string,data:unknown,requestSignal=signal)=>{const result=await generate(provider,model,[{role:'system',content:instructions},{role:'user',content:JSON.stringify(data)}],requestSignal,undefined,8192);if(requestSignal?.aborted)throw new AIError('CANCELLED','已停止生成',409);const clean=provider.key?result.content.split(provider.key).join('[密钥已隐藏]'):result.content;try{return JSON.parse(clean.trim().replace(/^```(?:json)?\s*/,'').replace(/\s*```$/,''));}catch{return clean.slice(0,180000);}};
  planetStep('compose','running','drafting');planetSubstage('compose_request');const rawContent=await requestJson(planetDesignInstructions,enriched);

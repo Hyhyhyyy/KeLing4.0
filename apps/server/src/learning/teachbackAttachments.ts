@@ -1,3 +1,4 @@
+import { enabled, workflow, taskContext } from '../agentarts/capabilities';
 import { createHash } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
 import { z } from 'zod';
@@ -17,9 +18,18 @@ const requestId = z.string().min(8).max(100).regex(/^[A-Za-z0-9][A-Za-z0-9_-]+$/
 export const teachbackAttachmentInput = z.object({ clientRequestId: requestId, name: z.string().trim().min(1).max(180), format: z.enum(['TEXT','MARKDOWN','PDF','DOCX','PNG','JPEG']), text: z.string().max(100_000).optional(), base64: z.string().max(700_000).optional() }).strict();
 export const teachbackAttachmentSelections = z.array(z.object({attachmentId:z.string().regex(/^ta_[a-f0-9]{40}$/),contentHash:z.string().regex(/^[a-f0-9]{64}$/),spanIds:z.array(z.string().regex(/^ta_[a-f0-9]{40}_s\d+$/)).min(1).max(64)}).strict()).max(TEACHBACK_ATTACHMENT_MAX_COUNT);
 export type TeachbackFileParser = { formats: ('DOCX'|'PNG'|'JPEG')[]; publicEnabled: boolean; parse: (input: { format: 'DOCX'|'PNG'|'JPEG'; bytes: Buffer; name: string; fileHash: string }, signal: AbortSignal) => Promise<{text:string;parserVersion:string;extraction:'text'|'vision'}> };
-let fileParser: TeachbackFileParser | undefined;
-export function registerTeachbackFileParser(value: TeachbackFileParser | undefined) { fileParser = value; }
+let legacyParser: TeachbackFileParser | undefined;
+export function registerTeachbackFileParser(value: TeachbackFileParser | undefined) { legacyParser = value; }
+function activeParser(): TeachbackFileParser | undefined {
+  if (!enabled('attachment')) return legacyParser;
+  return {formats:['DOCX','PNG','JPEG'],publicEnabled:process.env.AGENTARTS_ATTACHMENT_PUBLIC==='true',
+    async parse({format,bytes},signal) {
+      const result = await workflow('attachment',{format,base64:bytes.toString('base64')},signal);
+      return z.object({text:z.string().trim().min(1).max(100000),parserVersion:z.string().min(1).max(100),extraction:z.enum(['text','vision'])}).strict().parse(result);
+    }};
+}
 export function teachbackAttachmentCapabilities(guest = true) {
+  const fileParser=activeParser();
   return { formats: ['TEXT','MARKDOWN','PDF',...(!guest || fileParser?.publicEnabled ? fileParser?.formats || [] : [])] as TeachbackAttachmentFormat[], maxFileBytes:TEACHBACK_ATTACHMENT_MAX_BYTES,maxAttachments:TEACHBACK_ATTACHMENT_MAX_COUNT,maxSelectedChars:TEACHBACK_ATTACHMENT_MAX_SELECTED_CHARS };
 }
 const fail = (code:string,message:string,status=400) => new AIError(code,message,status);
@@ -126,7 +136,7 @@ export class TeachbackAttachmentService {
     },{maxWait:10000,timeout:10000});
     if(existing)return {attachment:existing};
     const controller=new AbortController();active.set(id,controller);
-    this.retain(this.parse(stored,owner,bytes,access,controller).catch(()=>console.error({event:'TEACHBACK_ATTACHMENT_PERSIST_FAILED',attachmentId:id})));
+    this.retain(taskContext.run(id,()=>this.parse(stored,owner,bytes,access,controller)).catch(()=>console.error({event:'TEACHBACK_ATTACHMENT_PERSIST_FAILED',attachmentId:id})));
     return {attachment};
   }
   private async parse(stored:StoredAttachment,owner:string,bytes:Buffer,access:TeachbackAccess,controller:AbortController){
@@ -137,7 +147,7 @@ export class TeachbackAttachmentService {
           const parsed=await parseMaterial({title:attachment.name.slice(0,120),sourceName:attachment.name,format:attachment.format,...(attachment.format==='PDF'?{pdfBase64:bytes.toString('base64')}:{text:stored.input.text})});
           return {...parsed,extraction:'text' as const};
         }
-        const provider=fileParser;
+        const provider=activeParser();
         if(!provider||!provider.formats.includes(attachment.format as 'DOCX'|'PNG'|'JPEG')||!access.userId&&!provider.publicEnabled)throw fail('TEACHBACK_ATTACHMENT_UNSUPPORTED','当前文件读取能力不可用',503);
         const output=await provider.parse({format:attachment.format as 'DOCX'|'PNG'|'JPEG',bytes,name:attachment.name,fileHash:attachment.fileHash},controller.signal);
         const result=z.object({text:z.string().min(1).max(100_000),parserVersion:z.string().min(1).max(100),extraction:z.enum(['text','vision'])}).strict().parse(output);

@@ -1,3 +1,4 @@
+import { enabled, workflowModel, configured } from '../agentarts/settings';
 import { z } from 'zod';
 import { nativeAiBridge } from './native';
 
@@ -37,7 +38,8 @@ export function validBaseUrl(raw: string, local: boolean): string {
   return u.toString().replace(/\/+$/, '');
 }
 export function providers(env: NodeJS.ProcessEnv = process.env): Provider[] {
-  const hosted: Provider[] = nativeAiBridge() ? [{ id: 'miaoda', name: '妙搭公共模型', protocol: 'native', baseUrl: '', key: '', chatModels: ['miaoda-chat'], embeddingModels: [], configured: true, documentation: '', tokenParameter: 'max_tokens' }] : [];
+  const hosted: Provider[] = enabled('chat',env) ? [{id:'agentarts',name:'华为云 AgentArts',protocol:'native',baseUrl:'',key:'',chatModels:[workflowModel('chat',env)],embeddingModels:[],configured:configured('chat',env),documentation:'',tokenParameter:'max_tokens'}] : nativeAiBridge() ? [{ id: 'miaoda', name: '妙搭公共模型', protocol: 'native', baseUrl: '', key: '', chatModels: ['miaoda-chat'], embeddingModels: [], configured: true, documentation: '', tokenParameter: 'max_tokens' }] : [];
+  if(enabled('embedding',env)) hosted.push({id:'agentarts-embedding',name:'华为云 AgentArts 向量检索',protocol:'native',baseUrl:'',key:'',chatModels:[],embeddingModels:[workflowModel('embedding',env)],configured:configured('embedding',env),documentation:'',tokenParameter:'max_tokens'});
   return [...hosted, ...presets.map(([id, name, protocol, defaultBase, documentation]): Provider => {
     const prefix = 'AI_' + id.toUpperCase();
     const key = env[prefix + '_API_KEY'] || (id === 'deepseek' ? env.DEEPSEEK_API_KEY : '') || '';
@@ -55,6 +57,10 @@ export function providers(env: NodeJS.ProcessEnv = process.env): Provider[] {
 }
 export function publicChatModel(env: NodeJS.ProcessEnv = process.env): { provider: Provider; model: string } | undefined {
   if (env.TRIAL_AI_ENABLED === 'false') return undefined;
+  if (enabled('chat',env)) {
+    const provider=providers(env).find(p=>p.id==='agentarts');
+    return provider?.configured && env.TRIAL_AI_ENABLED==='true' ? {provider,model:provider.chatModels[0]} : undefined;
+  }
   if (env.TRIAL_AI_PROVIDER || env.TRIAL_AI_MODEL) {
     const provider = providers(env).find(p => p.id === env.TRIAL_AI_PROVIDER);
     return env.TRIAL_AI_ENABLED === 'true' && provider?.configured && provider.chatModels.includes(env.TRIAL_AI_MODEL || '') ? { provider, model: env.TRIAL_AI_MODEL! } : undefined;

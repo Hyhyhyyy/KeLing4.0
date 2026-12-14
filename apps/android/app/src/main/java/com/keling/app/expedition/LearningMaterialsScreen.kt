@@ -70,7 +70,7 @@ import kotlinx.serialization.json.*
     LaunchedEffect(token, courseId) { action { reload() } }
     LaunchedEffect(token, modelReload) {
         modelLoading = true
-        try { publicProvider = AssistantApi().catalog(token).providers.firstOrNull { it.id in setOf("public", "miaoda") && it.configured && it.chatModels.isNotEmpty() } }
+        try { publicProvider = AssistantApi().catalog(token).providers.firstOrNull { it.id in setOf("public", "agentarts", "miaoda") && it.configured && it.chatModels.isNotEmpty() } }
         catch (e: CancellationException) { throw e }
         catch (_: Exception) { publicProvider = null }
         finally { modelLoading = false }

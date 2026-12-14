@@ -1,3 +1,4 @@
+import { taskContext } from '../agentarts/capabilities';
 import { AiSession, PrismaClient } from '@prisma/client';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
@@ -91,7 +92,7 @@ export class AssistantService {
       throw e;
     }
     const controller = new AbortController(); this.controllers.set(id, controller);
-    this.retain(this.execute(id, session, input.message, controller.signal, selectedSources).catch(() => { console.error('AI persistence failure for request', id); }).finally(() => this.controllers.delete(id)));
+    this.retain(taskContext.run(id,()=>this.execute(id, session, input.message, controller.signal, selectedSources)).catch(() => { console.error('AI persistence failure for request', id); }).finally(() => this.controllers.delete(id)));
     return { id, status: 'RUNNING' };
   }
   private async execute(id: string, session: AiSession, text: string, signal: AbortSignal, selectedSources?: Source[]) {

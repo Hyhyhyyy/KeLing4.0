@@ -1,3 +1,4 @@
+import { enabled, completeWorkflow } from '../agentarts/capabilities';
 import { z } from 'zod';
 import type { TeachbackAssistant, TeachbackEvidence, TeachbackSession, PlanetMeaningAnalysis } from '@keling/shared';
 import { AIError } from '../ai/catalog';
@@ -181,10 +182,12 @@ function retainNegativeAssessment(previous: unknown, repaired: TeachbackAssistan
   }
 }
 export const generateTeachback: TeachbackGenerator = async (input, signal) => {
+  const invoke = (messages: Parameters<typeof completeNativeAi>[1],limit:number,active:AbortSignal) =>
+    enabled('teach') ? completeWorkflow('teach',messages,limit,active) : completeNativeAi('miaoda-chat',messages,limit,active);
   const messages = teachbackMessages(input);
   // The service owns one 150-second signal. Both calls share that signal; transport
   // failures are outside the validation catch and never cause another model request.
-  const result = await completeNativeAi('miaoda-chat', messages, 4000, signal);
+  const result = await invoke(messages, 4000, signal);
   let previous: unknown;
   let diagnostic: TeachbackValidationDiagnostic;
   try {
@@ -194,7 +197,7 @@ export const generateTeachback: TeachbackGenerator = async (input, signal) => {
     if (!(error instanceof TeachbackValidationError) || !(repairableReasons.has(error.diagnostic.reason) || error.diagnostic.reason === 'ROUND_EVIDENCE_MISSING' && canRepairRoundCitations(input))) throw error;
     diagnostic = error.diagnostic;
   }
-  const repaired = await completeNativeAi('miaoda-chat', [
+  const repaired = await invoke([
     { ...messages[0], content: messages[0].content + '\n' + repairInstructions + '\nROUND_EVIDENCE_MISSING仅在本轮初讲、补讲和迁移讲解均已存在时允许修正引用：reasoning须引用本轮clarify，transfer须引用当前turn，三项依据合计须覆盖本轮explain、clarify、transfer。只能摘录实际对应turn的原文；原文不能支持判断时降为insufficient_evidence并保留疑点，不能引用旧轮或未成功的讲解顶替。' },
     messages[1],
     { role: 'user', content: JSON.stringify({ validationFeedback: diagnostic, previousOutput: result.content }) },

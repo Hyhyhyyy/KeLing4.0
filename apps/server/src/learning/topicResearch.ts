@@ -1,3 +1,4 @@
+import { enabled, workflow } from '../agentarts/capabilities';
 import { planetSubstage } from './planetWork';
 import type { GenerationFailure, PlanetResearch, PlanetSource } from '@keling/shared';
 import { publicGenerationError } from './generationErrors';
@@ -51,7 +52,7 @@ export function topicQueries(input:TopicResearchInput):{intent:string;queries:st
 /** A different query is used at most once; source count is never padded with duplicate URLs. */
 export function topicFallbackQuery(input:TopicResearchInput){const subject=clean(input.subject,80),goal=clean(input.goal,input.recovery?.clarification?60:140),clarification=clean(input.recovery?.clarification,120);return `${subject} ${goal} ${clarification} ${input.purpose==='artwork'?'主要对象 外形 实物照片 原始介绍':'入门指南 基本概念 不同用法 资料原文 实践说明'}`.slice(0,300);}
 
-export async function researchTopic(input:TopicResearchInput,signal:AbortSignal=new AbortController().signal,search:TopicSearchProvider|undefined=provider):Promise<PlanetResearch&{failure?:GenerationFailure}>{
+export async function researchTopic(input:TopicResearchInput,signal:AbortSignal=new AbortController().signal,search:TopicSearchProvider|undefined=enabled('search')?((query,active)=>workflow('search',{query},active)):provider):Promise<PlanetResearch&{failure?:GenerationFailure}>{
  const report=(key:'queries'|'search'|'normalize'|'fallback'|'merge'|'assess')=>{signal.throwIfAborted();planetSubstage(`${input.purpose==='artwork'?'visual_prepare':'research'}_${key}`);};
  report('queries');
  const planned=topicQueries(input),anchors=(input.recovery?.anchorUrls||[]).map(normalizeResearchAnchor);

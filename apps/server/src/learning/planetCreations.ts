@@ -1,3 +1,4 @@
+import { taskContext } from '../agentarts/capabilities';
 import {mutateOwnedTask} from '../services/taskMutations';
 import {createHash,randomBytes} from 'node:crypto';
 import {PrismaClient} from '@prisma/client';
@@ -38,7 +39,7 @@ export async function startPlanetCreation(db:PrismaClient,raw:unknown,userId?:st
  const tracker=new PlanetWorkTracker('planet',input.generateArtwork,p=>{writes=writes.then(()=>db.agentRun.updateMany({where:{id,status:'RUNNING',startDate:clientRequestId},data:{result:JSON.stringify({progress:p})}})).catch(()=>console.warn('Could not persist creation milestone',id));});
  const work=(async()=>{const abort=new AbortController();let timer:ReturnType<typeof setTimeout>|undefined;try{
   const operation=generate??(usesNativePlanetGenerator(input)?generateNativePlanet:generatePlanet);
-  const generated=await Promise.race([runWithPlanetWork(tracker,()=>operation(input,userId,abort.signal)),new Promise<never>((_,reject)=>{timer=setTimeout(()=>{abort.abort();reject(new AIError('TIMEOUT','星球创建超时，可重新尝试',504));},300000);})]);
+  const generated=await Promise.race([taskContext.run(id,()=>runWithPlanetWork(tracker,()=>operation(input,userId,abort.signal))),new Promise<never>((_,reject)=>{timer=setTimeout(()=>{abort.abort();reject(new AIError('TIMEOUT','星球创建超时，可重新尝试',504));},300000);})]);
   const progress=tracker.finish(true);await writes;
   const finish=async(tx:any)=>{
    if(!await tx.agentRun.findFirst({where:{id,status:'RUNNING',startDate:clientRequestId,expiresAt:{gt:new Date()}}}))return;
