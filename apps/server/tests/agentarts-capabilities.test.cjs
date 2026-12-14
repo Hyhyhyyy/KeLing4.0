@@ -73,3 +73,14 @@ test('authorization, quota, malformed result and cancellation never retry anothe
  await assert.rejects(workflow('chat',{},AbortSignal.abort()),{code:'CANCELLED'});
  assert.equal(calls,3);
 });
+
+test('AgentArts maps only fixed prerequisites and known visual fields before validation', () => {
+ const {normalizeWorkflowOutput:adapt}=require('../src/agentarts/capabilities');
+ const raw={regions:[{id:'r1'},{id:'r2'},{id:'r3',prerequisiteIds:['r1']}]};
+ assert.deepEqual(adapt('planet',raw).regions.map(r=>r.prerequisiteIds),[[],['r1'],['r1']]);
+ assert.equal(raw.regions[1].prerequisiteIds,undefined);
+ const other={regions:[{id:'x'},...raw.regions.slice(1)]};
+ assert.equal(adapt('planet',other),other);
+ assert.deepEqual(adapt('visual',{identity:{name:'moon'},details:['a','b']}),{identity:'moon',details:'a；b'});
+ assert.deepEqual(adapt('visual',{identity:'x',details:[{}]}).details,[{}]);
+});

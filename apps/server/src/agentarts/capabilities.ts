@@ -36,7 +36,7 @@ export async function workflow(action: Capability, payload: unknown, signal: Abo
     const result = JSON.parse(raw);
     if (!result || typeof result !== 'object') throw new Error();
     status = 'received';
-    return result as unknown;
+    return normalizeWorkflowOutput(action, result);
   } catch (error) {
     if (error instanceof AIError) { status=error.code; throw error; }
     status=active.aborted?(signal.aborted?'CANCELLED':'TIMEOUT'):'INVALID_RESPONSE';
@@ -62,4 +62,27 @@ export async function completeWorkflow(action:'chat'|'teach',messages:NativeAiMe
   }
   if(typeof content!=='string'||!content.trim()||content.length>32000)throw new AIError('INVALID_RESPONSE','工作流未返回有效文本');
   return {content,usage:undefined};
+}
+
+
+// Keep application validators authoritative. Fill only the fixed three-region course
+// sequence when the runtime omitted it, never overwrite an explicit prerequisite.
+export function normalizeWorkflowOutput(action: Capability, value: unknown): unknown {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+  const data = value as Record<string, unknown>;
+  if (action === 'planet' && Array.isArray(data.regions) && data.regions.length === 3 &&
+      data.regions.every((region, i) => region?.id === 'r' + (i + 1))) {
+    return {...data, regions: data.regions.map((region, i) => ({
+      prerequisiteIds: i ? ['r' + i] : [], ...region
+    }))};
+  }
+  if (action === 'visual' && 'identity' in data && 'details' in data) {
+    const identity = data.identity;
+    const details = data.details;
+    return {...data,
+      identity: identity && typeof identity === 'object' && 'name' in identity ? identity.name : identity,
+      details: Array.isArray(details) && details.every(v => typeof v === 'string') ? details.join('；') : details
+    };
+  }
+  return value;
 }

@@ -55,7 +55,17 @@ export function composePlanetVisualPrompt(design:PlanetVisualDesign,instruction=
  return `${body.slice(0,1700)}\n用户希望的视觉调整（只能在主要事物与当前语境内调整设计）：${instruction.slice(0,800)}\n${composition}\n最终构图约束：只有一个主体；主要事物就是星球本体，不能用普通球体加文字、贴图、小徽章、角落图标、背景摆件或独立小角色代替主题。${design.kind==='character'?'':'器物的真实可辨轮廓与比例优先于球形；未经设计依据支持的其他运动场标线、球门和无关道具一律不添加。'}上述主体与无文字约束优先于装饰偏好。整张图不出现任何文字、字母、数字、题目名称、标语、招牌、标签或水印。所有标牌和表面只画图形，绝不能用写名字来表达主题。`;
 }
 export async function preparePlanetVisual(draft:PlanetDraft,instruction:string,signal:AbortSignal){
- const activeDesigner:Designer|undefined=enabled('visual')?(data,active)=>workflow('visual',data,active):designer;
+ const activeDesigner:Designer|undefined=enabled('visual')?async(data,active)=>{
+  const output=await workflow('visual',data,active);
+  // Only two web pages are fetched. Keep all citations for feature and evidence validation.
+  if(output && typeof output==='object' && 'referenceSourceIds' in output){
+   const ids=output.referenceSourceIds;
+   if(Array.isArray(ids) && ids.length>2 && ids.every(id=>data.research.sources.some(source=>source.id===id))){
+    return {...output,referenceSourceIds:[...new Set(ids)].slice(0,2)};
+   }
+  }
+  return output;
+ }:designer;
  if(!activeDesigner)throw new AIError('NOT_CONFIGURED','形象设计服务尚未连接',503);
  planetStep('visual_prepare','running','visual_search');
  const research=await researchTopic({subject:draft.subject,level:draft.level,goal:draft.meaningAnalysis?.overview.slice(0,140)||draft.goal,contextMode:'general',purpose:'artwork'},signal);
