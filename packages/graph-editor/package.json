@@ -9,9 +9,9 @@
   },
   "dependencies": {
     "@antv/x6": "3.1.8",
-    "@dagrejs/dagre": "3.1.4"
+    "@dagrejs/dagre": "3.1.5"
   },
   "devDependencies": {
-    "esbuild": "0.25.12"
+    "esbuild": "0.28.2"
   }
 }
